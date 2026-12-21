@@ -1,0 +1,56 @@
+/* Noir palette and fonts shared by every page. All three fonts carry the latin-ext subset (ą ć ę ł ń ó ś ź ż). */
+@import '@fontsource/oswald/latin-ext-500.css';
+@import '@fontsource/oswald/latin-500.css';
+@import '@fontsource/oswald/latin-ext-600.css';
+@import '@fontsource/oswald/latin-600.css';
+@import '@fontsource/space-grotesk/latin-ext-400.css';
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-ext-600.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-ext-500.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-ext-500-italic.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+
+:root {
+  --bg: #0a0810;
+  --bg-2: #141020;
+  --panel: rgba(16, 12, 26, 0.86);
+  --line: rgba(255, 196, 120, 0.22);
+  --ink: #ece6f2;
+  --muted: #9a90ab;
+  --magenta: #ff3fb4;
+  --cyan: #3ef0ff;
+  --amber: #ffb347;
+  --danger: #ff5a6a;
+  --sign: 'Oswald', 'Arial Narrow', sans-serif;
+  --ui: 'Space Grotesk', system-ui, sans-serif;
+  --speech: 'Cormorant Garamond', Georgia, serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--ui); }
+a { color: var(--cyan); }
+button { font: inherit; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--ink);
+  letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; font-weight: 600;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.btn:hover, .btn:focus-visible { border-color: var(--amber); box-shadow: 0 0 18px rgba(255, 179, 71, 0.25); outline: none; }
+.btn.primary { border-color: var(--amber); background: linear-gradient(180deg, rgba(255,179,71,.22), rgba(255,179,71,.08)); color: #ffe2b8; }
+.btn.ghost { border-color: transparent; background: none; color: var(--muted); }
+.btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14); background: rgba(10, 8, 16, .6);
+  font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600;
+}
+.chip b { color: var(--amber); font-weight: 600; }
+.muted { color: var(--muted); }

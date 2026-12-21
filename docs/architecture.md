@@ -1,0 +1,141 @@
+# Languageborne: architecture plan (for review before the build)
+
+Status: approved with one change (2026-12-21): Languageborne lives in its own repo (option B). The shared FastAPI server stays in the Pythonborne repo and gets the Languageborne endpoints there.
+
+## 1. What Pythonborne already has (and what we reuse)
+
+| Piece | Where in Pythonborne | Reuse for Languageborne? |
+|---|---|---|
+| Google sign-in via Supabase (PKCE), JWT verified by the API against Supabase's JWKS | `client/src/platform.ts`, `server/app/auth.py` | **Yes, as is.** Same Supabase project, same Google OAuth client, same `players` table. One account works in both games. |
+| Player model (`players`: id = Supabase user id, email, last_seen_at) | `server/app/models.py` | **Yes, shared.** |
+| Save storage (`saves`, one row per player) | `server/app/routers/me.py` | **No, it's Pythonborne's slot.** Languageborne gets its own table `lb_saves`, so the two saves can never overwrite each other. |
+| Event log (`events`, append-only) | `models.Event` | **Yes.** Languageborne writes events with `kind` prefixed `lb.` (e.g. `lb.test`, `lb.death`). |
+| Owner-only admin (`/v1/admin/players`, `OWNER_EMAIL` + verified Google) | `server/app/routers/admin.py`, `client/src/ui/admin.ts` | **Yes.** Same `require_owner` guard, plus a new `/v1/admin/lb` endpoint for Languageborne stats. |
+| Guests ping | `routers/guests.py` | Not in the slice (see decision 4). |
+| Co-op, leaderboard, echoes, Study Quest | | **Not included**, as you asked. |
+| Hosting: Cloudflare Pages (client) + Render free plan (API) + Supabase (DB, auth) | `DEPLOY.md` | **Yes.** A second Cloudflare Pages project for the new domain, and the **same** Render service and Supabase project. |
+| Phaser 2D engine, game code, content pipeline | `client/src/...` | **No.** Languageborne is a 3D isometric diorama, so it uses three.js. Same toolchain (TypeScript, Vite, Vitest). |
+
+## 2. How to split shared and separate parts
+
+### Chosen: separate repo for the game, shared backend (option B)
+
+```
+~/MyProjects/Languageborne/        NEW repo (stsglnt/languageborne): the game
+  src/  content/  public/  scripts/  README.md
+~/MyProjects/pythonborne/          existing repo: the shared API gains Languageborne routes
+  server/app/routers/lb.py         NEW: Languageborne save + events + stats
+  server/app/routers/admin.py      + GET /v1/admin/lb
+  server/alembic/versions/0009_languageborne.py   NEW: additive tables only
+```
+
+- Languageborne deploys as its own Cloudflare Pages project from its own repo, so its pushes never rebuild Pythonborne.
+- The shared API stays one Render service (one cold start, one auth implementation, one admin guard). Backend features for Languageborne are a PR in the Pythonborne repo, merged **before** the frontend PR that needs them. `docs/API.md` there documents the `/v1/lb/*` contract.
+- The sign-in helper (Supabase PKCE + bearer calls, about 80 lines) is copied into Languageborne (`src/platform/`), not shared as a package: too small to be worth a package, and Pythonborne's client stays untouched.
+
+### How Pythonborne stays safe
+- Migrations are **additive only** (new `lb_*` tables). RLS on, no policies.
+- The Languageborne router is a separate module. Pythonborne endpoints and response shapes don't change.
+- Every server PR runs Pythonborne's full check list from `AGENTS.md`.
+- Config Stan types in the dashboards: Render `CORS_ORIGINS` += the Languageborne origin. Supabase redirect URLs += that origin and `http://localhost:5174`.
+
+## 3. Backend additions (server, Python)
+
+New tables (migration `0009_languageborne`):
+
+| Table | Columns | Purpose |
+|---|---|---|
+| `lb_saves` | player_id (PK, FK players), data JSONB, client_updated_at, updated_at | Languageborne save: position, checkpoint, flags, inventory, journal, dropped words. Same last-writer-wins rule as `saves`. |
+| `lb_stats` | player_id (PK), lang (`pl`), level (`A1`), words_learned, tests_passed, tests_failed, deaths, seconds_played, bosses_beaten, region, first_seen, last_seen | One row per player per language, updated by the server from events. Admin reads it without scanning events. |
+
+Endpoints (all behind the existing `current_player`):
+- `GET/PUT /v1/lb/me/save`: the same contract as `/v1/me/save`, on `lb_saves`.
+- `POST /v1/lb/me/events`: a batch of up to 50 `{kind, data, at}` items, for example `test {id, ok}`, `word {id}`, `death`, `boss {id}` and `play {seconds}` (a heartbeat, capped per batch). The server appends them to `events` (`lb.*`) and updates `lb_stats`. Counters are computed by the server, not sent as totals, so a bad client can't write arbitrary numbers. `words_learned` counts distinct word ids.
+- `GET /v1/lb/me/stats`: the player's own stats (shown in the journal).
+- `GET /v1/admin/lb` (owner only): for every player who has played Languageborne, their email, first and last seen, sign-ins, and the stats above.
+
+Tests are added to `server/tests/test_lb.py`, covering the save, events, stats, the 404 on the admin endpoint for non-owners, and that Pythonborne's save is never touched.
+
+## 4. Frontend (Languageborne, `languageborne/`)
+
+**Stack:** TypeScript, Vite, three.js (plus its examples' `EffectComposer`), and Vitest. There's no UI framework: the HUD and dialogue are plain DOM over the canvas, like Pythonborne's overlays. The fonts are self-hosted woff2 files with the Latin Extended subset, so Polish diacritics render: Oswald, Space Grotesk and Cormorant Garamond, all OFL.
+
+**Repo:** `stsglnt/languageborne`, same toolchain versions as Pythonborne's client.
+
+**Pages:** `/` is a landing page (title, short pitch, sign-in, "Play" and "Play as guest"). `/play` is the game. `/admin` is visible to the owner only.
+
+**Engine modules:**
+| Module | Does |
+|---|---|
+| `render/` | Renderer, a fixed orthographic iso camera (about 35° pitch, 45° yaw), and a third-person camera with a smooth blend between the two. Post-processing: tilt-shift DoF (a two-pass blur masked by screen Y and depth), bloom for the neon, and fog. Rain (instanced streaks plus a puddle-ripple decal), wet-ground reflections (roughness and env tricks, no SSR). |
+| `render/occlusion` | Each frame, a ray from the camera to the player. Meshes tagged `occluder` that it hits fade to about 15% opacity, and fade back afterwards. |
+| `world/` | Scenes built from data: a map file lists procedural props (building, tram, kiosk, platform, wall, stairs...) with position, size and colour, plus colliders, triggers, NPCs, enemies, checkpoints and doors. The props are procedural geometry (a low-poly or papercraft look) built in code. CC0 Kenney or KayKit models only if a prop really needs one. |
+| `actors/player` | Traveler in a trench coat and fedora, built from primitives. Procedural idle (breathing, coat sway), walk (leg and arm swing, coat flare), dodge (roll with i-frames) and attack (a baton or umbrella swing with a trail). |
+| `input/` | WASD or arrows, click or tap to move (navmesh grid plus A*), a virtual stick and buttons on touch, Space to dodge, J or left click on an enemy to attack, E or tap on a person to talk. |
+| `combat/` | Health, stamina (attack and dodge cost it, it regenerates when you're idle), and enemy state machines (patrol → notice → telegraph with a glowing wind-up and a ground decal → strike → recover). Death drops your "słowa" (the currency and XP) at that spot as a glowing echo. You respawn at the last kiosk, enemies reset, and walking over the echo recovers the słowa. Dying again first loses them. |
+| `dialogue/` | Runs a dialogue graph from data: lines (Polish, with a hint or translation on demand), choices, and tests (multiple choice, word order, typed answer with diacritic-tolerant grading that accepts `zolty` for `żółty` with a gentle nudge). A failed test has a soft cost: you lose a few słowa or the NPC is "tired" until you rest. It never hard-locks you. |
+| `quests/` | Flags and items. Conditions are declared in data (`requires: { flags: [...], items: [...], notFlags: [...] }`) on doors, gates, NPC branches and boss spawns. Effects (`set`, `give`, `take`, `open`) are also declared in data. |
+| `scenes/` | Map ↔ sub-area transitions with a short fade, and spawn points by id. |
+| `save/` | The local save always, plus the server (`/v1/lb/me/save`) when signed in. Events are batched to `/v1/lb/me/events` every 15 s and when the page hides. |
+| `ui/` | A dialogue box at the bottom (Cormorant Garamond for the Polish line, Space Grotesk for the hint), health and stamina bars, the słowa count, and a vocabulary journal (words met or learned, with translation and an example). |
+
+**Performance:** target 60 fps on a mid-range laptop and 30 fps on a phone. Mobile switches off bloom and DoF, keeps rain to about 30%, and caps the pixel ratio at 1.5.
+
+## 5. Content and data (easy to edit and extend)
+
+```
+content/
+  locales/pl/
+    meta.yaml              language name, diacritics list for typed-answer tolerance
+    a1/
+      vocab.yaml           id, pl, en, part of speech, gender, example sentence, tags
+      tests/*.yaml         reusable tests: type (choice | order | typed), prompt, answer(s), distractors, hint
+      dialogues/*.yaml     NPC dialogue graphs referencing vocab and test ids
+  maps/
+    centralna.yaml         Map 1 layout, NPCs, enemies, checkpoints, doors (with conditions)
+    centralna-service.yaml hidden service room
+    warszawa-noc.yaml      Map 2
+    mleczny-zaplecze.yaml  back of the milk bar (hidden sub-area)
+  quests.yaml              flags, items and quest steps
+```
+
+- I chose YAML over JSON because it's friendlier for long Polish text and comments. It's converted to JSON at build time (a Vite plugin), so the browser ships no YAML parser.
+- `npm run check-content` validates the schema, unique and stable ids, references (every test, word, flag and item referenced exists), unreachable dialogue nodes, and missing diacritics in known words (it flags `zolty` where `żółty` is expected).
+- Adding A2 means adding `locales/pl/a2/`. Adding another language means adding `locales/<code>/`. Maps reference content by id, so the engine doesn't change.
+- Every Polish line is A1, natural and checked for grammar and diacritics. I'll list every line in the PR so you can review the language.
+
+## 6. The slice: what you'll be able to play
+
+**Intro:** a train pulls into Warszawa Centralna. A short camera move, then control. Propaganda screens loop machine pidgin ("OBYWATEL. SŁOWO = ZBĘDNE. KONTYNUUJ.").
+
+**Map 1, underground:** platforms, a tunnel, the ticket hall, a service corridor, and the neon kiosk (a checkpoint).
+- NPCs with no markers: the kiosk keeper (greetings and introductions, gives the first words), a cleaner (numbers and counting), a stranded traveler (asking for directions; their quest opens the locked service room), and a vendor (ordering, prices, buying a ticket).
+- The hidden area is the service room behind a locked door. Inside are a cache of słowa and a lore note.
+- Enemies: 2 drone types and 1 guard type.
+- The boss is a corrupted station guard ("Strażnik Peronu"). The camera blends into third person at the arena. Beating him drops the surface key.
+- The surface stairs door needs that key.
+
+**Map 2, Warsaw at night:** about 3× the mockup diorama.
+- Landmarks: the Palace of Culture as a dark spire, the Vistula and a bridge, concrete blocks, a tram and tram stop (a checkpoint), and the milk bar "BAR MLECZNY „Pod Łabędziem”" with its shop.
+- The bridge gate opens after a language test with its guardian (a mixed A1 test).
+- Hidden entrance: behind the milk bar a sub-scene loads, holding a back room, a cook NPC and a quest item. A second hidden entrance, a sewer grate, is optional if time allows.
+- The final boss is visible in the distance near the Palace: huge, glitching and half machine, with a short third-person reveal shot. It can't be fought in this slice.
+
+## 7. PR plan (small and reviewable, each with screenshots at 1920×1080 and 375×812)
+
+1. **Server (Pythonborne repo, branch `languageborne-api`):** the `lb_*` tables, routes, admin endpoint and tests. No frontend.
+2. **Languageborne scaffold (new repo):** Vite, three.js, fonts, landing page, sign-in through `src/platform/`, saves and events wiring, `/admin` page, Cloudflare config. Shows an empty scene.
+3. **Rendering core:** the iso camera, tilt-shift, rain, fog, neon, occlusion fade, the player with animations, input (keys, click and touch), and the third-person blend. Shown in a test diorama.
+4. **Systems:** the dialogue engine and the three test types, quests and flags, checkpoints, combat and death drops, the journal, and the content validator.
+5. **Map 1:** station content, NPCs and dialogues, enemies, the boss and key, the hidden service room, and the intro.
+6. **Map 2:** the city, the bridge gate, the hidden milk-bar back room, and the distant boss reveal.
+7. **Docs and polish:** README (run, deploy to the new domain, add content), DEPLOY.md and AGENTS.md sections for Languageborne, and a final screenshot pass.
+
+## 8. Decisions for you (answer like "1. ok 2. change X")
+
+1. **Repo split:** decided: separate repo for the game, shared API (option B).
+2. **Domain:** which domain? I'll start on `languageborne.pages.dev`. Connecting your own domain is a Cloudflare dashboard step you do once you've bought it, and the README will cover it.
+3. **Mockup source:** `art-mockups/source/` doesn't exist. Only the two built HTML files are in this folder, and their scene code is minified. I'll rebuild the look in readable code from the screenshots. Send the source if you have it and I'll reuse it.
+4. **Guests:** can people play without signing in, saving locally only and not counted in the stats? I'd allow it, since the landing page converts better.
+5. **Test answers in the browser:** A1 tests are graded in the browser, so the answers ship with the game. Pythonborne hides answers server-side, but the cheating risk is low here and it keeps the slice simple. OK?
+6. **Commits:** the repo's `AGENTS.md` forbids AI attribution lines in commits and PRs. I'll follow that over my default.
