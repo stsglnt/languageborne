@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import diorama from '../../content/maps/test-diorama.yaml';
-import type { MapDef } from '../world/map';
 import { indexContent } from './index';
 import { polishLooksWrong, validate } from './validate';
 
-const maps = [diorama as MapDef];
+const maps = [...indexContent().maps.values()];
 
 describe('content validation', () => {
+  it('has both maps, starting underground', () => {
+    const c = indexContent();
+    expect(c.startMap).toBe('centralna');
+    expect([...c.maps.keys()].sort()).toEqual(['centralna', 'srodmiescie']);
+    expect(c.maps.get('centralna')!.env?.rain).toBe(false);
+    expect(c.maps.get('srodmiescie')!.env?.rain).toBe(false);
+  });
+
   it('the shipped content has no errors', () => {
     const errors = validate(indexContent(), maps).filter(p => !p.warn);
     expect(errors).toEqual([]);

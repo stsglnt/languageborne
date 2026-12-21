@@ -2,10 +2,10 @@ import './ui/theme.css';
 import './landing.css';
 import { apiMode, connect, signInWithGoogle, signOut } from './platform/api';
 import { readLocal } from './platform/sync';
-import { startRain } from './ui/rain';
+import { startGrain } from './ui/grain';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-startRain($('rain') as unknown as HTMLCanvasElement);
+startGrain($('grain') as unknown as HTMLCanvasElement);
 
 const play = $('play'), signin = $('signin'), guest = $('guest'), who = $('who');
 // Google sign-in is switched off until the shared API is set up for this site; guests save in the browser.

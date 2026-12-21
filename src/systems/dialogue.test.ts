@@ -21,12 +21,12 @@ describe('kiosk keeper dialogue', () => {
   const d = c.dialogues.get('kiosk-keeper')!;
   const names = (id: string) => id;
 
-  it('passing every test gives the ticket and opens the gate', async () => {
+  it('passing every test gives the ticket', async () => {
     const g = new GameState(freshSave('t', 0, 0));
     const ui = scriptedUI({});
     await runDialogue(d, ui, g, c, names);
     expect(g.count('bilet')).toBe(1);
-    expect(g.has('diorama.gate-open')).toBe(true);
+    expect(g.has('centralna.met-kiosk')).toBe(true);
     expect(g.s.slowa).toBe(15);
     expect(g.s.learned).toEqual(expect.arrayContaining(['dzien-dobry', 'jestem', 'stad', 'dziekuje', 'bilet']));
     // the second visit takes the short branch
@@ -40,15 +40,15 @@ describe('kiosk keeper dialogue', () => {
     const g = new GameState(freshSave('t', 0, 0));
     const path = await runDialogue(d, scriptedUI({ 'greet-reply': false }), g, c, names);
     expect(path.at(-1)).toBe('fail');
-    expect(g.has('diorama.gate-open')).toBe(false);
+    expect(g.has('centralna.met-kiosk')).toBe(false);
     expect(g.count('bilet')).toBe(0);
   });
 
-  it('failing the last test still opens the gate (soft cost only)', async () => {
+  it('failing the last test still keeps the ticket (soft cost only)', async () => {
     const g = new GameState(freshSave('t', 0, 0));
     const path = await runDialogue(d, scriptedUI({ 'greet-thank-you': false }), g, c, names);
     expect(path.at(-1)).toBe('bye-soft');
-    expect(g.has('diorama.gate-open')).toBe(true);
+    expect(g.count('bilet')).toBe(1);
     expect(g.s.slowa).toBe(12);
   });
 });

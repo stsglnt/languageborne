@@ -1,4 +1,4 @@
-// The vocabulary journal: every word by topic. Learned words (passed in a test) are bright with a mark,
+// The notebook (notatnik): every word by topic. Learned words (passed in a test) are bright with a mark,
 // words you have only met are dim, the rest are hidden so you can see how much is left.
 import type { Content } from '../content';
 import type { SaveState } from '../systems/state';
@@ -32,8 +32,8 @@ export class Journal {
     }).join('');
     const items = Object.entries(s.items).map(([id, n]) => `${esc(this.c.items.get(id)?.pl ?? id)}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
     this.el.innerHTML = `<div class="journal-card">
-      <button class="btn ghost close" data-close>Zamknij ✕</button>
-      <h2>DZIENNIK</h2>
+      <button class="btn ghost close" data-close>zamknij</button>
+      <h2>Notatnik</h2>
       <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
         <span>Sprawdziany: <b>${s.passed.length}</b></span>
         <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>

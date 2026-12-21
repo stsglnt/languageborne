@@ -1,6 +1,6 @@
-// The dialogue box at the bottom of the screen: the speaker, the Polish line (Cormorant Garamond) and the
-// English translation on demand. It also runs the three test types: multiple choice, word order and typed
-// answers (with a row of Polish letters for keyboards without them).
+// Talk is shown like film subtitles: no box, the speaker typed small above, the Polish line in Cormorant,
+// the English translation on demand. Tests come on a typed slip of paper, like a page from a case file:
+// multiple choice, word order and typed answers (with a row of Polish letters for keyboards without them).
 import type { Content } from '../content';
 import type { Test } from '../content/types';
 import type { DialogueUI } from '../systems/dialogue';
@@ -23,18 +23,16 @@ export class DialogueBox implements DialogueUI {
     try { this.showEn = localStorage.getItem(SHOW_EN_KEY) === '1'; } catch { this.showEn = false; }
   }
 
-  private frame(speaker: string, body: string, foot = '') {
+  private frame(speaker: string, body: string, foot = '', slip = false) {
     this.open = true;
     this.el.hidden = false;
+    this.el.className = slip ? 'dlg slip' : 'dlg';
     this.el.innerHTML = `
       <div class="dlg-card">
-        <div class="dlg-portrait" aria-hidden="true"><span></span></div>
-        <div class="dlg-main">
-          <div class="dlg-who">${esc(speaker)}</div>
-          ${body}
-        </div>
+        <div class="dlg-who">${esc(speaker)}</div>
+        ${body}
       </div>
-      <div class="dlg-foot">${foot}<button class="dlg-en ${this.showEn ? 'on' : ''}" data-en title="T">EN</button></div>`;
+      <div class="dlg-foot">${foot}<button class="dlg-en ${this.showEn ? 'on' : ''}" data-en title="T">en</button></div>`;
     const enBtn = this.el.querySelector<HTMLButtonElement>('[data-en]')!;
     enBtn.onclick = e => { e.stopPropagation(); this.toggleEn(); };
   }
@@ -63,12 +61,12 @@ export class DialogueBox implements DialogueUI {
   }
 
   async line(speaker: string, pl: string, en: string) {
-    this.frame(speaker, `<div class="pl">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">dalej ▸</span>');
+    this.frame(speaker, `<div class="pl${speaker ? '' : ' own'}">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">▸</span>');
     await this.waitKey();
   }
 
   choose(options: { pl: string; en: string }[]): Promise<number> {
-    this.frame('Ty', `<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b> ${esc(o.pl)}${this.en(o.en)}</button>`).join('')}</div>`);
+    this.frame('', `<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b>${esc(o.pl)}${this.en(o.en)}</button>`).join('')}</div>`);
     return this.pickButton(options.length);
   }
 
@@ -96,11 +94,11 @@ export class DialogueBox implements DialogueUI {
   }
 
   async test(t: Test): Promise<boolean> {
-    const foot = '<button class="dlg-hint" data-hint>Podpowiedź</button>';
+    const foot = '<button class="dlg-hint" data-hint>podpowiedź</button>';
     let ok: boolean, expected: string, exact = true;
     if (t.type === 'choice') {
       const order = shuffle(t.options.map((o, i) => ({ o, i })));
-      this.frame('Sprawdzian', `${this.head(t)}<div class="opts">${order.map((x, k) => `<button class="opt" data-i="${k}"><b>${k + 1}</b> ${esc(x.o)}</button>`).join('')}</div>`, foot);
+      this.frame('Sprawdzian', `${this.head(t)}<div class="opts">${order.map((x, k) => `<button class="opt" data-i="${k}"><b>${k + 1}</b>${esc(x.o)}</button>`).join('')}</div>`, foot, true);
       this.hintButton();
       const pick = await this.pickButton(order.length);
       ok = order[pick].i === 0;
@@ -120,7 +118,7 @@ export class DialogueBox implements DialogueUI {
     const bank = shuffle([...tiles(t.answer), ...(t.extra ?? [])].map((w, i) => ({ w, i })));
     const picked: number[] = [];
     this.frame('Sprawdzian', `${this.head(t)}<div class="picked" data-picked></div><div class="bank" data-bank></div>`,
-      `${foot}<button class="dlg-check" data-check disabled>Sprawdź ▸</button>`);
+      `${foot}<button class="dlg-check" data-check disabled>sprawdź</button>`, true);
     this.hintButton();
     const P = this.el.querySelector<HTMLElement>('[data-picked]')!, B = this.el.querySelector<HTMLElement>('[data-bank]')!;
     const check = this.el.querySelector<HTMLButtonElement>('[data-check]')!;
@@ -148,9 +146,9 @@ export class DialogueBox implements DialogueUI {
   private typedTest(t: Extract<Test, { type: 'typed' }>, foot: string) {
     const letters = Object.keys(this.c.meta.diacritics);
     this.frame('Sprawdzian', `${this.head(t)}
-      <form class="typed" data-form autocomplete="off"><input data-input lang="${this.c.meta.code}" autocapitalize="off" spellcheck="false" placeholder="Napisz po polsku…"></form>
+      <form class="typed" data-form autocomplete="off"><input data-input lang="${this.c.meta.code}" autocapitalize="off" spellcheck="false" placeholder="po polsku…"></form>
       <div class="letters">${letters.map(l => `<button class="tile small" data-l="${l}">${l}</button>`).join('')}</div>`,
-      `${foot}<button class="dlg-check" data-check>Sprawdź ▸</button>`);
+      `${foot}<button class="dlg-check" data-check>sprawdź</button>`, true);
     this.hintButton();
     const input = this.el.querySelector<HTMLInputElement>('[data-input]')!;
     setTimeout(() => input.focus(), 50);
@@ -178,9 +176,9 @@ export class DialogueBox implements DialogueUI {
 
   private async verdict(ok: boolean, exact: boolean, expected: string, explain?: string) {
     const body = ok
-      ? `<div class="verdict good">Dobrze!</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected)}</b></div>`}`
-      : `<div class="verdict bad">Nie tym razem.</div><div class="note">Poprawnie: <b>${esc(expected)}</b></div>${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
-    this.frame('Sprawdzian', body, '<span class="dlg-next">dalej ▸</span>');
+      ? `<div class="stamp good">Zgadza się</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected)}</b></div>`}`
+      : `<div class="stamp bad">Błąd</div><div class="note">Poprawnie: <b>${esc(expected)}</b></div>${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
+    this.frame('Sprawdzian', body, '<span class="dlg-next">▸</span>', true);
     await this.waitKey();
   }
 

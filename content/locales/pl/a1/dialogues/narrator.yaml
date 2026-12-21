@@ -4,18 +4,22 @@ speaker: narrator
 start: gate-locked
 nodes:
   gate-locked:
-    say: "Barierka jest zamknięta."
-    en: "The barrier is closed."
+    say: "Bramka biletowa jest zamknięta. Bez biletu nie przejdę."
+    en: "The ticket gate is shut. Without a ticket I won't get through."
     end: true
   rested:
-    say: "Odpoczywasz przy kiosku. Światło neonu grzeje jak ogień."
-    en: "You rest by the kiosk. The neon light warms you like a fire."
+    say: "Siadam na chwilę. Neon brzęczy. Oddech wraca."
+    en: "I sit down for a moment. The neon hums. My breath comes back."
     end: true
   note-alley:
     say: "Za deskami leży paczka. Na kartce ktoś napisał: „Prosto, potem w lewo. Tam jest wyjście.”"
-    en: "Behind the boards lies a parcel. Someone wrote on a scrap of paper: “Straight on, then left. The exit is there.”"
+    en: "Behind the boards, a parcel. On a scrap of paper someone wrote: “Straight on, then left. The exit is there.”"
     end: true
   note-corner:
     say: "W paczce jest stary paragon: „Bilet — ile kosztuje? Dziesięć złotych.”"
     en: "In the parcel is an old receipt: “A ticket — how much is it? Ten złoty.”"
+    end: true
+  note-service:
+    say: "W szafce dyżurnego leży notes. Ostatni wpis: „Peron 1. Pociąg stoi. Nikt nie wysiada. Cisza.”"
+    en: "In the duty officer's locker, a notebook. The last entry: “Platform 1. The train is standing. Nobody gets off. Silence.”"
     end: true

@@ -2,7 +2,6 @@
 import '../ui/theme.css';
 import './game.css';
 import * as THREE from 'three';
-import diorama from '../../content/maps/test-diorama.yaml';
 import { content } from '../content';
 import { Input } from '../input/input';
 import { connect } from '../platform/api';
@@ -14,7 +13,7 @@ import { freshSave, GameState, migrate, type SaveState } from '../systems/state'
 import { DialogueBox } from '../ui/dialogue';
 import { Hud } from '../ui/hud';
 import { Journal } from '../ui/journal';
-import type { MapDef } from '../world/map';
+import { startGrain } from '../ui/grain';
 import { Player } from './player';
 import { World } from './world';
 
@@ -22,18 +21,22 @@ const params = new URLSearchParams(location.search);
 const guest = params.has('guest');
 
 async function boot() {
+  startGrain(document.getElementById('grain') as HTMLCanvasElement);
   const c = content();
-  const mapDef = diorama as MapDef;
   const api = guest ? null : await connect();
   const saves = new SaveSync<SaveState>(api);
   const events = new EventQueue(api, c.meta.code, c.vocab.level);
-  const fresh = freshSave(mapDef.id, ...mapDef.spawn.at, mapDef.spawn.facing ?? 0);
-  const state = new GameState(params.has('new') ? fresh : migrate(await saves.load(), fresh));
+  const start = c.maps.get(c.startMap)!;
+  const fresh = () => freshSave(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
+  let loaded = params.has('new') ? fresh() : migrate(await saves.load(), fresh());
+  // saves from before a map existed (or after one was renamed) start over at the station, keeping what was learned
+  if (!c.maps.has(loaded.map)) loaded = { ...loaded, map: start.id, pos: { x: start.spawn.at[0], z: start.spawn.at[1], facing: start.spawn.facing ?? 0 }, checkpoint: null, echo: null };
+  if (loaded.checkpoint && !c.maps.has(loaded.checkpoint.map)) loaded.checkpoint = null;
+  const state = new GameState(loaded);
   state.onEvent = e => events.push(e);
-  events.push({ kind: 'region', id: state.s.map });
 
   // signs are drawn into canvases: their font must be ready first
-  await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("500 26px 'Space Grotesk'"), document.fonts.load("500 30px 'Cormorant Garamond'")]).catch(() => {});
+  await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("400 26px 'Courier Prime'"), document.fonts.load("500 30px 'Cormorant Garamond'")]).catch(() => {});
 
   const engine = new Engine(document.getElementById('stage')!, detectQuality());
   const occlusion = new Occlusion();
@@ -42,32 +45,58 @@ async function boot() {
   const dialogue = new DialogueBox(hudEl, c);
   const journal = new Journal(hudEl, c);
   state.onNotice = (pl, en) => hud.notice(pl, en);
+  const fade = document.createElement('div');
+  fade.className = 'fade';
+  document.body.append(fade);
 
   const player = new Player(null!);
-  const world = new World(mapDef, engine, occlusion, c, state, player, { dialogue, hud });
-  player.collision = world.map.collision;
   engine.scene.add(player.model.root);
-  const { pos } = state.s;
-  player.place(pos.x, pos.z, pos.facing);
-  engine.rig.focus.copy(player.pos);
-
   const rain = new Rain(engine.quality === 'low' ? 1400 : 4200, engine.quality === 'low' ? 30 : 70);
   engine.scene.add(rain.object);
-  const [mw, md] = mapDef.size;
-  rain.setArea(-mw / 2, mw / 2, -md / 2, md / 2);
 
   // saving: what changed is written at once locally and a few seconds later to the server
+  let world!: World;
   const snapshot = (): SaveState => ({ ...state.s, map: world.id, pos: { x: player.pos.x, z: player.pos.z, facing: player.facing } });
   const save = () => saves.save(snapshot());
-  let dirty = false, saveTimer = 0;
-  world.onSave = save;
+  let dirty = false, saveTimer = 0, traveling = false;
   state.onChange = () => { dirty = true; };
+  const fired = new Set<string>();
+
+  const enter = (id: string, x?: number, z?: number, facing?: number) => {
+    world?.dispose();
+    const def = c.maps.get(id) ?? start;
+    engine.setEnv(def.env);
+    rain.object.visible = !!def.env?.rain;
+    rain.setArea(-def.size[0] / 2, def.size[0] / 2, -def.size[1] / 2, def.size[1] / 2);
+    world = new World(def, engine, occlusion, c, state, player, { dialogue, hud });
+    world.onSave = save;
+    world.onTravel = (to, tx, tz, tf) => void travel(to, tx, tz, tf);
+    player.collision = world.map.collision;
+    player.place(x ?? def.spawn.at[0], z ?? def.spawn.at[1], facing ?? def.spawn.facing ?? 0);
+    engine.rig.focus.copy(player.pos);
+    fired.clear();
+    state.s.map = def.id;
+    events.push({ kind: 'region', id: def.id });
+  };
+  const travel = async (to: string, x: number, z: number, facing: number) => {
+    if (traveling) return;
+    traveling = true;
+    player.walkTo(null);
+    fade.classList.add('on');
+    await new Promise(r => setTimeout(r, 650));
+    enter(to, x, z, facing);
+    save();
+    await new Promise(r => setTimeout(r, 150));
+    fade.classList.remove('on');
+    traveling = false;
+  };
+  enter(state.s.map, state.s.pos.x, state.s.pos.z, state.s.pos.facing);
 
   const input = new Input(engine.renderer.domElement, hudEl);
   if (!input.touch) {
     const help = document.createElement('div');
     help.className = 'help';
-    help.innerHTML = '<b>WASD</b> / klik — idź · <b>Spacja</b> — unik · <b>J</b> / PPM — atak · <b>E</b> — mów · <b>Tab</b> — dziennik';
+    help.innerHTML = 'WASD, klik — idź<br>Spacja — unik<br>J, prawy klik — cios<br>E — mów<br>Tab — notatnik';
     hudEl.append(help);
     setTimeout(() => help.classList.add('fade'), 12000);
   }
@@ -93,7 +122,6 @@ async function boot() {
     return ray.ray.intersectPlane(ground, new THREE.Vector3());
   };
 
-  const fired = new Set<string>();
   let shotTimer = 0;
   const clock = new THREE.Clock();
   let t = 0;
@@ -101,7 +129,7 @@ async function boot() {
   const frame = () => {
     const dt = Math.min(clock.getDelta(), 1 / 20);
     t += dt;
-    const blocked = world.busy || world.dead || journal.open;
+    const blocked = world.busy || world.dead || journal.open || traveling;
     input.enabled = !blocked;
     hudEl.classList.toggle('ui-open', blocked);
     const intents = input.poll();
@@ -121,7 +149,7 @@ async function boot() {
     input.consume();
 
     // camera moments
-    for (const tr of mapDef.triggers ?? []) {
+    for (const tr of world.map.def.triggers ?? []) {
       if ((tr.once ?? true) && fired.has(tr.id)) continue;
       if (Math.hypot(player.pos.x - tr.at[0], player.pos.z - tr.at[1]) > tr.radius) continue;
       fired.add(tr.id);
@@ -157,7 +185,7 @@ async function boot() {
   save();
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, world, state, dialogue };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, get world() { return world; } };
 }
 
 void boot();

@@ -21,6 +21,20 @@ export function detectQuality(): Quality {
   return matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600 ? 'low' : 'high';
 }
 
+/** a map's light and air (the `env` block in content/maps/*.yaml); colours are CSS strings */
+export interface EnvDef {
+  /** background gradient top to bottom, or 'none' for black (underground) */
+  sky?: string[] | 'none';
+  /** fog colour and where it starts and closes, in metres past the camera's focus */
+  fog?: { color: string; near: number; far: number };
+  ambient?: { sky: string; ground: string; intensity: number };
+  /** the one shadow-casting light: the moon outside, the ceiling lights below */
+  key?: { color: string; intensity: number };
+  reflections?: number;
+  exposure?: number;
+  rain?: boolean;
+}
+
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -35,6 +49,10 @@ export class Engine {
   private pool: THREE.PointLight[] = [];
   private anchors: LightAnchor[] = [];
   private poolTimer = 0;
+  private hemi: THREE.HemisphereLight;
+  /** fog distances past the camera's focus, per map */
+  private fogNear = -6;
+  private fogFar = 46;
   /** screen height (0..1, bottom to top) the tilt-shift keeps sharp; follows the player */
   focusY = 0.45;
 
@@ -48,12 +66,13 @@ export class Engine {
     this.renderer.shadowMap.type = low ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
     host.appendChild(this.renderer.domElement);
 
-    this.scene.background = skyGradient();
+    this.scene.background = skyGradient(['#07050d', '#130b22', '#3a1240', '#1a0b22']);
     this.fog = new THREE.Fog(0x1a1030, 60, 120);
     this.scene.fog = this.fog;
 
     // night sky light: cool from above, a faint violet bounce from the wet ground
-    this.scene.add(new THREE.HemisphereLight(0x7a70d0, 0x2a1634, 2.4));
+    this.hemi = new THREE.HemisphereLight(0x7a70d0, 0x2a1634, 2.4);
+    this.scene.add(this.hemi);
     this.moon = new THREE.DirectionalLight(0xa8b8ff, 1.5);
     this.moon.position.set(-14, 26, 8);
     this.moon.castShadow = true;
@@ -104,6 +123,22 @@ export class Engine {
     for (const p of [this.tiltH, this.tiltV]) p?.uniforms.resolution.value.set(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
   }
 
+  /** the light and air of a map: underground halls, foggy streets, rainy outskirts */
+  setEnv(env: EnvDef = {}) {
+    const sky = env.sky ?? ['#07050d', '#130b22', '#3a1240', '#1a0b22'];
+    this.scene.background = sky === 'none' ? new THREE.Color(env.fog?.color ?? '#050506') : skyGradient(sky);
+    this.fog.color.set(env.fog?.color ?? '#1a1030');
+    this.fogNear = env.fog?.near ?? -6;
+    this.fogFar = env.fog?.far ?? 46;
+    this.hemi.color.set(env.ambient?.sky ?? '#7a70d0');
+    this.hemi.groundColor.set(env.ambient?.ground ?? '#2a1634');
+    this.hemi.intensity = env.ambient?.intensity ?? 2.4;
+    this.moon.color.set(env.key?.color ?? '#a8b8ff');
+    this.moon.intensity = env.key?.intensity ?? 1.5;
+    this.scene.environmentIntensity = env.reflections ?? 0.8;
+    this.renderer.toneMappingExposure = env.exposure ?? 1.15;
+  }
+
   addAnchors(list: LightAnchor[]) { this.anchors.push(...list); this.poolTimer = 0; }
   clearAnchors() { this.anchors = []; this.poolTimer = 0; }
 
@@ -134,8 +169,8 @@ export class Engine {
     // fog is measured from the camera, which sits much further away in the iso view
     const d = this.rig.distance;
     const tp = this.rig.blend;
-    this.fog.near = d + THREE.MathUtils.lerp(-6, 4, tp);
-    this.fog.far = d + THREE.MathUtils.lerp(46, 70, tp);
+    this.fog.near = d + THREE.MathUtils.lerp(this.fogNear, this.fogNear + 10, tp);
+    this.fog.far = d + THREE.MathUtils.lerp(this.fogFar, this.fogFar * 1.5, tp);
     this.renderPass.camera = this.rig.active;
     for (const p of [this.tiltH, this.tiltV]) {
       if (!p) continue;
@@ -170,15 +205,12 @@ function neonEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
 
 /** the night sky: near black at the top, a magenta city glow toward the horizon (seen in third person;
  * behind the diorama it reads as a soft violet backdrop like the mockup) */
-function skyGradient(): THREE.Texture {
+function skyGradient(stops: string[]): THREE.Texture {
   const c = document.createElement('canvas');
   c.width = 4; c.height = 256;
   const g = c.getContext('2d')!;
   const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#07050d');
-  grad.addColorStop(0.45, '#130b22');
-  grad.addColorStop(0.75, '#3a1240');
-  grad.addColorStop(1, '#1a0b22');
+  stops.forEach((col, i) => grad.addColorStop(i / (stops.length - 1), col));
   g.fillStyle = grad;
   g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c);

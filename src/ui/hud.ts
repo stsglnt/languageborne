@@ -25,7 +25,7 @@ export class Hud {
         <div class="bar st"><i class="fill"></i></div>
         <div class="slowa"><span class="gem">◆</span><b>0</b> <span>słów</span></div>
       </div>
-      <button class="journal-btn" title="Tab">Dziennik</button>`;
+      <button class="journal-btn" title="Tab">notatnik</button>`;
     host.append(this.root);
     this.hp = this.root.querySelector('.hp .fill')!;
     this.hpLag = this.root.querySelector('.hp .lag')!;
@@ -74,7 +74,7 @@ export class Hud {
 
   /** the death screen; resolves when it has faded to black (respawn happens behind it) */
   async death(): Promise<void> {
-    this.deathEl.innerHTML = '<div><b>ZAMILKŁEŚ</b></div>';
+    this.deathEl.innerHTML = '<div><b>Zamilkłeś.</b></div>';
     this.deathEl.classList.add('on');
     await new Promise(r => setTimeout(r, 2600));
   }

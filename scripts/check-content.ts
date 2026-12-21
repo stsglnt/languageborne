@@ -34,6 +34,8 @@ for (const lang of readdirSync(join(root, 'locales'))) {
       items: new Map(quests.items.map(i => [i.id, i])),
       flags: quests.flags,
       enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
+      maps: new Map(maps.map(m => [m.id, m])),
+      startMap: 'centralna',
     };
     // test ids must be unique across files too (the Map above would hide duplicates)
     const ids = tests.map(t => t.id);

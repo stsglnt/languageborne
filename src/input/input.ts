@@ -114,9 +114,9 @@ export class Input {
       b.addEventListener('pointerleave', () => b.classList.remove('hit'));
       pad.append(b);
     };
-    btn('atk', '<span>⚔</span><small>Atak</small>', () => { this.intents.attack = true; });
-    btn('dodge', '<span>↯</span><small>Unik</small>', () => { this.intents.dodge = true; });
-    btn('talk', '<span>…</span><small>Mów</small>', () => { this.intents.interact = true; });
+    btn('atk', '<small>cios</small>', () => { this.intents.attack = true; });
+    btn('dodge', '<small>unik</small>', () => { this.intents.dodge = true; });
+    btn('talk', '<small>mów</small>', () => { this.intents.interact = true; });
     hud.append(pad);
   }
 

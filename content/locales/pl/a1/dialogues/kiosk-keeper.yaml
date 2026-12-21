@@ -1,11 +1,11 @@
-# The kiosk keeper in the test diorama. She speaks formally (pan = you, to a man).
+# The kiosk keeper in the ticket hall of Warszawa Centralna. She speaks formally (pan = you, to a man).
 id: kiosk-keeper
 speaker: kiosk-keeper
 start: begin
 nodes:
   begin:
     branch:
-      - { when: { flags: [diorama.met-kiosk] }, next: again }
+      - { when: { flags: [centralna.met-kiosk] }, next: again }
       - { next: hello }
 
   hello:
@@ -29,7 +29,7 @@ nodes:
   gift:
     say: "Rozumiem. Proszę, to dla pana: bilet."
     en: "I see. Here, this is for you: a ticket."
-    effects: [{ give: bilet }, { slowa: 15 }, { set: diorama.met-kiosk }, { learn: [bilet, prosze] }]
+    effects: [{ give: bilet }, { slowa: 15 }, { set: centralna.met-kiosk }, { learn: [bilet, prosze] }]
     next: q-thanks
   q-thanks:
     test: greet-thank-you
@@ -37,14 +37,12 @@ nodes:
     fail: bye-soft
 
   bye:
-    say: "Proszę bardzo. Barierka przy torach jest już otwarta. Niech pan uważa na drony."
-    en: "You're welcome. The barrier by the tracks is open now. Watch out for the drones."
-    effects: [{ set: diorama.gate-open }]
+    say: "Proszę bardzo. Z biletem przejdzie pan przez bramkę. Wyjście jest na górze. Niech pan uważa na drony — one wszystko widzą."
+    en: "You're welcome. With the ticket you'll get through the gate. The exit is upstairs. Mind the drones — they see everything."
     end: true
   bye-soft:
-    say: "Mówi się „dziękuję”. Nic nie szkodzi. Barierka przy torach jest już otwarta."
-    en: "One says “dziękuję” (thank you). Never mind. The barrier by the tracks is open now."
-    effects: [{ set: diorama.gate-open }]
+    say: "Mówi się „dziękuję”. Nic nie szkodzi. Z biletem przejdzie pan przez bramkę."
+    en: "One says “dziękuję” (thank you). Never mind. With the ticket you'll get through the gate."
     end: true
 
   fail:

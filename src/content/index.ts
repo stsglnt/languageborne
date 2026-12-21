@@ -1,4 +1,5 @@
 // Loads every content file at build time (YAML → JSON by the Vite plugin) and indexes it by id.
+import type { MapDef } from '../world/map';
 import type { Dialogue, EnemyType, ItemDef, LangMeta, QuestData, Test, Vocab, Word } from './types';
 
 const yaml = import.meta.glob<{ default: unknown }>('../../content/**/*.yaml', { eager: true });
@@ -16,6 +17,9 @@ export interface Content {
   items: Map<string, ItemDef>;
   flags: Record<string, string>;
   enemies: Map<string, EnemyType>;
+  maps: Map<string, MapDef>;
+  /** where a new game starts */
+  startMap: string;
 }
 
 export function indexContent(lang = 'pl', level = 'a1'): Content {
@@ -34,6 +38,8 @@ export function indexContent(lang = 'pl', level = 'a1'): Content {
     items: new Map(quests.items.map(i => [i.id, i])),
     flags: quests.flags,
     enemies: new Map(enemies.map(e => [e.id, e])),
+    maps: new Map((files('/maps/') as MapDef[]).map(m => [m.id, m])),
+    startMap: 'centralna',
   };
 }
 

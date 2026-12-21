@@ -114,6 +114,8 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
   }
 
   const narrator = c.dialogues.get('narrator');
+  const byId = new Map(maps.map(m => [m.id, m]));
+  if (!byId.has(c.startMap)) err('maps', `the start map "${c.startMap}" doesn't exist`);
   for (const m of maps) {
     const where = `map ${m.id}`;
     const [w, d] = m.size;
@@ -132,6 +134,16 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       inside(e.at, `enemy ${e.id}`);
     }
     for (const cp of m.checkpoints ?? []) inside(cp.at, `checkpoint ${cp.id}`);
+    for (const ex of m.exits ?? []) {
+      inside(ex.at, `exit ${ex.id}`);
+      const to = byId.get(ex.to);
+      if (!to) { err(where, `exit ${ex.id}: no map "${ex.to}"`); continue; }
+      if (Math.abs(ex.spawn[0]) > to.size[0] / 2 || Math.abs(ex.spawn[1]) > to.size[1] / 2) err(where, `exit ${ex.id}: arrival [${ex.spawn}] is outside ${ex.to}`);
+      cond(`${where} exit ${ex.id}`, ex.requires);
+      if (ex.locked && !narrator?.nodes[ex.locked]) err(where, `exit ${ex.id}: no narrator node "${ex.locked}"`);
+      // you arrive somewhere: it must not be inside one of that map's exits, or you'd bounce straight back
+      for (const back of to.exits ?? []) if (Math.hypot(back.at[0] - ex.spawn[0], back.at[1] - ex.spawn[1]) <= back.radius) err(where, `exit ${ex.id}: arrival is inside ${ex.to}'s exit ${back.id}`);
+    }
     dup(`${where} pickups`, (m.pickups ?? []).map(p => p.id));
     for (const p of m.pickups ?? []) {
       inside(p.at, `pickup ${p.id}`);

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import type { LightAnchor } from '../render/engine';
 import type { Box } from './collision';
-import { neonColor, neonText, propagandaScreen, rng, windowsTexture } from './textures';
+import { neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
 export interface PropDef {
   kind: string;
@@ -398,6 +398,182 @@ const builders: Record<string, Builder> = {
     stripe.position.set(0, 0.7, 0.13);
     g.add(stripe);
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.35, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  // ---------- underground: Warszawa Centralna ----------
+
+  /** polished terrazzo floor on a thick concrete base; size [width, depth] */
+  floor(def, g) {
+    const [w, d, t = 2.2] = def.size ?? [24, 20];
+    const map = tileTexture(def.color ?? '#6d6a62', '#3a3833', def.seed ?? 5, 4, 0.05);
+    map.repeat.set(w / 2.4, d / 2.4);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), new THREE.MeshStandardMaterial({ map, roughness: 0.32, metalness: 0.15 }));
+    top.position.y = -0.15; top.receiveShadow = true;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w - 0.05, t, d - 0.05), M.rock);
+    base.position.y = -0.3 - t / 2;
+    g.add(top, base);
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** the sunken track bed beside a platform; size [length, width]; the platform edge is on the +z side */
+  trackbed(def, g) {
+    const [len, wid, depth = 1.1] = def.size ?? [30, 6];
+    const pit = box(len, 0.3, wid, M.rock, 0, -depth - 0.3, 0);
+    pit.receiveShadow = true;
+    g.add(pit);
+    // ballast, rails and a third rail
+    g.add(box(len, 0.08, 2.6, flat(0x2b2724), 0, -depth, 0));
+    for (const z of [-0.72, 0.72]) g.add(box(len, 0.1, 0.08, M.metal, 0, -depth + 0.08, z));
+    g.add(box(len, 0.12, 0.14, M.darkMetal, 0, -depth + 0.06, -1.5));
+    // the platform's edge: a tiled face down to the bed, the white coping and the tactile yellow strip
+    const faceMap = tileTexture('#8d8a80', '#3a3833', 12, 8);
+    faceMap.repeat.set(len / 2, depth / 2);
+    g.add(box(len, depth, 0.2, new THREE.MeshStandardMaterial({ map: faceMap, roughness: 0.5 }), 0, -depth, wid / 2 - 0.1));
+    g.add(box(len, 0.06, 0.4, flat(0xcfc9bb), 0, -0.05, wid / 2 + 0.2));
+    g.add(box(len, 0.02, 0.32, flat(0xd8b21e, { roughness: 0.6 }), 0, 0.005, wid / 2 + 0.68));
+    // the far wall face down into the pit
+    g.add(box(len, depth, 0.2, M.concreteDark, 0, -depth, -wid / 2 + 0.1));
+    return { colliders: [rotatedBox(def.at[0], def.at[1], len, wid, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** a tiled wall with a coloured band, the classic metro look; size [width(x), depth(z), height] */
+  tilewall(def, g) {
+    const [w, d, h] = def.size ?? [6, 0.4, 4];
+    const map = tileTexture(def.color ?? '#c9c2ad', '#6e685c', def.seed ?? 3, 8, 0.07);
+    map.repeat.set(Math.max(w, d) / 1.6, h / 1.6);
+    g.add(box(w, h, d, new THREE.MeshStandardMaterial({ map, roughness: 0.45, metalness: 0.05 })));
+    const band = neonColor(def.glow, '#245a4a');
+    const lw = w + 0.02, ld = d + 0.02;
+    g.add(box(lw, 0.32, ld, flat(band, { roughness: 0.4 }), 0, 1.25, 0));
+    g.add(box(lw, 0.22, ld, M.concreteDark, 0, 0, 0));
+    return { colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: def.occlude !== false && h > 1.6 };
+  },
+
+  /** a square tiled column; size [width, height] */
+  pillar(def, g) {
+    const [w, h] = def.size ?? [0.8, 4.2];
+    const map = tileTexture(def.color ?? '#b9b19a', '#5d584d', def.seed ?? 9, 6, 0.08);
+    map.repeat.set(1, h / 0.8);
+    g.add(box(w, h, w, new THREE.MeshStandardMaterial({ map, roughness: 0.45 })));
+    g.add(box(w + 0.08, 0.3, w + 0.08, M.concreteDark));
+    g.add(box(w + 0.2, 0.25, w + 0.2, M.concreteDark, 0, h - 0.25));
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, w, 0)], anchors: [], occluder: def.occlude !== false };
+  },
+
+  /** a hanging fluorescent fixture; size [length]; `at` y is its height (default 3.6); `seed` makes some flicker */
+  tube(def, g) {
+    const len = def.size?.[0] ?? 2.4;
+    const hy = def.at[2] === undefined ? 3.6 : 0;
+    const color = neonColor(def.glow, '#dfeeff');
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(len, 0.07, 0.12), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.25) }));
+    lamp.position.y = hy;
+    g.add(lamp, box(len + 0.1, 0.06, 0.2, M.darkMetal, 0, hy + 0.05, 0));
+    for (const x of [-len / 3, len / 3]) { const wire = box(0.015, 1.4, 0.015, M.darkMetal, x, hy + 0.1, 0); wire.castShadow = false; g.add(wire); }
+    const flick = def.seed ? rng(def.seed) : null;
+    let off = 0;
+    const mat = lamp.material as THREE.MeshBasicMaterial;
+    return {
+      colliders: [],
+      anchors: [{ pos: local(def, 0, hy - 0.4, 0), color, intensity: 5, distance: 8 }],
+      occluder: false,
+      update: flick ? (_t, dt) => {
+        if (off > 0) { off -= dt; mat.color.setScalar(0.15); return; }
+        mat.color.set(color).multiplyScalar(1.25);
+        if (flick() < dt * 0.5) off = 0.04 + flick() * 0.25;
+      } : undefined,
+    };
+  },
+
+  /** a tunnel mouth: a dark arch in a wall; size [width, height]; faces +x before rotation */
+  portal(def, g) {
+    const [w, h] = def.size ?? [5, 3.6];
+    const frame = flat(0x34302c);
+    g.add(box(0.5, h, w + 1.4, frame, 0, -1.1, 0));
+    const hole = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.6, h - 0.6), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    hole.rotation.y = Math.PI / 2; hole.position.set(0.26, -1.1 + (h - 0.6) / 2, 0);
+    g.add(hole);
+    // two faint red signal lamps deep in the dark
+    for (const z of [-0.5, 0.5]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), M.glow(0xff2a20, 3)); l.position.set(0.3, 0.6, z); g.add(l); }
+    return { colliders: [], anchors: [{ pos: local(def, 1, 0.4, 0), color: 0xff3020, intensity: 1.2, distance: 4 }], occluder: false };
+  },
+
+  /** a metro train standing at the platform; size [length, width, height]; lit windows and doors on +z */
+  train(def, g) {
+    const [len, wid, h] = def.size ?? [18, 2.7, 3.1];
+    const body = M.paint(new THREE.Color(def.color ?? '#3d5672').getHex());
+    const stripe = M.paint(0xd9d2c0);
+    const y0 = -0.9;
+    g.add(box(len, h * 0.55, wid, body, 0, y0 + 0.35, 0));
+    g.add(box(len, h * 0.08, wid + 0.01, stripe, 0, y0 + 0.35 + h * 0.3, 0));
+    g.add(box(len, h * 0.12, wid, body, 0, y0 + 0.35 + h * 0.86, 0));
+    g.add(box(len - 0.2, 0.1, wid - 0.2, M.concreteDark, 0, y0 + 0.35 + h * 0.98, 0));
+    const band = new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, h * 0.31, wid + 0.02), [
+      M.glow(0x8f9aa6, 0.55), M.glow(0x8f9aa6, 0.55), body, body, M.glow(0xb8c2cc, 0.5), M.glow(0xb8c2cc, 0.5),
+    ]);
+    band.position.set(0, y0 + 0.35 + h * 0.55 + h * 0.155, 0);
+    g.add(band);
+    // doors on the platform side, cars joined every 6 m
+    for (let x = -len / 2 + 1.5; x < len / 2 - 1; x += 3) g.add(box(1.2, h * 0.82, 0.04, flat(0x26384c), x, y0 + 0.4, wid / 2 + 0.02));
+    for (let x = -len / 2 + 6; x < len / 2; x += 6) g.add(box(0.15, h * 0.95, wid + 0.04, M.darkMetal, x, y0 + 0.35, 0));
+    for (const z of [-0.8, 0.8]) for (const sx of [-1, 1]) {
+      const l = new THREE.Mesh(new THREE.CircleGeometry(0.12, 8), M.glow(sx > 0 ? 0xfff2d0 : 0xff3020, 3));
+      l.position.set(sx * (len / 2 + 0.01), y0 + 0.9, z); l.rotation.y = sx * Math.PI / 2;
+      g.add(l);
+    }
+    return {
+      colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], len, wid, def.rot ?? 0)],
+      anchors: [{ pos: local(def, -len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 4, distance: 7 }, { pos: local(def, len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 4, distance: 7 }],
+      occluder: false,
+    };
+  },
+
+  /** stairs climbing toward +x out of the station, with side walls and the cold street light at the top; size [run, width, rise] */
+  stairs(def, g) {
+    const [run, wid, rise] = def.size ?? [5, 2.6, 3];
+    const n = Math.round(rise / 0.2);
+    const stepMat = flat(0x77736a), nose = flat(0xb59a3a);
+    for (let i = 0; i < n; i++) {
+      const sy = (i + 1) * (rise / n), sx = -run / 2 + (i + 0.5) * (run / n);
+      g.add(box(run / n + 0.01, sy, wid, stepMat, sx, 0, 0));
+      g.add(box(0.06, 0.02, wid, nose, sx - run / n / 2 + 0.03, sy, 0));
+    }
+    const map = tileTexture('#c9c2ad', '#6e685c', 21, 8);
+    map.repeat.set(run / 1.6, (rise + 1.6) / 1.6);
+    const wallMat = new THREE.MeshStandardMaterial({ map, roughness: 0.45 });
+    for (const z of [-wid / 2 - 0.15, wid / 2 + 0.15]) g.add(box(run, rise + 1.2, 0.3, wallMat, 0, 0, z));
+    g.add(box(0.06, 0.06, wid - 0.4, M.metal, 0, rise + 0.9, 0));
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(wid, 2.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x9fb4d8).multiplyScalar(1.6), transparent: true, opacity: 0.7, depthWrite: false }));
+    glow.rotation.y = -Math.PI / 2; glow.position.set(run / 2 + 0.05, rise + 1.2, 0);
+    g.add(glow);
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], run, wid + 0.6, def.rot ?? 0)],
+      anchors: [{ pos: local(def, run / 2 - 0.5, rise + 1, 0), color: 0xa8bce0, intensity: 5, distance: 8 }],
+      occluder: false,
+    };
+  },
+
+  /** a metro entrance in the pavement: railings around a dark stairwell and an "M" sign; size [length(x), width(z)]; the way down opens to -x */
+  entrance(def, g) {
+    const [len, wid] = def.size ?? [4, 2.4];
+    const hole = new THREE.Mesh(new THREE.PlaneGeometry(len, wid), new THREE.MeshBasicMaterial({ color: 0x020203 }));
+    hole.rotation.x = -Math.PI / 2; hole.position.y = 0.02;
+    g.add(hole);
+    // the first steps going down, catching a little light
+    for (let i = 0; i < 4; i++) g.add(box(0.35, 0.02, wid - 0.2, flat(0x3c3a36), -len / 2 + 0.2 + i * 0.4, 0.015 - i * 0.004, 0));
+    const rail = M.darkMetal;
+    for (const z of [-wid / 2, wid / 2]) g.add(box(len, 0.06, 0.06, rail, 0, 1.0, z), box(len, 0.5, 0.12, flat(0x4a4642), 0, 0, z));
+    g.add(box(0.12, 0.5, wid, flat(0x4a4642), len / 2, 0, 0), box(0.06, 0.06, wid, rail, len / 2, 1.0, 0));
+    for (const x of [-len / 2, 0, len / 2]) for (const z of [-wid / 2, wid / 2]) g.add(box(0.05, 1.0, 0.05, rail, x, 0, z));
+    // the sign on a post
+    g.add(box(0.1, 2.8, 0.1, rail, len / 2 + 0.3, 0, wid / 2 + 0.2));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? 'M', 0xd23a2a, { width: 256, height: 256 }), toneMapped: false }));
+    sign.position.set(len / 2 + 0.3, 3.1, wid / 2 + 0.26);
+    g.add(sign);
+    return {
+      colliders: [rotatedBox(def.at[0] + 0.2, def.at[1] - wid / 2, len + 0.4, 0.2, def.rot ?? 0), rotatedBox(def.at[0] + 0.2, def.at[1] + wid / 2, len + 0.4, 0.2, def.rot ?? 0), rotatedBox(def.at[0] + len / 2, def.at[1], 0.2, wid, def.rot ?? 0)],
+      anchors: [{ pos: local(def, len / 2 + 0.3, 2.6, wid / 2 + 0.8), color: 0xff4a3a, intensity: 2.5, distance: 5 }],
+      occluder: false,
+    };
   },
 
   /** boards nailed across a gap; size [width, height]; spans x */

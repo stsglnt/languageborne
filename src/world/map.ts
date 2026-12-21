@@ -1,7 +1,7 @@
 // A map is data (content/maps/<id>.yaml): its size, where the player starts, the props it is built from and
 // trigger zones (camera moments now; doors, dialogue and boss arenas later). This turns one into a scene.
 import * as THREE from 'three';
-import type { Engine, LightAnchor } from '../render/engine';
+import type { Engine, EnvDef, LightAnchor } from '../render/engine';
 import type { Occlusion } from '../render/occlusion';
 import type { Condition } from '../content/types';
 import type { EnemySpawn } from '../systems/combat';
@@ -38,6 +38,23 @@ export interface MapDef {
   checkpoints?: CheckpointDef[];
   /** things lying around to find, often behind something breakable */
   pickups?: PickupDef[];
+  /** light and air: sky, fog, ambient light, rain */
+  env?: EnvDef;
+  /** ways to other maps (stairs, doors); walking into one travels */
+  exits?: ExitDef[];
+}
+
+export interface ExitDef {
+  id: string;
+  at: [number, number];
+  radius: number;
+  /** the map it leads to and where you arrive there */
+  to: string;
+  spawn: [number, number];
+  facing?: number;
+  requires?: Condition;
+  /** narrator node read when it's still shut */
+  locked?: string;
 }
 
 export interface PickupDef {

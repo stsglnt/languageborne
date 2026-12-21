@@ -101,3 +101,27 @@ export function propagandaScreen(lines: string[]) {
   draw(0);
   return { tex, draw };
 }
+
+/** square ceramic tiles with grout lines, a little uneven in tone (metro walls, columns, floors); repeat it */
+export function tileTexture(base: string, grout: string, seed: number, cells = 8, jitter = 0.06) {
+  const s = 256, step = s / cells;
+  const [c, g] = canvas(s, s);
+  const r = rng(seed);
+  const col = new THREE.Color(base);
+  for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
+    const k = 1 + (r() - 0.5) * jitter * 2;
+    g.fillStyle = `#${col.clone().multiplyScalar(k).getHexString()}`;
+    g.fillRect(x * step, y * step, step, step);
+  }
+  g.strokeStyle = grout; g.lineWidth = 3;
+  for (let i = 0; i <= cells; i++) {
+    g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, s); g.stroke();
+    g.beginPath(); g.moveTo(0, i * step); g.lineTo(s, i * step); g.stroke();
+  }
+  // grime collecting low down and in corners
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(20,16,12,${r() * 0.08})`; g.beginPath(); g.arc(r() * s, r() * s, 6 + r() * 30, 0, Math.PI * 2); g.fill(); }
+  const t = texture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}

@@ -1,56 +1,53 @@
-/* Noir palette and fonts shared by every page. All three fonts carry the latin-ext subset (ą ć ę ł ń ó ś ź ż). */
+/* Noir: ink black, bone paper, one red. A typewriter for the detective's own voice (UI, notes, labels),
+   Cormorant for what people say, Oswald only for signs in the world. All carry latin-ext (ą ć ę ł ń ó ś ź ż). */
 @import '@fontsource/oswald/latin-ext-500.css';
 @import '@fontsource/oswald/latin-500.css';
 @import '@fontsource/oswald/latin-ext-600.css';
 @import '@fontsource/oswald/latin-600.css';
-@import '@fontsource/space-grotesk/latin-ext-400.css';
-@import '@fontsource/space-grotesk/latin-400.css';
-@import '@fontsource/space-grotesk/latin-ext-600.css';
-@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/courier-prime/latin-ext-400.css';
+@import '@fontsource/courier-prime/latin-400.css';
+@import '@fontsource/courier-prime/latin-ext-700.css';
+@import '@fontsource/courier-prime/latin-700.css';
 @import '@fontsource/cormorant-garamond/latin-ext-500.css';
 @import '@fontsource/cormorant-garamond/latin-500.css';
 @import '@fontsource/cormorant-garamond/latin-ext-500-italic.css';
 @import '@fontsource/cormorant-garamond/latin-500-italic.css';
 
 :root {
-  --bg: #0a0810;
-  --bg-2: #141020;
-  --panel: rgba(16, 12, 26, 0.86);
-  --line: rgba(255, 196, 120, 0.22);
-  --ink: #ece6f2;
-  --muted: #9a90ab;
-  --magenta: #ff3fb4;
-  --cyan: #3ef0ff;
-  --amber: #ffb347;
-  --danger: #ff5a6a;
+  --bg: #0b0b0c;
+  --ink: #e8e2d4;       /* bone */
+  --muted: #8b867b;
+  --faint: #4a4741;
+  --paper: #dcd5c4;
+  --paper-ink: #1c1a17;
+  --red: #b0372c;       /* the one accent */
   --sign: 'Oswald', 'Arial Narrow', sans-serif;
-  --ui: 'Space Grotesk', system-ui, sans-serif;
+  --type: 'Courier Prime', 'Courier New', monospace;
   --speech: 'Cormorant Garamond', Georgia, serif;
+  /* kept for older rules: the UI voice is the typewriter */
+  --ui: var(--type);
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--ui); }
-a { color: var(--cyan); }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--type); }
+a { color: var(--ink); }
 button { font: inherit; }
 
+/* a button is a typed word you can press */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 48px; padding: 0 22px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--ink);
-  letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; font-weight: 600;
-  transition: border-color .2s, box-shadow .2s, background .2s;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 2px; cursor: pointer;
+  border: 0; border-bottom: 1px solid var(--faint); background: none; color: var(--ink);
+  font-family: var(--type); font-size: 20px; transition: border-color .2s, color .2s;
 }
-.btn:hover, .btn:focus-visible { border-color: var(--amber); box-shadow: 0 0 18px rgba(255, 179, 71, 0.25); outline: none; }
-.btn.primary { border-color: var(--amber); background: linear-gradient(180deg, rgba(255,179,71,.22), rgba(255,179,71,.08)); color: #ffe2b8; }
-.btn.ghost { border-color: transparent; background: none; color: var(--muted); }
-.btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+.btn:hover, .btn:focus-visible { border-bottom-color: var(--red); outline: none; }
+.btn.primary::after { content: '→'; color: var(--red); }
+.btn.ghost { border-bottom-color: transparent; color: var(--muted); }
+.btn:disabled { opacity: .5; cursor: default; }
 
-.chip {
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.14); background: rgba(10, 8, 16, .6);
-  font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600;
-}
-.chip b { color: var(--amber); font-weight: 600; }
+.chip { font-family: var(--type); font-size: 16px; color: var(--muted); }
 .muted { color: var(--muted); }
+
+/* grain over everything, never in the way */
+.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .045; mix-blend-mode: screen; z-index: 30; }

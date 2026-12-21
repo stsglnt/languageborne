@@ -2,35 +2,32 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 #stage, #stage canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #hud { position: fixed; inset: 0; pointer-events: none; }
 .boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; background: var(--bg); z-index: 10; }
-.boot p { font-family: var(--speech); font-size: 24px; margin: 0; color: #fff3e0; }
+.boot p { font-family: var(--speech); font-style: italic; font-size: 24px; margin: 0; color: var(--ink); }
 
-/* keyboard help (desktop) */
+/* keyboard help (desktop): a few typed lines in the corner, fading after a while */
 .help {
-  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
-  padding: 8px 16px; border-radius: 999px; background: rgba(10, 8, 16, 0.62); border: 1px solid rgba(255,255,255,.08);
-  font-size: 13px; color: var(--muted); white-space: nowrap;
+  position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: 22px; font-family: var(--type); font-size: 13px; line-height: 1.55;
+  color: var(--muted); text-shadow: 0 1px 2px #000;
 }
-.help b { color: var(--ink); font-weight: 600; }
 
 /* touch stick: appears under the left thumb */
 .stick { position: fixed; left: 0; top: 0; width: 128px; height: 128px; border-radius: 50%; opacity: 0; transition: opacity .15s;
-  border: 1px solid rgba(255,255,255,.18); background: radial-gradient(circle, rgba(62,240,255,.08), rgba(10,8,16,.35)); }
+  border: 1px solid rgba(232,226,212,.22); }
 .stick.on { opacity: 1; }
-.knob { position: absolute; left: 40px; top: 40px; width: 48px; height: 48px; border-radius: 50%;
-  background: rgba(255,179,71,.35); border: 1px solid rgba(255,179,71,.8); box-shadow: 0 0 16px rgba(255,179,71,.35); }
+.knob { position: absolute; left: 40px; top: 40px; width: 48px; height: 48px; border-radius: 50%; background: rgba(232,226,212,.14); border: 1px solid rgba(232,226,212,.5); }
 
-/* touch buttons */
+/* touch buttons: thin rings with a typed word */
 .pad { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: 190px; height: 190px; pointer-events: none; }
-.padbtn { position: absolute; pointer-events: auto; border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
-  background: rgba(10,8,16,.55); color: var(--ink); display: grid; place-content: center; justify-items: center; gap: 0;
-  font-family: var(--ui); touch-action: none; }
-.padbtn span { font-size: 24px; line-height: 1; }
-.padbtn small { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.padbtn.hit { background: rgba(255,179,71,.3); border-color: var(--amber); }
-.padbtn.atk { width: 84px; height: 84px; right: 0; bottom: 0; border-color: rgba(255,63,180,.6); }
-.padbtn.dodge { width: 64px; height: 64px; right: 98px; bottom: 6px; border-color: rgba(62,240,255,.6); }
-.padbtn.talk { width: 58px; height: 58px; right: 20px; bottom: 100px; border-color: rgba(255,179,71,.6); }
+.padbtn { position: absolute; pointer-events: auto; border-radius: 50%; border: 1px solid rgba(232,226,212,.3);
+  background: rgba(0,0,0,.35); color: var(--ink); display: grid; place-content: center; font-family: var(--type); touch-action: none; }
+.padbtn small { font-size: 13px; color: var(--ink); }
+.padbtn.hit { background: rgba(232,226,212,.18); }
+.padbtn.atk { width: 84px; height: 84px; right: 0; bottom: 0; border-color: rgba(176,55,44,.8); }
+.padbtn.dodge { width: 64px; height: 64px; right: 98px; bottom: 6px; }
+.padbtn.talk { width: 58px; height: 58px; right: 20px; bottom: 100px; }
 .help { transition: opacity 1.5s; }
 .help.fade { opacity: 0; }
 /* while a dialogue, the journal or the death screen is up, the touch controls step aside */
 .ui-open .pad, .ui-open .stick, .ui-open .prompt { opacity: 0; pointer-events: none; visibility: hidden; }
+.fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s ease; z-index: 20; }
+.fade.on { opacity: 1; }

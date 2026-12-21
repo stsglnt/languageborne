@@ -31,6 +31,11 @@ export class World {
   private sinceSpend = 99;
   busy = false;
   dead = false;
+  /** walking through an exit, or waking at a checkpoint on another map */
+  onTravel: (map: string, x: number, z: number, facing: number) => void = () => {};
+  /** no exits for a moment after arriving, so you don't bounce straight back */
+  private arriveT = 1;
+  private lockedT = 0;
   /** called when the save should be written now (rest, death, important changes) */
   onSave: () => void = () => {};
 
@@ -76,6 +81,7 @@ export class World {
   }
 
   get id() { return this.map.def.id; }
+  dispose() { this.map.dispose(); }
   private key(id: string) { return `${this.id}:${id}`; }
 
   // ---------- breakables and finds ----------
@@ -278,11 +284,18 @@ export class World {
     await this.ui.hud.death();
     // respawn at the last checkpoint (or the map's start)
     const cp = this.state.s.checkpoint;
-    const [x, z] = cp && cp.map === this.id ? [cp.x, cp.z] : this.map.def.spawn.at;
     this.player.model.root.rotation.z = 0;
-    this.player.place(x, z, 0);
+    this.player.model.root.position.y = 0;
     this.state.hp = MAX_HP;
     this.state.stamina = MAX_STAMINA;
+    if (cp && cp.map !== this.id) {
+      this.dead = false;
+      this.ui.hud.clearDeath();
+      this.onTravel(cp.map, cp.x, cp.z, 0);
+      return;
+    }
+    const [x, z] = cp ? [cp.x, cp.z] : this.map.def.spawn.at;
+    this.player.place(x, z, 0);
     this.resetEnemies();
     this.engine.rig.focus.copy(this.player.pos);
     this.dead = false;
@@ -334,6 +347,19 @@ export class World {
       b.root.position.x = b.def.at[0] + Math.sin(t * 90) * k * 0.3;
     }
     this.updateShards(dt);
+    // exits to other maps
+    this.arriveT = Math.max(0, this.arriveT - dt);
+    this.lockedT = Math.max(0, this.lockedT - dt);
+    if (!this.dead && !this.busy && this.arriveT <= 0) for (const ex of this.map.def.exits ?? []) {
+      if (Math.hypot(ex.at[0] - this.player.pos.x, ex.at[1] - this.player.pos.z) > ex.radius) continue;
+      if (ex.requires && !this.state.check(ex.requires)) {
+        if (this.lockedT <= 0 && ex.locked) { this.lockedT = 4; this.busy = true; void this.narrate(ex.locked).finally(() => { this.busy = false; }); }
+        continue;
+      }
+      this.arriveT = 99;
+      this.onTravel(ex.to, ex.spawn[0], ex.spawn[1], ex.facing ?? 0);
+      break;
+    }
     for (const p of this.pickups) {
       p.root.children[0].position.y = 0.55 + Math.sin(t * 2.2) * 0.07;
       p.root.children[0].rotation.y = t * 0.8;
