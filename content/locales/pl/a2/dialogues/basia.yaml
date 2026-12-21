@@ -1,0 +1,51 @@
+# Pani Basia at the bazaar: quantities take the genitive (kilo jabłek, pół kilo ziemniaków, dwanaście złotych).
+# She found the depot inspector's wallet yesterday; with his ID card you can read Henryk back to himself.
+id: basia
+speaker: basia
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [praga.basia-done] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór! Jabłka, ziemniaki, chleb. Wszystko świeże. Co dla pana?"
+    en: "Good evening! Apples, potatoes, bread. All fresh. What can I get you?"
+    next: q-kilo
+  q-kilo:
+    test: basia-kilo
+    pass: more
+    fail: confused
+  more:
+    say: "Kilo jabłek. Coś jeszcze?"
+    en: "A kilo of apples. Anything else?"
+    next: q-half
+  q-half:
+    test: basia-half
+    pass: price
+    fail: confused
+  price:
+    say: "Razem dwanaście… no, ile?"
+    en: "Altogether that's twelve… well, how much?"
+    next: q-zloty
+  q-zloty:
+    test: basia-zloty
+    pass: gossip
+    fail: gossip
+  gossip:
+    say: "Dwanaście złotych. Ale pan nie ma złotych, prawda? Nikt już nie ma. Niech pan bierze za darmo. A wie pan co? Wczoraj znalazłam coś przy bramie zajezdni. Portfel Henryka. Jego legitymacja. Pracował tam trzydzieści lat."
+    en: "Twelve złoty. But you don't have any złoty, do you? Nobody does any more. Take it for free. And you know what? Yesterday I found something by the depot gate. Henryk's wallet. His ID card. He worked there for thirty years."
+    next: give
+  give:
+    say: "Niech pan to weźmie. Jak pan mu przeczyta, kim był, może sobie przypomni."
+    en: "Take it. If you read him who he was, maybe he'll remember."
+    effects: [{ give: legitymacja }, { set: praga.basia-done }, { heal: true }, { slowa: 20 }, { learn: [kilo, jablko, pol-kilo, ziemniaki, zloty, na-bazarze, kontroler] }]
+    end: true
+  confused:
+    say: "Słucham? Nie rozumiem. Na bazarze trzeba mówić jasno!"
+    en: "Pardon? I don't follow. At the market you have to speak clearly!"
+    end: true
+  again:
+    say: "Jabłka dzisiaj są piękne. Henryk zawsze kupował u mnie pół kilo."
+    en: "The apples are lovely today. Henryk always bought half a kilo from me."
+    end: true

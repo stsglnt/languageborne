@@ -1,0 +1,40 @@
+# Pan Bogdan, tram driver, Zosia's father. His tram stopped the night they came. Once Zosia has her cat back
+# he tells you about Praga across the river, the depot and his old colleague Henryk, and who to ask for there.
+id: bogdan
+speaker: bogdan
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.bogdan-told] }, next: again }
+      - { when: { flags: [srodmiescie.zosia-done] }, next: grateful }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Tramwaj nie jeździ. Ja też nie. Stoję i czekam."
+    en: "Good evening. The tram isn't running. Neither am I. I stand here and wait."
+    next: worry
+  worry:
+    say: "Moja córka gdzieś tu jest. Zosia. Szuka kota."
+    en: "My daughter's around here somewhere. Zosia. She's looking for her cat."
+    end: true
+  grateful:
+    say: "Pan znalazł Węgla? Zosia jest szczęśliwa. Dziękuję. Powiem panu coś o Pradze. Wie pan, gdzie jest Praga?"
+    en: "You found Węgiel? Zosia is happy. Thank you. I'll tell you something about Praga. Do you know where Praga is?"
+    next: q-where
+  q-where:
+    test: bogdan-praga
+    pass: secret
+    fail: correct
+  correct:
+    say: "Za mostem. Praga jest za mostem."
+    en: "Beyond the bridge. Praga is beyond the bridge."
+    next: secret
+  secret:
+    say: "Tak. Tam jest zajezdnia. Mój kolega Henryk był tam kontrolerem. Teraz… nie wiem, kim jest. Na podwórku przy kapliczce mieszka pan Ryszard. Niech pan powie, że przysłał pana Bogdan."
+    en: "Yes. There's the tram depot there. My colleague Henryk was an inspector there. Now… I don't know what he is. Pan Ryszard lives in the courtyard by the shrine. Tell him Bogdan sent you."
+    effects: [{ set: srodmiescie.bogdan-told }, { slowa: 15 }, { learn: [za, tramwaj, most] }]
+    end: true
+  again:
+    say: "Na Pradze niech pan szuka pana Ryszarda. I niech pan nie jeździ bez biletu, ha!"
+    en: "In Praga, look for Pan Ryszard. And don't ride without a ticket, ha!"
+    end: true

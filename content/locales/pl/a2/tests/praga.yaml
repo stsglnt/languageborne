@@ -1,0 +1,111 @@
+# A2 tests for Praga: past and future forms, the genitive after quantities and negation, the instrumental,
+# formal and informal address. Typed answers accept both a man's and a woman's form where it matters.
+- id: ryszard-was
+  type: typed
+  prompt: "„Gdzie pan był wczoraj?” Dokończ: „Wczoraj ___ na dworcu.”"
+  hint: "“Where were you yesterday?” Finish it: “Yesterday I was at the station.” (być, past tense)"
+  answers: ["byłem", "wczoraj byłem na dworcu", "byłam", "wczoraj byłam na dworcu"]
+  words: [bylem, wczoraj, dworzec]
+  explain: "być in the past: byłem (a man speaking), byłam (a woman)."
+
+- id: ryszard-story
+  type: choice
+  prompt: "Pan Ryszard opowiada, co było. Które zdanie jest w czasie przeszłym?"
+  hint: "Pan Ryszard tells what happened. Which sentence is in the past tense?"
+  options: ["Oni przylecieli w nocy.", "Oni przylecą jutro.", "Oni przylatują teraz."]
+  words: [przylecieli]
+  explain: "przylecieli is the past; przylecą the future; przylatują the present."
+
+- id: ryszard-must
+  type: order
+  prompt: "Ułóż: czego potrzebuje Kasia?"
+  hint: "Put it together: “Kasia has to have an antenna.”"
+  answer: "Kasia musi mieć antenę."
+  extra: ["chce", "antena"]
+  words: [musze, antena]
+  explain: "musieć + infinitive (musi mieć); mieć takes the accusative: antenę."
+
+- id: kasia-ty
+  type: choice
+  prompt: "Jesteście na ty. Zapytaj Kasię, czy możesz zobaczyć radio."
+  hint: "You're on first-name terms. Ask Kasia if you can see the radio."
+  options: ["Mogę zobaczyć radio?", "Czy pan może zobaczyć radio?", "Może pani zobaczyć radio?"]
+  words: [moge, radio]
+  explain: "On first-name terms just use mogę…? — pan and pani are the formal 'you'."
+
+- id: kasia-nie-mam
+  type: typed
+  prompt: "„A ty masz bilet?” Nie masz. Dokończ: „Nie mam ___.” (bilet)"
+  hint: "“And do you have a ticket?” You don't. Finish it: “I don't have a ticket.”"
+  answers: ["biletu", "nie mam biletu"]
+  words: [nie-mam, bilet]
+  explain: "After nie mam the noun takes the genitive: bilet → biletu."
+
+- id: kasia-broadcast
+  type: order
+  prompt: "Pierwsze zdanie w radiu. Ułóż je."
+  hint: "The first sentence on air: “We still speak Polish and we will speak tomorrow.”"
+  answer: "Wciąż mówimy po polsku i będziemy mówić jutro."
+  also: ["Wciąż mówimy po polsku i jutro będziemy mówić.", "Mówimy wciąż po polsku i będziemy mówić jutro."]
+  extra: ["będę", "mówią"]
+  words: [wciaz, bede, jutro]
+  explain: "We: mówimy (now), będziemy mówić (future)."
+
+- id: kasia-future
+  type: typed
+  prompt: "Kasia pyta: „Co będziesz robić jutro?” Odpowiedz całym zdaniem: jutro + ja + nadawać."
+  hint: "Kasia asks “What will you do tomorrow?” Answer with a whole sentence: “Tomorrow I'll be broadcasting.”"
+  answers: ["jutro będę nadawać", "będę nadawać jutro", "będę nadawać"]
+  words: [bede, nadawac, jutro]
+  explain: "The future of an imperfective verb: będę + infinitive (będę nadawać)."
+
+- id: basia-kilo
+  type: order
+  prompt: "Chcesz jabłka. Kilo. Zamów."
+  hint: "You want apples, a kilo. Order: “A kilo of apples, please.”"
+  answer: "Poproszę kilo jabłek."
+  also: ["Kilo jabłek poproszę."]
+  extra: ["jabłka", "jabłko"]
+  words: [poprosze, kilo, jablko]
+  explain: "After kilo the noun is in the genitive plural: jabłek."
+
+- id: basia-half
+  type: typed
+  prompt: "Chcesz też ziemniaki, pół kilo. Dokończ: „I pół kilo ___.” (ziemniaki)"
+  hint: "You also want half a kilo of potatoes. Say “And half a kilo of potatoes.”"
+  answers: ["ziemniaków", "i pół kilo ziemniaków", "pół kilo ziemniaków"]
+  words: [pol-kilo, ziemniaki]
+  explain: "pół kilo + genitive plural: ziemniaki → ziemniaków."
+
+- id: basia-zloty
+  type: choice
+  prompt: "Ile to kosztuje? „Dwanaście …”"
+  hint: "How much is it? Twelve … (złoty)"
+  options: ["Dwanaście złotych.", "Dwanaście złote.", "Dwanaście złoty."]
+  words: [zloty]
+  explain: "2, 3, 4 → złote; 5 to 21 (12 too) → złotych."
+
+- id: henryk-name
+  type: order
+  prompt: "Legitymacja: „Henryk Nowak. Kontroler biletów.” Przeczytaj mu: ułóż zdanie."
+  hint: "The ID card: “Henryk Nowak. Ticket inspector.” Read it to him: “You were a ticket inspector.” (formal)"
+  answer: "Pan był kontrolerem biletów."
+  extra: ["kontroler", "jest"]
+  words: [byl, kontroler]
+  explain: "być + the instrumental for jobs: był kontrolerem."
+
+- id: henryk-years
+  type: choice
+  prompt: "Pani Basia mówiła: „Pracował tam trzydzieści lat.” Powiedz mu to."
+  hint: "Pani Basia said “He worked there for thirty years.” Tell him (formal 'you')."
+  options: ["Pracował pan tu trzydzieści lat.", "Pracuje pan tu trzydzieści lat.", "Będzie pan pracował trzydzieści lat."]
+  words: [pracowalem]
+  explain: "Past tense: pracował pan."
+
+- id: henryk-ticket
+  type: typed
+  prompt: "Henryk mówi: „Bilet do kontroli!” Twój bilet został na dworcu. Co mówisz?"
+  hint: "Henryk says “Ticket, please!” Yours stayed behind at the station. Tell him you don't have one."
+  answers: ["nie mam biletu", "przepraszam, nie mam biletu"]
+  words: [nie-mam, bilet]
+  explain: "nie mam + genitive: biletu."

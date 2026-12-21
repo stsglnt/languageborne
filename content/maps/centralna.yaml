@@ -82,6 +82,9 @@ props:
   # Pani Krysia's bucket and mop
   - { kind: bucket, at: [-2.3, 7.4] }
   - { kind: neon, at: [-1, 2.25, 1.6], size: [3, 0.6], text: "nasin sewi", glow: "#2f7d52", seed: 6 }
+  # Pani Ola's post: the old announcer's table and the loudspeaker above it
+  - { kind: wall, at: [1.7, 3.0], size: [1.0, 0.6, 0.8], color: "#3a3047", occlude: false }
+  - { kind: chalk, at: [2.6, 2.22, 1.0], size: [1.2, 0.7], lines: ["Pani Ola", "zapowiada."], seed: 14 }
   - { kind: tube, at: [-9, 9] }
   - { kind: tube, at: [-3, 6.5], seed: 52 }
   - { kind: tube, at: [1.5, 10] }
@@ -141,6 +144,12 @@ npcs:
     facing: 0.9
     look: { coat: "#3b3f47", hair: "#b8b4ac", hat: cap, trousers: "#3a3530", vest: "#4a3a2a", stoop: 0.12, age: 0.9, beard: true }
     dialogue: zenon
+  - id: ola
+    name: Pani Ola
+    at: [0.6, 3.6]
+    facing: 0.2
+    look: { coat: "#5a3a5a", hair: "#9a5a3a", skirt: "#2a2a3a", glasses: true, age: 0.45, stubble: 0, shoes: "#2a1a14" }
+    dialogue: ola
 
 enemies:
   - { id: drone-platform, type: drone, at: [-9, -5] }

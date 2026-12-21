@@ -1,0 +1,60 @@
+# Polish A2 vocabulary: the past and the future, must / can / want, cases at the market and around town.
+# Ids are stable and unique across all levels: never rename or reuse one.
+lang: pl
+level: A2
+topics:
+  past: { pl: Czas przeszły, en: The past tense }
+  future: { pl: Przyszłość, en: The future }
+  modals: { pl: Muszę, mogę, chcę, en: "Must, can, want" }
+  market: { pl: Na bazarze, en: At the market (genitive) }
+  places: { pl: Gdzie? (miejscownik), en: Where? (locative) }
+  work: { pl: Ludzie i praca, en: People and work }
+
+words:
+  # the past
+  - { id: bylem, pl: byłem / byłam, en: "I was (m. / f.)", topic: past, note: "być: byłem, byłeś, był / była", ex: "Wczoraj byłem na dworcu.", exEn: "Yesterday I was at the station." }
+  - { id: byl, pl: był / była, en: "he / she was", topic: past, note: "+ instrumental for jobs: był kontrolerem" }
+  - { id: widzialem, pl: widziałem, en: "I saw (m.)", topic: past, note: "widzieć: widziałem / widziałam", ex: "Widziałem ich statki.", exEn: "I saw their ships." }
+  - { id: mieszkalem, pl: mieszkałem, en: "I lived (m.)", topic: past, ex: "Mieszkałem tu czterdzieści lat.", exEn: "I lived here for forty years." }
+  - { id: pracowalem, pl: pracowałem, en: "I worked (m.)", topic: past, note: "pracować: pracowałem, pracował pan" }
+  - { id: przylecieli, pl: przylecieli, en: "they flew in, arrived (by air)", topic: past, note: "past; future: przylecą", ex: "Przylecieli w nocy.", exEn: "They flew in at night." }
+  - { id: wczoraj, pl: wczoraj, en: yesterday, topic: past }
+  - { id: pamietam, pl: pamiętam, en: I remember, topic: past }
+  - { id: zapomnialem, pl: zapomniałem, en: "I forgot (m.)", topic: past }
+
+  # the future
+  - { id: bede, pl: będę, en: "I will (be)", topic: future, note: "będę + infinitive: będę nadawać", ex: "Jutro będę nadawać.", exEn: "Tomorrow I'll be broadcasting." }
+  - { id: nadawac, pl: nadawać, en: to broadcast, topic: future }
+  - { id: radio, pl: radio, en: radio, topic: future, note: "noun, n." }
+  - { id: antena, pl: antena, en: "aerial, antenna", topic: future, note: "noun, f. (mam antenę, nie mam anteny)" }
+  - { id: wciaz, pl: wciąż, en: still, topic: future, ex: "Wciąż mówimy po polsku.", exEn: "We still speak Polish." }
+
+  # must, can, want
+  - { id: musze, pl: muszę, en: "I must, have to", topic: modals, note: "musieć: muszę, musisz, musi + infinitive" }
+  - { id: moge, pl: mogę, en: "I can, may", topic: modals, note: "móc: mogę, możesz, może", ex: "Mogę zobaczyć?", exEn: "Can I see?" }
+  - { id: chce, pl: chcę, en: I want, topic: modals, note: "chcieć: chcę, chcesz, chce" }
+  - { id: trzeba, pl: trzeba, en: "one has to, it's necessary", topic: modals, ex: "Trzeba mówić jasno.", exEn: "You have to speak clearly." }
+
+  # at the market: quantities and negation take the genitive
+  - { id: kilo, pl: kilo, en: a kilo, topic: market, note: "+ genitive: kilo jabłek" }
+  - { id: pol-kilo, pl: pół kilo, en: half a kilo, topic: market }
+  - { id: jablko, pl: jabłko / jabłek, en: "apple / (of) apples", topic: market, note: "noun, n.; genitive plural: jabłek" }
+  - { id: ziemniaki, pl: ziemniaki / ziemniaków, en: "potatoes / (of) potatoes", topic: market, note: "genitive plural: ziemniaków" }
+  - { id: chleb, pl: chleb, en: bread, topic: market, note: "noun, m.; genitive: chleba" }
+  - { id: nie-mam, pl: nie mam…, en: "I don't have…", topic: market, note: "negation takes the genitive: mam bilet → nie mam biletu" }
+  - { id: zloty, pl: złoty / złote / złotych, en: złoty, topic: market, note: "2–4 złote; 5–21 złotych" }
+
+  # where? (locative)
+  - { id: dworzec, pl: dworzec / na dworcu, en: "station / at the station", topic: places, note: "noun, m." }
+  - { id: na-podworku, pl: na podwórku, en: in the courtyard, topic: places, note: "podwórko → na podwórku" }
+  - { id: w-garazu, pl: w garażu, en: in the garage, topic: places, note: "garaż → w garażu" }
+  - { id: na-bazarze, pl: na bazarze, en: at the market, topic: places, note: "bazar → na bazarze" }
+  - { id: w-zajezdni, pl: w zajezdni, en: at the tram depot, topic: places, note: "zajezdnia → w zajezdni" }
+  - { id: kapliczka, pl: kapliczka, en: wayside shrine, topic: places, note: "noun, f.; przy kapliczce" }
+
+  # people and work
+  - { id: nauczyciel, pl: nauczyciel, en: teacher, topic: work, note: "byłem nauczycielem (instrumental)" }
+  - { id: kierowca, pl: kierowca, en: driver, topic: work, note: "masculine, but declines like a feminine noun" }
+  - { id: kontroler, pl: kontroler, en: ticket inspector, topic: work, note: "był kontrolerem (instrumental)" }
+  - { id: kolega, pl: kolega, en: "colleague, friend (m.)", topic: work, note: "z kolegą (instrumental)" }
+  - { id: sasiad, pl: sąsiad / sąsiadka, en: "neighbour (m. / f.)", topic: work }

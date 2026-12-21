@@ -33,8 +33,9 @@ export function tiles(answer: string): string[] {
   return answer.replace(/[.!?…]+$/, '').split(/\s+/).filter(Boolean);
 }
 
-export function gradeOrder(picked: string[], answer: string): Verdict {
-  const ok = normalize(picked.join(' ')) === normalize(answer);
+export function gradeOrder(picked: string[], answer: string, also: string[] = []): Verdict {
+  const said = normalize(picked.join(' '));
+  const ok = [answer, ...also].some(a => normalize(a) === said);
   return ok ? { ok: true, exact: true, expected: answer } : { ok: false, expected: answer };
 }
 

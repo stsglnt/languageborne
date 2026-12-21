@@ -1,0 +1,62 @@
+# Pan Ryszard, a retired teacher who keeps the candles at the courtyard shrine: the society's elder in Praga.
+# He talks about what was (the past tense) and sends you to Kasia, who needs an antenna for her radio.
+id: ryszard
+speaker: ryszard
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [praga.ryszard-done] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Pan nie jest stąd. Kto pana przysłał?"
+    en: "Good evening. You're not from here. Who sent you?"
+    choices:
+      - { pl: "Pan Bogdan, kierowca tramwaju.", en: "Pan Bogdan, the tram driver.", next: known, when: { flags: [srodmiescie.bogdan-told] } }
+      - { pl: "Pani Halina.", en: "Pani Halina.", next: known, when: { flags: [srodmiescie.code-known] } }
+      - { pl: "Nikt. Przyszedłem sam.", en: "Nobody. I came on my own.", next: alone }
+  known:
+    say: "Dobrze. Ale najpierw coś sprawdzę. Na Pradze pamiętamy, co było. Proszę mi powiedzieć, gdzie pan był."
+    en: "Good. But first I'll check something. In Praga we remember what was. Tell me where you were."
+    next: q-was
+  alone:
+    say: "Sam? Odważnie. Zobaczymy, czy pan naprawdę mówi po polsku. Gdzie pan był wczoraj?"
+    en: "On your own? Brave. Let's see if you really speak Polish. Where were you yesterday?"
+    next: q-was
+  q-was:
+    test: ryszard-was
+    pass: story
+    fail: wrong
+  story:
+    say: "Dobrze. Teraz ja. Byłem nauczycielem. Trzydzieści lat uczyłem dzieci polskiego. Potem przylecieli. W jedną noc. Rano dzieci mówiły już tylko ich językiem."
+    en: "Good. Now me. I was a teacher. For thirty years I taught children Polish. Then they flew in. In one night. By morning the children spoke only their language."
+    next: q-story
+  q-story:
+    test: ryszard-story
+    pass: plan
+    fail: wrong
+  plan:
+    say: "Pamięta pan. To dobrze. Mamy plan. W garażu obok mieszka Kasia. Buduje radio. Chce nadawać po polsku na całe miasto. Ale czegoś jej brakuje."
+    en: "You remember. Good. We have a plan. Kasia lives in the garage next door. She's building a radio. She wants to broadcast in Polish to the whole city. But she's missing something."
+    next: q-must
+  q-must:
+    test: ryszard-must
+    pass: done
+    fail: must
+  must:
+    say: "Nie „chce”. „Musi”. Bez anteny radio milczy."
+    en: "Not “wants”. “Must”. Without an antenna the radio is silent."
+    next: done
+  done:
+    say: "Antena jest w zajezdni, a w zajezdni jest Henryk. Był kontrolerem. Dobry człowiek. Teraz słucha tylko ich. Niech pan idzie do Kasi, do garażu."
+    en: "The antenna is at the depot, and at the depot is Henryk. He was an inspector. A good man. Now he listens only to them. Go to Kasia, in the garage."
+    effects: [{ set: praga.ryszard-done }, { slowa: 30 }, { learn: [bylem, wczoraj, przylecieli, nauczyciel, musze, kapliczka, na-podworku] }]
+    end: true
+  wrong:
+    say: "Hm. Jeszcze pan nie pamięta. Niech pan wróci, jak pan sobie przypomni."
+    en: "Hm. You don't remember yet. Come back when it comes back to you."
+    end: true
+  again:
+    say: "Kasia jest w garażu. Henryk w zajezdni. A ja tutaj, przy kapliczce. Pilnuję świeczek."
+    en: "Kasia is in the garage. Henryk at the depot. And I'm here, by the shrine. I keep the candles going."
+    end: true

@@ -138,7 +138,7 @@ export class DialogueBox implements DialogueUI {
     };
     draw();
     return new Promise<{ ok: boolean; expected: string }>(resolve => {
-      const finish = () => { removeEventListener('keydown', onKey, true); resolve(gradeOrder(picked.map(k => bank[k].w), t.answer)); };
+      const finish = () => { removeEventListener('keydown', onKey, true); resolve(gradeOrder(picked.map(k => bank[k].w), t.answer, t.also)); };
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'Backspace' && picked.length) { e.preventDefault(); picked.pop(); draw(); }
         if ((e.code === 'Enter' || e.code === 'NumpadEnter') && picked.length) { e.preventDefault(); e.stopPropagation(); finish(); }

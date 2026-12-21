@@ -1,0 +1,71 @@
+# Zosia, Pan Bogdan's daughter, by the tram stop. Her cat Węgiel ran off into the guarded yard behind the wall.
+id: zosia
+speaker: zosia
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.zosia-done] }, next: again }
+      - { when: { items: [kot] }, next: found }
+      - { when: { flags: [srodmiescie.zosia-asked] }, next: waiting }
+      - { next: hello }
+  hello:
+    say: "Proszę pana! Mój kot uciekł. Widział pan mojego kota?"
+    en: "Sir! My cat ran away. Have you seen my cat?"
+    choices:
+      - { pl: "Nie, nie widziałem. Jaki on jest?", en: "No, I haven't. What's he like?", next: describe }
+      - { pl: "Nie mam czasu.", en: "I don't have time.", next: sad }
+  describe:
+    say: "Jest mały i czarny. Ma na imię Węgiel. Bo jest czarny jak węgiel."
+    en: "He's small and black. His name is Węgiel. Because he's black as coal."
+    next: q-describe
+  q-describe:
+    test: zosia-describe
+    pass: promise
+    fail: retell
+  retell:
+    say: "Nie, nie! Mały. I czarny. Proszę zapamiętać."
+    en: "No, no! Small. And black. Please remember."
+    next: promise
+  promise:
+    say: "Tata mówi, że koty lubią ciepło. Może jest na podwórku za murem? Tam, gdzie stoi strażnik."
+    en: "Dad says cats like warm places. Maybe he's in the yard behind the wall? Where the guard is."
+    effects: [{ set: srodmiescie.zosia-asked }]
+    end: true
+  waiting:
+    say: "Węgiel jest mały i czarny. Na podwórku za murem, tak? Proszę uważać na strażnika."
+    en: "Węgiel is small and black. In the yard behind the wall, right? Watch out for the guard."
+    end: true
+  found:
+    say: "Węgiel! To on? Niech pan pokaże."
+    en: "Węgiel! Is it him? Let me see."
+    next: q-which
+  q-which:
+    test: zosia-which
+    pass: thanks
+    fail: notsure
+  notsure:
+    say: "Nie, nie… Mój jest mały i czarny. O! To jednak on!"
+    en: "No, no… Mine is small and black. Oh! It's him after all!"
+    next: q-welcome
+  thanks:
+    say: "Mały i czarny. To on! Dziękuję, dziękuję panu!"
+    en: "Small and black. It's him! Thank you, thank you!"
+    next: q-welcome
+  q-welcome:
+    test: zosia-welcome
+    pass: done
+    fail: done
+  done:
+    say: "Tata jest kierowcą tramwaju. Stoi przy przystanku. Proszę mu powiedzieć, że Węgiel jest w domu!"
+    en: "Dad is a tram driver. He's standing by the stop. Please tell him Węgiel is home!"
+    effects: [{ take: kot }, { set: srodmiescie.zosia-done }, { slowa: 25 }, { learn: [kot, maly, czarny, nie-ma-za-co] }]
+    end: true
+  sad:
+    say: "Nikt nie ma czasu…"
+    en: "Nobody has time…"
+    end: true
+  again:
+    say: "Węgiel śpi. Jest mały, czarny i bardzo zmęczony."
+    en: "Węgiel is asleep. He's small, black and very tired."
+    end: true

@@ -55,6 +55,7 @@
 .journal .stats b { color: var(--paper-ink); }
 .journal h3 { font-family: var(--type); font-weight: 700; font-size: 16px; margin: 22px 0 6px; }
 .journal h3 small { color: #7a7364; font-weight: 400; margin-left: 8px; }
+.journal h2.level { font-family: var(--type); font-size: 13px; letter-spacing: .3em; color: #7a7364; border-bottom: 1px solid #c8bfa8; margin: 28px 0 4px; padding-bottom: 4px; }
 .journal ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 18px; }
 .journal li { padding: 5px 0; }
 .journal li .pl { font-family: var(--speech); font-size: 21px; font-weight: 500; color: var(--paper-ink); }

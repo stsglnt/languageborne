@@ -1,0 +1,77 @@
+# Kasia, in the garage: she's built a radio and wants to broadcast Polish over the city (the future tense,
+# informal "ty"). She needs the antenna from the tram depot; bring it and say the first words on air.
+id: kasia
+speaker: kasia
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [praga.radio-on] }, next: again }
+      - { when: { items: [antena] }, next: install }
+      - { when: { flags: [praga.kasia-asked] }, next: waiting }
+      - { when: { flags: [praga.ryszard-done] }, next: hello }
+      - { next: closed }
+  closed:
+    say: "Kim pan jest? Nie znam pana. Proszę iść do pana Ryszarda, przy kapliczce."
+    en: "Who are you? I don't know you. Go and see Pan Ryszard, by the shrine."
+    end: true
+  hello:
+    say: "Pan Ryszard cię przysłał? Super. Mówmy sobie na ty, dobrze? Jestem Kasia."
+    en: "Pan Ryszard sent you? Great. Let's use first names, OK? I'm Kasia."
+    next: q-ty
+  q-ty:
+    test: kasia-ty
+    pass: plan
+    fail: ty
+  ty:
+    say: "Bez „pana”! Na ty: „Mogę zobaczyć?” Jasne, że możesz."
+    en: "No “sir”! First names: “Can I see?” Of course you can."
+    next: plan
+  plan:
+    say: "Patrz. To jest radio. Jutro będę nadawać po polsku. Na całą Warszawę. Tylko że nie mam anteny."
+    en: "Look. This is the radio. Tomorrow I'll be broadcasting in Polish. To all of Warsaw. Only I don't have an antenna."
+    next: q-nie-mam
+  q-nie-mam:
+    test: kasia-nie-mam
+    pass: ask
+    fail: genitive
+  genitive:
+    say: "Biletu. „Nie mam biletu.” Po „nie mam” zawsze dopełniacz, pamiętaj."
+    en: "Biletu. “I don't have a ticket.” After “nie mam” always the genitive, remember."
+    next: ask
+  ask:
+    say: "Ha, Henryk by się ucieszył. Antena jest w zajezdni, na zachodzie, za bramą. Ale Henryk jej pilnuje. Możesz z nim walczyć… albo porozmawiać. Pani Basia z bazaru coś o nim wie."
+    en: "Ha, Henryk would love that. The antenna is at the depot, to the west, behind the gate. But Henryk guards it. You can fight him… or talk to him. Pani Basia at the market knows something about him."
+    effects: [{ set: praga.kasia-asked }, { learn: [radio, antena, bede, nadawac, nie-mam, moge, w-garazu] }]
+    end: true
+  waiting:
+    say: "I co? Masz antenę? Nie? Zajezdnia jest na zachodzie, za bramą. Pani Basia z bazaru coś wie."
+    en: "Well? Got the antenna? No? The depot's to the west, behind the gate. Pani Basia at the market knows something."
+    end: true
+  install:
+    say: "Masz ją! Dawaj. Podłączam… Gotowe. Ale pierwsze słowa w radiu powiesz ty."
+    en: "You've got it! Give it here. Connecting… Done. But you're saying the first words on air."
+    effects: [{ take: antena }]
+    next: q-broadcast
+  q-broadcast:
+    test: kasia-broadcast
+    pass: q-future
+    fail: q-future
+  q-future:
+    test: kasia-future
+    pass: on-air
+    fail: on-air
+  on-air:
+    by: narrator
+    say: "Czerwona lampka. Mówię do mikrofonu. Nad dachami Pragi płynie polski. W oknie naprzeciwko ktoś zapala światło."
+    en: "A red light. I speak into the microphone. Polish drifts over the roofs of Praga. In a window across the street someone switches on a light."
+    effects: [{ set: praga.radio-on }, { slowa: 60 }, { learn: [wciaz, bede, nadawac] }]
+    next: after
+  after:
+    say: "Słyszysz? Ludzie odpowiadają. Ale on też słyszy. Ten olbrzym za rzeką… odwrócił głowę."
+    en: "Do you hear that? People are answering. But he hears it too. The giant across the river… turned his head."
+    end: true
+  again:
+    say: "Nadajemy co noc. Jutro też będziemy. A olbrzym… patrzy na nas."
+    en: "We broadcast every night. Tomorrow we will too. And the giant… is watching us."
+    end: true

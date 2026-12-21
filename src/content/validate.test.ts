@@ -5,12 +5,20 @@ import { polishLooksWrong, validate } from './validate';
 const maps = [...indexContent().maps.values()];
 
 describe('content validation', () => {
-  it('has both maps, starting underground', () => {
+  it('has all three maps, starting underground', () => {
     const c = indexContent();
     expect(c.startMap).toBe('centralna');
-    expect([...c.maps.keys()].sort()).toEqual(['centralna', 'srodmiescie']);
+    expect([...c.maps.keys()].sort()).toEqual(['centralna', 'praga', 'srodmiescie']);
     expect(c.maps.get('centralna')!.env?.rain).toBe(false);
     expect(c.maps.get('srodmiescie')!.env?.rain).toBe(false);
+    expect(c.maps.get('praga')!.env?.rain).toBe(true);
+  });
+
+  it('loads every level in order, A2 after A1', () => {
+    const c = indexContent();
+    const levels = [...new Set(c.vocab.words.map(w => w.level))];
+    expect(levels).toEqual(['A1', 'A2']);
+    expect(c.tests.has('ola-time') && c.tests.has('henryk-ticket')).toBe(true);
   });
 
   it('the shipped content has no errors', () => {

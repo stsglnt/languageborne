@@ -1,0 +1,55 @@
+# Henryk Nowak, the depot's ticket inspector, rewritten by the occupier (the boss of Praga). With his ID card
+# you read him who he was (the past tense, the instrumental) and he gives up the antenna without a fight.
+id: henryk
+speaker: kontroler
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [praga.henryk-restored] }, next: again }
+      - { next: halt }
+  halt:
+    script: occupier
+    say: "jan sin. lipu sina li lon seme?"
+    en: "New one. Where is your paper?"
+    next: open-id
+  open-id:
+    by: narrator
+    say: "Pokazuję mu jego legitymację. Zdjęcie, nazwisko, pieczątka. Czytam na głos."
+    en: "I show him his own ID card. A photo, a name, a stamp. I read it aloud."
+    next: q-name
+  q-name:
+    test: henryk-name
+    pass: stir
+    fail: lost
+  stir:
+    script: occupier
+    say: "mi… mi jan pi lipu?"
+    en: "I… I am a man of… papers?"
+    next: q-years
+  q-years:
+    test: henryk-years
+    pass: wake
+    fail: lost
+  wake:
+    say: "Trzydzieści… lat. Tramwaj dwadzieścia trzy. Bilety… do kontroli."
+    en: "Thirty… years. Tram twenty-three. Tickets… please."
+    next: q-ticket
+  q-ticket:
+    test: henryk-ticket
+    pass: restored
+    fail: lost
+  restored:
+    say: "Nie ma pan biletu? Ha! Pierwszy raz od roku się śmieję. Pamiętam. Nazywam się Henryk Nowak. Proszę, to antena. Niech Kasia nadaje. Ja będę słuchał."
+    en: "You don't have a ticket? Ha! First time I've laughed in a year. I remember. My name is Henryk Nowak. Here, the antenna. Let Kasia broadcast. I'll be listening."
+    effects: [{ set: praga.henryk-restored }, { set: praga.depot-boss-down }, { give: antena }, { slowa: 80 }, { learn: [byl, kontroler, pracowalem, w-zajezdni, kolega] }]
+    end: true
+  lost:
+    script: occupier
+    say: "toki sina li ike. o weka."
+    en: "Your words are wrong. Go away."
+    end: true
+  again:
+    say: "Bilety, proszę… Żartuję. Niech pan idzie. Radio czeka."
+    en: "Tickets, please… Just kidding. Go on. The radio's waiting."
+    end: true

@@ -1,6 +1,6 @@
 # Map 2: Śródmieście at night, above the station. Fog instead of rain (rain comes further out).
 # A street corner with the tram, the milk bar, the Palace looming in the fog. West, the street runs down to the
-# Vistula: an embankment, a tram bridge shut by LEKSYKON's terminal, and on the far bank something very tall.
+# Vistula: an embankment, a tram bridge shut by LEKSYKON's terminal, and over it Praga (map 3), where something very tall waits.
 # Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
 id: srodmiescie
 name: Śródmieście
@@ -47,6 +47,9 @@ props:
   # the east yard behind a low wall, LEKSYKON's guard posted in it
   - { kind: wall, at: [8, -2.6], size: [0.4, 5.9, 1.3], occlude: false }
   - { kind: wall, at: [8, 5.6], size: [0.4, 3.8, 1.3], occlude: false }
+  # where Zosia's cat hides: warm crates in the yard's corner
+  - { kind: crate, at: [12.6, -4.9], size: [1, 1, 1.0] }
+  - { kind: crate, at: [12.7, -3.6], size: [0.8, 0.8, 0.7], rot: 18 }
 
   # west: the street runs on to the embankment
   - { kind: slab, at: [-17.5, 0], size: [9, 26, 2.4] }
@@ -71,10 +74,9 @@ props:
   - { kind: lamp, at: [-43, -1.7], rot: -90, glow: "#b0372c" }
   - { kind: gate, id: bridge-gate, at: [-23.2, 2], rot: 90, size: [7.6], requires: { flags: [srodmiescie.bridge-open] }, locked: bridge-locked }
   - { kind: screen, at: [-24, -1.4], rot: 90, size: [2.2, 1.2], lines: ["nasin ni li pini", "ma ante li lon ala", "o tawa tomo sina"] }
-  # the far end: a barricade (the far bank is for later)
-  - { kind: wall, at: [-41.3, 2], size: [0.6, 7.6, 1.8], occlude: false }
-  - { kind: crate, at: [-40.4, 0.2], size: [1, 1, 1.1], rot: 12 }
-  - { kind: crate, at: [-40.5, 4.1], size: [0.9, 0.9, 0.9], rot: -20 }
+  # the far end: the bridge goes on to Praga (map 3)
+  - { kind: crate, at: [-40.4, -1.0], size: [1, 1, 1.1], rot: 12 }
+  - { kind: crate, at: [-40.5, 5.2], size: [0.9, 0.9, 0.9], rot: -20 }
   # on the far bank, waiting
   - { kind: colossus, at: [-80, -20], rot: 62, size: [46] }
 
@@ -109,6 +111,7 @@ triggers:
 pickups:
   - { id: stash-alley, at: [-4, -11.2], slowa: 25, meet: [prosto, w-lewo, wyjscie], note: note-alley }
   - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
+  - { id: cat-yard, at: [11.6, -4.4], item: kot, meet: [kot, czarny, maly], note: note-cat }
 
 npcs:
   - id: vendor
@@ -123,6 +126,18 @@ npcs:
     facing: 1.2
     look: { coat: "#4a3b3a", hair: "#d8d2c8", hat: scarf, skirt: "#2a2430", stoop: 0.1, age: 0.85, stubble: 0 }
     dialogue: halina
+  - id: zosia
+    name: Zosia
+    at: [-7.2, -3.4]
+    facing: 0.4
+    look: { coat: "#c8a040", hair: "#6a4a2a", skirt: "#7a2a3a", long: false, height: 0.66, build: 0.85, age: 0.0, stubble: 0, shoes: "#7a2a2a" }
+    dialogue: zosia
+  - id: bogdan
+    name: Pan Bogdan
+    at: [-13.4, -1.6]
+    facing: 1.1
+    look: { coat: "#2a3a5a", hair: "#4a3a2a", hat: cap, hatColor: "#1a2230", vest: "#3a3a3a", trousers: "#22262e", age: 0.55, stubble: 0.6 }
+    dialogue: bogdan
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 
 checkpoints:
@@ -130,6 +145,7 @@ checkpoints:
 
 exits:
   - { id: down, at: [1.0, 9.6], radius: 0.9, to: centralna, spawn: [7.4, 8], facing: -1.57 }
+  - { id: praga, at: [-41.0, 2], radius: 0.9, to: praga, spawn: [21, 2], facing: -1.57 }
 
 enemies:
   - { id: drone-west, type: drone, at: [-7, 5.5] }

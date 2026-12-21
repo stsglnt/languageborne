@@ -1,0 +1,57 @@
+# Pani Ola (the station announcer), Zosia and her father Pan Bogdan (the street). Ids are stable.
+- id: ola-time
+  type: typed
+  prompt: "Zegar: 10:00. „Która jest godzina?”"
+  hint: "The clock says 10:00. “What time is it?” (hours are feminine ordinals: one o'clock is pierwsza)"
+  answers: ["dziesiąta", "jest dziesiąta"]
+  words: [ktora-godzina, dziesiata, godzina]
+  explain: "Hours use the feminine ordinal: (jest) dziesiąta."
+
+- id: ola-day
+  type: choice
+  prompt: "„Wczoraj był czwartek. Jaki dzień jest dzisiaj?”"
+  hint: "“Yesterday was Thursday. What day is it today?”"
+  options: ["Dzisiaj jest piątek.", "Dzisiaj jest sobota.", "Dzisiaj jest niedziela."]
+  words: [dzisiaj, piatek, sobota, niedziela]
+  explain: "Czwartek (Thursday) → piątek (Friday)."
+
+- id: ola-announce
+  type: order
+  prompt: "Ułóż komunikat."
+  hint: "Put the announcement together: “The train to Kraków departs from platform one.”"
+  answer: "Pociąg do Krakowa odjeżdża z peronu pierwszego."
+  also: ["Pociąg do Krakowa odjeżdża z pierwszego peronu.", "Z peronu pierwszego odjeżdża pociąg do Krakowa.", "Z pierwszego peronu odjeżdża pociąg do Krakowa."]
+  extra: ["Kraków", "peron"]
+  words: [pociag, odjezdza, peron]
+  explain: "After do and z the noun takes the genitive: do Krakowa, z peronu."
+
+- id: zosia-describe
+  type: order
+  prompt: "Powtórz: jaki jest Węgiel?"
+  hint: "Say it back: what is Węgiel like? “The cat is small and black.”"
+  answer: "Kot jest mały i czarny."
+  also: ["Kot jest czarny i mały."]
+  extra: ["duży", "biały"]
+  words: [kot, maly, czarny]
+
+- id: zosia-which
+  type: choice
+  prompt: "Zosia patrzy na kota. Jaki on jest? Pamiętasz?"
+  hint: "Zosia looks at the cat. What is he like? Do you remember what she told you?"
+  options: ["Mały i czarny.", "Duży i biały.", "Mały i biały."]
+  words: [maly, czarny, duzy, bialy]
+
+- id: zosia-welcome
+  type: typed
+  prompt: "Zosia mówi: „Dziękuję panu!” Co odpowiadasz?"
+  hint: "Zosia says “Thank you!” What do you answer? (you're welcome, don't mention it)"
+  answers: ["nie ma za co", "proszę", "proszę bardzo"]
+  words: [nie-ma-za-co]
+
+- id: bogdan-praga
+  type: typed
+  prompt: "Bogdan pokazuje rzekę i most. Dokończ: „Praga jest za …”"
+  hint: "Bogdan points at the river and the bridge. Finish it: “Praga is beyond the … (most)” — za takes the instrumental"
+  answers: ["mostem", "za mostem", "praga jest za mostem"]
+  words: [za, most]
+  explain: "za + instrumental: most → za mostem."

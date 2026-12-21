@@ -768,6 +768,98 @@ const builders: Record<string, Builder> = {
     return { colliders: [], anchors: [], occluder: false };
   },
 
+  /** a bazaar stall: a table of produce crates under a striped awning, lit by one bare bulb. size [width, depth]; faces +z */
+  stall(def, g) {
+    const [w, d] = def.size ?? [2.6, 1.4];
+    const stripe = new THREE.Color(def.color ?? '#a8323a').getHex();
+    // table and legs
+    g.add(box(w, 0.06, d, M.wood, 0, 0.85, 0));
+    for (const x of [-w / 2 + 0.08, w / 2 - 0.08]) for (const z of [-d / 2 + 0.08, d / 2 - 0.08]) g.add(box(0.06, 0.85, 0.06, M.darkMetal, x, 0, z));
+    // poles and a striped awning sloping toward the front
+    for (const x of [-w / 2, w / 2]) g.add(box(0.06, 2.3, 0.06, M.darkMetal, x, 0, -d / 2), box(0.06, 2.0, 0.06, M.darkMetal, x, 0, d / 2 + 0.2));
+    const n = Math.max(3, Math.round(w / 0.4));
+    for (let i = 0; i < n; i++) {
+      const strip = box(w / n, 0.04, d + 0.5, M.paint(i % 2 ? 0xd8cfbc : stripe), -w / 2 + (i + 0.5) * (w / n), 2.12, 0.1);
+      strip.rotation.x = 0.22;
+      g.add(strip);
+    }
+    // produce: crates with heaps of apples, potatoes, cabbages
+    const r = rng(def.seed ?? 5);
+    const colors = [0x9a2a24, 0x8a6a3a, 0x4a6a2a, 0xc08a2a, 0x6a2a4a];
+    const fruit = new THREE.SphereGeometry(0.06, 8, 6);
+    for (let i = 0; i < Math.max(2, Math.floor(w / 0.6)); i++) {
+      const x = -w / 2 + 0.35 + i * 0.6;
+      g.add(box(0.5, 0.14, d * 0.7, M.woodDark, x, 0.91, -0.05));
+      const mat = M.paint(colors[Math.floor(r() * colors.length)]);
+      for (let k = 0; k < 14; k++) {
+        const f = new THREE.Mesh(fruit, mat);
+        f.position.set(x + (r() - 0.5) * 0.38, 1.08 + r() * 0.06, -0.05 + (r() - 0.5) * d * 0.55);
+        f.castShadow = true;
+        g.add(f);
+      }
+    }
+    // a price card and the bulb
+    const card = box(0.22, 0.14, 0.01, M.paint(0xe8e0cc), w / 2 - 0.3, 1.05, d / 2 + 0.01);
+    g.add(card);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), M.glow(0xffc070, 3));
+    bulb.position.set(0, 1.85, 0.1);
+    g.add(bulb);
+    const flick = r() * 10;
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)],
+      anchors: [{ pos: local(def, 0, 1.7, 0.6), color: 0xffb060, intensity: 6, distance: 5 }],
+      occluder: false,
+      update: t => { bulb.visible = Math.sin(t * 23 + flick) > -0.97; },
+    };
+  },
+
+  /** a courtyard shrine (kapliczka): a white pillar with a glazed niche, a small figure, candles and a low fence */
+  shrine(def, g) {
+    const plaster = M.paint(0xcfc6b4), roof = M.paint(0x3a4a3a);
+    g.add(box(0.7, 1.4, 0.7, plaster, 0, 0, 0));
+    g.add(box(0.8, 0.1, 0.8, plaster, 0, 1.4, 0));
+    // the niche: dark back, glass front, a figure in blue and white
+    g.add(box(0.6, 0.8, 0.6, M.paint(0x2a2430), 0, 1.5, 0));
+    const fig = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.45, 10), M.paint(0x4a6a9a));
+    fig.position.set(0, 1.75, 0.12);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M.paint(0xe8dcc8));
+    head.position.set(0, 2.02, 0.12);
+    g.add(fig, head);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.008, 6, 16), M.glow(0xffd080, 2.4));
+    halo.position.set(0, 2.05, 0.1);
+    g.add(halo);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ color: 0x9ab0c0, transparent: true, opacity: 0.18, roughness: 0.05 }));
+    glass.position.set(0, 1.9, 0.305);
+    g.add(glass);
+    // a little pitched roof and a cross
+    const r1 = box(0.85, 0.05, 0.9, roof, 0, 2.32, 0); r1.rotation.z = 0.5; r1.position.x = -0.18;
+    const r2 = box(0.85, 0.05, 0.9, roof, 0, 2.32, 0); r2.rotation.z = -0.5; r2.position.x = 0.18;
+    g.add(r1, r2, box(0.04, 0.35, 0.04, M.darkMetal, 0, 2.5, 0), box(0.18, 0.04, 0.04, M.darkMetal, 0, 2.7, 0));
+    // candles in red glass on the ledge and on the ground, plastic flowers
+    const candles: THREE.Mesh[] = [];
+    for (const [x, y, z] of [[-0.2, 1.5, 0.36], [0.2, 1.5, 0.36], [-0.3, 0, 0.6], [0.05, 0, 0.7], [0.3, 0, 0.55]] as const) {
+      g.add(box(0.07, 0.11, 0.07, M.paint(0x6a1a1a), x, y, z));
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), M.glow(0xffa040, 3));
+      flame.position.set(x, y + 0.14, z);
+      g.add(flame);
+      candles.push(flame);
+    }
+    for (const [x, c] of [[-0.15, 0xc0304a], [0.15, 0xe0c040]] as const) {
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), M.paint(c));
+      fl.position.set(x, 1.62, 0.3);
+      g.add(fl);
+    }
+    // a low iron fence around it
+    for (const [x, z, w, d] of [[0, 0.95, 1.6, 0.04], [-0.8, 0.45, 0.04, 1.0], [0.8, 0.45, 0.04, 1.0]] as const) g.add(box(w, 0.5, d, M.darkMetal, x, 0, z));
+    const seed = (def.seed ?? 1) * 3.1;
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1] + 0.3, 1.7, 1.4, def.rot ?? 0)],
+      anchors: [{ pos: local(def, 0, 1.2, 1.0), color: 0xff9040, intensity: 6, distance: 6 }],
+      occluder: false,
+      update: t => { candles.forEach((c, i) => c.scale.setScalar(0.8 + 0.3 * Math.abs(Math.sin(t * 7 + i * 1.7 + seed)))); },
+    };
+  },
+
   crate(def, g) {
     const [w, d, h] = def.size ?? [0.9, 0.9, 0.8];
     g.add(box(w - 0.04, h - 0.04, d - 0.04, M.woodDark, 0, 0.02, 0));

@@ -1,0 +1,68 @@
+# Pani Ola, who read the station's announcements before the occupier. The microphone still works; the words
+# don't come. Help her with the time, the day and the whole announcement, and Polish comes out of the speakers.
+id: ola
+speaker: ola
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [centralna.ola-done] }, next: again }
+      - { when: { flags: [centralna.ola-asked] }, next: retry }
+      - { next: hello }
+  hello:
+    say: "Halo? Halo? Proszę pana, mikrofon działa, ale ja nie pamiętam słów. Kiedyś czytałam tu komunikaty. Pomoże mi pan?"
+    en: "Hello? Hello? Sir, the microphone works, but I can't remember the words. I used to read the announcements here. Will you help me?"
+    choices:
+      - { pl: "Tak, pomogę.", en: "Yes, I'll help.", next: start }
+      - { pl: "Nie teraz.", en: "Not now.", next: later }
+  retry:
+    say: "Wrócił pan! Spróbujmy jeszcze raz."
+    en: "You came back! Let's try again."
+    next: start
+  start:
+    say: "Najpierw godzina. Na zegarze jest dziesięć zero zero."
+    en: "First, the time. The clock says ten zero zero."
+    effects: [{ set: centralna.ola-asked }]
+    next: q-time
+  q-time:
+    test: ola-time
+    pass: day
+    fail: lost
+  day:
+    say: "Dziesiąta. Tak! Teraz dzień."
+    en: "Ten o'clock. Yes! Now the day."
+    next: q-day
+  q-day:
+    test: ola-day
+    pass: announce
+    fail: lost
+  announce:
+    say: "Piątek. Pamiętam! A teraz cały komunikat. Pociąg do Krakowa. Peron pierwszy."
+    en: "Friday. I remember! And now the whole announcement. The train to Kraków. Platform one."
+    next: q-announce
+  q-announce:
+    test: ola-announce
+    pass: done
+    fail: lost
+  done:
+    by: narrator
+    say: "Pani Ola mówi do mikrofonu. Z głośników na całym dworcu płynie polski. Pierwszy raz od dawna."
+    en: "Pani Ola speaks into the microphone. Polish comes out of the loudspeakers all over the station. The first time in a long while."
+    effects: [{ set: centralna.ola-done }, { slowa: 30 }, { learn: [godzina, ktora-godzina, dziesiata, dzisiaj, piatek, pociag, odjezdza] }]
+    next: thanks
+  thanks:
+    say: "Dziękuję panu. Pociąg nie odjedzie, ja wiem. Ale ludzie słyszą. To ważne."
+    en: "Thank you. The train won't leave, I know. But people hear it. That matters."
+    end: true
+  lost:
+    say: "Nie… to nie tak brzmiało. Spróbujmy później."
+    en: "No… that's not how it went. Let's try later."
+    end: true
+  later:
+    say: "Dobrze. Będę tutaj. Mikrofon też."
+    en: "All right. I'll be here. So will the microphone."
+    end: true
+  again:
+    say: "Dzisiaj jest piątek, jest dziesiąta, a pociąg do Krakowa stoi. Ale mówimy po polsku."
+    en: "Today is Friday, it's ten o'clock, and the train to Kraków isn't moving. But we're speaking Polish."
+    end: true

@@ -57,8 +57,33 @@ nodes:
     en: "Something stands on the far bank. Tall as a tower. It's looking at me."
     end: true
   bridge-end:
-    say: "Dalej nie przejdę. Jeszcze nie. Most kończy się zaporą."
-    en: "I can't go further. Not yet. The bridge ends in a barricade."
+    say: "Koniec mostu. Dalej jest Praga. Tam też ktoś jeszcze mówi po polsku. Szybciej i więcej."
+    en: "The end of the bridge. Beyond it, Praga. Someone there still speaks Polish too. Faster, and more of it."
+    end: true
+  note-cat:
+    say: "Za skrzynkami coś mruczy. Mały, czarny kot. Na obroży: „Węgiel”."
+    en: "Behind the crates something purrs. A small black cat. On its collar: “Węgiel”."
+    end: true
+  # Praga (map 3, A2)
+  praga-arrive:
+    say: "Praga. Pada deszcz. Tutaj ludzie mówią szybciej i więcej. Muszę uważać, co mówię."
+    en: "Praga. It's raining. People here talk faster and say more. I have to watch what I say."
+    end: true
+  depot-locked:
+    say: "Brama zajezdni. Zamknięta. Za nią stoi tramwaj, a przy nim ktoś w czapce kontrolera."
+    en: "The depot gate. Shut. Behind it stands a tram, and beside it someone in an inspector's cap."
+    end: true
+  depot-boss:
+    say: "Kontroler. Czapka, latarka, czerwone oczy. Kiedyś sprawdzał bilety. Teraz sprawdza słowa."
+    en: "The inspector. A cap, a torch, red eyes. He used to check tickets. Now he checks words."
+    end: true
+  note-praga-letter:
+    say: "Za deskami list: „Mieszkałem tu czterdzieści lat. Wczoraj zapomniałem, jak się nazywa moja ulica. Pamiętam tylko kapliczkę.”"
+    en: "Behind the boards, a letter: “I lived here for forty years. Yesterday I forgot what my street is called. I only remember the shrine.”"
+    end: true
+  note-praga-list:
+    say: "Kartka od sąsiada: „Kup chleb i kilo jabłek. Kolega przyjdzie wieczorem. Musimy porozmawiać.”"
+    en: "A note from a neighbour: “Buy bread and a kilo of apples. A friend's coming this evening. We have to talk.”"
     end: true
   intro-arrive:
     say: "Warszawa Centralna. Mówią, że tutaj ktoś jeszcze mówi po polsku. Szukam ich."

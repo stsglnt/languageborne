@@ -38,3 +38,12 @@ describe('shuffle', () => {
     expect([...s].sort()).toEqual([1, 2, 3, 4, 5]);
   });
 });
+
+describe('gradeOrder alternatives', () => {
+  it('accepts another word order listed in also', () => {
+    const a = 'Wciąż mówimy po polsku i będziemy mówić jutro.';
+    const also = ['Wciąż mówimy po polsku i jutro będziemy mówić.'];
+    expect(gradeOrder('Wciąż mówimy po polsku i jutro będziemy mówić'.split(' '), a, also).ok).toBe(true);
+    expect(gradeOrder('mówimy Wciąż po polsku i jutro będziemy mówić'.split(' '), a, also).ok).toBe(false);
+  });
+});

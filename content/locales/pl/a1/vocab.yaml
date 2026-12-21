@@ -10,6 +10,8 @@ topics:
   ordering: { pl: Zamawianie, en: Ordering }
   tickets: { pl: Bilety, en: Tickets }
   city: { pl: Miasto, en: The city }
+  time: { pl: Czas, en: Time and days }
+  describing: { pl: Opisy, en: Describing }
 
 words:
   # greetings
@@ -72,3 +74,25 @@ words:
   - { id: klucz, pl: klucz, en: key, topic: city, note: "noun, m.", ex: "Mam klucz.", exEn: "I have the key." }
   - { id: okulary, pl: okulary, en: glasses, topic: city, note: "noun, plural", ex: "Gdzie są moje okulary?", exEn: "Where are my glasses?" }
   - { id: kod, pl: kod, en: code, topic: city, note: "noun, m.", ex: "Podaj kod.", exEn: "Give the code." }
+  - { id: tramwaj, pl: tramwaj, en: tram, topic: city, note: "noun, m.", ex: "Tramwaj nie jeździ.", exEn: "The tram isn't running." }
+  - { id: za, pl: za, en: "behind, beyond", topic: city, note: "za + instrumental: za mostem", ex: "Praga jest za mostem.", exEn: "Praga is beyond the bridge." }
+
+  # time and days
+  - { id: godzina, pl: godzina, en: "hour; o'clock", topic: time, note: "noun, f." }
+  - { id: ktora-godzina, pl: która jest godzina?, en: what time is it?, topic: time }
+  - { id: dziesiata, pl: dziesiąta, en: ten o'clock, topic: time, note: "hours are feminine ordinals: pierwsza, druga… dziesiąta", ex: "Jest dziesiąta.", exEn: "It's ten o'clock." }
+  - { id: dzisiaj, pl: dzisiaj, en: today, topic: time }
+  - { id: jutro, pl: jutro, en: tomorrow, topic: time }
+  - { id: piatek, pl: piątek, en: Friday, topic: time, note: "noun, m." }
+  - { id: sobota, pl: sobota, en: Saturday, topic: time, note: "noun, f." }
+  - { id: niedziela, pl: niedziela, en: Sunday, topic: time, note: "noun, f." }
+  - { id: pociag, pl: pociąg, en: train, topic: time, note: "noun, m." }
+  - { id: odjezdza, pl: odjeżdża, en: departs, topic: time, ex: "Pociąg odjeżdża z peronu pierwszego.", exEn: "The train departs from platform one." }
+
+  # describing
+  - { id: kot, pl: kot, en: cat, topic: describing, note: "noun, m. (animate: widział pan kota?)" }
+  - { id: maly, pl: mały, en: small, topic: describing, note: "mały (m.), mała (f.), małe (n.)" }
+  - { id: duzy, pl: duży, en: big, topic: describing }
+  - { id: czarny, pl: czarny, en: black, topic: describing }
+  - { id: bialy, pl: biały, en: white, topic: describing }
+  - { id: nie-ma-za-co, pl: nie ma za co, en: "you're welcome, don't mention it", topic: describing, ex: "— Dziękuję! — Nie ma za co.", exEn: "— Thank you! — Don't mention it." }

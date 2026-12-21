@@ -1,5 +1,5 @@
 // The shape of everything in content/. Polish text, vocabulary, tests and dialogue live in YAML files there;
-// the engine only knows these types. Adding A2 or another language = new files with the same shapes.
+// the engine only knows these types. A level is a folder (locales/pl/a1, a2, …); the game loads them all in order.
 
 /** a word or phrase the player can learn */
 export interface Word {
@@ -12,6 +12,8 @@ export interface Word {
   /** an example sentence and its translation */
   ex?: string;
   exEn?: string;
+  /** the level it belongs to (A1, A2): filled in from the vocab file it comes from */
+  level?: string;
 }
 
 export interface Vocab {
@@ -34,8 +36,8 @@ interface TestBase {
 }
 /** pick one; the FIRST option is the correct one (options are shuffled on screen) */
 export interface ChoiceTest extends TestBase { type: 'choice'; options: string[] }
-/** put the tiles in order; `answer` is the sentence, `extra` are decoy tiles */
-export interface OrderTest extends TestBase { type: 'order'; answer: string; extra?: string[] }
+/** put the tiles in order; `answer` is the sentence, `extra` are decoy tiles, `also` other word orders that are just as right */
+export interface OrderTest extends TestBase { type: 'order'; answer: string; extra?: string[]; also?: string[] }
 /** type the answer; any of `answers` is accepted (case, punctuation and extra spaces are ignored) */
 export interface TypedTest extends TestBase { type: 'typed'; answers: string[] }
 export type Test = ChoiceTest | OrderTest | TypedTest;

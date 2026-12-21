@@ -24,12 +24,27 @@ export interface Content {
   startMap: string;
 }
 
-export function indexContent(lang = 'pl', level = 'a1'): Content {
+/** the level folders of a language in order (a1, a2, …): the journey goes through them one after another */
+export function levelsOf(lang = 'pl'): string[] {
+  const re = new RegExp(`/locales/${lang}/([a-z]\\d)/vocab\\.yaml$`);
+  return [...new Set(Object.keys(yaml).flatMap(p => { const m = p.match(re); return m ? [m[1]] : []; }))].sort();
+}
+
+/** everything for one language: every level's words, tests and dialogues together, each word tagged with its level */
+export function indexContent(lang = 'pl'): Content {
   const base = `/locales/${lang}/`;
   const meta = files(base + 'meta.yaml')[0] as LangMeta;
-  const vocab = files(`${base}${level}/vocab.yaml`)[0] as Vocab;
-  const tests = (files(`${base}${level}/tests/`) as Test[][]).flat();
-  const dialogues = files(`${base}${level}/dialogues/`) as Dialogue[];
+  const levels = levelsOf(lang).map(l => files(`${base}${l}/vocab.yaml`)[0] as Vocab);
+  const vocab: Vocab = {
+    lang, level: levels[0]?.level ?? 'A1',
+    topics: Object.assign({}, ...levels.map(v => v.topics)),
+    words: levels.flatMap(v => v.words.map(w => ({ ...w, level: v.level }))),
+  };
+  // every level's tests and dialogues (content/locales/<lang>/<level>/tests|dialogues/*.yaml)
+  const under = (kind: string) => Object.entries(yaml).filter(([p]) => p.includes(base) && p.includes(`/${kind}/`))
+    .sort(([x], [y]) => x.localeCompare(y)).map(([, m]) => m.default);
+  const tests = (under('tests') as Test[][]).flat();
+  const dialogues = under('dialogues') as Dialogue[];
   const quests = files('/quests.yaml')[0] as QuestData;
   const enemies = files('/enemies.yaml')[0] as EnemyType[];
   return {

@@ -19,34 +19,37 @@ const under = (dir: string) => all.filter(p => p.startsWith(join(root, dir)));
 let failed = false;
 const maps = under('maps').map(p => load(p) as MapDef);
 for (const lang of readdirSync(join(root, 'locales'))) {
-  for (const level of readdirSync(join(root, 'locales', lang)).filter(l => statSync(join(root, 'locales', lang, l)).isDirectory())) {
-    const base = `locales/${lang}/${level}`;
-    const vocab = load(join(root, base, 'vocab.yaml')) as Vocab;
-    const tests = under(`${base}/tests`).flatMap(p => load(p) as Test[]);
-    const dialogues = under(`${base}/dialogues`).map(p => load(p) as Dialogue[] | Dialogue).flat();
-    const quests = load(join(root, 'quests.yaml')) as QuestData;
-    const c: Content = {
-      meta: load(join(root, 'locales', lang, 'meta.yaml')) as LangMeta,
-      vocab,
-      words: new Map(vocab.words.map(w => [w.id, w])),
-      tests: new Map(tests.map(t => [t.id, t])),
-      dialogues: new Map(dialogues.map(d => [d.id, d])),
-      items: new Map(quests.items.map(i => [i.id, i])),
-      flags: quests.flags,
-      quests: quests.quests ?? [],
-      enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
-      maps: new Map(maps.map(m => [m.id, m])),
-      startMap: 'centralna',
-    };
-    // test ids must be unique across files too (the Map above would hide duplicates)
-    const ids = tests.map(t => t.id);
-    const problems = validate(c, maps);
-    for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push({ where: 'tests', msg: `duplicate id "${id}"` });
-    const errors = problems.filter(p => !p.warn), warns = problems.filter(p => p.warn);
-    for (const p of warns) console.warn(`! ${base} · ${p.where}: ${p.msg}`);
-    for (const p of errors) console.error(`✗ ${base} · ${p.where}: ${p.msg}`);
-    console.log(`${errors.length ? '✗' : '✓'} ${base}: ${vocab.words.length} words, ${tests.length} tests, ${dialogues.length} dialogues, ${maps.length} maps — ${errors.length} errors, ${warns.length} warnings`);
-    if (errors.length) failed = true;
-  }
+  // a language is played through all its levels in order, so they're checked together (A2 builds on A1's words)
+  const levels = readdirSync(join(root, 'locales', lang)).filter(l => statSync(join(root, 'locales', lang, l)).isDirectory()).sort();
+  const vocabs = levels.map(l => load(join(root, 'locales', lang, l, 'vocab.yaml')) as Vocab);
+  const vocab: Vocab = { lang, level: vocabs[0].level, topics: Object.assign({}, ...vocabs.map(v => v.topics)), words: vocabs.flatMap(v => v.words.map(w => ({ ...w, level: v.level }))) };
+  const tests = levels.flatMap(l => under(`locales/${lang}/${l}/tests`).flatMap(p => load(p) as Test[]));
+  const dialogues = levels.flatMap(l => under(`locales/${lang}/${l}/dialogues`).map(p => load(p) as Dialogue[] | Dialogue).flat());
+  const quests = load(join(root, 'quests.yaml')) as QuestData;
+  const c: Content = {
+    meta: load(join(root, 'locales', lang, 'meta.yaml')) as LangMeta,
+    vocab,
+    words: new Map(vocab.words.map(w => [w.id, w])),
+    tests: new Map(tests.map(t => [t.id, t])),
+    dialogues: new Map(dialogues.map(d => [d.id, d])),
+    items: new Map(quests.items.map(i => [i.id, i])),
+    flags: quests.flags,
+    quests: quests.quests ?? [],
+    enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
+    maps: new Map(maps.map(m => [m.id, m])),
+    startMap: 'centralna',
+  };
+  // ids must be unique across files and levels too (the Maps above would hide duplicates)
+  const ids = tests.map(t => t.id), dids = dialogues.map(d => d.id);
+  const problems = validate(c, maps);
+  for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push({ where: 'tests', msg: `duplicate id "${id}"` });
+  for (const id of new Set(dids.filter((x, i) => dids.indexOf(x) !== i))) problems.push({ where: 'dialogues', msg: `duplicate id "${id}"` });
+  const errors = problems.filter(p => !p.warn), warns = problems.filter(p => p.warn);
+  const where = `${lang} ${levels.join('+')}`;
+  for (const p of warns) console.warn(`! ${where} · ${p.where}: ${p.msg}`);
+  for (const p of errors) console.error(`✗ ${where} · ${p.where}: ${p.msg}`);
+  const per = levels.map((l, i) => `${l}: ${vocabs[i].words.length} words`).join(', ');
+  console.log(`${errors.length ? '✗' : '✓'} ${where}: ${per}, ${tests.length} tests, ${dialogues.length} dialogues, ${maps.length} maps — ${errors.length} errors, ${warns.length} warnings`);
+  if (errors.length) failed = true;
 }
 process.exit(failed ? 1 : 0);

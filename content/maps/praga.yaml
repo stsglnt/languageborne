@@ -1,0 +1,134 @@
+# Map 3: Praga, over the river (A2). Rain, old tenements, a courtyard shrine where the society meets, a bazaar,
+# Kasia's garage with a home-made radio, and in the west the tram depot, shut, where the inspector Henryk
+# guards the antenna (the boss). Above the rooftops, the colossus from the far bank, close now.
+# You arrive over the bridge from the east. Coordinates: x to the right, z toward the camera, metres.
+id: praga
+name: Praga
+size: [50, 30]
+center: [0, 0]
+spawn: { at: [21, 2], facing: -1.57 }
+
+env:
+  sky: ["#14151d", "#1c1f2c", "#252937", "#252937"]
+  fog: { color: "#252937", near: -10, far: 22 }
+  ambient: { sky: "#6e7896", ground: "#201e26", intensity: 2.0 }
+  key: { color: "#a8b6d8", intensity: 0.9 }
+  reflections: 0.3
+  exposure: 1.1
+  rain: true
+
+props:
+  - { kind: slab, at: [0, 0], size: [50, 30, 2.4] }
+  - { kind: road, at: [0, 2], size: [50, 7] }
+  - { kind: tracks, at: [0, 2], size: [50] }
+
+  # east: the river and the end of the bridge you came over
+  - { kind: water, at: [55, 0], size: [60, 90] }
+  - { kind: bridge, at: [33, 2], size: [16, 8] }
+  - { kind: tracks, at: [33, 2], size: [16] }
+  - { kind: railing, at: [33, -2.05], size: [16], solid: false }
+  - { kind: railing, at: [33, 6.05], size: [16], solid: false }
+  - { kind: railing, at: [24.6, -8.5], rot: 90, size: [13] }
+  - { kind: railing, at: [24.6, 10.5], rot: 90, size: [9] }
+  - { kind: lamp, at: [22, -1.8], rot: 0 }
+
+  # north: tenements, with a courtyard between them and Kasia's garage to the east
+  - { kind: block, at: [-17, -10], size: [12, 8, 13], seed: 81 }
+  - { kind: block, at: [6.5, -10], size: [9, 8, 8], seed: 93 }
+  - { kind: neon, at: [-17, -5.95, 4.0], size: [5, 1.0], text: "tomo esun", glow: magenta, seed: 9 }
+  - { kind: neon, at: [6.5, -5.95, 3.4], size: [4.2, 0.9], text: "toki wan taso", glow: cyan, seed: 15 }
+  - { kind: chalk, at: [-12.2, -5.98, 0.8], size: [1.6, 0.9], mark: swan, lines: ["Pan Ryszard", "przy kapliczce."], seed: 31 }
+  - { kind: chalk, at: [9.6, -5.98, 0.8], size: [1.5, 0.8], lines: ["Radio?", "Garaż obok."], seed: 33 }
+
+  # the courtyard (podwórko): the shrine, a bench, a boarded gap with something left behind it
+  - { kind: wall, at: [-7, -13], size: [8, 0.4, 3.5], occlude: false, color: "#5a4f4a" }
+  - { kind: shrine, at: [-6, -11.6], seed: 2 }
+  - { kind: bench, at: [-3.2, -9.9] }
+  - { kind: lamp, at: [-9.8, -7.2], rot: 0, glow: amber }
+  - { kind: planks, id: planks-courtyard, at: [-2, -13], size: [2.0, 2.2], breakable: { hits: 3 } }
+  - { kind: wall, at: [0, -13], size: [2, 0.4, 3.5], occlude: false, color: "#5a4f4a" }
+  - { kind: wall, at: [1.2, -9.4], size: [0.4, 7.2, 1.2], occlude: false, color: "#5a4f4a" }
+
+  # Kasia's garage: three walls, a workbench, her radio's screen
+  - { kind: wall, at: [16.5, -12], size: [7, 0.4, 3], occlude: false, color: "#4a4440" }
+  - { kind: wall, at: [13.2, -8.6], size: [0.4, 7, 3], color: "#4a4440" }
+  - { kind: wall, at: [19.8, -8.6], size: [0.4, 7, 3], occlude: false, color: "#4a4440" }
+  - { kind: wall, at: [15.2, -11.2], size: [2.4, 1.0, 0.9], color: "#3a3028", occlude: false }
+  - { kind: screen, at: [17.6, -11.75, 1.2], size: [1.8, 1.0], script: pl, lines: ["RADIO PRAGA", "100,3 MHz", "…cisza…"] }
+  - { kind: crate, id: crate-garage, at: [18.9, -6.4], breakable: { drop: 3 } }
+  - { kind: crate, at: [18.9, -10.6], size: [0.8, 0.8, 1.1] }
+  - { kind: lamp, at: [12.2, -4.2], rot: 0, glow: cyan }
+
+  # south: the bazaar, two rows of stalls, and a tenement near the camera
+  - { kind: stall, at: [1, 8.5], rot: 180, color: "#a8323a", seed: 3 }
+  - { kind: stall, at: [5, 8.5], rot: 180, color: "#2a6a5a", seed: 7 }
+  - { kind: stall, at: [9, 8.5], rot: 180, color: "#c08a2a", seed: 11 }
+  - { kind: stall, at: [3, 12.4], rot: 180, color: "#6a3a8a", seed: 13 }
+  - { kind: stall, at: [7.4, 12.4], rot: 180, color: "#a8323a", seed: 17 }
+  - { kind: kiosk, at: [15, 9.5], rot: 180, text: "esun lili", glow: amber }
+  - { kind: lamp, at: [0, 6.2], rot: 180 }
+  - { kind: lamp, at: [12, 6.2], rot: 180, glow: amber }
+  - { kind: block, at: [-7.5, 12.2], size: [6, 5, 5], seed: 101 }
+  - { kind: neon, at: [-4.45, 12.2, 2.4], rot: 90, size: [2.6, 0.7], text: "esun suli", glow: amber, seed: 19 }
+  - { kind: crate, id: crate-market-1, at: [-1.4, 11.8], breakable: { drop: 3 } }
+  - { kind: crate, id: crate-market-2, at: [11.4, 12.6], size: [0.7, 0.7, 0.6], rot: 25, breakable: { drop: 2 } }
+
+  # west: the tram depot behind a gate across the road
+  - { kind: gate, id: depot-gate, at: [-15, 2], rot: 90, size: [7.6], requires: { flags: [praga.kasia-asked] }, locked: depot-locked }
+  - { kind: wall, at: [-15, -3.9], size: [0.4, 4.2, 3], color: "#4a4440" }
+  - { kind: wall, at: [-15, 6.6], size: [0.4, 1.6, 1.4], color: "#4a4440", occlude: false }
+  - { kind: wall, at: [-20, -5.8], size: [10, 0.4, 3.2], occlude: false, color: "#4a4440" }
+  - { kind: wall, at: [-20, 7.4], size: [10, 0.4, 1.4], occlude: false, color: "#4a4440" }
+  - { kind: tram, at: [-20.5, 2], size: [8, 2.3, 2.9], text: "tawa ala" }
+  - { kind: lamp, at: [-22, -5.3], rot: 0, glow: "#b0372c" }
+  - { kind: screen, at: [-24.6, -2.2, 1.4], rot: 90, size: [1.8, 1.0], lines: ["o pana e lipu", "jan ale li lukin", "tawa li pini"] }
+  - { kind: crate, id: crate-depot, at: [-23.8, 6.2], breakable: { drop: 6 } }
+  - { kind: lamp, at: [-8, -1.9], rot: 0 }
+  - { kind: lamp, at: [6, -1.9], rot: 0 }
+
+  # over the rooftops, close now
+  - { kind: colossus, at: [-15, -70], rot: 40, size: [58] }
+
+triggers:
+  # stepping off the bridge: the camera looks up at the giant
+  - { id: arrive-shot, kind: camera, at: [18, 2], radius: 1.6, lookAt: [-15, 45, -70], hold: 4.5 }
+  - { id: arrive-line, kind: narrate, at: [18, 2], radius: 1.6, node: praga-arrive }
+  - { id: depot-line, kind: narrate, at: [-16.4, 2], radius: 1.3, node: depot-boss, when: { notFlags: [praga.depot-boss-down] } }
+
+pickups:
+  - { id: stash-courtyard, at: [-2, -14.2], slowa: 30, meet: [mieszkalem, zapomnialem, pamietam], note: note-praga-letter }
+  - { id: note-kiosk, at: [16.8, 7.6], slowa: 10, meet: [chleb, sasiad, kolega, musze], note: note-praga-list }
+
+npcs:
+  - id: ryszard
+    name: Pan Ryszard
+    at: [-7.9, -10.2]
+    facing: 0.9
+    look: { coat: "#3a3a2e", hair: "#c8c4bc", hat: fedora, hatColor: "#2a2a26", vest: "#5a2a2a", tie: "#2a1a1a", glasses: true, stoop: 0.08, age: 0.85, stubble: 0.3 }
+    dialogue: ryszard
+  - id: kasia
+    name: Kasia
+    at: [16.5, -9.4]
+    facing: 0.3
+    look: { coat: "#3e4a32", hair: "#1e1a1a", long: false, trousers: "#2a2a34", shirt: "#c8b8a0", shoes: "#1a1a1a", build: 0.88, age: 0.12, stubble: 0, height: 0.96 }
+    dialogue: kasia
+  - id: basia
+    name: Pani Basia
+    at: [6.9, 7.3]
+    facing: -2.6
+    look: { coat: "#6a4a6a", hair: "#5a4a3a", hat: kerchief, hatColor: "#8a2a2a", apron: "#d8c8a8", skirt: "#3a2a2a", long: false, age: 0.6, stubble: 0, height: 0.95 }
+    dialogue: basia
+
+checkpoints:
+  - { id: kapliczka, at: [-4.4, -8.6], name: Kapliczka, seat: { at: [-3.2, -9.95], facing: 0, h: 0.49 } }
+
+exits:
+  - { id: bridge, at: [24.3, 2], radius: 0.9, to: srodmiescie, spawn: [-38.5, 2], facing: 1.57 }
+
+enemies:
+  - { id: drone-street, type: drone, at: [9, -1.5] }
+  - { id: drone-west, type: drone, at: [-12, 5.5] }
+  - { id: guard-market, type: guard, at: [11.5, 11], facing: 3.14 }
+  - { id: heavy-street, type: guard-heavy, at: [-8, 4.6], facing: 1.57 }
+  - { id: heavy-depot, type: guard-heavy, at: [-23, 5.6], facing: 1.57 }
+  - { id: kontroler, type: kontroler, at: [-19, -3], facing: 1.57, boss: { flag: praga.depot-boss-down, drop: antena, peace: { requires: { items: [legitymacja] }, dialogue: henryk, name: Henryk, restored: praga.henryk-restored } } }

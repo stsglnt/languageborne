@@ -22,14 +22,19 @@ export class Journal {
 
   show(s: SaveState) {
     const learned = new Set(s.learned), met = new Set(s.met);
-    const topics = Object.entries(this.c.vocab.topics).map(([key, t]) => {
-      const words = this.c.vocab.words.filter(w => w.topic === key);
+    // by level (A1, A2…), then by topic; a level shows once you've met one of its words
+    const levels = [...new Set(this.c.vocab.words.map(w => w.level ?? ''))];
+    const topics = levels.filter(l => l === levels[0] || this.c.vocab.words.some(w => w.level === l && (met.has(w.id) || learned.has(w.id)))).map(l => {
+      const keys = [...new Set(this.c.vocab.words.filter(w => (w.level ?? '') === l).map(w => w.topic))];
+      return (levels.length > 1 ? `<h2 class="level">${esc(l)}</h2>` : '') + keys.map(key => [key, this.c.vocab.topics[key]] as const).map(([key, t]) => {
+      const words = this.c.vocab.words.filter(w => w.topic === key && (w.level ?? '') === l);
       const n = words.filter(w => learned.has(w.id)).length;
       return `<h3>${esc(t.pl)}<small>${n}/${words.length}</small></h3><ul>${words.map(w => {
         if (learned.has(w.id)) return `<li class="learned"><span class="pl">${esc(w.pl)}</span><span class="mark">✓</span> <span class="tr">${esc(w.en)}</span>${w.ex ? `<span class="ex">${esc(w.ex)} — ${esc(w.exEn ?? '')}</span>` : ''}</li>`;
         if (met.has(w.id)) return `<li class="met"><span class="pl">${esc(w.pl)}</span> <span class="tr">${esc(w.en)}</span></li>`;
         return '<li class="unknown"><span class="pl">· · ·</span></li>';
       }).join('')}</ul>`;
+    }).join('');
     }).join('');
     // cases: open ones first, closed ones struck through
     const holds = (k: Condition) => (k.flags ?? []).every(f => s.flags.includes(f)) && (k.notFlags ?? []).every(f => !s.flags.includes(f)) && (k.items ?? []).every(i => (s.items[i] ?? 0) > 0);

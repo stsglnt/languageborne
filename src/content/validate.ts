@@ -61,6 +61,11 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     if (t.type === 'order') {
       if (!t.answer.trim().includes(' ')) err(where, 'an order test needs at least 2 words');
       pl(where, t.answer);
+      const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).sort().join(' ');
+      for (const a of t.also ?? []) {
+        pl(where, a);
+        if (key(a) !== key(t.answer)) err(where, `"${a}" must use the same words as the answer`);
+      }
     }
     if (t.type === 'typed') {
       if (!t.answers.length) err(where, 'a typed test needs answers');
