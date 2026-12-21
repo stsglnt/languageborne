@@ -77,12 +77,16 @@ export interface Dialogue {
 }
 
 export interface ItemDef { id: string; pl: string; en: string; note?: string }
-export interface QuestData { items: ItemDef[]; flags: Record<string, string> }
+/** a case in the notebook: shown once `open` holds, closed once `done` holds */
+export interface QuestDef { id: string; pl: string; en: string; note: string; open: Condition; done: Condition }
+export interface QuestData { items: ItemDef[]; flags: Record<string, string>; quests?: QuestDef[] }
 
 export interface EnemyType {
   id: string;
   name: string;
   model: 'drone' | 'guard' | 'boss-guard';
+  /** extra quick strikes after the first, each with a shorter wind-up (bosses) */
+  combo?: number;
   hp: number;
   damage: number;
   speed: number;

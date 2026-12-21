@@ -67,7 +67,8 @@ async function boot() {
     const def = c.maps.get(id) ?? start;
     engine.setEnv(def.env);
     rain.object.visible = !!def.env?.rain;
-    rain.setArea(-def.size[0] / 2, def.size[0] / 2, -def.size[1] / 2, def.size[1] / 2);
+    const [cx, cz] = def.center ?? [0, 0];
+    rain.setArea(cx - def.size[0] / 2, cx + def.size[0] / 2, cz - def.size[1] / 2, cz + def.size[1] / 2);
     world = new World(def, engine, occlusion, c, state, player, { dialogue, hud });
     world.onSave = save;
     world.onTravel = (to, tx, tz, tf) => void travel(to, tx, tz, tf);
@@ -150,6 +151,7 @@ async function boot() {
 
     // camera moments
     for (const tr of world.map.def.triggers ?? []) {
+      if (tr.kind !== 'camera' || (tr.when && !state.check(tr.when))) continue;
       if ((tr.once ?? true) && fired.has(tr.id)) continue;
       if (Math.hypot(player.pos.x - tr.at[0], player.pos.z - tr.at[1]) > tr.radius) continue;
       fired.add(tr.id);

@@ -23,6 +23,11 @@ export function polishLooksWrong(text: string): string | null {
   return null;
 }
 
+function within(m: MapDef, p: [number, number]) {
+  const [cx, cz] = m.center ?? [0, 0];
+  return Math.abs(p[0] - cx) <= m.size[0] / 2 && Math.abs(p[1] - cz) <= m.size[1] / 2;
+}
+
 export function validate(c: Content, maps: MapDef[]): Problem[] {
   const out: Problem[] = [];
   const err = (where: string, msg: string) => out.push({ where, msg });
@@ -113,13 +118,19 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     }
   }
 
+  dup('quests', (c.quests ?? []).map(q => q.id));
+  for (const q of c.quests ?? []) {
+    cond(`quest ${q.id}`, q.open);
+    cond(`quest ${q.id}`, q.done);
+    pl(`quest ${q.id}`, q.note);
+  }
+
   const narrator = c.dialogues.get('narrator');
   const byId = new Map(maps.map(m => [m.id, m]));
   if (!byId.has(c.startMap)) err('maps', `the start map "${c.startMap}" doesn't exist`);
   for (const m of maps) {
     const where = `map ${m.id}`;
-    const [w, d] = m.size;
-    const inside = (p: [number, number], what: string) => { if (Math.abs(p[0]) > w / 2 || Math.abs(p[1]) > d / 2) err(where, `${what} at [${p}] is outside the map`); };
+    const inside = (p: [number, number], what: string) => { if (!within(m, p)) err(where, `${what} at [${p}] is outside the map`); };
     inside(m.spawn.at, 'spawn');
     dup(`${where} npcs`, (m.npcs ?? []).map(n => n.id));
     dup(`${where} enemies`, (m.enemies ?? []).map(e => e.id));
@@ -134,11 +145,16 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       inside(e.at, `enemy ${e.id}`);
     }
     for (const cp of m.checkpoints ?? []) inside(cp.at, `checkpoint ${cp.id}`);
+    for (const tr of m.triggers ?? []) {
+      inside(tr.at, `trigger ${tr.id}`);
+      cond(`${where} trigger ${tr.id}`, tr.when);
+      if (tr.kind === 'narrate' && !(tr.node && narrator?.nodes[tr.node])) err(where, `trigger ${tr.id}: no narrator node "${tr.node}"`);
+    }
     for (const ex of m.exits ?? []) {
       inside(ex.at, `exit ${ex.id}`);
       const to = byId.get(ex.to);
       if (!to) { err(where, `exit ${ex.id}: no map "${ex.to}"`); continue; }
-      if (Math.abs(ex.spawn[0]) > to.size[0] / 2 || Math.abs(ex.spawn[1]) > to.size[1] / 2) err(where, `exit ${ex.id}: arrival [${ex.spawn}] is outside ${ex.to}`);
+      if (!within(to, ex.spawn)) err(where, `exit ${ex.id}: arrival [${ex.spawn}] is outside ${ex.to}`);
       cond(`${where} exit ${ex.id}`, ex.requires);
       if (ex.locked && !narrator?.nodes[ex.locked]) err(where, `exit ${ex.id}: no narrator node "${ex.locked}"`);
       // you arrive somewhere: it must not be inside one of that map's exits, or you'd bounce straight back

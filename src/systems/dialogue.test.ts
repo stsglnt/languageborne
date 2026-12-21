@@ -59,3 +59,54 @@ describe('words in a line', () => {
     expect(wordsIn('Nie jestem stąd.', c)).toEqual(expect.arrayContaining(['nie', 'jestem', 'stad']));
   });
 });
+
+describe('Pan Zenon and the storeroom', () => {
+  const d = c.dialogues.get('zenon')!;
+  const names = (id: string) => id;
+
+  it('asks for his glasses, then opens the storeroom when you bring them', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    await runDialogue(d, scriptedUI({}), g, c, names);
+    expect(g.has('centralna.zenon-asked')).toBe(true);
+    expect(g.has('centralna.zenon-done')).toBe(false);
+    // without the glasses he only reminds you
+    const remind = await runDialogue(d, scriptedUI({}), g, c, names);
+    expect(remind.at(-1)).toBe('remind');
+    g.give('okulary', 'okulary');
+    const path = await runDialogue(d, scriptedUI({}), g, c, names);
+    expect(path.at(-1)).toBe('open');
+    expect(g.has('centralna.zenon-done')).toBe(true);
+    expect(g.count('okulary')).toBe(0);
+    expect(g.s.slowa).toBe(20);
+  });
+
+  it('still opens it when you answer wrong (a soft cost)', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    g.set('centralna.zenon-asked');
+    g.give('okulary', 'okulary');
+    const path = await runDialogue(d, scriptedUI({ 'zenon-give': false, 'zenon-where': false }), g, c, names);
+    expect(path).toContain('thanks-soft');
+    expect(path.at(-1)).toBe('open-soft');
+    expect(g.has('centralna.zenon-done')).toBe(true);
+  });
+});
+
+describe('the bridge terminal', () => {
+  const d = c.dialogues.get('bridge-terminal')!;
+  const names = (id: string) => id;
+
+  it('opens the bridge after the code and the question', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const path = await runDialogue(d, scriptedUI({}), g, c, names);
+    expect(path.at(-1)).toBe('open');
+    expect(g.has('srodmiescie.bridge-open')).toBe(true);
+  });
+
+  it('refuses a wrong code and keeps the bridge shut', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const path = await runDialogue(d, scriptedUI({ 'bridge-code': false }), g, c, names);
+    expect(path.at(-1)).toBe('denied');
+    expect(g.has('srodmiescie.bridge-seen')).toBe(true);
+    expect(g.has('srodmiescie.bridge-open')).toBe(false);
+  });
+});

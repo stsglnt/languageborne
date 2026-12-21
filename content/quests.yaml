@@ -1,6 +1,33 @@
-# Items and flags used by doors, gates, dialogue and bosses. Ids are stable.
+# Items, flags and cases (the notebook's "Sprawy"). Ids are stable.
 items:
   - { id: bilet, pl: bilet, en: a ticket, note: "Na tramwaj i na metro." }
+  - { id: klucz, pl: klucz do kraty, en: the key to the grille, note: "Ciężki, stary klucz. Dyżurny nosił go przy pasie." }
+  - { id: okulary, pl: okulary, en: glasses, note: "Okulary w drucianej oprawie. Jedno szkło pęknięte." }
 
 flags:
   centralna.met-kiosk: "Spoke with the kiosk keeper in the ticket hall"
+  centralna.boss-down: "The duty officer of Centralna is beaten"
+  centralna.zenon-asked: "Pan Zenon asked you to find his glasses"
+  centralna.zenon-done: "Gave Pan Zenon his glasses; the storeroom is open"
+  srodmiescie.bridge-seen: "Tried the bridge gate"
+  srodmiescie.bridge-open: "The terminal let you onto the bridge"
+
+quests:
+  - id: wyjscie
+    pl: Krata na schodach
+    en: The grille on the stairs
+    note: "Wyjście na górę zamyka krata. Klucz ma dyżurny. On już nie jest sobą."
+    open: { flags: [centralna.met-kiosk] }
+    done: { flags: [centralna.boss-down] }
+  - id: okulary
+    pl: Okulary pana Zenona
+    en: Pan Zenon's glasses
+    note: "Zgubił je na peronie, przy tunelu."
+    open: { flags: [centralna.zenon-asked] }
+    done: { flags: [centralna.zenon-done] }
+  - id: most
+    pl: Most
+    en: The bridge
+    note: "Terminal przy moście chce kodu. Na drugim brzegu coś stoi."
+    open: { flags: [srodmiescie.bridge-seen] }
+    done: { flags: [srodmiescie.bridge-open] }

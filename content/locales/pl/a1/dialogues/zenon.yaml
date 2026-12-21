@@ -1,0 +1,76 @@
+# Pan Zenon, who used to run the trains here. Half blind without his glasses. Opens the storeroom.
+id: zenon
+speaker: zenon
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [centralna.zenon-done] }, next: again }
+      - { when: { items: [okulary] }, next: found }
+      - { when: { flags: [centralna.zenon-asked] }, next: remind }
+      - { next: hello }
+
+  hello:
+    say: "Przepraszam… Kto tam? Nic nie widzę. Zgubiłem okulary."
+    en: "Excuse me… Who's there? I can't see a thing. I've lost my glasses."
+    next: hello-2
+  hello-2:
+    say: "Byłem na peronie, tam, przy tunelu. Potem przyszły drony i uciekłem."
+    en: "I was on the platform, over there by the tunnel. Then the drones came and I ran."
+    next: ask
+  ask:
+    choices:
+      - { pl: "Poszukam.", en: "I'll look for them.", next: promise }
+      - { pl: "Nie teraz.", en: "Not now.", next: later }
+  promise:
+    say: "Dziękuję. Mam klucz do magazynu. Jest tam coś, czego LEKSYKON nie znalazł."
+    en: "Thank you. I have the key to the storeroom. There's something in there LEKSYKON didn't find."
+    effects: [{ set: centralna.zenon-asked }]
+    end: true
+  later:
+    say: "Rozumiem. Będę tutaj. Nigdzie nie idę."
+    en: "I understand. I'll be here. I'm not going anywhere."
+    effects: [{ set: centralna.zenon-asked }]
+    end: true
+  remind:
+    say: "Okulary… Na peronie, przy tunelu. Proszę."
+    en: "My glasses… On the platform, by the tunnel. Please."
+    end: true
+
+  found:
+    say: "Kto to? Ma pan coś dla mnie?"
+    en: "Who is it? Do you have something for me?"
+    next: q-give
+  q-give:
+    test: zenon-give
+    pass: thanks
+    fail: thanks-soft
+  thanks:
+    say: "Moje okulary! Dziękuję. Teraz widzę pana… Gdzie je pan znalazł?"
+    en: "My glasses! Thank you. Now I can see you… Where did you find them?"
+    effects: [{ take: okulary }]
+    next: q-where
+  thanks-soft:
+    say: "Mówi się „proszę”, kiedy coś dajemy. Moje okulary! Gdzie je pan znalazł?"
+    en: "One says “proszę” when giving something. My glasses! Where did you find them?"
+    effects: [{ take: okulary }]
+    next: q-where
+  q-where:
+    test: zenon-where
+    pass: open
+    fail: open-soft
+  open:
+    say: "Tak, tam zawsze coś ginie. Magazyn jest otwarty. Za drzwiami na końcu peronu."
+    en: "Yes, things always go missing there. The storeroom is open. Through the door at the end of the platform."
+    effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
+    end: true
+  open-soft:
+    say: "Nieważne. Magazyn jest otwarty. Za drzwiami na końcu peronu."
+    en: "Never mind. The storeroom is open. Through the door at the end of the platform."
+    effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
+    end: true
+
+  again:
+    say: "Niech pan uważa na dyżurnego. Kiedyś był dobrym człowiekiem."
+    en: "Mind the duty officer. He used to be a good man."
+    end: true

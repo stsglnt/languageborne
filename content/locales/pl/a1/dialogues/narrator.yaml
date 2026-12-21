@@ -23,3 +23,40 @@ nodes:
     say: "W szafce dyżurnego leży notes. Ostatni wpis: „Peron 1. Pociąg stoi. Nikt nie wysiada. Cisza.”"
     en: "In the duty officer's locker, a notebook. The last entry: “Platform 1. The train is standing. Nobody gets off. Silence.”"
     end: true
+  stairs-locked:
+    say: "Krata na schodach. Zamknięta na klucz. Z góry ciągnie zimnem."
+    en: "A grille across the stairs. Locked. Cold air comes down from above."
+    end: true
+  storeroom-locked:
+    say: "Krata. Za nią ciemny magazyn. Zamknięte na kłódkę."
+    en: "A grille. A dark storeroom behind it. Padlocked."
+    end: true
+  note-glasses:
+    say: "Okulary w drucianej oprawie. Ktoś ich szuka."
+    en: "Wire-rimmed glasses. Someone is looking for these."
+    end: true
+  note-storeroom:
+    say: "Na ścianie ktoś napisał kredą: „LEKSYKON nie zna słów, które mówimy na głos. Mów.”"
+    en: "Someone wrote on the wall in chalk: “LEKSYKON doesn't know the words we say out loud. Speak.”"
+    end: true
+  boss-arena:
+    say: "Ktoś stoi przy schodach. Czapka dyżurnego. Oczy jak sygnał „stop”."
+    en: "Someone is standing by the stairs. A duty officer's cap. Eyes like a stop signal."
+    end: true
+  bridge-locked:
+    say: "Szlaban na moście. Obok terminal. Czerwony ekran patrzy na mnie."
+    en: "A barrier on the bridge. A terminal beside it. Its red screen is looking at me."
+    effects: [{ set: srodmiescie.bridge-seen }]
+    end: true
+  river:
+    say: "Wisła. Czarna i cicha. Nawet woda tu nie mówi."
+    en: "The Vistula. Black and silent. Even the water doesn't speak here."
+    end: true
+  far-bank:
+    say: "Na drugim brzegu coś stoi. Wysokie jak wieża. Patrzy na mnie."
+    en: "Something stands on the far bank. Tall as a tower. It's looking at me."
+    end: true
+  bridge-end:
+    say: "Dalej nie przejdę. Jeszcze nie. Most kończy się zaporą."
+    en: "I can't go further. Not yet. The bridge ends in a barricade."
+    end: true

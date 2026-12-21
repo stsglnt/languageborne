@@ -33,6 +33,7 @@ for (const lang of readdirSync(join(root, 'locales'))) {
       dialogues: new Map(dialogues.map(d => [d.id, d])),
       items: new Map(quests.items.map(i => [i.id, i])),
       flags: quests.flags,
+      quests: quests.quests ?? [],
       enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
       maps: new Map(maps.map(m => [m.id, m])),
       startMap: 'centralna',

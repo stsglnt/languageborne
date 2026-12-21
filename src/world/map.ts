@@ -14,7 +14,11 @@ export interface TriggerDef {
   /** [x, z] centre and radius in metres */
   at: [number, number];
   radius: number;
-  kind: 'camera';
+  /** camera: a cinematic shot; narrate: the narrator reads `node` (once per visit) */
+  kind: 'camera' | 'narrate';
+  node?: string;
+  /** only while this holds */
+  when?: Condition;
   /** camera: where to look (a far landmark) or nothing for a shot behind the player */
   lookAt?: [number, number, number];
   /** seconds to hold the shot before returning to the isometric view */
@@ -28,6 +32,8 @@ export interface MapDef {
   name: string;
   /** [width, depth] of the walkable diorama, centred on the origin */
   size: [number, number];
+  /** the middle of the map's area (default [0, 0]): `size` spreads around it */
+  center?: [number, number];
   spawn: { at: [number, number]; facing?: number };
   props: PropDef[];
   triggers?: TriggerDef[];
@@ -75,6 +81,8 @@ export interface NpcDef {
   at: [number, number];
   facing?: number;
   look?: Look;
+  /** not a person: a machine you talk to (LEKSYKON's terminals) */
+  kind?: 'person' | 'terminal';
   /** the dialogue id they start; dialogues branch on flags themselves */
   dialogue: string;
 }
@@ -102,8 +110,8 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   const root = new THREE.Group();
   root.name = def.id;
   const collision = new Collision();
-  const [w, d] = def.size;
-  collision.bounds = { minX: -w / 2 + 0.4, maxX: w / 2 - 0.4, minZ: -d / 2 + 0.4, maxZ: d / 2 - 0.4 };
+  const [w, d] = def.size, [cx, cz] = def.center ?? [0, 0];
+  collision.bounds = { minX: cx - w / 2 + 0.4, maxX: cx + w / 2 - 0.4, minZ: cz - d / 2 + 0.4, maxZ: cz + d / 2 - 0.4 };
   const anchors: LightAnchor[] = [];
   const updates: ((t: number, dt: number) => void)[] = [];
   const gates: Gate[] = [];

@@ -9,6 +9,7 @@ topics:
   directions: { pl: Kierunki, en: Directions }
   ordering: { pl: Zamawianie, en: Ordering }
   tickets: { pl: Bilety, en: Tickets }
+  city: { pl: Miasto, en: The city }
 
 words:
   # greetings
@@ -66,3 +67,8 @@ words:
   - { id: bilet, pl: bilet, en: ticket, topic: tickets, note: "noun, m." }
   - { id: normalny, pl: normalny, en: full-price (ticket), topic: tickets }
   - { id: ulgowy, pl: ulgowy, en: reduced (ticket), topic: tickets }
+  - { id: most, pl: most, en: bridge, topic: city, note: "noun, m.", ex: "Most jest zamknięty.", exEn: "The bridge is closed." }
+  - { id: rzeka, pl: rzeka, en: river, topic: city, note: "noun, f.", ex: "Tam jest rzeka.", exEn: "The river is there." }
+  - { id: klucz, pl: klucz, en: key, topic: city, note: "noun, m.", ex: "Mam klucz.", exEn: "I have the key." }
+  - { id: okulary, pl: okulary, en: glasses, topic: city, note: "noun, plural", ex: "Gdzie są moje okulary?", exEn: "Where are my glasses?" }
+  - { id: kod, pl: kod, en: code, topic: city, note: "noun, m.", ex: "Podaj kod.", exEn: "Give the code." }

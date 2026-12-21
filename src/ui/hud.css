@@ -33,6 +33,16 @@
 .death.on { opacity: 1; }
 .death b { font-family: var(--speech); font-style: italic; font-weight: 500; font-size: clamp(40px, 6vw, 72px); color: var(--ink); }
 
+/* a boss: its name typed above a long thin line at the bottom */
+.bossbar { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(620px, calc(100vw - 180px)); opacity: 0; transition: opacity .6s; pointer-events: none; }
+.bossbar.on { opacity: 1; }
+.bossbar span { display: block; font-family: var(--type); font-size: 15px; color: var(--ink); text-shadow: 0 1px 2px #000; margin-bottom: 6px; }
+.bossbar .bar { width: 100%; height: 3px; }
+.bossbar .fill { background: var(--ink); }
+.bossbar .lag { background: var(--red); }
+.ui-open .bossbar { opacity: 0; }
+@media (max-width: 640px) { .bossbar { bottom: calc(226px + env(safe-area-inset-bottom)); width: calc(100vw - 44px); } }
+
 /* the notebook: words collected, on paper */
 .journal { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(0,0,0,.78); }
 .journal[hidden] { display: none; }
@@ -53,5 +63,10 @@
 .journal li.met .pl { color: #7a7364; }
 .journal li.unknown .pl { color: #b3ab99; letter-spacing: .3em; }
 .journal li .mark { color: var(--red); margin-left: 4px; font-size: 14px; }
+.journal .case { margin: 4px 0 8px; }
+.journal .case b { font-weight: 700; }
+.journal .case p { margin: 2px 0 0; color: #5e584d; font-size: 14px; }
+.journal .case.done b { text-decoration: line-through; text-decoration-color: var(--red); color: #7a7364; }
+.journal .case.done p { display: none; }
 .journal .close { float: right; color: #5e584d; border-bottom-color: transparent; font-size: 15px; min-height: 0; }
 .journal .close:hover { color: var(--paper-ink); }

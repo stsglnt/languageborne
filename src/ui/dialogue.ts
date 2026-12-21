@@ -61,7 +61,9 @@ export class DialogueBox implements DialogueUI {
   }
 
   async line(speaker: string, pl: string, en: string) {
-    this.frame(speaker, `<div class="pl${speaker ? '' : ' own'}">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">▸</span>');
+    // the traveler's own voice and LEKSYKON's machines (they speak in capitals) are typed, people speak in serif
+    const typed = !speaker || (pl === pl.toUpperCase() && /[A-ZĄĆĘŁŃÓŚŹŻ]{3}/.test(pl));
+    this.frame(speaker, `<div class="pl${typed ? ' own' : ''}">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">▸</span>');
     await this.waitKey();
   }
 

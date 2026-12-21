@@ -30,9 +30,12 @@ export class Enemy {
   struck = false;
   /** seconds left of chasing after being called by a watcher, however far the player is */
   private alertT = 0;
+  /** quick follow-up strikes left in this combo, and whether this wind-up is a quick one */
+  private comboLeft = 0;
+  private quick = false;
 
   constructor(readonly spawn: EnemySpawn, readonly type: EnemyType) {
-    this.rig = type.model === 'drone' ? drone() : guard(type.model === 'boss-guard' ? 1.6 : 1);
+    this.rig = type.model === 'drone' ? drone() : type.model === 'boss-guard' ? guard(1.55, true) : guard(1);
     this.hp = type.hp;
     // the telegraph: a sector for guards (a swing), a disc for drones (a dive)
     const geo = type.model === 'drone'
@@ -48,6 +51,8 @@ export class Enemy {
 
   get alive() { return this.phase !== 'dead'; }
   get boss() { return !!this.type.boss; }
+  /** a boss that has noticed you (for the health bar) */
+  get engaged() { return this.alive && this.phase !== 'idle'; }
   /** a watcher that has the player in sight */
   get spotting() { return !!this.type.watcher && this.phase === 'chase'; }
 
@@ -150,11 +155,11 @@ export class Enemy {
           break;
         }
         if (dist > T.reach * 0.9) { const d = to.normalize(); dx = d.x * T.speed * dt; dz = d.z * T.speed * dt; }
-        else { this.phase = 'windup'; this.t = 0; this.target.copy(player); }
+        else { this.phase = 'windup'; this.t = 0; this.target.copy(player); this.comboLeft = T.combo ?? 0; this.quick = false; }
         break;
       }
       case 'windup': {
-        const k = Math.min(1, this.t / T.windup);
+        const k = Math.min(1, this.t / (this.quick ? T.windup * 0.55 : T.windup));
         // guards keep turning a little during the wind-up; drones lock onto where you stood
         if (T.model !== 'drone') face(to, 2.5);
         this.rig.charge(k);
@@ -171,7 +176,11 @@ export class Enemy {
           if (T.model === 'drone') { const d = this.target.clone().sub(this.pos).setY(0); const l = Math.min(d.length(), 2.6); if (l > 0.01) { d.normalize(); dx = d.x * l; dz = d.z * l; } }
         }
         this.rig.charge(Math.max(0, 1 - this.t / 0.12));
-        if (this.t > 0.18) { this.phase = 'recover'; this.t = 0; }
+        if (this.t > 0.18) {
+          // a boss may swing again at once, faster, if you're still in reach
+          if (this.comboLeft > 0 && dist < T.reach * 1.4) { this.comboLeft--; this.quick = true; this.phase = 'windup'; this.t = 0; }
+          else { this.phase = 'recover'; this.t = 0; }
+        }
         break;
       }
       case 'recover': {

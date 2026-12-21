@@ -92,11 +92,10 @@ content/
       tests/*.yaml         reusable tests: type (choice | order | typed), prompt, answer(s), distractors, hint
       dialogues/*.yaml     NPC dialogue graphs referencing vocab and test ids
   maps/
-    centralna.yaml         Map 1 layout, NPCs, enemies, checkpoints, doors (with conditions)
-    centralna-service.yaml hidden service room
-    warszawa-noc.yaml      Map 2
-    mleczny-zaplecze.yaml  back of the milk bar (hidden sub-area)
-  quests.yaml              flags, items and quest steps
+    centralna.yaml         Map 1 (the start): layout, light and air (`env`), NPCs, enemies with the boss,
+                           checkpoints, gates and grilles with conditions, pickups, triggers, exits
+    srodmiescie.yaml       Map 2: the street, the embankment, the Vistula and the bridge
+  quests.yaml              items, flags, and the cases shown in the notebook ("Sprawy")
 ```
 
 - I chose YAML over JSON because it's friendlier for long Polish text and comments. It's converted to JSON at build time (a Vite plugin), so the browser ships no YAML parser.
@@ -105,6 +104,11 @@ content/
 - Every Polish line is A1, natural and checked for grammar and diacritics. I'll list every line in the PR so you can review the language.
 
 ## 6. The slice: what you'll be able to play
+
+> **Built so far** (the plan below came first; this is where it stands):
+> - Map 1: the station with its platform, ticket hall, kiosk checkpoint and ticket gate. Pan Zenon's glasses case opens the storeroom off the platform. The duty officer ("Dyżurny Centralnej", a boss with combo swings) drops the key to the grille on the stairs.
+> - Map 2: the street with its tram, milk bar and Palace, in fog. West of it are the embankment, the Vistula and the tram bridge. The bridge terminal's test opens the barrier. Halfway across, a reveal shot shows the giant on the far bank.
+> - Not yet built: the intro train, the cleaner and the vendor, and the milk bar's back room.
 
 **Intro:** a train pulls into Warszawa Centralna. A short camera move, then control. Propaganda screens loop machine pidgin ("OBYWATEL. SŁOWO = ZBĘDNE. KONTYNUUJ.").
 

@@ -610,6 +610,124 @@ const builders: Record<string, Builder> = {
     return { colliders: [rotatedBox(def.at[0], def.at[1], w + 0.3, 0.5, def.rot ?? 0)], anchors: [], occluder: false };
   },
 
+  /** a folding steel grille across a doorway or the foot of the stairs; size [width, height]; spans x.
+   *  As a gate (with `requires`) it folds away to the left when it opens. */
+  grille(def, g) {
+    const [w, h = 2.6] = def.size ?? [2.4];
+    const steel = M.darkMetal;
+    for (const x of [-w / 2 - 0.08, w / 2 + 0.08]) g.add(box(0.14, h + 0.1, 0.18, steel, x, 0, 0));
+    g.add(box(w + 0.3, 0.1, 0.18, steel, 0, h, 0));
+    const fold = new THREE.Group();
+    fold.position.x = -w / 2;
+    const n = Math.round(w / 0.16);
+    for (let i = 0; i <= n; i++) {
+      const bar = box(0.03, h - 0.1, 0.03, M.metal, (i / n) * w, 0.05, 0);
+      bar.castShadow = false;
+      fold.add(bar);
+      // the scissor lattice: short diagonals between bars
+      if (i < n) for (let y = 0.4; y < h - 0.2; y += 0.55) {
+        const d = box(0.02, 0.3, 0.02, M.metal, (i + 0.5) / n * w, y, 0);
+        d.rotation.z = i % 2 ? 0.5 : -0.5; d.castShadow = false;
+        fold.add(d);
+      }
+    }
+    const lock = box(0.12, 0.16, 0.1, flat(0x6a5a2a, { metalness: 0.6 }), w, 1.05, 0.08);
+    fold.add(lock);
+    g.add(fold);
+    g.userData.fold = fold;
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w + 0.3, 0.3, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** dark water far below the embankment; size [width, depth]; `at` y is the water level (default -2.4) */
+  water(def, g) {
+    const [w, d] = def.size ?? [20, 26];
+    const y = def.at[2] === undefined ? -2.4 : 0;
+    const mat = new THREE.MeshStandardMaterial({ color: 0x0b0e13, roughness: 0.12, metalness: 0.55 });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(w, d, 1, 1), mat);
+    water.rotation.x = -Math.PI / 2; water.position.y = y;
+    g.add(water);
+    // a few long glints of distant lamps on the surface, drifting
+    const glintMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc9b48a).multiplyScalar(0.7), transparent: true, opacity: 0.25, depthWrite: false });
+    const r = rng(def.seed ?? 17);
+    const glints: THREE.Mesh[] = [];
+    for (let i = 0; i < 18; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9 + r() * 2.2, 0.05), glintMat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set((r() - 0.5) * w, y + 0.01, (r() - 0.5) * d);
+      m.userData.v = 0.15 + r() * 0.25;
+      g.add(m); glints.push(m);
+    }
+    return {
+      colliders: [], anchors: [], occluder: false,
+      update: (_t, dt) => { for (const m of glints) { m.position.z += m.userData.v * dt; if (m.position.z > d / 2) m.position.z -= d; } },
+    };
+  },
+
+  /** a river bridge carrying a road and tram tracks; size [length(x), width(z)]; deck at ground level, piers to the water */
+  bridge(def, g) {
+    const [len, wid] = def.size ?? [20, 8];
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(len, 0.7, wid), M.concreteDark);
+    deck.position.y = -0.35; deck.receiveShadow = true;
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(len, wid - 1.6), M.asphalt);
+    road.rotation.x = -Math.PI / 2; road.position.y = 0.012; road.receiveShadow = true;
+    g.add(deck, road);
+    // pavements on both sides
+    for (const z of [-wid / 2 + 0.4, wid / 2 - 0.4]) g.add(box(len, 0.1, 0.8, M.concrete, 0, 0, z));
+    // steel girders along the sides, riveted panels
+    for (const z of [-wid / 2 - 0.15, wid / 2 + 0.15]) {
+      g.add(box(len, 1.4, 0.3, flat(0x2b2f38, { metalness: 0.5, roughness: 0.6 }), 0, -1.6, z));
+      for (let x = -len / 2 + 1; x < len / 2; x += 2) { const s = box(0.08, 1.3, 0.34, M.darkMetal, x, -1.55, z); s.castShadow = false; g.add(s); }
+    }
+    // piers
+    for (let x = -len / 2 + len / 6; x < len / 2; x += len / 3) g.add(box(2, 6, wid - 1, flat(0x2a2730), x, -6.9, 0));
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1] - wid / 2 - 0.1, len, 0.3, def.rot ?? 0), rotatedBox(def.at[0], def.at[1] + wid / 2 + 0.1, len, 0.3, def.rot ?? 0)],
+      anchors: [], occluder: false,
+    };
+  },
+
+  /** an iron balustrade; size [length]; runs along x */
+  railing(def, g) {
+    const len = def.size?.[0] ?? 6;
+    const iron = M.darkMetal;
+    g.add(box(len, 0.06, 0.08, iron, 0, 1.05, 0), box(len, 0.05, 0.06, iron, 0, 0.12, 0), box(len, 0.22, 0.3, M.concreteDark, 0, 0, 0));
+    const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.95, 0.035), iron, Math.max(1, Math.floor(len / 0.22)));
+    const m4 = new THREE.Matrix4();
+    for (let i = 0; i < posts.count; i++) posts.setMatrixAt(i, m4.makeTranslation(-len / 2 + 0.11 + i * 0.22, 0.6, 0));
+    g.add(posts);
+    return { colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], len, 0.35, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** what stands on the far bank: a guard the height of a tower, a silhouette in the fog with one red line of a visor.
+   *  Drawn without fog so it shows through it. size [height] */
+  colossus(def, g) {
+    const h = def.size?.[0] ?? 40, s = h / 2.1;
+    const shade = new THREE.MeshBasicMaterial({ color: new THREE.Color(def.color ?? '#1d1b22'), fog: false });
+    const part = (w: number, hh: number, d: number, x: number, y: number, z = 0) => { const m = box(w * s, hh * s, d * s, shade, x * s, y * s, z * s); m.castShadow = false; return m; };
+    const body = new THREE.Group();
+    body.add(part(0.2, 0.85, 0.22, -0.14, 0), part(0.2, 0.85, 0.22, 0.14, 0));
+    body.add(part(0.72, 0.8, 0.44, 0, 0.82), part(0.95, 0.18, 0.5, 0, 1.55));
+    body.add(part(0.18, 0.8, 0.2, -0.47, 0.85), part(0.18, 0.8, 0.2, 0.47, 0.85));
+    const head = new THREE.Group();
+    head.position.y = 1.72 * s;
+    head.add(part(0.36, 0.36, 0.38, 0, 0));
+    const visorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a30).multiplyScalar(2.5), fog: false });
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 0.045 * s, 0.02 * s), visorMat);
+    visor.position.set(0, 0.15 * s, 0.2 * s);
+    head.add(visor);
+    body.add(head);
+    // hunched a little, as if listening
+    body.rotation.x = 0.08;
+    g.add(body);
+    return {
+      colliders: [], anchors: [], occluder: false,
+      update: t => {
+        head.rotation.y = Math.sin(t * 0.07) * 0.5;
+        visorMat.color.setRGB(1, 0.16, 0.19).multiplyScalar(1.4 + Math.sin(t * 0.9) * 0.5);
+      },
+    };
+  },
+
   crate(def, g) {
     const [w, d, h] = def.size ?? [0.9, 0.9, 0.8];
     g.add(box(w - 0.04, h - 0.04, d - 0.04, M.woodDark, 0, 0.02, 0));

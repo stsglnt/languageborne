@@ -1,0 +1,30 @@
+# Tests for Pan Zenon (the station) and the bridge terminal (the street). Ids are stable.
+- id: zenon-give
+  type: typed
+  prompt: "Oddajesz mu okulary. Co mówisz?"
+  hint: "You hand him his glasses. What do you say? (here you are)"
+  answers: ["proszę", "proszę bardzo", "proszę pana"]
+  words: [prosze, okulary]
+
+- id: zenon-where
+  type: choice
+  prompt: "„Gdzie je pan znalazł?”"
+  hint: "“Where did you find them?” You found them on the platform, by the tunnel."
+  options: ["Tam, na peronie.", "Tutaj, w kiosku.", "Na ulicy."]
+  words: [tam, peron, tutaj]
+  explain: "They were on the platform (peron), by the tunnel."
+
+- id: bridge-code
+  type: typed
+  prompt: "KOD: 3 + 7. Napisz liczbę słowem."
+  hint: "CODE: 3 + 7. Write the number as a word."
+  answers: ["dziesięć"]
+  words: [trzy, siedem, dziesiec, kod]
+
+- id: bridge-where
+  type: order
+  prompt: "„Gdzie jest most?” — ułóż odpowiedź."
+  hint: "“Where is the bridge?” Answer: “The bridge is straight ahead.”"
+  answer: "Most jest prosto."
+  extra: ["w lewo"]
+  words: [most, prosto]

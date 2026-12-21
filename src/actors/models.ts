@@ -113,9 +113,10 @@ export function drone(): EnemyRig {
 }
 
 /** a corrupted station guard: bulky coat, a glowing red visor, a baton */
-export function guard(scale = 1): EnemyRig {
+/** LEKSYKON's guard; `station` dresses him as the old station's duty officer, gone wrong (the boss) */
+export function guard(scale = 1, station = false): EnemyRig {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-  const coat = std(0x23262f), armor = std(0x3a3f4c, { metalness: 0.4, roughness: 0.45 });
+  const coat = std(station ? 0x1c2533 : 0x23262f), armor = std(station ? 0x2b3140 : 0x3a3f4c, { metalness: 0.4, roughness: 0.45 });
   const visorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a40).multiplyScalar(2) });
   body.add(mesh(new THREE.BoxGeometry(0.18, 0.85, 0.2), coat, -0.13, 0.42, 0), mesh(new THREE.BoxGeometry(0.18, 0.85, 0.2), coat, 0.13, 0.42, 0));
   const torso = mesh(new THREE.BoxGeometry(0.66, 0.78, 0.42), coat, 0, 1.25, 0);
@@ -125,6 +126,14 @@ export function guard(scale = 1): EnemyRig {
   const visor = mesh(new THREE.BoxGeometry(0.3, 0.06, 0.02), visorMat, 0, 0.12, 0.19);
   head.position.y = 1.78;
   head.add(helmet, visor);
+  if (station) {
+    // a railwayman's peaked cap with a red band, worn over the helmet, and a long coat
+    const cap = mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.14, 10), std(0x1a2230), 0, 0.33, 0);
+    const band = mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.05, 10), std(0x8a2420), 0, 0.28, 0);
+    const peak = mesh(new THREE.BoxGeometry(0.3, 0.03, 0.16), std(0x0e1118), 0, 0.27, 0.22);
+    head.add(cap, band, peak);
+    body.add(mesh(new THREE.BoxGeometry(0.7, 0.62, 0.44), coat, 0, 0.62, 0));
+  }
   const armR = new THREE.Group();
   armR.position.set(0.42, 1.55, 0);
   armR.add(mesh(new THREE.BoxGeometry(0.16, 0.66, 0.18), coat, 0, -0.33, 0));
@@ -136,15 +145,39 @@ export function guard(scale = 1): EnemyRig {
   body.add(torso, plate, shoulders, head, armR, armL);
   body.scale.setScalar(scale);
   root.add(body);
-  let flashK = 0;
+  let flashK = 0, chargeK = 0, deadK = 0;
   return {
     root, body, head,
     update(t) {
       body.position.y = Math.sin(t * 1.4) * 0.01;
+      // the boss's visor stutters, like a broken signal
+      if (station && deadK === 0) {
+        if (Math.sin(t * 13) > 0.93) visorMat.color.setRGB(0.1, 0.02, 0.03);
+        else visorMat.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 + chargeK * 4);
+      }
       for (const m of [coat, armor]) m.emissive.setRGB(flashK, flashK, flashK);
     },
-    charge(k) { armR.rotation.x = -2.3 * k; armR.rotation.z = 0.3 * k; visorMat.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 + k * 4); },
+    charge(k) { chargeK = k; armR.rotation.x = -2.3 * k; armR.rotation.z = 0.3 * k; visorMat.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 + k * 4); },
     flash(k) { flashK = k; },
-    die(k) { body.rotation.x = -k * 1.45; body.position.y = -k * 0.2; visorMat.color.setRGB(0.3, 0.05, 0.08).multiplyScalar(1 - k * 0.8); },
+    die(k) { deadK = k; body.rotation.x = -k * 1.45; body.position.y = -k * 0.2; visorMat.color.setRGB(0.3, 0.05, 0.08).multiplyScalar(1 - k * 0.8); },
+  };
+}
+
+/** a LEKSYKON terminal on a post: you talk to it like a person, its screen is its face */
+export function terminal(): Rig {
+  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+  const metal = std(0x2a2d36, { metalness: 0.6, roughness: 0.4 });
+  body.add(mesh(new THREE.BoxGeometry(0.22, 1.1, 0.22), metal, 0, 0.55, 0));
+  head.position.y = 1.35;
+  head.add(mesh(new THREE.BoxGeometry(0.62, 0.5, 0.2), metal, 0, 0, 0));
+  const screenMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xb0372c).multiplyScalar(1.6) });
+  const screen = mesh(new THREE.PlaneGeometry(0.5, 0.36), screenMat, 0, 0, 0.101);
+  head.add(screen);
+  body.add(head);
+  root.add(body);
+  return {
+    root, body, head,
+    // a slow pulse, and a scan line now and then
+    update(t) { screenMat.color.setRGB(0.69, 0.22, 0.17).multiplyScalar(1.3 + 0.4 * Math.sin(t * 2) + (Math.sin(t * 7.3) > 0.97 ? 1.2 : 0)); },
   };
 }

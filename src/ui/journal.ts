@@ -2,6 +2,7 @@
 // words you have only met are dim, the rest are hidden so you can see how much is left.
 import type { Content } from '../content';
 import type { SaveState } from '../systems/state';
+import type { Condition } from '../content/types';
 import { esc } from './format';
 import { slowaWord } from './hud';
 
@@ -30,6 +31,10 @@ export class Journal {
         return '<li class="unknown"><span class="pl">· · ·</span></li>';
       }).join('')}</ul>`;
     }).join('');
+    // cases: open ones first, closed ones struck through
+    const holds = (k: Condition) => (k.flags ?? []).every(f => s.flags.includes(f)) && (k.notFlags ?? []).every(f => !s.flags.includes(f)) && (k.items ?? []).every(i => (s.items[i] ?? 0) > 0);
+    const cases = this.c.quests.filter(q => holds(q.open) || holds(q.done)).map(q => ({ q, done: holds(q.done) })).sort((a, b) => Number(a.done) - Number(b.done));
+    const casesHtml = cases.length ? `<h3>Sprawy</h3>${cases.map(({ q, done }) => `<div class="case${done ? ' done' : ''}"><b>${esc(q.pl)}</b><p>${esc(q.note)}</p></div>`).join('')}` : '';
     const items = Object.entries(s.items).map(([id, n]) => `${esc(this.c.items.get(id)?.pl ?? id)}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
     this.el.innerHTML = `<div class="journal-card">
       <button class="btn ghost close" data-close>zamknij</button>
@@ -37,7 +42,7 @@ export class Journal {
       <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
         <span>Sprawdziany: <b>${s.passed.length}</b></span>
         <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>
-      ${topics}</div>`;
+      ${casesHtml}${topics}</div>`;
     this.el.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => this.close();
     this.el.hidden = false;
   }

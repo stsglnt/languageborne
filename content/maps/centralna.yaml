@@ -1,11 +1,13 @@
 # Map 1: Warszawa Centralna, underground. Where the traveler arrives.
 # The platform with the stalled train along the north, the ticket hall to the south, a ticket gate in the east,
-# and the stairs up to the street (map 2: srodmiescie). A boarded-up duty room hides in the west of the hall.
+# and the stairs up to the street (map 2: srodmiescie) behind a grille whose key the duty officer (the boss) carries.
+# A boarded-up duty room hides in the west of the hall; Pan Zenon's storeroom opens off the platform's west end.
 # Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner, so the
 # far walls (north, west) are tall and the near sides stay open, like a cut-away model.
 id: centralna
 name: Warszawa Centralna
-size: [30, 26]
+size: [35, 26]
+center: [-2.5, 0]
 spawn: { at: [-4, -5.6], facing: 0 }
 
 env:
@@ -23,7 +25,20 @@ props:
   - { kind: trackbed, at: [0, -10], size: [30, 6] }
   - { kind: train, at: [-1, -10], size: [20, 2.7, 3.1], color: "#3b4d63" }
   - { kind: tilewall, at: [0, -12.8, -1.1], size: [30, 0.4, 6.4], occlude: false }
-  - { kind: tilewall, at: [-14.8, 0, -1.1], size: [0.4, 26, 6.4], occlude: false }
+  - { kind: tilewall, at: [-14.8, -8.8, -1.1], size: [0.4, 8.4, 6.4] }
+  - { kind: tilewall, at: [-14.8, 5.3, -1.1], size: [0.4, 15.4, 6.4] }
+  - { kind: grille, id: storeroom-door, at: [-14.8, -3.5], rot: 90, size: [2.2, 2.6], requires: { flags: [centralna.zenon-done] }, locked: storeroom-locked }
+
+  # Pan Zenon's storeroom, behind the grille at the platform's west end
+  - { kind: floor, at: [-17.5, -3], size: [5, 8.6], color: "#55524b", seed: 9 }
+  - { kind: tilewall, at: [-17.4, -7.3, -1.1], size: [5.6, 0.4, 6.4], occlude: false, glow: "#4a3a24" }
+  - { kind: tilewall, at: [-19.9, -3, -1.1], size: [0.4, 8.6, 6.4], occlude: false, glow: "#4a3a24" }
+  - { kind: tilewall, at: [-17.4, 1.3], size: [5.6, 0.4, 2.2], glow: "#4a3a24" }
+  - { kind: tube, at: [-17.5, -3.4], seed: 61, glow: "#f0d8a8" }
+  - { kind: crate, at: [-19.2, -6.4] }
+  - { kind: crate, at: [-18.2, -6.5], size: [0.7, 0.7, 0.6], rot: 30 }
+  - { kind: crate, at: [-19.3, 0.4], size: [0.9, 0.9, 1.2], rot: 8 }
+  - { kind: screen, at: [-19.65, -2.6, 1.4], rot: 90, size: [1.6, 0.9], lines: ["MÓW.", "MÓW GŁOŚNO.", "ONI NIE SŁYSZĄ SZEPTU."] }
   - { kind: portal, at: [-14.55, -10], size: [5, 3.8] }
   - { kind: neon, at: [0, -12.55, 3.1], size: [7.5, 0.9], text: "WARSZAWA CENTRALNA", glow: "#8e98a2", seed: 4 }
   - { kind: neon, at: [-10, -12.55, 3.3], size: [2.2, 0.6], text: "PERON 1", glow: amber, seed: 8 }
@@ -62,8 +77,9 @@ props:
   - { kind: gate, id: ticket-gate, at: [4, 9.25], rot: 90, size: [3.5], requires: { items: [bilet] }, locked: gate-locked }
   - { kind: tilewall, at: [4, 12], size: [0.4, 2, 1.2], occlude: false, glow: "#7a2a24" }
 
-  # the way up to the street
+  # the way up to the street, behind a grille; the duty officer carries its key
   - { kind: stairs, at: [11.6, 8], size: [5, 3, 3] }
+  - { kind: grille, id: stairs-grille, at: [8.95, 8], rot: 90, size: [3.2, 2.8], requires: { items: [klucz] }, locked: stairs-locked }
 
   # the duty room: boarded up, west of the hall
   - { kind: tilewall, at: [-14.3, 8.5], size: [1.4, 0.4, 3] }
@@ -79,6 +95,8 @@ props:
   - { kind: crate, id: crate-hall, at: [1.5, 12.2], breakable: { drop: 3 } }
 
 pickups:
+  - { id: zenon-glasses, at: [-13.9, -6.1], item: okulary, meet: [okulary], note: note-glasses }
+  - { id: storeroom-stash, at: [-18.6, -4.6], slowa: 40, meet: [klucz], note: note-storeroom }
   - { id: duty-notebook, at: [-13.4, 11.2], slowa: 20, meet: [peron, nie], note: note-service }
 
 checkpoints:
@@ -91,11 +109,21 @@ npcs:
     facing: -0.6
     look: { coat: "#6a3a4a", hair: "#8d8a94", hat: beret, stoop: 0.07 }
     dialogue: kiosk-keeper
+  - id: zenon
+    name: Pan Zenon
+    at: [-10.6, -0.8]
+    facing: 0.9
+    look: { coat: "#3b3f47", hair: "#b8b4ac", hat: cap, stoop: 0.12 }
+    dialogue: zenon
 
 enemies:
   - { id: drone-platform, type: drone, at: [-9, -5] }
   - { id: guard-platform, type: guard, at: [11, -5.2], facing: -1.57 }
-  - { id: guard-stairs, type: guard, at: [8.2, 11.4], facing: 3.14 }
+  - { id: dyzurny, type: station-guard, at: [7.4, 11.2], facing: -2.4, boss: { flag: centralna.boss-down, drop: klucz } }
 
 exits:
-  - { id: up, at: [8.6, 8], radius: 0.9, to: srodmiescie, spawn: [2, 7.3], facing: 3.14 }
+  - { id: up, at: [8.6, 8], radius: 0.9, to: srodmiescie, spawn: [2, 7.3], facing: 3.14, requires: { items: [klucz] } }
+
+triggers:
+  # through the ticket gate: the duty officer by the stairs (until he is beaten)
+  - { id: boss-line, kind: narrate, at: [5.4, 9.25], radius: 1.1, node: boss-arena, when: { notFlags: [centralna.boss-down] } }

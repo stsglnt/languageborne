@@ -36,6 +36,21 @@ export class Hud {
     this.prompt = el(host, 'prompt');
     this.flashEl = el(host, 'hitflash');
     this.deathEl = el(host, 'death');
+    this.bossEl = el(host, 'bossbar');
+    this.bossEl.innerHTML = '<span></span><div class="bar"><i class="lag"></i><i class="fill"></i></div>';
+  }
+
+  private bossEl: HTMLDivElement;
+  private bossLag = 1;
+  /** the boss's name and health along the bottom while it fights you; null hides it */
+  setBoss(name: string | null, k = 0, dt = 0) {
+    this.bossEl.classList.toggle('on', !!name);
+    if (!name) { this.bossLag = 1; return; }
+    const label = this.bossEl.querySelector('span')!;
+    if (label.textContent !== name) label.textContent = name;
+    this.bossLag = this.bossLag > k ? Math.max(k, this.bossLag - dt * 0.4) : k;
+    this.bossEl.querySelector<HTMLElement>('.fill')!.style.transform = `scaleX(${Math.max(0, k)})`;
+    this.bossEl.querySelector<HTMLElement>('.lag')!.style.transform = `scaleX(${Math.max(0, this.bossLag)})`;
   }
 
   update(dt: number, hp: number, stamina: number, slowa: number) {

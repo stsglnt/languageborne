@@ -15,10 +15,10 @@ copy `.env.example` to `.env.local` and fill in the publishable Supabase key.
 
 ## Controls
 
-- **Keyboard:** WASD or arrows to walk, Space or Shift to dodge, J or F to attack, E to talk or rest at a kiosk, Tab for the vocabulary journal, C to toggle the third-person camera (testing).
+- **Keyboard:** WASD or arrows to walk, Space or Shift to dodge, J or F to attack, E to talk, rest at a kiosk or check a locked door, Tab for the notebook (words and cases), C to toggle the third-person camera (testing).
 - **Dialogue:** Space, Enter, E or a click continues; T or the EN button shows the English line; 1–3 pick an answer; in word-order tests the number keys pick tiles and Backspace takes the last one back.
 - **Mouse:** left click on the ground walks there, right click attacks toward the cursor.
-- **Touch:** a stick appears under your left thumb, buttons on the right (Atak, Unik, Mów), tap the ground to walk.
+- **Touch:** a stick appears under your left thumb, buttons on the right (cios, unik, mów), tap the ground to walk.
 - `?q=low` / `?q=high` forces the graphics quality, `?guest=1` plays without signing in, `?new=1` starts from a fresh save.
 
 ## Checks (all must pass before a commit)

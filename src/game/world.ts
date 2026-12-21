@@ -1,7 +1,7 @@
 // One loaded map with everyone in it: townsfolk, enemies, gates, checkpoints and your dropped words.
 // It runs the rules that need several of those at once: talking, resting, hits both ways, dying and respawning.
 import * as THREE from 'three';
-import { person, type Rig } from '../actors/models';
+import { person, terminal, type Rig } from '../actors/models';
 import type { Content } from '../content';
 import type { Engine } from '../render/engine';
 import type { Occlusion } from '../render/occlusion';
@@ -35,6 +35,8 @@ export class World {
   onTravel: (map: string, x: number, z: number, facing: number) => void = () => {};
   /** no exits for a moment after arriving, so you don't bounce straight back */
   private arriveT = 1;
+  /** narration zones already spoken on this visit */
+  private told = new Set<string>();
   private lockedT = 0;
   /** called when the save should be written now (rest, death, important changes) */
   onSave: () => void = () => {};
@@ -45,7 +47,7 @@ export class World {
   ) {
     this.map = loadMap(def, engine, occlusion);
     for (const n of def.npcs ?? []) {
-      const rig = person(n.look);
+      const rig = n.kind === 'terminal' ? terminal() : person(n.look);
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);
       rig.root.position.copy(pos);
       rig.root.rotation.y = n.facing ?? 0;
@@ -81,7 +83,7 @@ export class World {
   }
 
   get id() { return this.map.def.id; }
-  dispose() { this.map.dispose(); }
+  dispose() { this.map.dispose(); this.ui.hud.setBoss(null); }
   private key(id: string) { return `${this.id}:${id}`; }
 
   // ---------- breakables and finds ----------
@@ -154,6 +156,15 @@ export class World {
     const arm = g.root.userData.arm as THREE.Object3D | undefined;
     const lamp = g.root.userData.lamp as THREE.Mesh | undefined;
     if (lamp) (lamp.material as THREE.MeshBasicMaterial).color.setRGB(0.2, 2, 0.8);
+    const fold = g.root.userData.fold as THREE.Object3D | undefined;
+    if (fold) {
+      // a grille folds up against its left post
+      if (instant) { fold.scale.x = 0.08; return; }
+      const t0 = performance.now();
+      const slide = () => { const k = Math.min(1, (performance.now() - t0) / 1100); fold.scale.x = 1 - 0.92 * (1 - (1 - k) ** 3); if (k < 1) requestAnimationFrame(slide); };
+      slide();
+      return;
+    }
     if (!arm) { g.root.visible = false; return; }
     if (instant) { arm.rotation.z = 1.35; return; }
     const t0 = performance.now();
@@ -327,6 +338,19 @@ export class World {
         [this.player.pos.x, this.player.pos.z] = this.map.collision.move(this.player.pos.x, this.player.pos.z, away.x, away.z, 0.34);
         if (s.hp <= 0) void this.die();
       }
+    }
+
+    // a boss that has noticed you gets its bar; a narration zone speaks once per visit
+    const boss = this.enemies.find(e => e.boss && e.engaged && Math.hypot(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z) < e.type.notice * 2.2);
+    this.ui.hud.setBoss(boss && !this.dead ? boss.type.name : null, boss ? boss.hp / boss.type.hp : 0, dt);
+    if (!this.busy && !this.dead) for (const tr of this.map.def.triggers ?? []) {
+      if (tr.kind !== 'narrate' || this.told.has(tr.id) || !tr.node || (tr.when && !s.check(tr.when))) continue;
+      if (Math.hypot(tr.at[0] - this.player.pos.x, tr.at[1] - this.player.pos.z) > tr.radius) continue;
+      this.told.add(tr.id);
+      this.busy = true;
+      this.player.walkTo(null);
+      void this.narrate(tr.node).finally(() => { this.busy = false; });
+      break;
     }
 
     // your dropped words, waiting where you fell
