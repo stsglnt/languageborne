@@ -113,7 +113,9 @@ content/
 > - A new game opens with a typed prologue, then the train pulls in and you step out (`intro` in a map file). "Nowa gra" on the landing page wipes this browser's save; saves are version 2, so older ones start over.
 > - Marek (the station boss) stands down when you read him his own notebook (`boss.peace` on a map enemy: while `requires` holds he won't attack and can be talked to; passing his tests sets `restored` and he gives the key). Fighting him still works.
 > - The bridge code comes from Pani Halina by the river, for the society's password chalked on the hotel wall; the terminal only speaks glyphs.
-> - Not yet built: the cleaner and the vendor, and the milk bar's back room.
+> - Pani Krysia, the station cleaner, counts with you (numbers) and tells you how to get into the duty room. Pan Leszek at the street kiosk sells coffee (ordering, prices): the first cup is free, later ones cost six słowa, and coffee restores health (`heal` effect; conditions can ask for a number of słowa).
+> - Rest spots have seats (`seat` on a checkpoint): resting sits the traveler down; moving gets him up. Standing still for a while, or sitting, he smokes a cigar.
+> - Not yet built: the milk bar's back room.
 
 **Intro:** a train pulls into Warszawa Centralna. A short camera move, then control. Propaganda screens loop machine pidgin ("OBYWATEL. SŁOWO = ZBĘDNE. KONTYNUUJ.").
 

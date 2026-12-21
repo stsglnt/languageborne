@@ -18,7 +18,9 @@ export interface Look {
   skin?: string;
   hair?: string;
   /** what's on the head */
-  hat?: 'none' | 'cap' | 'beret' | 'scarf' | 'hood';
+  hat?: 'none' | 'cap' | 'beret' | 'scarf' | 'hood' | 'kerchief';
+  /** what they carry or wear on top: an apron */
+  apron?: string;
   /** a long coat (true) or a short jacket */
   long?: boolean;
   /** slight stoop for older people */
@@ -62,6 +64,22 @@ export function person(look: Look = {}): Rig {
   if (hat === 'cap') { head.add(mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.08, 10), hair, 0, 0.105, -0.005)); head.add(mesh(new THREE.BoxGeometry(0.15, 0.015, 0.09), hair, 0, 0.075, 0.12)); }
   if (hat === 'beret') { const b = mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.06, 10), hair, 0.02, 0.11, 0); b.rotation.z = 0.15; head.add(b); }
   if (hat === 'scarf') body.add(mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.14, 8), std(0x8a2a3a), 0, 1.58, 0));
+  if (hat === 'kerchief') {
+    // a headscarf tied at the back of the neck
+    const cloth = std(new THREE.Color(look.hair ?? '#7a3a3a').getHex());
+    const k = mesh(new THREE.SphereGeometry(0.138, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), cloth, 0, 0.01, -0.01);
+    k.scale.set(0.92, 1.1, 1);
+    k.rotation.x = -0.25;
+    head.add(k);
+    const knot = mesh(new THREE.ConeGeometry(0.05, 0.1, 4), cloth, 0, -0.08, -0.12);
+    knot.rotation.x = 0.5;
+    head.add(knot);
+  }
+  if (look.apron) {
+    const a = mesh(new THREE.BoxGeometry(0.34, 0.6, 0.02), std(new THREE.Color(look.apron).getHex()), 0, 1.05, 0.25);
+    a.rotation.x = -0.12;
+    body.add(a);
+  }
   if (hat === 'hood') { const hd = mesh(new THREE.SphereGeometry(0.17, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.62), coat, 0, 0.0, -0.02); head.add(hd); }
   body.add(head);
   body.rotation.x = look.stoop ?? 0;

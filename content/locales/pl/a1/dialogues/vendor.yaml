@@ -1,0 +1,71 @@
+# Pan Leszek, who keeps the street kiosk open at night and sells coffee to the few who still order in Polish.
+# Coffee costs six słowa and puts you back on your feet (full health). The first cup is on the house.
+id: vendor
+speaker: vendor
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.vendor-met] }, next: again }
+      - { next: hello }
+
+  hello:
+    say: "Dobry wieczór. Kawa, herbata, woda. Co podać?"
+    en: "Good evening. Coffee, tea, water. What can I get you?"
+    next: q-order
+  q-order:
+    test: vendor-order
+    pass: price
+    fail: fail
+  price:
+    say: "Kawa. Dobrze."
+    en: "Coffee. All right."
+    next: q-ask
+  q-ask:
+    test: vendor-ask-price
+    pass: cost
+    fail: fail
+  cost:
+    say: "Kawa kosztuje sześć słów. Ale pierwsza jest za darmo. Proszę."
+    en: "Coffee costs six słowa. But the first one is free. Here you are."
+    next: q-cost
+  q-cost:
+    test: vendor-cost
+    pass: drink
+    fail: drink
+  drink:
+    by: narrator
+    say: "Gorzka, gorąca. Wracają mi siły."
+    en: "Bitter, hot. My strength comes back."
+    effects: [{ set: srodmiescie.vendor-met }, { heal: true }, { slowa: 10 }, { learn: [poprosze, kawa, ile-kosztuje, szesc] }]
+    next: bye
+  bye:
+    say: "Smacznego. Ja tu jestem całą noc."
+    en: "Enjoy. I'm here all night."
+    end: true
+
+  fail:
+    say: "Przepraszam, nie rozumiem. Tutaj mówimy po polsku albo wcale."
+    en: "Sorry, I don't understand. Here we speak Polish or not at all."
+    end: true
+
+  again:
+    say: "Dobry wieczór. Jeszcze kawę?"
+    en: "Good evening. Another coffee?"
+    choices:
+      - { pl: "Tak, poproszę kawę.", en: "Yes, a coffee, please.", next: pay, when: { slowa: 6 } }
+      - { pl: "Tak, poproszę… ale nie mam słów.", en: "Yes, please… but I have no słowa.", next: broke }
+      - { pl: "Nie, dziękuję.", en: "No, thank you.", next: later }
+  pay:
+    say: "Sześć słów. Proszę bardzo."
+    en: "Six słowa. Here you are."
+    effects: [{ slowa: -6 }, { heal: true }]
+    end: true
+  broke:
+    say: "Nie ma pan? Trudno. Proszę wrócić, jak pan coś zarobi."
+    en: "You don't have any? Too bad. Come back when you've earned something."
+    end: true
+  later:
+    say: "Do widzenia. Proszę uważać na drony."
+    en: "Goodbye. Watch out for the drones."
+    end: true

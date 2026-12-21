@@ -66,7 +66,8 @@ export class GameState {
     if (!c) return true;
     return (c.flags ?? []).every(f => this.has(f))
       && !(c.notFlags ?? []).some(f => this.has(f))
-      && (c.items ?? []).every(i => this.count(i) > 0);
+      && (c.items ?? []).every(i => this.count(i) > 0)
+      && this.s.slowa >= (c.slowa ?? 0);
   }
 
   set(flag: string) { if (!this.has(flag)) { this.s.flags.push(flag); this.onChange(); } }
@@ -136,6 +137,7 @@ export class GameState {
       if (e.take) this.take(e.take);
       if (e.slowa) this.addSlowa(e.slowa);
       if (e.learn) this.learn(e.learn);
+      if (e.heal) { this.hp = e.heal === true ? MAX_HP : Math.min(MAX_HP, this.hp + e.heal); this.onChange(); }
     }
   }
 

@@ -28,6 +28,28 @@ export class Player {
 
   get busy() { return this.model.pose === 'dodge' || this.model.pose === 'attack'; }
 
+  /** where he sits (on a rest spot's seat) and where he steps to when he gets up */
+  private seat: { x: number; z: number; facing: number; stand: [number, number] } | null = null;
+  get seated() { return !!this.seat; }
+
+  /** sit down on a seat: `at` [x, z], facing the way the seat faces, `h` the seat's height */
+  sit(at: [number, number], facing: number, h: number) {
+    const fx = Math.sin(facing), fz = Math.cos(facing);
+    this.seat = { x: at[0], z: at[1], facing, stand: [at[0] + fx * 0.65, at[1] + fz * 0.65] };
+    this.place(at[0], at[1], facing);
+    this.model.seatH = h;
+    this.model.pose = 'sit';
+  }
+
+  /** get up and step off the seat */
+  stand() {
+    if (!this.seat) return;
+    const s = this.seat;
+    this.seat = null;
+    this.place(s.stand[0], s.stand[1], s.facing);
+    this.model.pose = 'idle';
+  }
+
   place(x: number, z: number, facing = 0) {
     this.pos.set(x, 0, z);
     this.facing = facing;
@@ -39,6 +61,7 @@ export class Player {
   walkTo(p: THREE.Vector3 | null) { this.moveTarget = p ? p.clone().setY(0) : null; }
 
   dodge(dir: THREE.Vector3) {
+    if (this.seat) { this.stand(); return false; }
     if (this.busy || !this.canAct('dodge')) return false;
     // dodge the way you're moving, or backward if standing still
     this.actionDir.copy(dir.lengthSq() > 0.01 ? dir : new THREE.Vector3(-Math.sin(this.facing), 0, -Math.cos(this.facing))).setY(0).normalize();
@@ -48,6 +71,7 @@ export class Player {
   }
 
   attack(toward?: THREE.Vector3) {
+    if (this.seat) { this.stand(); return false; }
     if (this.busy || !this.canAct('attack')) return false;
     if (toward) {
       const d = toward.clone().sub(this.pos);
@@ -67,6 +91,11 @@ export class Player {
 
   /** `move` is the wanted direction on the ground, length 0..1 */
   update(dt: number, move: THREE.Vector3) {
+    // seated: stay put until you move (any direction or a click somewhere gets him up)
+    if (this.seat) {
+      if (move.lengthSq() > 0.0004 || this.moveTarget) { const to = this.moveTarget; this.stand(); this.moveTarget = to; }
+      else { this.speed = 0; this.model.update(dt, 0); return; }
+    }
     let dx = 0, dz = 0;
     const pose = this.model.pose;
     if (pose === 'dodge' || pose === 'attack') {

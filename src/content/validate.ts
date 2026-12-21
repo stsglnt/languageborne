@@ -151,7 +151,10 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       }
       inside(e.at, `enemy ${e.id}`);
     }
-    for (const cp of m.checkpoints ?? []) inside(cp.at, `checkpoint ${cp.id}`);
+    for (const cp of m.checkpoints ?? []) {
+      inside(cp.at, `checkpoint ${cp.id}`);
+      if (cp.seat) inside(cp.seat.at, `checkpoint ${cp.id} seat`);
+    }
     if (m.intro) {
       for (const p of m.intro.prologue) if (!narrator?.nodes[p]) err(where, `intro: no narrator node "${p}"`);
       if (m.intro.node && !narrator?.nodes[m.intro.node]) err(where, `intro: no narrator node "${m.intro.node}"`);

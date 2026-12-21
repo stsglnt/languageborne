@@ -12,6 +12,8 @@ flags:
   centralna.zenon-asked: "Pan Zenon asked you to find his glasses"
   centralna.zenon-done: "Gave Pan Zenon his glasses; the storeroom is open"
   srodmiescie.bridge-seen: "Tried the bridge gate"
+  centralna.cleaner-done: "You counted with Pani Krysia"
+  srodmiescie.vendor-met: "Pan Leszek poured you a coffee"
   srodmiescie.code-known: "Pani Halina told you tonight's code"
   srodmiescie.bridge-open: "The terminal let you onto the bridge"
 

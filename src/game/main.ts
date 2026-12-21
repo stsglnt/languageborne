@@ -55,7 +55,7 @@ async function boot() {
   document.body.append(fade);
 
   const player = new Player(null!);
-  engine.scene.add(player.model.root);
+  engine.scene.add(player.model.root, player.model.fx);
   const rain = new Rain(engine.quality === 'low' ? 1400 : 4200, engine.quality === 'low' ? 30 : 70);
   engine.scene.add(rain.object);
 

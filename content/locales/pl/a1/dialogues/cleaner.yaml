@@ -1,0 +1,57 @@
+# Pani Krysia, who cleans the ticket hall of Centralna and counts everything so she won't forget the numbers.
+# She speaks formally (pan = you). Counting with her teaches the numbers; in return she says how to get into the duty room.
+id: cleaner
+speaker: cleaner
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [centralna.cleaner-done] }, next: again }
+      - { next: hello }
+
+  hello:
+    say: "Jeden, dwa, trzy… Oj! Dobry wieczór. Liczę wszystko, co widzę. Tak pamiętam liczby."
+    en: "One, two, three… Oh! Good evening. I count everything I see. That's how I remember the numbers."
+    next: lost
+  lost:
+    say: "Ale znowu się zgubiłam. Jeden, dwa, trzy… co dalej?"
+    en: "But I've lost count again. One, two, three… what comes next?"
+    next: q-next
+  q-next:
+    test: clean-next
+    pass: buckets
+    fail: fail
+
+  buckets:
+    say: "Cztery! Tak. A teraz wiadra. Mam pięć wiader, pan przynosi dwa."
+    en: "Four! Yes. And now the buckets. I have five buckets, you bring two."
+    next: q-sum
+  q-sum:
+    test: clean-sum
+    pass: benches
+    fail: fail
+
+  benches:
+    say: "Dobrze. Ostatnie: ławki na peronie. Ja nie widzę dobrze, okulary ma pan Zenon… to znaczy, nie ma."
+    en: "Good. The last one: the benches on the platform. I don't see well, Pan Zenon has the glasses… I mean, he doesn't."
+    next: q-benches
+  q-benches:
+    test: clean-benches
+    pass: thanks
+    fail: fail
+
+  thanks:
+    say: "Dziękuję. Za to powiem panu coś. Pokój dyżurnego jest za deskami, obok schodów. Deski są stare. Jedno uderzenie i po deskach."
+    en: "Thank you. For that I'll tell you something. The duty room is behind the boards, by the stairs. The boards are old. One blow and they're gone."
+    effects: [{ set: centralna.cleaner-done }, { slowa: 25 }, { learn: [jeden, dwa, trzy, cztery, piec, siedem] }]
+    end: true
+
+  fail:
+    say: "Nie, nie… Liczymy jeszcze raz. Proszę przyjść później."
+    en: "No, no… We'll count again. Please come back later."
+    end: true
+
+  again:
+    say: "Osiem, dziewięć, dziesięć… Dobry wieczór! Ja dalej liczę."
+    en: "Eight, nine, ten… Good evening! I'm still counting."
+    end: true

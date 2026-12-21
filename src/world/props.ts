@@ -398,6 +398,26 @@ const builders: Record<string, Builder> = {
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.55, def.rot ?? 0)], anchors: [], occluder: false };
   },
 
+  /** a cleaner's bucket with a mop leaning in it */
+  bucket(def, g) {
+    const tin = new THREE.MeshStandardMaterial({ color: 0x6a7480, roughness: 0.4, metalness: 0.6, flatShading: true });
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.3, 10, 1, true), tin);
+    b.position.y = 0.15;
+    (b.material as THREE.Material).side = THREE.DoubleSide;
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.15, 10), new THREE.MeshStandardMaterial({ color: 0x2a3a40, roughness: 0.1 }));
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.24;
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.008, 4, 12, Math.PI), tin);
+    handle.position.y = 0.3;
+    const stick = box(0.035, 1.3, 0.035, M.wood, 0.05, 0.1, 0);
+    stick.rotation.z = -0.32;
+    stick.position.x = 0.12;
+    const mop = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.06, 0.18, 8), new THREE.MeshStandardMaterial({ color: 0xbab3a2, roughness: 1 }));
+    mop.position.set(-0.02, 0.14, 0);
+    g.add(b, water, handle, stick, mop);
+    return { colliders: [rotatedBox(def.at[0], def.at[1], 0.4, 0.4, 0)], anchors: [], occluder: false };
+  },
+
   /** a police-style barrier with a red light; size [width] */
   barrier(def, g) {
     const [w] = def.size ?? [2.4];

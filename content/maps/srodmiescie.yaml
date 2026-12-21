@@ -111,6 +111,12 @@ pickups:
   - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
 
 npcs:
+  - id: vendor
+    name: Pan Leszek
+    at: [-1.5, -3.7]
+    facing: 0.5
+    look: { coat: "#5a4a3a", hair: "#3a2a22", hat: cap, long: false, age: 0.5, stubble: 0.8 }
+    dialogue: vendor
   - id: halina
     name: Pani Halina
     at: [-19.8, -5.4]
@@ -120,7 +126,7 @@ npcs:
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 
 checkpoints:
-  - { id: przystanek, at: [-10, -1.2], name: Przystanek }
+  - { id: przystanek, at: [-10, -1.2], name: Przystanek, seat: { at: [-10, -2.95], facing: 0, h: 0.54 } }
 
 exits:
   - { id: down, at: [1.0, 9.6], radius: 0.9, to: centralna, spawn: [7.4, 8], facing: -1.57 }

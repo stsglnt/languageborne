@@ -143,3 +143,29 @@ describe('Marek, the duty officer', () => {
     expect(g.count('klucz')).toBe(0);
   });
 });
+
+describe('Pani Krysia and Pan Leszek', () => {
+  const names = (id: string) => id;
+
+  it('counting with the cleaner pays and gives her tip', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const path = await runDialogue(c.dialogues.get('cleaner')!, scriptedUI({}), g, c, names);
+    expect(path.at(-1)).toBe('thanks');
+    expect(g.has('centralna.cleaner-done')).toBe(true);
+    expect(g.s.slowa).toBe(25);
+  });
+
+  it('the first coffee is free and heals; later ones cost six słowa', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    g.hp = 10;
+    await runDialogue(c.dialogues.get('vendor')!, scriptedUI({}), g, c, names);
+    expect(g.hp).toBeGreaterThan(10);
+    expect(g.s.slowa).toBe(10);
+    g.hp = 10;
+    // again: the first choice is "a coffee, please" (only shown with 6 słowa)
+    const path = await runDialogue(c.dialogues.get('vendor')!, scriptedUI({}), g, c, names);
+    expect(path).toContain('pay');
+    expect(g.s.slowa).toBe(4);
+    expect(g.hp).toBeGreaterThan(10);
+  });
+});

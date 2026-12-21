@@ -245,6 +245,8 @@ export class World {
         this.onSave();
       } else if (t.kind === 'rest') {
         this.rest(t.cp);
+        const seat = t.cp.seat;
+        if (seat) this.player.sit(seat.at, seat.facing, seat.h ?? 0.5);
         await this.narrate('rested');
       } else {
         await this.narrate(t.gate.def.locked!);

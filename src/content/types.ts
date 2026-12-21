@@ -41,10 +41,11 @@ export interface TypedTest extends TestBase { type: 'typed'; answers: string[] }
 export type Test = ChoiceTest | OrderTest | TypedTest;
 
 /** when something applies: all listed flags set, none of notFlags set, all items held */
-export interface Condition { flags?: string[]; notFlags?: string[]; items?: string[] }
+/** all must hold: flags set, flags not set, items carried, at least this many słowa */
+export interface Condition { flags?: string[]; notFlags?: string[]; items?: string[]; slowa?: number }
 
-/** what happens: set/unset flags, give/take items, add or remove słowa, teach words */
-export interface Effect { set?: string; unset?: string; give?: string; take?: string; slowa?: number; learn?: string[] }
+/** what happens: set/unset flags, give/take items, add or remove słowa, teach words, heal (true: to full) */
+export interface Effect { set?: string; unset?: string; give?: string; take?: string; slowa?: number; learn?: string[]; heal?: true | number }
 
 export interface DialogueNode {
   /** a line spoken in Polish, with its English translation (shown on demand) */

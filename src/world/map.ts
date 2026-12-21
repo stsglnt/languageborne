@@ -103,7 +103,11 @@ export interface NpcDef {
   dialogue: string;
 }
 
-export interface CheckpointDef { id: string; at: [number, number]; name: string }
+export interface CheckpointDef {
+  id: string; at: [number, number]; name: string;
+  /** where you sit when you rest here: [x, z], the way the seat faces (radians, 0 = +z), the seat's height */
+  seat?: { at: [number, number]; facing: number; h?: number };
+}
 
 /** a prop that blocks the way until a condition holds (a gate, a barrier, a locked door) */
 export interface Gate { def: PropDef; root: THREE.Object3D; colliders: Box[]; requires: Condition; open: boolean }
