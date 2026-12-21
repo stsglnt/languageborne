@@ -1,4 +1,4 @@
-// Small low-poly animals for the streets: a dog (often on a lead) and a cat. Each has four legs on pivots that
+// Small low-poly animals for the streets: a dog (often on a lead), a cat, and underground a rat. Each has four legs on pivots that
 // swing with `stride`, a tail and a head that turns; `sit` folds the back legs (cats sit a lot).
 import * as THREE from 'three';
 import { cloth, mesh, pivot } from './body';
@@ -17,7 +17,7 @@ export interface Animal {
 const box = (w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) =>
   mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z);
 
-function quadruped(o: { len: number; height: number; width: number; head: number; fur: string; dark: string; ears: 'up' | 'down'; tail: 'up' | 'wag' }): Animal {
+function quadruped(o: { len: number; height: number; width: number; head: number; fur: string; dark: string; ears: 'up' | 'down' | 'round'; tail: 'up' | 'wag' | 'long' }): Animal {
   const root = new THREE.Group();
   const fur = cloth(o.fur, 0.95), dark = cloth(o.dark, 0.95);
   const eye = new THREE.MeshBasicMaterial({ color: 0x1a1408 });
@@ -45,7 +45,9 @@ function quadruped(o: { len: number; height: number; width: number; head: number
   for (const s of [-1, 1]) {
     const ear = o.ears === 'up'
       ? mesh(new THREE.ConeGeometry(h * 0.2, h * 0.42, 4), dark, s * h * 0.3, h * 0.95, h * 0.2)
-      : box(h * 0.18, h * 0.5, h * 0.3, dark, s * h * 0.55, h * 0.45, h * 0.2);
+      : o.ears === 'round'
+        ? mesh(new THREE.CylinderGeometry(h * 0.22, h * 0.22, h * 0.06, 8), dark, s * h * 0.38, h * 0.85, h * 0.1).rotateX(Math.PI / 2)
+        : box(h * 0.18, h * 0.5, h * 0.3, dark, s * h * 0.55, h * 0.45, h * 0.2);
     neck.add(ear);
   }
   const collar = new THREE.Object3D();
@@ -54,8 +56,9 @@ function quadruped(o: { len: number; height: number; width: number; head: number
   // the tail
   const tail = new THREE.Group();
   tail.position.set(0, o.height * 0.25, -o.len * 0.5);
-  tail.add(box(o.width * 0.14, o.width * 0.14, o.len * 0.55, fur, 0, 0, -o.len * 0.27));
-  tail.rotation.x = o.tail === 'up' ? -1.1 : -0.5;
+  const tl = o.tail === 'long' ? o.len * 1.1 : o.len * 0.55, tw = o.tail === 'long' ? o.width * 0.1 : o.width * 0.14;
+  tail.add(box(tw, tw, tl, o.tail === 'long' ? dark : fur, 0, 0, -tl / 2));
+  tail.rotation.x = o.tail === 'up' ? -1.1 : o.tail === 'long' ? 0.12 : -0.5;
   body.add(tail);
   let sitK = 0;
   const seed = Math.random() * 10;
@@ -89,6 +92,12 @@ export function dog(): Animal {
   const [fur, dark] = pick(DOG_COATS);
   const s = 0.8 + Math.random() * 0.5;
   return quadruped({ len: 0.62 * s, height: 0.5 * s, width: 0.24 * s, head: 0.2 * s, fur, dark, ears: Math.random() < 0.5 ? 'up' : 'down', tail: 'wag' });
+}
+
+/** a station rat: low, grey-brown, round ears and a long bare tail; it "sits" by rearing up to sniff */
+export function rat(): Animal {
+  const [fur, dark] = pick([['#4a4440', '#7a6a66'], ['#3a3430', '#6a5a58'], ['#5a5048', '#8a7470']]);
+  return quadruped({ len: 0.24, height: 0.11, width: 0.09, head: 0.075, fur, dark, ears: 'round', tail: 'long' });
 }
 
 export function cat(): Animal {

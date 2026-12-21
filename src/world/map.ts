@@ -52,7 +52,8 @@ export interface MapDef {
   intro?: IntroDef;
   /** the street's own life: passers-by, dogs (some on a lead), cats, and voices now and then (from windows,
    *  or from behind a wall underground). Defaults: 3 people, 1 dog, 1 cat, voices on. */
-  life?: { people?: number; dogs?: number; cats?: number; voices?: boolean };
+  /** street life: passers-by, dogs on leads, cats (above ground) and rats (underground, where `sky` is none) */
+  life?: { people?: number; dogs?: number; cats?: number; rats?: number; voices?: boolean };
 }
 
 export interface IntroDef {

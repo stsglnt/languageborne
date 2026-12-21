@@ -1,9 +1,12 @@
-// The street's own life, so the city isn't only people standing and waiting: passers-by who walk from one end
-// to the other (some with a dog on a lead), cats that cross, sit and bolt, and now and then a voice from a window.
+// The street's own life, so the city isn't only people standing and waiting. Above ground: passers-by who stroll
+// (some with a dog on a lead), some who walk off out of sight and others who come in from beyond it, cats that
+// cross, sit and bolt, and now and then a voice from a window. Underground (sky: none) people walk with somewhere
+// to be: to a spot, where they stand a while, then on to the next; a few pace the platform as if waiting for the
+// train. Rats instead of cats down there.
 // Speak to a passer-by and they stop, turn to you, say one short line and walk on. The voices are lines from the traveler's own life, and rarely from a ward near
 // by; they come through the same clarity as everything else (systems/aphasia), and never speak to him.
 import * as THREE from 'three';
-import { cat, dog, type Animal } from '../actors/animals';
+import { cat, dog, rat, type Animal } from '../actors/animals';
 import { person, type Look, type Rig } from '../actors/models';
 import type { Content } from '../content';
 import type { VoiceLine } from '../content/types';
@@ -27,7 +30,12 @@ function randomLook(): Look {
   };
 }
 
-interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; phase: number; pause: number; dog?: Pet; heard: number[]; face?: number }
+/** how a walker spends their time: strolling about; leaving the screen and coming back in (above ground); going
+ *  from spot to spot and standing (underground); pacing the platform, waiting for a train (underground) */
+type Way = 'stroll' | 'leave' | 'commute' | 'pace';
+interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; phase: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean }
+/** beyond this from the traveler a walker is out of the iso view (it shows ±10 m up and down, a bit more across) */
+const OFF = 17;
 interface Pet { a: Animal; pos: THREE.Vector3; facing: number; phase: number; lead?: THREE.Line }
 interface Cat extends Pet { to: THREE.Vector3; rest: number; sitK: number }
 
@@ -37,18 +45,28 @@ export class Life {
   private cats: Cat[] = [];
   private nextVoice = 25 + Math.random() * 30;
   private x0: number; private x1: number; private z0: number; private z1: number;
+  private under: boolean;
+  /** underground: spots people walk to and stand at; and spots along the platform edge, facing the track */
+  private posts: THREE.Vector3[] = [];
+  private platform: { at: THREE.Vector3; face: number }[] = [];
 
   constructor(private def: MapDef, private c: Content, private collision: Collision, private say: (from: string, pl: string, en: string) => void) {
     const [cx, cz] = def.center ?? [0, 0];
     this.x0 = cx - def.size[0] / 2 + 1; this.x1 = cx + def.size[0] / 2 - 1;
     this.z0 = cz - def.size[1] / 2 + 1; this.z1 = cz + def.size[1] / 2 - 1;
     const life = def.life ?? {};
-    const people = life.people ?? 3, dogs = Math.min(life.dogs ?? 1, people), cats = life.cats ?? 1;
+    this.under = def.env?.sky === 'none';
+    if (this.under) this.findPosts();
+    const people = life.people ?? 3, dogs = this.under ? 0 : Math.min(life.dogs ?? 1, people);
+    const cats = this.under ? 0 : life.cats ?? 1, rats = this.under ? life.rats ?? 3 : 0;
     for (let i = 0; i < people; i++) {
       const start = this.free(this.anchor());
       if (!start) continue;
       const rig = person(randomLook());
-      const w: Walker = { rig, pos: start.clone(), to: start.clone(), facing: 0, speed: 0.9 + Math.random() * 0.5, phase: Math.random() * 6, pause: Math.random() * 3, heard: [] };
+      const way: Way = this.under ? (i % 3 === 1 && this.platform.length ? 'pace' : 'commute') : (i % 2 === 1 ? 'leave' : 'stroll');
+      const speed = way === 'pace' ? 0.55 + Math.random() * 0.2 : way === 'commute' ? 1.25 + Math.random() * 0.3 : 0.9 + Math.random() * 0.5;
+      const w: Walker = { rig, pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, phase: Math.random() * 6, pause: Math.random() * 3, heard: [], way };
+      if (way === 'pace') { const p = pick(this.platform); w.post = p.at.clone(); w.pos.copy(p.at); w.to.copy(p.at); w.facing = p.face; }
       this.root.add(rig.root);
       if (i < dogs) {
         const a = dog();
@@ -59,12 +77,92 @@ export class Life {
       }
       this.walkers.push(w);
     }
-    for (let i = 0; i < cats; i++) {
+    for (let i = 0; i < cats + rats; i++) {
       const start = this.free(this.anchor());
       if (!start) continue;
-      const a = cat();
+      const a = i < cats ? cat() : rat();
       this.cats.push({ a, pos: start.clone(), to: start.clone(), facing: 0, phase: 0, rest: Math.random() * 4, sitK: 0 });
       this.root.add(a.root);
+    }
+  }
+
+  /** underground: a handful of spots to walk to (near the places people already are), and the platform edge */
+  private findPosts() {
+    for (let i = 0; i < 10; i++) { const p = this.free(this.anchor()); if (p) this.posts.push(p); }
+    for (const pr of this.def.props ?? []) {
+      if (pr.kind !== 'trackbed') continue;
+      const [tx, tz] = pr.at, [w, d] = pr.size ?? [10, 6];
+      // the platform is on the side of the trackbed the map's middle is on
+      const side = Math.sign(((this.def.center ?? [0, 0])[1]) - tz) || 1;
+      const z = tz + side * (d / 2 + 1.3), face = side > 0 ? Math.PI : 0;
+      for (let x = tx - w / 2 + 2; x < tx + w / 2 - 2; x += 2.5)
+        if (!this.collision.blocked(x, z, 0.45)) this.platform.push({ at: new THREE.Vector3(x, 0, z), face });
+    }
+  }
+
+  /** a walkable spot out of the traveler's sight that has a straight way to `to` */
+  private offscreen(player: THREE.Vector3, to: THREE.Vector3): THREE.Vector3 | null {
+    for (let i = 0; i < 40; i++) {
+      const x = this.x0 + Math.random() * (this.x1 - this.x0), z = this.z0 + Math.random() * (this.z1 - this.z0);
+      if (Math.hypot(x - player.x, z - player.z) < OFF + 1) continue;
+      if (this.collision.blocked(x, z, 0.4) || this.collision.lineBlocked(x, z, to.x, to.z)) continue;
+      return new THREE.Vector3(x, 0, z);
+    }
+    return null;
+  }
+
+  /** what a walker does on reaching where they were going */
+  private arrive(w: Walker, player: THREE.Vector3) {
+    const far = (p: THREE.Vector3) => Math.hypot(p.x - player.x, p.z - player.z) > OFF;
+    switch (w.way) {
+      case 'stroll':
+        w.pause = Math.random() < 0.4 ? 1 + Math.random() * 3 : 0;
+        w.to = this.target(w.pos, 5, 16, Math.random() < 0.5 ? player : undefined) ?? w.pos.clone();
+        break;
+      case 'leave': {
+        if (far(w.pos)) {
+          // gone out of sight: come back in from somewhere else, heading into the traveler's part of the street
+          for (let i = 0; i < 12; i++) {
+            const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 7;
+            const goal = new THREE.Vector3(player.x + Math.cos(a) * r, 0, player.z + Math.sin(a) * r);
+            if (this.collision.blocked(goal.x, goal.z, 0.4)) continue;
+            const from = this.offscreen(player, goal);
+            if (!from) continue;
+            w.pos.copy(from); w.to = goal; w.pause = 2 + Math.random() * 6;
+            if (w.dog) w.dog.pos.copy(from);
+            return;
+          }
+        }
+        // walk off: somewhere out of sight, in a straight line
+        for (let i = 0; i < 30; i++) {
+          const x = this.x0 + Math.random() * (this.x1 - this.x0), z = this.z0 + Math.random() * (this.z1 - this.z0);
+          if (Math.hypot(x - player.x, z - player.z) < OFF + 2 || this.collision.blocked(x, z, 0.4) || this.collision.lineBlocked(w.pos.x, w.pos.z, x, z)) continue;
+          w.to = new THREE.Vector3(x, 0, z);
+          return;
+        }
+        w.to = this.target(w.pos, 6, 20) ?? w.pos.clone();
+        break;
+      }
+      case 'commute': {
+        // stand a while where they came to, then on to another spot they can walk straight to
+        w.pause = 5 + Math.random() * 14;
+        const next = this.posts.filter(p => p.distanceTo(w.pos) > 4 && !this.collision.lineBlocked(w.pos.x, w.pos.z, p.x, p.z));
+        w.to = next.length ? pick(next).clone() : this.target(w.pos, 4, 12) ?? w.pos.clone();
+        break;
+      }
+      case 'pace': {
+        // a few steps along the platform and back, stopping to look down the track
+        const post = w.post!;
+        const spot = this.platform.find(p => p.at.distanceTo(post) < 0.1);
+        if (w.atPost === false || w.pos.distanceTo(post) > 0.5) { w.to = post.clone(); w.atPost = true; w.pause = 0.8 + Math.random() * 2; break; }
+        w.pause = 2 + Math.random() * 5;
+        w.face = spot?.face;
+        if (Math.random() < 0.15 && this.platform.length > 1) { const p = pick(this.platform); w.post = p.at.clone(); w.to = p.at.clone(); break; }
+        const dx = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 1.8);
+        const x = post.x + dx;
+        if (!this.collision.blocked(x, post.z, 0.4) && !this.collision.lineBlocked(post.x, post.z, x, post.z)) { w.to = new THREE.Vector3(x, 0, post.z); w.atPost = false; }
+        break;
+      }
     }
   }
 
@@ -125,10 +223,8 @@ export class Life {
     const d = w.to.clone().sub(w.pos).setY(0);
     let moving = 0;
     if (w.pause > 0) { w.pause -= dt; if (w.face !== undefined) w.facing += Math.atan2(Math.sin(w.face - w.facing), Math.cos(w.face - w.facing)) * Math.min(1, dt * 8); if (w.pause <= 0) w.face = undefined; }
-    else if (d.length() < 0.3) {
-      w.pause = Math.random() < 0.4 ? 1 + Math.random() * 3 : 0;
-      w.to = this.target(w.pos, 5, 16, Math.random() < 0.5 ? player : undefined) ?? w.pos.clone();
-    } else {
+    else if (d.length() < 0.3) this.arrive(w, player);
+    else {
       d.normalize();
       const [nx, nz] = this.collision.move(w.pos.x, w.pos.z, d.x * w.speed * dt, d.z * w.speed * dt, 0.3);
       if (Math.hypot(nx - w.pos.x, nz - w.pos.z) < w.speed * dt * 0.3) w.to.copy(w.pos); // stuck: choose again
