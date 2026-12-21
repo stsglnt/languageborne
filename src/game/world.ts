@@ -167,6 +167,9 @@ export class World {
   // ---------- gates ----------
   private openGate(g: Gate, instant = false) {
     g.open = true;
+    // a prop that only changes how it looks (the mast going quiet): it keeps its colliders
+    const quiet = g.root.userData.quiet as (() => void) | undefined;
+    if (quiet) { quiet(); return; }
     this.map.collision.boxes = this.map.collision.boxes.filter(b => !g.colliders.includes(b));
     const arm = g.root.userData.arm as THREE.Object3D | undefined;
     const lamp = g.root.userData.lamp as THREE.Mesh | undefined;
@@ -189,8 +192,9 @@ export class World {
 
   private refreshGates() {
     for (const g of this.map.gates) if (!g.open && this.state.check(g.requires)) {
+      const passage = !g.root.userData.quiet;
       this.openGate(g);
-      this.ui.hud.notice('Przejście otwarte', 'The way is open');
+      if (passage) this.ui.hud.notice('Przejście otwarte', 'The way is open');
     }
   }
 

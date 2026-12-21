@@ -60,7 +60,7 @@ export class Enemy {
   /** stood down for good (a boss you talked back to itself): no fighting, still standing */
   spared = false;
   get alive() { return this.phase !== 'dead' && !this.spared; }
-  spare() { this.spared = true; this.phase = 'idle'; this.rig.charge(0); this.decalMat.opacity = 0; }
+  spare() { this.spared = true; this.phase = 'idle'; this.rig.charge(0); this.rig.calm?.(); this.decalMat.opacity = 0; }
   get boss() { return !!this.type.boss; }
   /** a boss that has noticed you (for the health bar) */
   get engaged() { return this.alive && this.phase !== 'idle'; }

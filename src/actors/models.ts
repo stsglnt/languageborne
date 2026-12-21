@@ -103,6 +103,8 @@ export interface EnemyRig extends Rig {
   flash(k: number): void;
   /** fall apart / switch off */
   die(k: number): void;
+  /** optional: talked down, not beaten: the rig goes quiet but stays */
+  calm?(): void;
 }
 
 /** a patrol drone: a dark octahedron with a red eye and a spinning rotor ring; hovers */
@@ -224,6 +226,12 @@ export function herald(): EnemyRig {
     },
     charge(k) { chargeK = k; arms.forEach((a, i) => { a.rotation.x = -1.9 * k; a.rotation.z = (i ? 1 : -1) * (0.35 - 0.25 * k); }); red.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 + k * 4); },
     flash(k) { flashK = k; },
+    calm() {
+      // talked down: the red goes warm, the rings dim, the arms of light hang loose
+      red.color.setRGB(1, 0.7, 0.35).multiplyScalar(1.2);
+      pale.color.setRGB(1, 0.75, 0.45); pale.opacity = 0.18;
+      arms.forEach((a, i) => { a.rotation.x = 0; a.rotation.z = (i ? 1 : -1) * 0.08; });
+    },
     die(k) {
       deadK = k;
       body.position.y = 0.35 * (1 - k);

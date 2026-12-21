@@ -1019,7 +1019,9 @@ const builders: Record<string, Builder> = {
     tip.position.y = h + 3.1;
     g.add(dish, needle, tip);
     const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 24), red); m.rotation.x = Math.PI / 2; g.add(m); return m; });
+    // when LEKSYKON falls quiet (the prop's `requires` is met) the rings stop climbing and the tip goes warm
     let quiet = false;
+    g.userData.quiet = () => { quiet = true; (tip.material as THREE.MeshBasicMaterial).color.setRGB(1, 0.7, 0.35); };
     return {
       colliders: [rotatedBox(def.at[0], def.at[1], base + 0.6, base + 0.6, 0)],
       anchors: [{ pos: local(def, 0, h + 3, 0), color: 0xff2a40, intensity: 18, distance: 22 }],
@@ -1031,8 +1033,7 @@ const builders: Record<string, Builder> = {
           m.scale.setScalar(((0.25 + (base - 0.25) * (1 - k)) / 2 + 0.35) * (quiet ? 0 : 1));
           (m.material as THREE.MeshBasicMaterial).opacity = 1 - k;
         });
-        tip.scale.setScalar(1 + 0.3 * Math.sin(t * 5));
-        quiet = false;
+        tip.scale.setScalar(quiet ? 1 : 1 + 0.3 * Math.sin(t * 5));
       },
     };
   },

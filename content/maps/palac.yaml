@@ -34,7 +34,7 @@ props:
   - { kind: bench, at: [-5, 8.6] }
 
   # the transmitter
-  - { kind: mast, at: [0, -5], size: [16] }
+  - { kind: mast, at: [0, -5], size: [16], requires: { flags: [palac.glos-down] } }
   - { kind: lamp, at: [-8.5, -8.5], rot: 45, glow: "#ff2a40" }
   - { kind: lamp, at: [8.5, -8.5], rot: -45, glow: "#ff2a40" }
 
