@@ -124,7 +124,7 @@ export interface EnemyType {
 
 /** a line heard from a window: `min` is the clarity it needs to be heard at all */
 export interface VoiceLine { pl: string; en: string; min?: number }
-/** voices from windows: his own life, and (rarely) a ward somewhere near */
-export interface Voices { family: VoiceLine[]; hospital: VoiceLine[] }
+/** voices from windows: his own life, and (rarely) a ward somewhere near; and what passers-by say when spoken to */
+export interface Voices { family: VoiceLine[]; hospital: VoiceLine[]; passers?: VoiceLine[]; dog?: VoiceLine[] }
 
 export interface LangMeta { code: string; name: string; nameEn: string; diacritics: Record<string, string> }

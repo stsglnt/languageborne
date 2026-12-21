@@ -21,3 +21,24 @@ hospital:
   - { pl: "Proszę do niego mówić. On słyszy więcej, niż myślimy.", en: "Please talk to him. He hears more than we think.", min: 0.55 }
   - { pl: "Pani doktor, rodzina czeka na korytarzu.", en: "Doctor, the family is waiting in the corridor.", min: 0.65 }
   - { pl: "Następne ćwiczenia jutro o dziesiątej.", en: "The next exercises are tomorrow at ten.", min: 0.75 }
+# What a passer-by says when you speak to them: one short line, and they walk on. Everyday ways to end a talk
+# (A1–A2), through the same clarity; `dog` lines only from people walking a dog. A few, late, sound like a ward.
+passers:
+  - { pl: "Przepraszam, spieszę się.", en: "Sorry, I'm in a hurry." }
+  - { pl: "Dobry wieczór. Do widzenia!", en: "Good evening. Goodbye!" }
+  - { pl: "Nie teraz, przepraszam.", en: "Not now, sorry." }
+  - { pl: "Nie wiem, nie jestem stąd.", en: "I don't know, I'm not from here." }
+  - { pl: "Do zobaczenia!", en: "See you!" }
+  - { pl: "Miłego wieczoru!", en: "Have a nice evening!" }
+  - { pl: "Muszę już iść. Trzymaj się!", en: "I have to go now. Take care!" }
+  - { pl: "Nie mam czasu, przepraszam pana.", en: "I don't have time, I'm sorry, sir." }
+  - { pl: "Dobranoc!", en: "Good night!" }
+  - { pl: "Pada, idę do domu. Na razie!", en: "It's raining, I'm going home. Bye for now!" }
+  - { pl: "Słucham? Nie rozumiem. Przepraszam.", en: "Pardon? I don't understand. Sorry." }
+  - { pl: "Pan znowu tutaj? Dobranoc.", en: "You here again? Good night.", min: 0.35 }
+  - { pl: "Wszystko będzie dobrze. Do jutra.", en: "Everything will be fine. See you tomorrow.", min: 0.5 }
+  - { pl: "Dziś wygląda pan lepiej. Do jutra!", en: "You look better today. See you tomorrow!", min: 0.65 }
+dog:
+  - { pl: "Spokojnie, on nie gryzie. Miłego wieczoru!", en: "Don't worry, he doesn't bite. Have a nice evening!" }
+  - { pl: "Burek, chodź! Przepraszam, musimy iść.", en: "Burek, come! Sorry, we have to go." }
+  - { pl: "Ona lubi ludzi. Do widzenia!", en: "She likes people. Goodbye!" }

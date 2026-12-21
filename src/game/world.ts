@@ -225,9 +225,10 @@ export class World {
     return !!p && !e.spared && e.alive && this.state.check(p.requires);
   }
 
-  private target(): { kind: 'npc'; npc: Npc } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | null {
+  private target(): { kind: 'npc'; npc: Npc } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'passer' } | null {
     const npc = this.nearest(this.npcs, n => n.pos, TALK_RANGE);
     if (npc) return { kind: 'npc', npc };
+    if (this.life.near(this.player.pos, TALK_RANGE)) return { kind: 'passer' };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
     if (enemy) return { kind: 'enemy', enemy };
     const cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE);
@@ -242,13 +243,19 @@ export class World {
     if (this.busy || this.dead) return null;
     const t = this.target();
     if (!t) return null;
-    return t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' ? 'E · …' : 'E · sprawdź';
+    return t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : 'E · sprawdź';
   }
 
   async interact() {
     if (this.busy || this.dead) return;
     const t = this.target();
     if (!t) return;
+    if (t.kind === 'passer') {
+      // a quick word in passing: no dialogue box, they answer and walk on
+      const w = this.life.near(this.player.pos, TALK_RANGE);
+      if (w) { this.player.facing = Math.atan2(w.pos.x - this.player.pos.x, w.pos.z - this.player.pos.z); this.life.greet(w, this.player.pos); }
+      return;
+    }
     this.busy = true;
     this.player.walkTo(null);
     try {

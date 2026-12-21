@@ -132,7 +132,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const n of q.notes ?? []) { cond(`quest ${q.id} note`, n.when); pl(`quest ${q.id} note`, n.note); }
   }
   for (const f of c.recovery?.flags ?? []) flag('recovery', f);
-  for (const v of [...(c.voices?.family ?? []), ...(c.voices?.hospital ?? [])]) pl('voices', v.pl);
+  for (const v of [...(c.voices?.family ?? []), ...(c.voices?.hospital ?? []), ...(c.voices?.passers ?? []), ...(c.voices?.dog ?? [])]) pl('voices', v.pl);
 
   const narrator = c.dialogues.get('narrator');
   if (c.secret) {

@@ -1,6 +1,6 @@
 // The street's own life, so the city isn't only people standing and waiting: passers-by who walk from one end
 // to the other (some with a dog on a lead), cats that cross, sit and bolt, and now and then a voice from a window.
-// Nobody here can be talked to. The voices are lines from the traveler's own life, and rarely from a ward near
+// Speak to a passer-by and they stop, turn to you, say one short line and walk on. The voices are lines from the traveler's own life, and rarely from a ward near
 // by; they come through the same clarity as everything else (systems/aphasia), and never speak to him.
 import * as THREE from 'three';
 import { cat, dog, type Animal } from '../actors/animals';
@@ -27,7 +27,7 @@ function randomLook(): Look {
   };
 }
 
-interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; phase: number; pause: number; dog?: Pet }
+interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; phase: number; pause: number; dog?: Pet; heard: number[]; face?: number }
 interface Pet { a: Animal; pos: THREE.Vector3; facing: number; phase: number; lead?: THREE.Line }
 interface Cat extends Pet { to: THREE.Vector3; rest: number; sitK: number }
 
@@ -48,7 +48,7 @@ export class Life {
       const start = this.free(this.anchor());
       if (!start) continue;
       const rig = person(randomLook());
-      const w: Walker = { rig, pos: start.clone(), to: start.clone(), facing: 0, speed: 0.9 + Math.random() * 0.5, phase: Math.random() * 6, pause: Math.random() * 3 };
+      const w: Walker = { rig, pos: start.clone(), to: start.clone(), facing: 0, speed: 0.9 + Math.random() * 0.5, phase: Math.random() * 6, pause: Math.random() * 3, heard: [] };
       this.root.add(rig.root);
       if (i < dogs) {
         const a = dog();
@@ -124,7 +124,7 @@ export class Life {
     w.rig.update(t, dt);
     const d = w.to.clone().sub(w.pos).setY(0);
     let moving = 0;
-    if (w.pause > 0) w.pause -= dt;
+    if (w.pause > 0) { w.pause -= dt; if (w.face !== undefined) w.facing += Math.atan2(Math.sin(w.face - w.facing), Math.cos(w.face - w.facing)) * Math.min(1, dt * 8); if (w.pause <= 0) w.face = undefined; }
     else if (d.length() < 0.3) {
       w.pause = Math.random() < 0.4 ? 1 + Math.random() * 3 : 0;
       w.to = this.target(w.pos, 5, 16, Math.random() < 0.5 ? player : undefined) ?? w.pos.clone();
@@ -195,6 +195,27 @@ export class Life {
     if (!pool.length) return;
     const line = pick(pool);
     this.say(this.def.env?.sky === 'none' ? 'zza ściany' : 'z okna', line.pl, line.en);
+  }
+
+  /** the passer-by within `range` of the traveler, if any */
+  near(player: THREE.Vector3, range: number): Walker | null {
+    let best: Walker | null = null, bd = range;
+    for (const w of this.walkers) { const d = Math.hypot(w.pos.x - player.x, w.pos.z - player.z); if (d < bd) { bd = d; best = w; } }
+    return best;
+  }
+
+  /** spoken to: they stop and turn to the traveler, say one line (not the same twice in a row) and walk on */
+  greet(w: Walker, player: THREE.Vector3) {
+    w.to.copy(w.pos);
+    w.pause = 2.6;
+    w.face = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
+    const v = this.c.voices, c = clarity();
+    const pool = [...(v?.passers ?? []), ...(w.dog ? v?.dog ?? [] : [])].filter(l => c >= (l.min ?? 0));
+    if (!pool.length) return;
+    const fresh = pool.map((_, i) => i).filter(i => !w.heard.includes(i));
+    const i = pick(fresh.length ? fresh : pool.map((_, k) => k));
+    w.heard = fresh.length ? [...w.heard, i] : [i];
+    this.say('przechodzień', pool[i].pl, pool[i].en);
   }
 
   dispose() { this.root.removeFromParent(); }
