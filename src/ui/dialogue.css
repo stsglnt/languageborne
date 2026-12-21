@@ -9,8 +9,10 @@
 .dlg-who { font-family: var(--type); font-size: 14px; color: var(--muted); font-variant: small-caps; letter-spacing: .06em; margin-bottom: 6px; }
 .dlg-who:empty { display: none; }
 .dlg .pl { font-family: var(--speech); font-size: clamp(24px, 2.6vw, 34px); line-height: 1.22; color: var(--ink); text-shadow: 0 1px 2px #000; }
-/* the occupier's tongue: glyphs, and the traveler's rough reading of them */
-.dlg .pl.glyphs { font-family: 'Occupier', var(--type); font-size: clamp(30px, 3vw, 40px); letter-spacing: .08em; color: #c9d3dc; }
+/* someone who has lost their words, and the traveler's rough reading of them */
+.dlg .pl.jargon { color: #b9c2ca; letter-spacing: .02em; filter: blur(.3px); }
+/* a word of his own that comes out wrong, before he catches it */
+.dlg .slip { color: var(--red); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
 .dlg .gloss { font-family: var(--type); font-size: 14px; color: var(--muted); margin-top: 6px; font-style: italic; }
 .dlg .gloss::before { content: '~ '; }
 

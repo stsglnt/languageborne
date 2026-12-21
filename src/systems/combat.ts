@@ -64,13 +64,15 @@ export class Enemy {
   get alive() { return this.phase !== 'dead' && !this.spared; }
   spare() { this.spared = true; this.phase = 'idle'; this.rig.charge(0); this.rig.calm?.(); this.decalMat.opacity = 0; }
   get boss() { return !!this.type.boss; }
+  /** only bosses fight: everyone else in coats just walks the streets, stops and stares, and can't be hurt */
+  get harmless() { return !this.type.boss; }
   /** a boss that has noticed you (for the health bar) */
   get engaged() { return this.alive && this.phase !== 'idle'; }
   /** a watcher that has the player in sight */
   get spotting() { return !!this.type.watcher && this.phase === 'chase'; }
 
   /** a watcher saw the player: come and look */
-  alert() { if (this.alive && !this.type.watcher) { this.alertT = 6; if (this.phase === 'idle') this.phase = 'chase'; } }
+  alert() { if (this.alive && !this.type.watcher && !this.harmless) { this.alertT = 6; if (this.phase === 'idle') this.phase = 'chase'; } }
   get object(): THREE.Object3D[] { return [this.rig.root, this.decal]; }
 
   reset() {
@@ -113,7 +115,7 @@ export class Enemy {
 
   /** the player hit us; returns true when that blow was fatal */
   hurt(dmg: number, from: THREE.Vector3): boolean {
-    if (!this.alive) return false;
+    if (!this.alive || this.harmless) return false;
     this.hp -= dmg;
     this.flashT = 0.12;
     const away = this.pos.clone().sub(from).setY(0).normalize().multiplyScalar(this.type.model === 'drone' ? 0.6 : 0.25);
@@ -151,12 +153,15 @@ export class Enemy {
     this.t += dt;
     switch (this.phase) {
       case 'idle': {
-        // a slow patrol around home
+        // a slow patrol around home (the harmless ones wander wider, and stop to stare when you come close)
+        const span = this.harmless ? 9 : 4;
         this.wander -= dt;
-        if (this.wander <= 0) { this.wander = 2 + Math.random() * 3; this.target.set(this.spawn.at[0] + (Math.random() - 0.5) * 4, 0, this.spawn.at[1] + (Math.random() - 0.5) * 4); }
+        if (this.wander <= 0) { this.wander = 2 + Math.random() * 3; this.target.set(this.spawn.at[0] + (Math.random() - 0.5) * span, 0, this.spawn.at[1] + (Math.random() - 0.5) * span); }
         const w = this.target.clone().sub(this.pos).setY(0);
+        if (this.harmless && playerAlive && dist < 3.2) { face(to, 3); this.rig.charge(0.25); break; }
+        if (this.harmless) this.rig.charge(0);
         if (w.length() > 0.3) { w.normalize(); dx = w.x * T.speed * 0.3 * dt; dz = w.z * T.speed * 0.3 * dt; face(w, 4); }
-        if (playerAlive && dist < T.notice) this.phase = 'chase';
+        if (playerAlive && dist < T.notice && !this.harmless) this.phase = 'chase';
         break;
       }
       case 'chase': {

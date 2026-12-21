@@ -9,9 +9,9 @@ nodes:
       - { when: { flags: [praga.henryk-restored] }, next: again }
       - { next: halt }
   halt:
-    script: occupier
-    say: "jan sin. lipu sina li lon seme?"
-    en: "New one. Where is your paper?"
+    script: garbled
+    say: "Nowy. Gdzie jest pana bilet?"
+    en: "New one. Where is your ticket?"
     next: open-id
   open-id:
     by: narrator
@@ -23,9 +23,9 @@ nodes:
     pass: stir
     fail: lost
   stir:
-    script: occupier
-    say: "mi… mi jan pi lipu?"
-    en: "I… I am a man of… papers?"
+    script: garbled
+    say: "Ja… ja jestem… od biletów?"
+    en: "I… I am… the ticket man?"
     next: q-years
   q-years:
     test: henryk-years
@@ -45,9 +45,9 @@ nodes:
     effects: [{ set: praga.henryk-restored }, { set: praga.depot-boss-down }, { give: antena }, { slowa: 80 }, { learn: [byl, kontroler, pracowalem, w-zajezdni, kolega] }]
     end: true
   lost:
-    script: occupier
-    say: "toki sina li ike. o weka."
-    en: "Your words are wrong. Go away."
+    script: garbled
+    say: "Złe słowa. Proszę odejść."
+    en: "Wrong words. Please go away."
     end: true
   again:
     say: "Bilety, proszę… Żartuję. Niech pan idzie. Radio czeka."

@@ -53,8 +53,9 @@ export interface DialogueNode {
   /** a line spoken in Polish, with its English translation (shown on demand) */
   say?: string;
   en?: string;
-  /** occupier: the line is in the occupier's tongue (toki pona), shown in its glyphs with the English beneath */
-  script?: 'occupier';
+  /** garbled: someone who has lost their words says this; shown as jargon with the English (what the traveler
+   *  makes of it) beneath, and it doesn't count as reading the words */
+  script?: 'garbled';
   /** who speaks this line, if not the dialogue's NPC (e.g. "ty" for the player, "narrator") */
   by?: string;
   /** go here after the line */
@@ -83,13 +84,19 @@ export interface Dialogue {
 
 export interface ItemDef { id: string; pl: string; en: string; note?: string }
 /** a case in the notebook: shown once `open` holds, closed once `done` holds */
-export interface QuestDef { id: string; pl: string; en: string; note: string; open: Condition; done: Condition }
+export interface QuestDef {
+  id: string; pl: string; en: string; note: string; open: Condition; done: Condition;
+  /** the note as the case moves on: the last one whose condition holds replaces `note` (a detective's running theory) */
+  notes?: { when: Condition; note: string }[];
+}
+/** how clear the world's words are: `start` at the beginning, rising evenly with each of `flags` (systems/aphasia) */
+export interface RecoveryDef { start: number; flags: string[] }
 /** the story the player pieces together: pages (item ids, each read from the narrator node of the same id)
  *  in story order; `complete` is the narrator node read when the last one is found */
 export interface SecretDef { pl: string; en: string; pages: string[]; complete?: string }
 /** an item made of parts found around the world (put together in a dialogue) */
 export interface KeyDef { item: string; parts: string[] }
-export interface QuestData { items: ItemDef[]; flags: Record<string, string>; quests?: QuestDef[]; secret?: SecretDef; key?: KeyDef }
+export interface QuestData { items: ItemDef[]; flags: Record<string, string>; quests?: QuestDef[]; secret?: SecretDef; key?: KeyDef; recovery?: RecoveryDef }
 
 export interface EnemyType {
   id: string;
@@ -114,5 +121,10 @@ export interface EnemyType {
   watcher?: boolean;
   calls?: number;
 }
+
+/** a line heard from a window: `min` is the clarity it needs to be heard at all */
+export interface VoiceLine { pl: string; en: string; min?: number }
+/** voices from windows: his own life, and (rarely) a ward somewhere near */
+export interface Voices { family: VoiceLine[]; hospital: VoiceLine[] }
 
 export interface LangMeta { code: string; name: string; nameEn: string; diacritics: Record<string, string> }

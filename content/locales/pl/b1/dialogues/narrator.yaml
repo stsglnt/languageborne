@@ -20,16 +20,16 @@ nodes:
     en: "Beyond is the road to Plac Defilad. The archivist is standing in my way."
     end: true
   note-stare:
-    say: "W skrzynce stary przewodnik po Warszawie. Na marginesie ktoś napisał: „Gdybyś tu wrócił, idź do Pałacu.”"
+    say: "W skrzynce stary przewodnik po Warszawie. Na marginesie ktoś napisał moim pismem: „Gdybyś tu wrócił, idź do Pałacu.”"
     en: "In the crate, an old guidebook to Warsaw. In the margin someone wrote: “If you ever come back here, go to the Palace.”"
     end: true
   kartka-5:
     by: dziennik
-    say: "Mówią, że przylecieli z nieba. To nieprawda. Gdyby ktoś zapytał mnie, skąd przyszli, musiałbym powiedzieć: z naszego laboratorium. Drony i strażników zaprojektowaliśmy sami."
-    en: "They say they came down from the sky. That isn't true. If anyone asked me where they came from, I'd have to say: from our laboratory. We designed the drones and the guards ourselves."
+    say: "Dzień 15. Mówią, że to choroba. Albo kara. To nieprawda. Gdyby ktoś zapytał mnie, skąd przyszła cisza, musiałbym powiedzieć: z naszego laboratorium. Drony i strażników zaprojektowaliśmy sami."
+    en: "Day 15. They say it's an illness. Or a punishment. That isn't true. If anyone asked me where the silence came from, I'd have to say: from our laboratory. We designed the drones and the guards ourselves."
     end: true
   kartka-6:
     by: dziennik
-    say: "Podpisałem. Dopiero teraz rozumiem, co zrobiłem. Rozłożyłem klucz do nadajnika na trzy części i zostawiłem je u ludzi, którym ufam. Jeśli zapomnę, kim jestem, oni mi przypomną."
-    en: "I signed. Only now do I understand what I've done. I took the transmitter key apart into three pieces and left them with people I trust. If I forget who I am, they will remind me."
+    say: "Dzień 22. Podpisałem. Dopiero teraz rozumiem, co zrobiłem. Rozłożyłem klucz do nadajnika na trzy części i zostawiłem je u ludzi, którym ufam. Jeśli zapomnę, kim jestem, oni mi przypomną."
+    en: "Day 22. I signed. Only now do I understand what I've done. I took the transmitter key apart into three pieces and left them with people I trust. If I forget who I am, they will remind me."
     end: true

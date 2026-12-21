@@ -48,10 +48,10 @@ props:
   - { kind: crate, at: [-19.2, -6.4] }
   - { kind: crate, at: [-18.2, -6.5], size: [0.7, 0.7, 0.6], rot: 30 }
   - { kind: crate, at: [-19.3, 0.4], size: [0.9, 0.9, 1.2], rot: 8 }
-  - { kind: screen, at: [-19.65, -2.6, 1.4], rot: 90, size: [1.6, 0.9], script: pl, lines: ["MÓW.", "MÓW GŁOŚNO.", "ONI NIE SŁYSZĄ SZEPTU."] }
+  - { kind: screen, at: [-19.65, -2.6, 1.4], rot: 90, size: [1.6, 0.9], script: pl, lines: ["MÓW.", "MÓW GŁOŚNO.", "KTOŚ CIĘ SŁUCHA."] }
   - { kind: portal, at: [-14.55, -10], size: [5, 3.8] }
-  - { kind: neon, at: [0, -12.55, 3.1], size: [7.5, 0.9], text: "tomo tawa suli", glow: "#8e98a2", seed: 4 }
-  - { kind: neon, at: [-10, -12.55, 3.3], size: [2.2, 0.6], text: "nasin wan", glow: amber, seed: 8 }
+  - { kind: neon, at: [0, -12.55, 3.1], size: [7.5, 0.9], text: "WARSZAWA CENTRALNA", glow: "#8e98a2", seed: 4 }
+  - { kind: neon, at: [-10, -12.55, 3.3], size: [2.2, 0.6], text: "WYJŚCIE", glow: amber, seed: 8 }
 
   # the platform: a row of tiled columns, benches, the departures board gone strange
   - { kind: pillar, at: [-10, -3.6] }
@@ -61,7 +61,7 @@ props:
   - { kind: pillar, at: [10, -3.6] }
   - { kind: bench, at: [-7.5, -1.2] }
   - { kind: bench, at: [2.5, -1.2] }
-  - { kind: screen, at: [7.5, -5.4], size: [2.2, 1.2], lines: ["tawa li pini", "jan o awen", "o kute taso"] }
+  - { kind: screen, at: [7.5, -5.4], size: [2.2, 1.2], lines: ["ODJAZDY", "PERON 1 — 14:37", "POCIĄG STOI. NIKT NIE WYSIADA."] }
   - { kind: tube, at: [-11, -5.3] }
   - { kind: tube, at: [-6, -5.3], seed: 31 }
   - { kind: tube, at: [-1, -5.3] }
@@ -76,12 +76,12 @@ props:
   - { kind: tilewall, at: [6, 2], size: [18, 0.4, 2.8], glow: "#7a2a24" }
 
   # ticket hall: the kiosk (a checkpoint), lights, a ticket gate to the east
-  - { kind: kiosk, at: [-8, 5.4], text: "esun lili", glow: amber }
+  - { kind: kiosk, at: [-8, 5.4], text: "KIOSK", glow: amber }
   # a bench beside the kiosk: where you sit when you rest
   - { kind: bench, at: [-10.6, 7.4], rot: 90, size: [1.8] }
   # Pani Krysia's bucket and mop
   - { kind: bucket, at: [-2.3, 7.4] }
-  - { kind: neon, at: [-1, 2.25, 1.6], size: [3, 0.6], text: "nasin sewi", glow: "#2f7d52", seed: 6 }
+  - { kind: neon, at: [-1, 2.25, 1.6], size: [3, 0.6], text: "WYJŚCIE NA MIASTO", glow: "#2f7d52", seed: 6 }
   # Pani Ola's post: the old announcer's table and the loudspeaker above it
   - { kind: wall, at: [1.7, 3.0], size: [1.0, 0.6, 0.8], color: "#3a3047", occlude: false }
   - { kind: chalk, at: [2.6, 2.22, 1.0], size: [1.2, 0.7], lines: ["Pani Ola", "zapowiada."], seed: 14 }
@@ -111,7 +111,7 @@ props:
   - { kind: crate, id: crate-platform-east, at: [12.8, -1.2], size: [0.7, 0.7, 0.6], rot: 25, breakable: { drop: 2 } }
   - { kind: crate, id: crate-hall, at: [1.5, 12.2], breakable: { drop: 3 } }
 
-  # the society's chalk: Polish where the occupier doesn't look
+  # chalk: words that stay whole however broken the rest is (his own hand, as it turns out)
   - { kind: chalk, at: [-5, -3.18], size: [0.76, 0.9], mark: swan, lines: ["Mów."], seed: 2 }
   - { kind: chalk, at: [-10, -3.18], size: [0.76, 0.9], lines: ["Pan Zenon", "wie dużo."], seed: 5 }
   - { kind: chalk, at: [-11.7, 8.72], size: [1.3, 0.9], lines: ["Notes Marka.", "Tutaj."], seed: 8 }

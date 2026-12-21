@@ -54,43 +54,64 @@
   words: [pasowac]
   explain: "pasować: pasuje (one), pasują (they)."
 
-# LEKSYKON's Voice, on the roof (the last boss, if you have every page)
+# the Voice, on the roof (the last boss, if you have every page); then the doctor's three questions
 - id: glos-who
   type: choice
   prompt: "Głos mówi twoim głosem: „Kim jesteś?”"
-  hint: "The Voice speaks in your own voice: “Who are you?” Say: I'm the translator who built you."
+  hint: "The Voice speaks in your own voice: “Who are you?” Say: I'm a translator who wants to go back."
   options:
-    - "Jestem tłumaczem, który cię zbudował."
-    - "Jestem tłumaczem, którego cię zbudował."
-    - "Jestem tłumacz, który cię zbudował."
-    - "Jestem tłumaczem, która cię zbudowała."
+    - "Jestem tłumaczem, który chce wrócić."
+    - "Jestem tłumaczem, którego chce wrócić."
+    - "Jestem tłumacz, który chce wrócić."
+    - "Jestem tłumaczem, która chce wrócić."
   words: [tlumacz, ktory]
-  explain: "być + instrumental: tłumaczem; który (subject, m.) cię zbudował."
+  explain: "być + instrumental: tłumaczem; który (subject, m.) chce wrócić."
 - id: glos-if
   type: choice
-  prompt: "„Gdybyś wtedy powiedział „nie”…” Dokończ."
-  hint: "“If you had said “no” back then…” Finish the sentence: …nothing would have happened."
-  options: ["…nic by się nie stało.", "…nic się nie stało by.", "…nic nie stanie się.", "…nic by się nie stanie."]
+  prompt: "„Gdybyś tu został…” Dokończ za niego."
+  hint: "“If you stayed here…” Finish it for it: …I would never speak again."
+  options: ["…nigdy bym już nie mówił.", "…nigdy już nie mówiłbym by.", "…nigdy już nie mówię.", "…nigdy bym już nie mówić."]
   words: [by, gdyby]
-  explain: "by + the past form: nic by się nie stało."
+  explain: "by + the past form: nie mówiłbym, or bym… nie mówił."
 - id: glos-guilt
   type: typed
-  prompt: "„Kto jest odpowiedzialny za ciszę nad miastem?” Odpowiedz całym zdaniem: ja + być + odpowiedzialny."
-  hint: "“Who is responsible for the silence over the city?” Answer in a full sentence: I am responsible."
-  answers: ["ja jestem odpowiedzialny", "jestem odpowiedzialny", "jestem za to odpowiedzialny", "ja jestem za to odpowiedzialny", "to ja jestem odpowiedzialny", "to ja jestem za to odpowiedzialny"]
-  words: [odpowiedzialny, cisza]
+  prompt: "„Ty jesteś za to odpowiedzialny.” Zaprzecz całym zdaniem: nikt + nie + być + odpowiedzialny."
+  hint: "“You are responsible for it.” Deny it in a full sentence: nobody is responsible."
+  answers: ["nikt nie jest odpowiedzialny", "nikt nie jest za to odpowiedzialny", "nikt za to nie jest odpowiedzialny", "to nie jest niczyja wina", "to nie była niczyja wina"]
+  words: [odpowiedzialny, wina]
+  explain: "Polish keeps both negatives: nikt nie jest."
 - id: glos-tongue
   type: typed
-  prompt: "„Milczałeś dwadzieścia lat. Dlaczego?” — „Bałem się. Trzymałem język za ___.”"
-  hint: "“You were silent for twenty years. Why?” “I was afraid. I held my tongue.” (literally: behind my teeth)"
+  prompt: "„Bałeś się?” — „Nie. Nie trzymałem języka za ___. Po prostu go zgubiłem.”"
+  hint: "“Were you afraid?” “No. I wasn't holding my tongue (literally: behind my teeth). I simply lost it.”"
   answers: ["zębami"]
   words: [jezyk-za-zebami]
   explain: "za + instrumental: za zębami."
 - id: glos-give
   type: order
-  prompt: "„Czego chcesz, twórco?” Powiedz mu."
-  hint: "“What do you want, maker?” Tell it: “Give people back all the languages you took.”"
-  answer: "Oddaj ludziom wszystkie zabrane języki."
-  also: ["Oddaj wszystkie zabrane języki ludziom."]
+  prompt: "„Czego chcesz?” Powiedz mu."
+  hint: "“What do you want?” Tell it: “Give me back all the words you took.”"
+  answer: "Oddaj mi wszystkie zabrane słowa."
+  also: ["Oddaj wszystkie zabrane słowa mi."]
   extra: ["zabrany", "oddajesz"]
-  words: [zabrany, tworca]
+  words: [zabrany]
+- id: lis-name
+  type: typed
+  prompt: "„Jak się pan nazywa?”"
+  hint: "“What's your name?” Your first name and surname. They're on the last page of the diary, and on the card in the archive."
+  answers: ["adam wolski", "nazywam się adam wolski", "jestem adam wolski", "wolski adam", "jestem adamem wolskim"]
+  words: [tozsamosc]
+- id: lis-where
+  type: typed
+  prompt: "„Gdzie pan jest?”"
+  hint: "“Where are you?” The white light, the bed, the beeping, a drip on a stand: in hospital (w szpitalu)."
+  answers: ["w szpitalu", "jestem w szpitalu", "szpital", "w szpitalu w warszawie", "jestem w szpitalu w warszawie"]
+  words: [szpital]
+  explain: "w + locative: szpital → w szpitalu."
+- id: lis-what
+  type: choice
+  prompt: "„Co się stało o czternastej trzydzieści siedem?”"
+  hint: "“What happened at 14:37?” Choose carefully: the words are close."
+  options: ["Miałem udar.", "Miałem urlop.", "Miałem uraz.", "Miałem upał."]
+  words: [udar]
+  explain: "udar (mózgu): a stroke. Urlop is a holiday, uraz an injury, upał a heatwave."

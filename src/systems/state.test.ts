@@ -61,10 +61,10 @@ describe('game state', () => {
   it('migrates unknown saves to a fresh one', () => {
     const fb = freshSave('m', 1, 2);
     expect(migrate(null, fb)).toBe(fb);
-    expect(migrate({ version: 2, slowa: 9 }, fb).slowa).toBe(9);
-    expect(migrate({ version: 2, slowa: 9 }, fb).flags).toEqual([]);
-    // a save from the old world starts over
-    expect(migrate({ version: 1, slowa: 9, flags: ['x'] }, fb)).toBe(fb);
+    expect(migrate({ version: 3, slowa: 9 }, fb).slowa).toBe(9);
+    expect(migrate({ version: 3, slowa: 9 }, fb).flags).toEqual([]);
+    // a save from the old world (the occupier's, or older) starts over
+    expect(migrate({ version: 2, slowa: 9, flags: ['x'] }, fb)).toBe(fb);
   });
 });
 

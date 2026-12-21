@@ -1,5 +1,5 @@
-# Marek, the station's duty officer, rewritten by the occupier. With his own notebook you can read him back.
-# He speaks the occupier's tongue (toki pona, shown in its glyphs) until the Polish comes back to him.
+# Marek, the station's duty officer, who has lost his words. With his own notebook you can read him back.
+# He speaks fluent nonsense (script: garbled) until the Polish comes back to him.
 id: marek
 speaker: dyzurny
 start: begin
@@ -9,9 +9,9 @@ nodes:
       - { when: { flags: [centralna.marek-restored] }, next: again }
       - { next: halt }
   halt:
-    script: occupier
-    say: "jan sin. sina toki e toki seme?"
-    en: "New one. What tongue do you speak?"
+    script: garbled
+    say: "Nowy. Jakim językiem pan mówi?"
+    en: "New one. What language do you speak?"
     next: open-book
   open-book:
     by: narrator
@@ -23,9 +23,9 @@ nodes:
     pass: stir
     fail: lost
   stir:
-    script: occupier
-    say: "mi… mi seme?"
-    en: "I… I am what?"
+    script: garbled
+    say: "Ja… ja jestem… kim?"
+    en: "I… I am… who?"
     next: q-platform
   q-platform:
     test: marek-platform
@@ -45,11 +45,11 @@ nodes:
     effects: [{ set: centralna.marek-restored }, { set: centralna.boss-down }, { give: klucz }, { slowa: 60 }]
     end: true
   lost:
-    script: occupier
-    say: "toki sina li ike. o weka."
-    en: "Your words are wrong. Go away."
+    script: garbled
+    say: "Złe słowa. Proszę odejść."
+    en: "Wrong words. Please go away."
     end: true
   again:
-    say: "Niech pan mówi. Dużo i głośno. Oni słyszą tylko ciszę."
-    en: "Speak. A lot, and out loud. They only hear silence."
+    say: "Niech pan mówi. Dużo i głośno. Ktoś pana słucha. Ja to wiem."
+    en: "Speak. A lot, and out loud. Someone is listening to you. I know it."
     end: true

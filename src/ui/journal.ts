@@ -40,7 +40,7 @@ export class Journal {
     // cases: open ones first, closed ones struck through
     const holds = (k: Condition) => (k.flags ?? []).every(f => s.flags.includes(f)) && (k.notFlags ?? []).every(f => !s.flags.includes(f)) && (k.items ?? []).every(i => (s.items[i] ?? 0) > 0);
     const cases = this.c.quests.filter(q => holds(q.open) || holds(q.done)).map(q => ({ q, done: holds(q.done) })).sort((a, b) => Number(a.done) - Number(b.done));
-    const casesHtml = cases.length ? `<h3>Sprawy</h3>${cases.map(({ q, done }) => `<div class="case${done ? ' done' : ''}"><b>${esc(q.pl)}</b><p>${esc(q.note)}</p></div>`).join('')}` : '';
+    const casesHtml = cases.length ? `<h3>Sprawy</h3>${cases.map(({ q, done }) => `<div class="case${done ? ' done' : ''}"><b>${esc(q.pl)}</b><p>${esc([...(q.notes ?? [])].reverse().find(n => holds(n.when))?.note ?? q.note)}</p></div>`).join('')}` : '';
     // the diary pages, in story order (gaps stay as gaps), and the key's parts
     const has = (i: string) => s.items[i] ?? 0;
     const narrator = this.c.dialogues.get('narrator');

@@ -14,10 +14,10 @@ words:
   # the past
   - { id: bylem, pl: byłem / byłam, en: "I was (m. / f.)", topic: past, note: "być: byłem, byłeś, był / była", ex: "Wczoraj byłem na dworcu.", exEn: "Yesterday I was at the station." }
   - { id: byl, pl: był / była, en: "he / she was", topic: past, note: "+ instrumental for jobs: był kontrolerem" }
-  - { id: widzialem, pl: widziałem, en: "I saw (m.)", topic: past, note: "widzieć: widziałem / widziałam", ex: "Widziałem ich statki.", exEn: "I saw their ships." }
+  - { id: widzialem, pl: widziałem, en: "I saw (m.)", topic: past, note: "widzieć: widziałem / widziałam", ex: "Widziałem to na własne oczy.", exEn: "I saw it with my own eyes." }
   - { id: mieszkalem, pl: mieszkałem, en: "I lived (m.)", topic: past, ex: "Mieszkałem tu czterdzieści lat.", exEn: "I lived here for forty years." }
   - { id: pracowalem, pl: pracowałem, en: "I worked (m.)", topic: past, note: "pracować: pracowałem, pracował pan" }
-  - { id: przylecieli, pl: przylecieli, en: "they flew in, arrived (by air)", topic: past, note: "past; future: przylecą", ex: "Przylecieli w nocy.", exEn: "They flew in at night." }
+  - { id: zapomnieli, pl: zapomnieli, en: "they forgot", topic: past, note: "past of zapomnieć; future: zapomną", ex: "Wszyscy zapomnieli w jedną noc.", exEn: "Everybody forgot in one night." }
   - { id: wczoraj, pl: wczoraj, en: yesterday, topic: past }
   - { id: pamietam, pl: pamiętam, en: I remember, topic: past }
   - { id: zapomnialem, pl: zapomniałem, en: "I forgot (m.)", topic: past }

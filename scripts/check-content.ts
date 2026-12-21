@@ -1,6 +1,6 @@
 // npm run check: load every content file the way the game does and report mistakes.
 // Exits with 1 on errors; warnings are printed but don't fail.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse } from 'yaml';
 import type { Content } from '../src/content';
@@ -38,6 +38,8 @@ for (const lang of readdirSync(join(root, 'locales'))) {
     quests: quests.quests ?? [],
     secret: quests.secret,
     key: quests.key,
+    recovery: quests.recovery,
+    voices: existsSync(join(root, 'locales', lang, 'voices.yaml')) ? load(join(root, 'locales', lang, 'voices.yaml')) as Content['voices'] : undefined,
     enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
     maps: new Map(maps.map(m => [m.id, m])),
     startMap: 'centralna',

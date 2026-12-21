@@ -37,7 +37,7 @@ props:
   - { kind: lamp, at: [-6, -7.6], rot: 0, glow: amber }
   - { kind: lamp, at: [8, 7.6], rot: 180, glow: amber }
   - { kind: lamp, at: [-8.5, 1.5], rot: 90, glow: amber }
-  - { kind: neon, at: [-1, -9.45, 4.4], size: [5, 1.0], text: "toki wan taso", glow: magenta, seed: 21 }
+  - { kind: neon, at: [-1, -9.45, 4.4], size: [5, 1.0], text: "KAWIARNIA", glow: magenta, seed: 21 }
   - { kind: chalk, at: [-8.4, -9.48, 0.8], size: [1.7, 0.9], mark: swan, lines: ["Gdybyś mógł", "mówić — mów."], seed: 41 }
 
   # Pani Irena's easel, facing the north row
@@ -59,7 +59,7 @@ props:
   - { kind: wall, at: [-17, -9], size: [1.8, 1.8, 3.8], color: "#6a3024" }
   - { kind: wall, at: [-17, -3], size: [1.8, 1.8, 3.8], color: "#6a3024", occlude: false }
   - { kind: grille, id: barbakan-gate, at: [-17, -6], rot: 90, size: [4.2, 3.2], requires: { flags: [stare.marta-done] }, locked: barbakan-locked }
-  - { kind: screen, at: [-23.6, -10, 1.4], rot: 90, size: [1.8, 1.0], lines: ["lipu ale li lon ni", "o lukin ala", "jan sin o weka"] }
+  - { kind: screen, at: [-23.6, -10, 1.4], rot: 90, size: [1.8, 1.0], lines: ["ARCHIWUM", "KARTOTEKA", "WSTĘP WZBRONIONY"] }
   - { kind: crate, at: [-22.8, -13.4], size: [1, 1, 1.2] }
   - { kind: crate, at: [-21.6, -13.6], size: [0.9, 0.9, 0.8], rot: 14 }
   - { kind: crate, at: [-23, 1.6], size: [1, 1, 1.1], rot: -10 }

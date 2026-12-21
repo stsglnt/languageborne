@@ -9,9 +9,9 @@ nodes:
       - { when: { flags: [stare.witold-restored] }, next: again }
       - { next: halt }
   halt:
-    script: occupier
-    say: "lipu ale li lon ni. jan sin o weka."
-    en: "All the papers are here. New one, go away."
+    script: garbled
+    say: "Wszystkie papiery są tutaj. Nowy, proszę odejść."
+    en: "All the papers are here. New one, please go away."
     next: show
   show:
     by: narrator
@@ -23,9 +23,9 @@ nodes:
     pass: stir
     fail: lost
   stir:
-    script: occupier
-    say: "mi… jan pi lipu mute?"
-    en: "I… a man of many papers?"
+    script: garbled
+    say: "Ja… człowiek od papierów?"
+    en: "I… a man of papers?"
     next: q-if
   q-if:
     test: witold-if
@@ -43,11 +43,16 @@ nodes:
     say: "Dziękuję. Lata temu był tu mężczyzna w okularach, tłumacz z Pałacu. Dał mi to na przechowanie i powiedział: „Jeśli wrócę i nie będę pamiętał, niech mi pan to odda.” Proszę. Droga na plac Defilad jest otwarta. Ja zostanę z książkami."
     en: "Thank you. Years ago a man in glasses came here, a translator from the Palace. He gave me this to keep and said: “If I come back and don't remember, give it back to me.” Here. The way to Plac Defilad is open. I'll stay with the books."
     effects: [{ set: stare.witold-restored }, { set: stare.archive-down }, { give: klucz-pioro }, { slowa: 110 }, { learn: [archiwista, gdyby, pamiec, by] }]
+    next: card
+  card:
+    by: narrator
+    say: "Między książkami leży karta z kartoteki. „Nr 4471. Wolski A. Przyjęty 14:37. Lewa półkula.” Ktoś założył mi teczkę. Ktoś mnie śledził. Tylko czego jest ta lewa półkula? Miasta? Pałacu?"
+    en: "Among the books lies a record card. “No. 4471. Wolski A. Admitted 14:37. Left hemisphere.” Someone opened a file on me. Someone has been following me. But the left half of what? The city? The Palace?"
     end: true
   lost:
-    script: occupier
-    say: "toki sina li ike. o weka!"
-    en: "Your words are bad. Go away!"
+    script: garbled
+    say: "Złe słowa. Odejdź!"
+    en: "Wrong words. Go away!"
     end: true
   again:
     say: "Książki są bezpieczne. Niech pan idzie do Pałacu. I niech pan powie wszystkim, że archiwum jest otwarte."

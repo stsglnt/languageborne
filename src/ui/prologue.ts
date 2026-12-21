@@ -1,10 +1,11 @@
 // The prologue: a few lines typed out over black, the traveler's own voice, each with its English beneath.
+// `white`: the same over white light (the endings), with the monitor's steady beep under it.
 // A click or a key shows the whole line at once, or moves on to the next.
 import { audio } from '../audio/audio';
 
-export function prologue(host: HTMLElement, lines: { pl: string; en: string }[]): Promise<void> {
+export function prologue(host: HTMLElement, lines: { pl: string; en: string }[], opts: { white?: boolean } = {}): Promise<void> {
   const el = document.createElement('div');
-  el.className = 'prologue';
+  el.className = opts.white ? 'prologue white' : 'prologue';
   el.innerHTML = '<div class="prologue-text"><p class="pl"></p><p class="en"></p></div><span class="prologue-next">▸</span>';
   host.append(el);
   const pl = el.querySelector<HTMLElement>('.pl')!, en = el.querySelector<HTMLElement>('.en')!;

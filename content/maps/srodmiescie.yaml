@@ -1,6 +1,6 @@
 # Map 2: Śródmieście at night, above the station. Fog instead of rain (rain comes further out).
 # A street corner with the tram, the milk bar, the Palace looming in the fog. West, the street runs down to the
-# Vistula: an embankment, a tram bridge shut by LEKSYKON's terminal, and over it Praga (map 3), where something very tall waits.
+# Vistula: an embankment, a tram bridge shut by a terminal, and over it Praga (map 3), where something very tall waits.
 # Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
 id: srodmiescie
 name: Śródmieście
@@ -21,22 +21,22 @@ props:
   - { kind: slab, at: [0, 0], size: [26, 26, 2.4] }
   - { kind: road, at: [0, 2], size: [26, 7] }
   - { kind: tracks, at: [0, 2], size: [26] }
-  - { kind: tram, at: [-4, 2], size: [9, 2.3, 2.9], text: "tawa insa" }
+  - { kind: tram, at: [-4, 2], size: [9, 2.3, 2.9], text: "CENTRUM" }
 
   # north side: blocks, the propaganda screen, the tram stop
   - { kind: block, at: [-8.5, -8], size: [8, 7, 15], seed: 11 }
   - { kind: block, at: [-0.5, -9.5], size: [6, 5, 10], seed: 23 }
-  - { kind: neon, at: [-8.5, -4.45, 4.2], size: [5, 1.0], text: "tomo moku", glow: magenta, seed: 3 }
-  - { kind: neon, at: [-0.5, -6.95, 3.0], size: [3.2, 0.8], text: "tomo misikeke", glow: cyan, seed: 7 }
+  - { kind: neon, at: [-8.5, -4.45, 4.2], size: [5, 1.0], text: "BAR MLECZNY", glow: magenta, seed: 3 }
+  - { kind: neon, at: [-0.5, -6.95, 3.0], size: [3.2, 0.8], text: "PRZYCHODNIA", glow: cyan, seed: 7 }
   - { kind: screen, at: [4.6, -3.4], size: [2.4, 1.35] }
-  - { kind: kiosk, at: [-3.2, -4.2], text: "esun lili", glow: "#6a5030" }
+  - { kind: kiosk, at: [-3.2, -4.2], text: "KIOSK", glow: "#6a5030" }
   - { kind: stop, at: [-10, -2.6], size: [3.4, 1.4, 2.5] }
   - { kind: spire, at: [8, -8.5], size: [0.42] }
 
   # south side: a block near the camera that fades when you walk behind it
   - { kind: block, at: [10.5, 10], size: [5, 5, 9], seed: 41 }
   - { kind: block, at: [-9, 9.5], size: [7, 6, 7], seed: 57 }
-  - { kind: neon, at: [-5.45, 9.5, 2.6], rot: 90, size: [2.6, 0.7], text: "esun pimeja", glow: amber, seed: 5 }
+  - { kind: neon, at: [-5.45, 9.5, 2.6], rot: 90, size: [2.6, 0.7], text: "LOMBARD", glow: amber, seed: 5 }
 
   # street furniture
   - { kind: lamp, at: [-12, -1.9], rot: 0 }
@@ -44,7 +44,7 @@ props:
   - { kind: lamp, at: [11, -1.9], rot: 180 }
   - { kind: lamp, at: [6, 6], rot: 180, glow: cyan }
   - { kind: bench, at: [-10, -2.9] }
-  # the east yard behind a low wall, LEKSYKON's guard posted in it
+  # the east yard behind a low wall, one of the Silent wandering in it
   - { kind: wall, at: [8, -2.6], size: [0.4, 5.9, 1.3], occlude: false }
   - { kind: wall, at: [8, 5.6], size: [0.4, 3.8, 1.3], occlude: false }
   # where Zosia's cat hides: warm crates in the yard's corner
@@ -56,7 +56,7 @@ props:
   - { kind: road, at: [-17.5, 2], size: [9, 7] }
   - { kind: tracks, at: [-17.5, 2], size: [9] }
   - { kind: block, at: [-17.5, -10], size: [7, 5, 12], seed: 71 }
-  - { kind: neon, at: [-17.5, -7.45, 3.4], size: [2.6, 0.7], text: "tomo lape", glow: "#8e98a2", seed: 12 }
+  - { kind: neon, at: [-17.5, -7.45, 3.4], size: [2.6, 0.7], text: "HOTEL", glow: "#8e98a2", seed: 12 }
   - { kind: lamp, at: [-20.8, -4], rot: 0 }
   - { kind: bench, at: [-20.6, -6.2], rot: 90 }
   - { kind: crate, id: crate-embankment, at: [-20.9, 7.4], breakable: { drop: 4 } }
@@ -73,7 +73,7 @@ props:
   - { kind: lamp, at: [-35, 5.7], rot: 90 }
   - { kind: lamp, at: [-43, -1.7], rot: -90, glow: "#b0372c" }
   - { kind: gate, id: bridge-gate, at: [-23.2, 2], rot: 90, size: [7.6], requires: { flags: [srodmiescie.bridge-open] }, locked: bridge-locked }
-  - { kind: screen, at: [-24, -1.4], rot: 90, size: [2.2, 1.2], lines: ["nasin ni li pini", "ma ante li lon ala", "o tawa tomo sina"] }
+  - { kind: screen, at: [-24, -1.4], rot: 90, size: [2.2, 1.2], lines: ["MOST ZAMKNIĘTY", "PRZEJŚCIE TYLKO Z KODEM", "WRÓĆ DO DOMU"] }
   # the far end: the bridge goes on to Praga (map 3)
   - { kind: crate, at: [-40.4, -1.0], size: [1, 1, 1.1], rot: 12 }
   - { kind: crate, at: [-40.5, 5.2], size: [0.9, 0.9, 0.9], rot: -20 }
@@ -86,7 +86,7 @@ props:
   - { kind: chalk, at: [-15.4, -7.48, 0.8], size: [1.6, 0.8], lines: ["Hasło:", "„Gdzie jest most?”"], seed: 25 }
 
   # the way down to the station
-  - { kind: entrance, at: [2, 9.6], size: [3.6, 2.2], text: "anpa" }
+  - { kind: entrance, at: [2, 9.6], size: [3.6, 2.2], text: "METRO" }
 
   # things to smash. Loose crates hold a few słowa; two of them block a walled corner with a parcel inside
   - { kind: crate, id: crate-stop-1, at: [-12, -4.3], breakable: { drop: 3 } }

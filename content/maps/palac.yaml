@@ -1,5 +1,5 @@
 # Map 6: the Palace roof, the thirtieth floor (B2). A square terrace in the wind, the dark city far below,
-# LEKSYKON's transmitter mast in the middle and, under it, the Voice (the last boss). You come up in the lift.
+# The mast in the middle (people call it LEKSYKON's transmitter) and, under it, the Voice (the last boss). You come up in the lift.
 # With every page of your diary you know who you are and can talk it down; without them, you fight.
 id: palac
 name: Pałac · 30. piętro
@@ -75,3 +75,6 @@ enemies:
         dialogue: glos
         name: Głos
         restored: palac.glos-restored
+
+# up here he's alone: no passers-by, no animals, no voices
+life: { people: 0, dogs: 0, cats: 0, voices: false }

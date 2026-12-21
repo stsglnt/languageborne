@@ -2,6 +2,9 @@
 // and the death screen. Kept small so the diorama stays the picture.
 import { slowaWord } from '../systems/plural';
 import './hud.css';
+import { esc } from './format';
+import { clarity, garble } from '../systems/aphasia';
+import { beeps, flatline, thump } from './monitor';
 
 export { slowaWord } from '../systems/plural';
 
@@ -13,6 +16,8 @@ export class Hud {
   private prompt: HTMLElement;
   private flashEl: HTMLElement;
   private deathEl: HTMLElement;
+  private voiceEl: HTMLElement;
+  private voiceT = 0;
   private lag = 1;
   onJournal: () => void = () => {};
   onSound: () => void = () => {};
@@ -43,6 +48,7 @@ export class Hud {
     this.soundBtn = this.root.querySelector<HTMLButtonElement>('[data-sound]')!;
     this.soundBtn.onclick = () => this.onSound();
     this.notices = el(host, 'notices');
+    this.voiceEl = el(host, 'voice');
     this.prompt = el(host, 'prompt');
     this.flashEl = el(host, 'hitflash');
     this.deathEl = el(host, 'death');
@@ -85,6 +91,15 @@ export class Hud {
     setTimeout(() => n.remove(), 3200);
   }
 
+  /** someone's voice from a window (or behind a wall), not to him: as much of it as he can make out */
+  voice(from: string, pl: string, en: string) {
+    const c = clarity();
+    this.voiceEl.innerHTML = `<small>${esc(from)}</small><span lang="pl">${esc(garble(pl, c, 'voice'))}</span>${c >= 0.5 ? `<em>${esc(en)}</em>` : ''}`;
+    this.voiceEl.classList.add('on');
+    clearTimeout(this.voiceT);
+    this.voiceT = window.setTimeout(() => this.voiceEl.classList.remove('on'), 5200);
+  }
+
   /** a quiet hint at the bottom when something can be used; null hides it */
   setPrompt(text: string | null) {
     this.prompt.textContent = text ?? '';
@@ -97,11 +112,19 @@ export class Hud {
     this.flashEl.classList.add('on');
   }
 
-  /** the death screen; resolves when it has faded to black (respawn happens behind it) */
+  /** the death screen; resolves when it has faded to black (respawn happens behind it). Before the black, a white
+   *  light, too bright, a flat tone and a thump; as the world grows clearer, a voice in it grows clearer too */
   async death(): Promise<void> {
-    this.deathEl.innerHTML = '<div><b>Zamilkłeś.</b></div>';
-    this.deathEl.classList.add('on');
-    await new Promise(r => setTimeout(r, 2600));
+    const c = clarity();
+    const voice = c >= 0.3 ? `<i>${esc(garble('…tracimy go… raz, dwa, trzy… jest. Jest rytm.', c, 'death'))}</i>` : '';
+    this.deathEl.innerHTML = `<div class="lamp"></div><div><b>Zamilkłeś.</b>${voice}</div>`;
+    this.deathEl.classList.add('on', 'white');
+    flatline(1.4);
+    thump(1.25);
+    beeps(2, 1.9);
+    await new Promise(r => setTimeout(r, 650));
+    this.deathEl.classList.remove('white');
+    await new Promise(r => setTimeout(r, 1950 + (voice ? 900 : 0)));
   }
   clearDeath() { this.deathEl.classList.remove('on'); }
 

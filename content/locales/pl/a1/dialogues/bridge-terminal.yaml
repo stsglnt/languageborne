@@ -1,4 +1,4 @@
-# The occupier's terminal at the bridge gate. It speaks only the occupier's tongue; the code comes from Pani Halina.
+# The terminal at the bridge gate. Its words are broken past reading; the code comes from Pani Halina.
 id: bridge-terminal
 speaker: bridge-terminal
 start: begin
@@ -9,9 +9,9 @@ nodes:
       - { when: { flags: [srodmiescie.code-known] }, next: ask-known }
       - { next: ask }
   ask:
-    script: occupier
-    say: "nasin ni li pini. o pana e nanpa."
-    en: "This way is closed. Give the number."
+    script: garbled
+    say: "Przejście zamknięte. Proszę podać kod."
+    en: "The way is closed. Enter the code."
     effects: [{ set: srodmiescie.bridge-seen }]
     next: blank
   blank:
@@ -20,9 +20,9 @@ nodes:
     en: "I don't know the code. Someone in the city must."
     end: true
   ask-known:
-    script: occupier
-    say: "nasin ni li pini. o pana e nanpa."
-    en: "This way is closed. Give the number."
+    script: garbled
+    say: "Przejście zamknięte. Proszę podać kod."
+    en: "The way is closed. Enter the code."
     next: type
   type:
     by: narrator
@@ -30,13 +30,13 @@ nodes:
     en: "I type in: ten."
     next: open
   open:
-    script: occupier
-    say: "nanpa li pona. o tawa."
-    en: "The number is good. Go."
+    script: garbled
+    say: "Kod jest dobry. Proszę iść."
+    en: "The code is good. Go."
     effects: [{ set: srodmiescie.bridge-open }, { set: srodmiescie.bridge-seen }]
     end: true
   open-again:
-    script: occupier
-    say: "o tawa."
+    script: garbled
+    say: "Proszę iść."
     en: "Go."
     end: true

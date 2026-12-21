@@ -12,28 +12,73 @@ nodes:
     en: "The Palace's great doors. In the lock, a keyhole, old, brass. Above it an engraved letter “A”."
     end: true
   defilad-note:
-    say: "Pod ławką plik ulotek: „Jeden język, jeden naród, jedna cisza.” Na odwrocie ktoś dopisał ołówkiem: „Nie ma tego złego, co by na dobre nie wyszło.”"
-    en: "Under the bench, a stack of leaflets: “One language, one nation, one silence.” On the back someone added in pencil: “Every cloud has a silver lining.”"
+    say: "Pod ławką plik ulotek. Na każdej to samo: „Każda minuta jest ważna. Nie czekaj.” Na odwrocie ktoś dopisał ołówkiem: „Nie ma tego złego, co by na dobre nie wyszło.”"
+    en: "Under the bench, a stack of leaflets. Each says the same: “Every minute counts. Don't wait.” On the back someone added in pencil: “Every cloud has a silver lining.”"
     end: true
   taras-arrive:
-    say: "Trzydzieste piętro. Wiatr. Pode mną całe miasto, ciemne jak zgaszona lampa. Przede mną maszt, a pod masztem… coś, co mówi moim głosem."
-    en: "The thirtieth floor. Wind. Below me the whole city, dark as a lamp switched off. Ahead of me the mast, and under it… something that speaks with my voice."
+    say: "Trzydzieste piętro. Wiatr. Pode mną całe miasto, ciemne jak zgaszona lampa. Przede mną maszt, a pod masztem… coś, co mówi moim głosem. Tu wszystko piszczy równo, jak zegar."
+    en: "The thirtieth floor. Wind. Below me the whole city, dark as a lamp switched off. Ahead of me the mast, and under it… something that speaks with my voice. Up here everything beeps, steady, like a clock."
     end: true
   koniec-walka:
-    say: "Głos milknie. Pierścienie gasną. Na dole zapalają się okna, ktoś krzyczy coś po polsku. Wygrałem. Ale wciąż nie wiem, kim byłem. Gdzieś w mieście leżą jeszcze kartki."
-    en: "The Voice falls silent. The rings go dark. Down below, windows light up, someone shouts something in Polish. I've won. But I still don't know who I was. Somewhere in the city the pages are still lying."
+    say: "Głos milknie. Pierścienie gasną. Na dole zapalają się okna. Wygrałem. Sprawa zamknięta. A potem słyszę dźwięk: jeden, długi, płaski."
+    en: "The Voice falls silent. The rings go dark. Down below, windows light up. I've won. Case closed. And then I hear a sound: one, long, flat."
+    effects: [{ set: palac.false-end }]
     end: true
   kartka-7:
     by: dziennik
-    say: "LEKSYKON zaczął od tych, którzy znali najwięcej słów: od tłumaczy. Czuję, jak moje języki gasną jeden po drugim, niczym okna w bloku o północy. Został mi już tylko polski, i to nie cały."
-    en: "LEKSYKON began with those who knew the most words: the translators. I can feel my languages going out one by one, like windows in a block of flats at midnight. Only Polish is left to me, and not all of it."
+    say: "Dzień 31. LEKSYKON zaczął od tych, którzy znali najwięcej słów: od tłumaczy. Czuję, jak moje języki gasną jeden po drugim, niczym okna w bloku o północy. Został mi już tylko polski, i to nie cały."
+    en: "Day 31. LEKSYKON began with those who knew the most words: the translators. I can feel my languages going out one by one, like windows in a block of flats at midnight. Only Polish is left to me, and not all of it."
     end: true
   kartka-8:
     by: dziennik
-    say: "Jeśli to czytasz, to znaczy, że wróciłeś. Nie szukaj winnych na niebie: LEKSYKON został zbudowany przeze mnie. Nazywam się Adam Wolski. Napisałem to wszystko, żebyś pamiętał, kim jesteś."
-    en: "If you're reading this, it means you've come back. Don't look for the guilty in the sky: LEKSYKON was built by me. My name is Adam Wolski. I wrote all this so that you'd remember who you are."
+    say: "Dzień 41. To nie jest moje pismo. „Pan Adam pisze coraz lepiej. Wszystkie ćwiczenia zostały zrobione, powoli, ale starannie. Proszę nie szukać winnych: to nie była niczyja wina. Jutro zapytam pana, kim pan jest. Proszę być gotowym. A.L.”"
+    en: "Day 41. This isn't my handwriting. “Adam writes better and better. All the exercises have been done, slowly but carefully. Please don't look for anyone to blame: it was nobody's fault. Tomorrow I'll ask you who you are. Please be ready. A.L.”"
     end: true
   dziennik-caly:
-    say: "Kartki pasują do siebie jak części klucza. To moje pismo. Adam Wolski to ja. Nie przyjechałem tu odzyskać słów. Przyjechałem oddać to, co sam zabrałem."
-    en: "The pages fit together like the parts of the key. It's my handwriting. Adam Wolski is me. I didn't come here to win the words back. I came to give back what I took myself."
+    say: "Kartki pasują do siebie jak części klucza. Siedem stron to moje pismo, ósma nie. Ktoś czytał, co pisałem, i odpowiadał. A.L. Agnieszka Lis. „Dzień 41.” Nie dwadzieścia lat. Czterdzieści jeden dni. Ale czego?"
+    en: "The pages fit together like the parts of the key. Seven pages are my handwriting, the eighth isn't. Someone read what I wrote, and answered. A.L. Agnieszka Lis. “Day 41.” Not twenty years. Forty-one days. But forty-one days of what?"
+    end: true
+
+  # the true ending, typed over white (main.ts plays epilogue-1, -2, … once the Voice is talked down)
+  epilogue-1:
+    say: "Biało. Coś piszczy, równo: raz, dwa, raz, dwa. Pachnie czymś czystym."
+    en: "White. Something beeps, steady: one, two, one, two. It smells of something clean."
+    end: true
+  epilogue-2:
+    say: "„Czterdzieści jeden dni temu, o czternastej trzydzieści siedem, miał pan udar. Lewa półkula. Stracił pan mowę.”"
+    en: "“Forty-one days ago, at 14:37, you had a stroke. The left hemisphere. You lost your speech.”"
+    end: true
+  epilogue-3:
+    say: "„Od tamtej pory ćwiczyliśmy codziennie. Najpierw pojedyncze słowa. Potem zdania. Dzisiaj pierwszy raz powiedział pan, kim pan jest.”"
+    en: "“We've practised every day since. Single words first. Then sentences. Today, for the first time, you said who you are.”"
+    end: true
+  epilogue-4:
+    say: "Doktor Agnieszka Lis siedzi przy łóżku. Wysoka, w białym fartuchu. Olbrzym nad rzeką. Stała nade mną czterdzieści jeden nocy."
+    en: "Doctor Agnieszka Lis is sitting by the bed. Tall, in a white coat. The giant by the river. She stood over me for forty-one nights."
+    end: true
+  epilogue-5:
+    say: "Za oknem stoi Pałac Kultury. Pada deszcz. Na korytarzu ktoś rozmawia przez telefon po ukraińsku. Rozumiem każde słowo."
+    en: "Outside the window stands the Palace of Culture. It's raining. In the corridor someone is on the phone in Ukrainian. I understand every word."
+    end: true
+  epilogue-6:
+    say: "„Jutro przyjdzie żona z synem. Proszę dużo mówić. I żadnych cygar, panie Adamie.”"
+    en: "“Tomorrow your wife is coming with your son. Talk a lot, please. And no cigars, Adam.”"
+    end: true
+  epilogue-7:
+    say: "Nazywam się Adam Wolski. Jestem tłumaczem. Sprawa zamknięta."
+    en: "My name is Adam Wolski. I am a translator. Case closed."
+    end: true
+
+  # the Voice only beaten: a flat tone, white, and the train again (main.ts plays petla-1, -2, …)
+  petla-1:
+    say: "Jeden długi dźwięk. Płaski jak linia."
+    en: "One long sound. Flat as a line."
+    end: true
+  petla-2:
+    say: "Ktoś mówi bardzo daleko: „Jeszcze raz. Jeszcze nie.”"
+    en: "Someone very far away says: “Once more. Not yet.”"
+    end: true
+  petla-3:
+    say: "Pociąg. Tunel. Światło. Znowu jadę do Warszawy, i znowu nie pamiętam, jak wsiadłem."
+    en: "A train. A tunnel. Light. I'm going to Warsaw again, and again I don't remember getting on."
     end: true

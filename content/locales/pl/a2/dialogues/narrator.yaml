@@ -5,13 +5,13 @@ start: kartka-3
 nodes:
   kartka-3:
     by: dziennik
-    say: "Przez rok pracowaliśmy dzień i noc. LEKSYKON nauczył się polskiego, potem niemieckiego, potem wszystkich języków świata. Byłem dumny. Nie spałem, ale byłem szczęśliwy."
-    en: "For a year we worked day and night. LEKSYKON learned Polish, then German, then every language in the world. I was proud. I didn't sleep, but I was happy."
+    say: "Dzień 6. Przez rok pracowaliśmy dzień i noc. LEKSYKON nauczył się polskiego, potem niemieckiego, potem wszystkich języków świata. Byłem dumny. Nie spałem, ale byłem szczęśliwy."
+    en: "Day 6. For a year we worked day and night. LEKSYKON learned Polish, then German, then every language in the world. I was proud. I didn't sleep, but I was happy."
     end: true
   kartka-4:
     by: dziennik
-    say: "Wczoraj przyszli ludzie z ministerstwa. Powiedzieli, że jeden język wystarczy. Że będzie łatwiej, taniej, spokojniej. Pytali, czy maszyna może to zrobić. Powiedziałem, że może."
-    en: "Yesterday people from the ministry came. They said one language is enough. That it'll be easier, cheaper, calmer. They asked whether the machine can do it. I said it can."
+    say: "Dzień 10. Wczoraj przyszli ludzie z ministerstwa. Powiedzieli, że jeden język wystarczy. Że będzie łatwiej, taniej, spokojniej. Pytali, czy maszyna może to zrobić. Powiedziałem, że może."
+    en: "Day 10. Yesterday people from the ministry came. They said one language is enough. That it'll be easier, cheaper, calmer. They asked whether the machine can do it. I said it can."
     end: true
   tram-wait:
     say: "Tramwaj stoi z otwartymi drzwiami. Motorniczego nie ma. Bez radia nikt nie wie, dokąd jechać."

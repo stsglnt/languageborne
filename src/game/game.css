@@ -34,6 +34,10 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 
 /* the prologue over black */
 .prologue { position: fixed; inset: 0; z-index: 15; background: #000; display: grid; place-items: center; padding: 24px; transition: opacity 1.4s ease; cursor: pointer; }
+.prologue.white { background: #f2f4f0; }
+.prologue.white .pl { color: #1c1e22; }
+.prologue.white .en { color: #6a6e74; }
+.prologue.white .prologue-next { color: #6a6e74; }
 .prologue.out { opacity: 0; pointer-events: none; }
 .prologue-text { max-width: 720px; text-align: left; }
 .prologue .pl { font-family: var(--type); font-size: clamp(20px, 2.2vw, 28px); line-height: 1.5; color: var(--ink); margin: 0; min-height: 1.5em; }

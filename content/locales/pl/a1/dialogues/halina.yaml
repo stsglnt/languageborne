@@ -23,8 +23,21 @@ nodes:
     next: q-password
   q-password:
     test: bridge-where
-    pass: code
+    pass: from-where
     fail: stranger
+  from-where:
+    say: "Dobrze. Jeszcze jedno. Skąd pan jest?"
+    en: "Good. One more thing. Where are you from?"
+    next: from-me
+  from-me:
+    by: ty
+    say: "Z… z Centralnej?"
+    en: "From… from Centralna?"
+    next: from-laugh
+  from-laugh:
+    say: "Z dworca? Nikt nie jest z dworca. No dobrze, nieważne."
+    en: "From the station? Nobody is from a station. Oh well, never mind."
+    next: code
   code:
     say: "Tak. Jest pan jednym z nas. Terminal na moście chce kodu. Dzisiaj kod to trzy i siedem. Razem."
     en: "Yes. You're one of us. The terminal on the bridge wants a code. Tonight the code is three and seven. Together."

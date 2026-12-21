@@ -35,8 +35,8 @@ props:
   # north: tenements, with a courtyard between them and Kasia's garage to the east
   - { kind: block, at: [-17, -10], size: [12, 8, 13], seed: 81 }
   - { kind: block, at: [6.5, -10], size: [9, 8, 8], seed: 93 }
-  - { kind: neon, at: [-17, -5.95, 4.0], size: [5, 1.0], text: "tomo esun", glow: magenta, seed: 9 }
-  - { kind: neon, at: [6.5, -5.95, 3.4], size: [4.2, 0.9], text: "toki wan taso", glow: cyan, seed: 15 }
+  - { kind: neon, at: [-17, -5.95, 4.0], size: [5, 1.0], text: "SKLEP", glow: magenta, seed: 9 }
+  - { kind: neon, at: [6.5, -5.95, 3.4], size: [4.2, 0.9], text: "APTEKA", glow: cyan, seed: 15 }
   - { kind: chalk, at: [-12.2, -5.98, 0.8], size: [1.6, 0.9], mark: swan, lines: ["Pan Ryszard", "przy kapliczce."], seed: 31 }
   - { kind: chalk, at: [9.6, -5.98, 0.8], size: [1.5, 0.8], lines: ["Radio?", "Garaż obok."], seed: 33 }
 
@@ -65,11 +65,11 @@ props:
   - { kind: stall, at: [9, 8.5], rot: 180, color: "#c08a2a", seed: 11 }
   - { kind: stall, at: [3, 12.4], rot: 180, color: "#6a3a8a", seed: 13 }
   - { kind: stall, at: [7.4, 12.4], rot: 180, color: "#a8323a", seed: 17 }
-  - { kind: kiosk, at: [15, 9.5], rot: 180, text: "esun lili", glow: amber }
+  - { kind: kiosk, at: [15, 9.5], rot: 180, text: "KIOSK", glow: amber }
   - { kind: lamp, at: [0, 6.2], rot: 180 }
   - { kind: lamp, at: [12, 6.2], rot: 180, glow: amber }
   - { kind: block, at: [-7.5, 12.2], size: [6, 5, 5], seed: 101 }
-  - { kind: neon, at: [-4.45, 12.2, 2.4], rot: 90, size: [2.6, 0.7], text: "esun suli", glow: amber, seed: 19 }
+  - { kind: neon, at: [-4.45, 12.2, 2.4], rot: 90, size: [2.6, 0.7], text: "BAZAR", glow: amber, seed: 19 }
   - { kind: crate, id: crate-market-1, at: [-1.4, 11.8], breakable: { drop: 3 } }
   - { kind: crate, id: crate-market-2, at: [11.4, 12.6], size: [0.7, 0.7, 0.6], rot: 25, breakable: { drop: 2 } }
 
@@ -79,9 +79,9 @@ props:
   - { kind: wall, at: [-15, 6.6], size: [0.4, 1.6, 1.4], color: "#4a4440", occlude: false }
   - { kind: wall, at: [-20, -5.8], size: [10, 0.4, 3.2], occlude: false, color: "#4a4440" }
   - { kind: wall, at: [-20, 7.4], size: [10, 0.4, 1.4], occlude: false, color: "#4a4440" }
-  - { kind: tram, at: [-20.5, 2], size: [8, 2.3, 2.9], text: "tawa ala" }
+  - { kind: tram, at: [-20.5, 2], size: [8, 2.3, 2.9], text: "ZAJEZDNIA" }
   - { kind: lamp, at: [-22, -5.3], rot: 0, glow: "#b0372c" }
-  - { kind: screen, at: [-24.6, -2.2, 1.4], rot: 90, size: [1.8, 1.0], lines: ["o pana e lipu", "jan ale li lukin", "tawa li pini"] }
+  - { kind: screen, at: [-24.6, -2.2, 1.4], rot: 90, size: [1.8, 1.0], lines: ["KONTROLA BILETÓW", "PROSZĘ OKAZAĆ BILET", "ODJAZD 14:37"] }
   - { kind: crate, id: crate-depot, at: [-23.8, 6.2], breakable: { drop: 6 } }
   - { kind: lamp, at: [-8, -1.9], rot: 0 }
   - { kind: lamp, at: [6, -1.9], rot: 0 }

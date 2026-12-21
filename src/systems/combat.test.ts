@@ -16,9 +16,15 @@ function strikes(type: string, at: THREE.Vector3, secs: number) {
 }
 
 describe('enemy strikes', () => {
-  it('a guard swings once, then recovers', () => {
-    // wind-up 0.95 + strike 0.18 + recover 1.1: one strike in the first two seconds
-    expect(strikes('guard', new THREE.Vector3(0, 0, 1.2), 2)).toBe(1);
+  it('a guard never strikes: only bosses fight', () => {
+    expect(strikes('guard', new THREE.Vector3(0, 0, 1.2), 5)).toBe(0);
+    expect(strikes('guard-elite', new THREE.Vector3(0, 0, 1.2), 5)).toBe(0);
+  });
+
+  it('a guard cannot be hurt', () => {
+    const e = makeEnemy({ id: 'x', type: 'guard', at: [0, 0] }, c.enemies);
+    expect(e.hurt(999, new THREE.Vector3(0, 0, 1))).toBe(false);
+    expect(e.alive).toBe(true);
   });
 
   it('the station boss chains up to three swings in a row', () => {

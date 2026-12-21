@@ -1,0 +1,23 @@
+# Voices from windows (outside) or from behind a wall (underground), now and then, never to the traveler.
+# They come through his clarity like everything else: early on only the shape of a sentence, later the words.
+# `min`: the clarity a line needs before it can be heard at all. Most are his own life (his wife, his son); a few,
+# rarely, are a ward somewhere near (see docs/story-twist.md). None of them say what's happening outright.
+family:
+  - { pl: "Kochanie, zostawiłeś okulary na stole!", en: "Darling, you left your glasses on the table!" }
+  - { pl: "Tato, pomożesz mi z angielskim?", en: "Dad, will you help me with my English?" }
+  - { pl: "Nie pal w domu, proszę cię!", en: "Don't smoke in the house, please!" }
+  - { pl: "Kuba, odrób lekcje!", en: "Kuba, do your homework!" }
+  - { pl: "Tato, jak jest po niemiecku „pies”?", en: "Dad, how do you say “dog” in German?" }
+  - { pl: "Kupiłeś chleb? Mówiłam ci rano.", en: "Did you buy bread? I told you this morning." }
+  - { pl: "W niedzielę jedziemy do mamy, pamiętasz?", en: "On Sunday we're going to Mum's, remember?" }
+  - { pl: "Tato, przeczytasz mi jeszcze jedną bajkę?", en: "Dad, will you read me one more story?" }
+  - { pl: "Znowu pracujesz do nocy? Chodź spać.", en: "Working into the night again? Come to bed." }
+  - { pl: "Adam, telefon do ciebie! Z wydawnictwa!", en: "Adam, phone for you! It's the publisher!", min: 0.7 }
+  - { pl: "Kocham cię. Wracaj szybko.", en: "I love you. Come back soon.", min: 0.6 }
+  - { pl: "Tato, a ty znasz wszystkie słowa na świecie?", en: "Dad, do you know all the words in the world?", min: 0.4 }
+hospital:
+  - { pl: "Siostro, kroplówka na trójce się kończy.", en: "Nurse, the drip in room three is running out.", min: 0.3 }
+  - { pl: "Ciśnienie sto czterdzieści na dziewięćdziesiąt. Proszę zapisać.", en: "Blood pressure a hundred and forty over ninety. Write it down, please.", min: 0.45 }
+  - { pl: "Proszę do niego mówić. On słyszy więcej, niż myślimy.", en: "Please talk to him. He hears more than we think.", min: 0.55 }
+  - { pl: "Pani doktor, rodzina czeka na korytarzu.", en: "Doctor, the family is waiting in the corridor.", min: 0.65 }
+  - { pl: "Następne ćwiczenia jutro o dziesiątej.", en: "The next exercises are tomorrow at ten.", min: 0.75 }

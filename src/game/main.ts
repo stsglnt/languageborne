@@ -10,12 +10,14 @@ import { EventQueue, SaveSync } from '../platform/sync';
 import { detectQuality, Engine } from '../render/engine';
 import { Occlusion } from '../render/occlusion';
 import { Rain } from '../render/rain';
+import { clarityOf, setClarity } from '../systems/aphasia';
 import { freshSave, GameState, migrate, type SaveState } from '../systems/state';
 import { DialogueBox } from '../ui/dialogue';
 import { Hud } from '../ui/hud';
 import { Journal } from '../ui/journal';
 import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
+import { beeps, flatline } from '../ui/monitor';
 import type { IntroDef } from '../world/map';
 import { Player } from './player';
 import { World } from './world';
@@ -40,9 +42,12 @@ async function boot() {
   if (loaded.checkpoint && !c.maps.has(loaded.checkpoint.map)) loaded.checkpoint = null;
   const state = new GameState(loaded);
   state.onEvent = e => events.push(e);
+  // how clear the world's words are follows the story (signs are drawn at it when a map is built)
+  const updateClarity = () => setClarity(clarityOf(f => state.has(f), c.recovery));
+  updateClarity();
 
   // signs are drawn into canvases: their font must be ready first
-  await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("400 26px 'Courier Prime'"), document.fonts.load("500 30px 'Cormorant Garamond'"), document.fonts.load("400 40px 'Occupier'", 'toki')]).catch(() => {});
+  await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("400 26px 'Courier Prime'"), document.fonts.load("500 30px 'Cormorant Garamond'")]).catch(() => {});
 
   const engine = new Engine(document.getElementById('stage')!, detectQuality());
   const occlusion = new Occlusion();
@@ -65,7 +70,7 @@ async function boot() {
   const snapshot = (): SaveState => ({ ...state.s, map: world.id, pos: { x: player.pos.x, z: player.pos.z, facing: player.facing } });
   const save = () => saves.save(snapshot());
   let dirty = false, saveTimer = 0, traveling = false, cinematic = false;
-  state.onChange = () => { dirty = true; };
+  state.onChange = () => { dirty = true; updateClarity(); };
   const fired = new Set<string>();
 
   const enter = (id: string, x?: number, z?: number, facing?: number) => {
@@ -185,6 +190,12 @@ async function boot() {
     const mm = marker.material as THREE.MeshBasicMaterial;
     mm.opacity = Math.max(0, mm.opacity - dt * 1.2);
 
+    // the endings: the true one once the Voice is talked down, the loop once it is only beaten
+    if (!cinematic && !traveling && !world.busy && !world.dead) {
+      if (state.has('palac.glos-restored') && !state.marked('taken', 'epilogue')) { state.mark('taken', 'epilogue'); void awaken(); }
+      else if (state.has('palac.false-end')) void loop();
+    }
+
     hud.update(dt, state.hp, state.stamina, state.s.slowa);
     hud.setPrompt(input.touch || dialogue.open ? null : world.promptText());
 
@@ -241,6 +252,41 @@ async function boot() {
     world.busy = false;
     cinematic = false;
     if (intro.node) { world.busy = true; await world.narrate(intro.node); world.busy = false; }
+    save();
+  }
+
+  const lines = (ids: string[]) => {
+    const narrator = c.dialogues.get('narrator')!;
+    return ids.filter(id => narrator.nodes[id]).map(id => ({ pl: narrator.nodes[id].say ?? '', en: narrator.nodes[id].en ?? '' }));
+  };
+  const nodesFrom = (prefix: string) => [...(c.dialogues.get('narrator')?.nodes ? Object.keys(c.dialogues.get('narrator')!.nodes) : [])].filter(id => id.startsWith(prefix)).sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)));
+
+  /** the true ending: white light, the beep settling into a rhythm, a voice that isn't the Voice */
+  async function awaken() {
+    cinematic = true;
+    world.busy = true;
+    player.walkTo(null);
+    beeps(6);
+    await prologue(document.body, lines(nodesFrom('epilogue-')), { white: true });
+    world.busy = false;
+    cinematic = false;
+    save();
+  }
+
+  /** the Voice only beaten: a flat tone, white, and the train pulls into Centralna again. The Voice waits on the
+   *  roof for a traveler who knows who he is (everything learned is kept) */
+  async function loop() {
+    cinematic = true;
+    world.busy = true;
+    state.unset('palac.false-end');
+    state.unset('palac.glos-down');
+    flatline(2.4);
+    await prologue(document.body, lines(nodesFrom('petla-')), { white: true });
+    await travel(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
+    cinematic = false;
+    world.busy = true;
+    await world.narrate('intro-arrive');
+    world.busy = false;
     save();
   }
 

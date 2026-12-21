@@ -55,10 +55,32 @@ flags:
   defilad.lis-done: "Dr Lis recognised you and gave back a page"
   defilad.wieslaw-asked: "Pan Wiesław can put the key together"
   defilad.key-made: "The key to the transmitter is whole"
-  palac.glos-restored: "LEKSYKON's Voice remembered who made it"
-  palac.glos-down: "LEKSYKON's Voice is silent"
+  palac.glos-restored: "You answered the Voice, and then the doctor: you woke up"
+  palac.glos-down: "The Voice on the roof is silent"
+  palac.false-end: "The Voice was only beaten: the flat tone, and the train again"
 
 quests:
+  # the detective's own case, open from the first minute; its note is his running theory (the last `notes`
+  # entry whose condition holds). It closes only on the roof.
+  - id: cisza
+    pl: "Sprawa: Cisza"
+    en: "The case of the silence"
+    note: "Ktoś mnie wezwał. Miasto zapomina słowa. Kto mnie wezwał? Dlaczego ja? I kim jest L.?"
+    open: {}
+    done: { flags: [palac.glos-restored] }
+    notes:
+      - when: { flags: [centralna.boss-down] }
+        note: "Ludzie nie są źli. Oni zapomnieli. Słowa wracają, kiedy ktoś im przypomni. Kim jest L.?"
+      - when: { flags: [srodmiescie.bridge-open] }
+        note: "Wszędzie ta sama godzina: czternasta trzydzieści siedem. Zegary stoją. Co się stało o 14:37? I kim jest L.?"
+      - when: { flags: [praga.radio-on] }
+        note: "Radio nadaje liczby: sto czterdzieści na dziewięćdziesiąt, siedemdziesiąt dwa. Szyfr? Wiadomość od L.?"
+      - when: { flags: [stare.archive-down] }
+        note: "W archiwum ktoś założył mi kartę. Numer 4471. „Przyjęty 14:37. Lewa półkula.” Ktoś mnie śledzi. Od kiedy?"
+      - when: { flags: [defilad.lis-done] }
+        note: "L. to Lis. Agnieszka Lis. Ona mnie wezwała, to pewne. Ale ona nie wygląda na kogoś, kto prosi o pomoc. Wygląda, jakby na coś czekała."
+      - when: { flags: [palac.glos-restored] }
+        note: "Sprawa zamknięta. Pacjent: Adam Wolski, sala trzecia. Wezwała mnie lekarka, a ja przyjechałem. Z daleka."
   - id: wyjscie
     pl: Krata na schodach
     en: The grille on the stairs
@@ -134,7 +156,7 @@ quests:
   - id: wolny-glos
     pl: Głos
     en: The Voice
-    note: "Głos LEKSYKONU zapamiętał wszystkie języki, które zabrał. Może pamięta też, kto go zbudował."
+    note: "Na dachu coś mówi moim głosem. Mówią, że to Głos LEKSYKONU. Jeśli będę wiedział, kim jestem, może nie będę musiał z nim walczyć."
     open: { flags: [defilad.key-made] }
     done: { flags: [palac.glos-restored] }
 
@@ -149,3 +171,11 @@ secret:
 key:
   item: klucz-nadajnik
   parts: [klucz-uchwyt, klucz-trzon, klucz-pioro]
+
+# how clear the city's words are: almost pure jargon on arrival, a little clearer with every one of these
+# (signs and people's lines settle into Polish as they're set; see src/systems/aphasia.ts and docs/story-twist.md)
+recovery:
+  start: 0.06
+  flags: [centralna.met-kiosk, centralna.boss-down, centralna.ola-done, srodmiescie.bridge-open, srodmiescie.zosia-done,
+          praga.ryszard-done, praga.depot-boss-down, praga.radio-on, stare.marta-done, stare.archive-down,
+          defilad.lis-done, defilad.key-made]

@@ -66,6 +66,11 @@ nodes:
     say: "Czerwona lampka. Mówię do mikrofonu. Nad dachami Pragi płynie polski. W oknie naprzeciwko ktoś zapala światło."
     en: "A red light. I speak into the microphone. Polish drifts over the roofs of Praga. In a window across the street someone switches on a light."
     effects: [{ set: praga.radio-on }, { slowa: 60 }, { learn: [wciaz, bede, nadawac] }]
+    next: numbers
+  numbers:
+    by: narrator
+    say: "Potem w radiu szumi. Z szumu wychodzą liczby, spokojny kobiecy głos: „…sto czterdzieści na dziewięćdziesiąt… siedemdziesiąt dwa… stabilny…” Zapisuję je w notesie. To może być szyfr."
+    en: "Then the radio hisses. Numbers come out of the hiss, a calm woman's voice: “…a hundred and forty over ninety… seventy-two… stable…” I write them down in my notebook. It could be a code."
     next: after
   after:
     say: "Słyszysz? Ludzie odpowiadają. Ale on też słyszy. Ten olbrzym za rzeką… odwrócił głowę."

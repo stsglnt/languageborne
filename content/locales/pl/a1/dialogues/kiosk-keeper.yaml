@@ -23,9 +23,18 @@ nodes:
     next: q-from
   q-from:
     test: intro-not-from-here
-    pass: gift
+    pass: from-me
     fail: fail
 
+  from-me:
+    by: ty
+    say: "Jestem z… z Krakowa. Nie. Z Gdańska?"
+    en: "I'm from… from Kraków. No. From Gdańsk?"
+    next: from-shrug
+  from-shrug:
+    say: "Nie wie pan? Nic nie szkodzi. Tutaj nikt już nie wie."
+    en: "You don't know? Never mind. Nobody here knows any more."
+    next: gift
   gift:
     say: "Rozumiem. Proszę, to dla pana: bilet."
     en: "I see. Here, this is for you: a ticket."

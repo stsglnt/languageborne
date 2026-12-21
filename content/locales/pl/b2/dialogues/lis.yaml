@@ -24,14 +24,32 @@ nodes:
   agnieszka-help:
     say: "Mówi się: „mam to na końcu języka”. Agnieszka. Agnieszka Lis."
     en: "We say: “it's on the tip of my tongue”. Agnieszka. Agnieszka Lis."
-    next: work
+    next: orient
   agnieszka:
     say: "Agnieszka. Agnieszka Lis. Dobrze, że chociaż to zostało."
     en: "Agnieszka. Agnieszka Lis. Good that at least that's still there."
+    next: orient
+  orient:
+    say: "Skoro pamięta pan moje imię, zapytam o coś jeszcze. Tak po prostu, z ciekawości. Skąd pan jest? I jaki mamy dzisiaj dzień?"
+    en: "Since you remember my name, I'll ask something else. Just like that, out of curiosity. Where are you from? And what day is it today?"
+    next: orient-me
+  orient-me:
+    by: ty
+    say: "Jestem z Warszawy. Mieszkam na Mokotowie, na Puławskiej. Dzień… nie wiem. Wszystkie zegary w mieście pokazują czternastą trzydzieści siedem."
+    en: "I'm from Warsaw. I live in Mokotów, on Puławska. The day… I don't know. Every clock in the city says 14:37."
+    next: orient-quiet
+  orient-quiet:
+    say: "Tak. Dobrze. Bardzo dobrze, panie Adamie."
+    en: "Yes. Good. Very good, Adam."
+    next: orient-name
+  orient-name:
+    by: ty
+    say: "Adamie? Skąd pani wie, jak mam na imię? Ja sam nie byłem pewien."
+    en: "Adam? How do you know my first name? I wasn't sure of it myself."
     next: work
   work:
-    say: "Wszyscy pytają, kto to zrobił. Kto zbudował maszynę. Ludzie mówią o niebie, o statkach… A pan? Jak by pan to powiedział, nie mówiąc kto?"
-    en: "Everyone asks who did it. Who built the machine. People talk about the sky, about ships… And you? How would you put it, without saying who?"
+    say: "Wszyscy pytają, kto to zrobił. Kto zbudował maszynę. Ludzie mówią o chorobie, o karze, o maszynie… A pan? Jak by pan to powiedział, nie mówiąc kto?"
+    en: "Everyone asks who did it. Who built the machine. People talk about an illness, a punishment, a machine… And you? How would you put it, without saying who?"
     next: q-passive
   q-passive:
     test: lis-passive

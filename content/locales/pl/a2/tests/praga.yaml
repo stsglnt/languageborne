@@ -12,9 +12,9 @@
   type: choice
   prompt: "Pan Ryszard opowiada, co było. Które zdanie jest w czasie przeszłym?"
   hint: "Pan Ryszard tells what happened. Which sentence is in the past tense?"
-  options: ["Oni przylecieli w nocy.", "Oni przylecą jutro.", "Oni przylatują teraz."]
-  words: [przylecieli]
-  explain: "przylecieli is the past; przylecą the future; przylatują the present."
+  options: ["Oni zapomnieli w nocy.", "Oni zapomną jutro.", "Oni zapominają teraz."]
+  words: [zapomnieli]
+  explain: "zapomnieli is the past; zapomną the future; zapominają the present."
 
 - id: ryszard-must
   type: order

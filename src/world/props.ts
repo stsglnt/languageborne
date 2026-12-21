@@ -5,10 +5,12 @@
 import * as THREE from 'three';
 import type { LightAnchor } from '../render/engine';
 import type { Box } from './collision';
-import { chalkText, neonColor, neonText, OCCUPIER_FONT, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
+import { clarity, garble } from '../systems/aphasia';
+import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
-/** signs are in the occupier's script unless a prop says `script: pl` (the society's own marks) */
-const sf = (def: PropDef) => (def.script === 'pl' ? undefined : OCCUPIER_FONT);
+/** public signs are Polish, read through the traveler's mind at the current clarity (see systems/aphasia);
+ *  `script: pl` keeps a sign whole: words he never lost */
+const say = (def: PropDef, text: string) => (def.script === 'pl' ? text : garble(text, clarity(), def.id ?? text));
 
 export interface PropDef {
   kind: string;
@@ -32,7 +34,7 @@ export interface PropDef {
   breakable?: { hits?: number; drop?: number };
   /** a gate: stays shut until this holds (see Gate in map.ts) */
   requires?: import('../content/types').Condition;
-  /** pl: this sign is in Polish (the society's work); default: the occupier's script (toki pona glyphs) */
+  /** pl: this sign is always readable (chalk-like, his own words); default: drawn through the current clarity */
   script?: 'pl';
   /** chalk: draw the society's swan above the words */
   mark?: 'swan';
@@ -194,7 +196,7 @@ const builders: Record<string, Builder> = {
       g.add(it);
     }
     g.add(box(w * 0.86, 0.08, 0.35, M.darkMetal, 0, h * 0.26, d / 2 + 0.17));
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.42), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? 'esun lili', glow, { border: true, font: sf(def) }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.42), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'KIOSK'), glow, { border: true }), toneMapped: false }));
     sign.position.set(0, h + 0.36, d / 2 + 0.36);
     g.add(sign);
     return {
@@ -239,7 +241,7 @@ const builders: Record<string, Builder> = {
       l.position.set(len / 2 + 0.01, 0.75, z); l.rotation.y = Math.PI / 2;
       g.add(l);
     }
-    const route = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? 'tawa insa', 0xffb347, { font: sf(def) }), toneMapped: false }));
+    const route = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'CENTRUM'), 0xffb347), toneMapped: false }));
     route.position.set(len / 2 + 0.01, 0.35 + h * 0.8, 0); route.rotation.y = Math.PI / 2;
     g.add(route);
     return {
@@ -269,7 +271,7 @@ const builders: Record<string, Builder> = {
   neon(def, g) {
     const [w, h] = def.size ?? [3, 0.8];
     const color = neonColor(def.glow, 'magenta');
-    const mat = new THREE.MeshBasicMaterial({ map: neonText(def.text ?? '', color, { font: sf(def), width: Math.round(256 * (w / h)), height: 256 }), toneMapped: false, transparent: false });
+    const mat = new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? ''), color, { width: Math.round(256 * (w / h)), height: 256 }), toneMapped: false, transparent: false });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     sign.position.y = h / 2;
     g.add(sign);
@@ -292,12 +294,12 @@ const builders: Record<string, Builder> = {
     };
   },
 
-  /** LEKSYKON's propaganda screen on a post or a wall; size [width, height] */
+  /** a notice screen on a post or a wall; size [width, height] */
   screen(def, g) {
     const [w, h] = def.size ?? [2.4, 1.35];
-    // the occupier's slogans: one language is good, other languages are bad, listen and don't ask
-    const lines = def.lines ?? ['toki wan li pona', 'toki ante li ike', 'o kute. o wile sona ala'];
-    const { tex, draw } = propagandaScreen(lines, sf(def));
+    // a city notice board; its default lines are the quiet hours (nobody in the city wonders why)
+    const lines = (def.lines ?? ['CISZA NOCNA', 'PROSIMY NIE ROZMAWIAĆ', 'DZIĘKUJEMY']).map(l => say(def, l));
+    const { tex, draw } = propagandaScreen(lines, def.script === 'pl');
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
     const lift = def.at[2] === undefined ? 2.2 : 0;
     panel.position.y = lift + h / 2;
@@ -381,7 +383,7 @@ const builders: Record<string, Builder> = {
     g.add(box(0.08, h, d, M.darkMetal, -w / 2, 0, 0), box(0.08, h, d, M.darkMetal, w / 2, 0, 0));
     g.add(box(w + 0.4, 0.12, d + 0.5, M.darkMetal, 0, h, 0.1));
     g.add(box(w * 0.7, 0.08, 0.45, M.wood, 0, 0.5, -d / 2 + 0.3));
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, 0.34), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? 'ma awen', 0x3ef0ff, { border: true, font: sf(def) }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, 0.34), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'PRZYSTANEK'), 0x3ef0ff, { border: true }), toneMapped: false }));
     sign.position.set(0, h + 0.32, d / 2 + 0.35);
     g.add(sign);
     return {
@@ -594,7 +596,7 @@ const builders: Record<string, Builder> = {
     for (const x of [-len / 2, 0, len / 2]) for (const z of [-wid / 2, wid / 2]) g.add(box(0.05, 1.0, 0.05, rail, x, 0, z));
     // the sign on a post
     g.add(box(0.1, 2.8, 0.1, rail, len / 2 + 0.3, 0, wid / 2 + 0.2));
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? 'anpa', 0xd23a2a, { width: 256, height: 256, font: sf(def) }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'METRO'), 0xd23a2a, { width: 256, height: 256 }), toneMapped: false }));
     sign.position.set(len / 2 + 0.3, 3.1, wid / 2 + 0.26);
     g.add(sign);
     return {

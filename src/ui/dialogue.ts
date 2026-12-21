@@ -6,6 +6,7 @@ import type { Content } from '../content';
 import type { Test } from '../content/types';
 import type { DialogueUI } from '../systems/dialogue';
 import { gradeOrder, gradeTyped, shuffle, tiles } from '../systems/grading';
+import { clarity, forgotten, garble, hash, jargon } from '../systems/aphasia';
 import { esc } from './format';
 import './dialogue.css';
 
@@ -14,6 +15,8 @@ const SHOW_EN_KEY = 'lb-show-translation';
 export class DialogueBox implements DialogueUI {
   private el: HTMLDivElement;
   private showEn: boolean;
+  /** while a line is still settling into words: finishes it at once (the first key press does this) */
+  private settling: (() => void) | null = null;
   open = false;
 
   constructor(host: HTMLElement, private c: Content) {
@@ -51,26 +54,62 @@ export class DialogueBox implements DialogueUI {
   private waitKey(extra: (e: KeyboardEvent) => boolean = () => false): Promise<void> {
     return new Promise(resolve => {
       const done = () => { removeEventListener('keydown', onKey, true); this.el.removeEventListener('click', onClick); audio.play('tick'); resolve(); };
+      const go = () => { if (this.settling) this.settling(); else done(); };
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); this.toggleEn(); return; }
-        if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code) || extra(e)) { e.preventDefault(); e.stopPropagation(); done(); }
+        if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code) || extra(e)) { e.preventDefault(); e.stopPropagation(); go(); }
       };
-      const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button')) done(); };
+      const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button')) go(); };
       // let the key that opened the dialogue go up first
       setTimeout(() => { addEventListener('keydown', onKey, true); this.el.addEventListener('click', onClick); }, 120);
     });
   }
 
-  async line(speaker: string, pl: string, en: string, script?: 'occupier') {
-    if (script === 'occupier') {
-      // the occupier's tongue in its own glyphs; beneath, what the traveler makes of it, always shown
-      this.frame(speaker, `<div class="pl glyphs">${esc(pl)}</div><div class="gloss">${esc(en)}</div>`, '<span class="dlg-next">▸</span>');
+  async line(speaker: string, pl: string, en: string, script?: 'garbled') {
+    if (script === 'garbled') {
+      // someone who has lost their words: fluent nonsense and one word they keep coming back to;
+      // beneath, what the traveler makes of it, always shown
+      this.frame(speaker, `<div class="pl jargon">${esc(forgotten(pl, speaker))}</div><div class="gloss">${esc(en)}</div>`, '<span class="dlg-next">▸</span>');
       await this.waitKey();
       return;
     }
+    const own = !speaker || speaker === 'Ty';
     // the traveler's own voice is typed, people speak in serif
-    this.frame(speaker, `<div class="pl${speaker ? '' : ' own'}">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">▸</span>');
+    this.frame(speaker, `<div class="pl${own ? ' own' : ''}"></div>${this.en(en)}`, '<span class="dlg-next">▸</span>');
+    const el = this.el.querySelector<HTMLElement>('.pl')!;
+    el.textContent = pl;
+    const c = clarity();
+    if (own) this.slip(el, pl, c);
+    else if (speaker !== 'Kartka z dziennika') this.settle(el, pl, c, speaker);
     await this.waitKey();
+    this.settling?.();
+  }
+
+  /** people's words arrive broken and settle into Polish, word by word; the lower the clarity, the longer it takes */
+  private settle(el: HTMLElement, pl: string, c: number, salt: string) {
+    if (c >= 0.85) return;
+    const from = Math.max(0, c - 0.2), ms = 350 + 1300 * ((0.85 - c) / 0.85), t0 = performance.now();
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); el.textContent = pl; this.settling = null; };
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      el.textContent = garble(pl, k >= 1 ? 1 : from + (1 - from) * k * k, salt);
+      if (k < 1) raf = requestAnimationFrame(step); else stop();
+    };
+    this.settling = stop;
+    step();
+  }
+
+  /** while the traveler is still far from himself, one word of his own comes out wrong; he stops and corrects it */
+  private slip(el: HTMLElement, pl: string, c: number) {
+    const words = [...pl.matchAll(/\p{L}{4,}/gu)];
+    if (c >= 0.5 || !words.length || hash(pl) % 3 === 0) return;
+    const w = words[hash(pl) % words.length];
+    const at = w.index!, wrong = jargon(w[0], hash(w[0]));
+    el.innerHTML = `${esc(pl.slice(0, at))}<span class="slip">${esc(wrong)}</span>${esc(pl.slice(at + w[0].length))}`;
+    const timer = setTimeout(() => stop(), 900);
+    const stop = () => { clearTimeout(timer); el.textContent = pl; this.settling = null; };
+    this.settling = stop;
   }
 
   choose(options: { pl: string; en: string }[]): Promise<number> {

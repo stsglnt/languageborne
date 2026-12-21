@@ -169,3 +169,35 @@ describe('Pani Krysia and Pan Leszek', () => {
     expect(g.hp).toBeGreaterThan(10);
   });
 });
+
+describe('the roof', () => {
+  const d = c.dialogues.get('glos')!;
+  const who: string[] = [];
+  const names = (id: string) => { who.push(id); return id; };
+
+  it('answering the Voice turns into the doctor, and her three questions wake him', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const ui = scriptedUI({});
+    const visited = await runDialogue(d, ui, g, c, names);
+    expect(visited).toEqual(expect.arrayContaining(['mast', 'doctor', 'q-name', 'q-where', 'q-what', 'free']));
+    expect(who).toContain('lekarka');
+    expect(g.has('palac.glos-restored')).toBe(true);
+    expect(g.s.learned).toEqual(expect.arrayContaining(['szpital', 'udar']));
+  });
+
+  it("a wrong answer to the doctor is asked again, not the end", async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    let tries = 0;
+    const ui = { ...scriptedUI({}), async test(t: Test) { return t.id !== 'lis-where' || ++tries > 1; } };
+    const visited = await runDialogue(d, ui, g, c, () => '');
+    expect(visited).toContain('again-where');
+    expect(g.has('palac.glos-restored')).toBe(true);
+  });
+
+  it('a wrong answer to the Voice ends in its silence', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const visited = await runDialogue(d, scriptedUI({ 'glos-if': false }), g, c, () => '');
+    expect(visited.at(-1)).toBe('silence');
+    expect(g.has('palac.glos-restored')).toBe(false);
+  });
+});

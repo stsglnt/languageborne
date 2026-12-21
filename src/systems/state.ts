@@ -12,8 +12,8 @@ export const FAIL_COST = 3;
 export interface Echo { map: string; x: number; z: number; slowa: number }
 
 export interface SaveState {
-  /** 2: the occupier's world (underground start, cases). Older saves start over. */
-  version: 2;
+  /** 3: the silent city (no occupier; words come back with the story). Older saves start over. */
+  version: 3;
   map: string;
   /** where you stand (restored on load) and the checkpoint you respawn at */
   pos: { x: number; z: number; facing: number };
@@ -36,13 +36,13 @@ export interface SaveState {
 
 export function freshSave(map: string, x: number, z: number, facing = 0): SaveState {
   return {
-    version: 2, map, pos: { x, z, facing }, checkpoint: null, slowa: 0, flags: [], items: {},
+    version: 3, map, pos: { x, z, facing }, checkpoint: null, slowa: 0, flags: [], items: {},
     met: [], learned: [], echo: null, deaths: 0, passed: [], broken: [], taken: [],
   };
 }
 
 /** a loaded save from an older build gets the fields it lacks */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function migrate(raw: unknown, fallback: SaveState): SaveState {
   if (!raw || typeof raw !== 'object' || (raw as SaveState).version !== SAVE_VERSION) return fallback;
@@ -153,6 +153,13 @@ export class GameState {
     this.s.deaths++;
     this.s.echo = this.s.slowa > 0 ? { map, x, z, slowa: this.s.slowa } : null;
     this.s.slowa = 0;
+    this.onEvent({ kind: 'death', id: map });
+    this.onChange();
+  }
+
+  /** a boss fight lost: the world goes white for a moment and the fight starts over. Nothing is dropped */
+  faint(map: string) {
+    this.s.deaths++;
     this.onEvent({ kind: 'death', id: map });
     this.onChange();
   }

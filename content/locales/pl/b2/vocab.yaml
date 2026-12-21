@@ -34,6 +34,8 @@ words:
   - { id: tlumacz, pl: tłumacz, en: translator, topic: abstract, note: "tłumaczem (instr.)" }
   - { id: nadajnik, pl: nadajnik, en: transmitter, topic: abstract }
   - { id: tworca, pl: twórca, en: "maker, creator", topic: abstract }
+  - { id: szpital, pl: szpital, en: hospital, topic: abstract, note: "noun, m.; w szpitalu (locative)", ex: "Jestem w szpitalu.", exEn: "I'm in hospital." }
+  - { id: udar, pl: udar, en: a stroke, topic: abstract, note: "noun, m.; udar mózgu", ex: "Miałem udar.", exEn: "I had a stroke." }
   - { id: slusarz, pl: ślusarz, en: locksmith, topic: craft }
   - { id: zlozyc, pl: złożyć, en: "to put together, assemble", topic: craft }
   - { id: rozlozony, pl: rozłożony, en: taken apart, topic: craft }

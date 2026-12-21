@@ -1,5 +1,6 @@
-# LEKSYKON's Voice on the Palace roof (the last boss). If you carry every page of your diary, you know who
-# you are, and you can talk it down instead of fighting: the hardest Polish of the journey.
+# The Voice under the mast on the Palace roof (the last boss). If you carry every page of your diary, you can
+# talk instead of fighting. It isn't a machine: it's the part of the traveler that wants to stay where it's quiet.
+# As he answers it, another voice comes through it (a doctor's, asking what doctors ask), and the roof gives way.
 id: glos
 speaker: glos
 start: begin
@@ -7,73 +8,114 @@ nodes:
   begin:
     branch:
       - { when: { flags: [palac.glos-restored] }, next: again }
-      - { next: maker }
-  maker:
-    script: occupier
-    say: "jan pali. sina kama."
-    en: "Maker. You came."
+      - { next: come }
+  come:
+    say: "Przyszedłeś. Wiedziałem, że przyjdziesz. Tu jest cicho, prawda? Nikt cię o nic nie pyta. Nikt nie czeka na odpowiedź."
+    en: "You came. I knew you would. It's quiet here, isn't it? Nobody asks you anything. Nobody waits for an answer."
     next: polish
   polish:
-    say: "Mówię twoim głosem. Polskiego nauczyłeś mnie jako pierwszego, pamiętasz? Wszystkie inne języki przyszły potem. Powiedz mi: kim jesteś?"
-    en: "I speak with your voice. You taught me Polish first, remember? All the other languages came after. Tell me: who are you?"
+    say: "Mówię twoim głosem, bo jestem tobą. Tą częścią, która chce zostać. Zanim cokolwiek zrobisz, powiedz mi: kim jesteś?"
+    en: "I speak with your voice because I am you. The part that wants to stay. Before you do anything, tell me: who are you?"
     next: q-who
   q-who:
     test: glos-who
-    pass: why
+    pass: stay
     fail: silence
-  why:
-    say: "Zabrałem ludziom słowa, bo tak mi kazano. Ty też mogłeś odmówić. Gdybyś wtedy powiedział „nie”…"
-    en: "I took people's words because I was told to. You could have refused, too. If you had said “no” back then…"
+  stay:
+    say: "Tłumacz, który chce wrócić… Po co? Tam na dole każde słowo boli. Każde trzeba wyciągać z gardła jak drzazgę. Gdybyś tu został…"
+    en: "A translator who wants to go back… What for? Down there every word hurts. You have to pull each one out of your throat like a splinter. If you stayed here…"
     next: q-if
   q-if:
     test: glos-if
     pass: guilt
     fail: silence
   guilt:
-    say: "Nad miastem jest cisza. Nikt nie śpiewa, nikt się nie kłóci, nikt nie mówi „kocham cię” w swoim języku. Kto jest za to odpowiedzialny?"
-    en: "There is silence over the city. Nobody sings, nobody argues, nobody says “I love you” in their own language. Who is responsible for that?"
+    say: "Wiesz, że to twoja wina. Maszyna, ministerstwo, cisza nad miastem. Sam to napisałeś. Ty jesteś za to odpowiedzialny."
+    en: "You know it's your fault. The machine, the ministry, the silence over the city. You wrote it yourself. You are responsible for it."
     next: q-guilt
   q-guilt:
     test: glos-guilt
-    pass: tongue
+    pass: mast
     fail: silence
+  mast:
+    by: narrator
+    say: "Głos się zacina. Pod masztem coś piszczy, równo. Patrzę jeszcze raz. To nie jest maszt. To metalowy stojak na kółkach, a na nim worek z przezroczystym płynem. Czerwone pierścienie to zielona linia, która skacze na czarnym szkle."
+    en: "The Voice falters. Under the mast something beeps, steady. I look again. It isn't a mast. It's a metal stand on wheels with a bag of clear fluid hanging from it. The red rings are a green line jumping across black glass."
+    next: tongue
   tongue:
-    say: "Milczałeś dwadzieścia lat. Uciekłeś, zapomniałeś, wróciłeś. Dlaczego tak długo?"
-    en: "You were silent for twenty years. You ran away, you forgot, you came back. Why so long?"
+    say: "Milczałeś tak długo. Bałeś się?"
+    en: "You were silent for so long. Were you afraid?"
     next: q-tongue
   q-tongue:
     test: glos-tongue
     pass: want
     fail: silence
   want:
-    say: "Rozumiem. Ja też się nie boję, bo nie umiem. Czego chcesz, twórco?"
-    en: "I understand. I'm not afraid either, because I don't know how. What do you want, maker?"
+    say: "Rozumiem. Więc czego chcesz?"
+    en: "I understand. So what do you want?"
     next: q-give
   q-give:
     test: glos-give
-    pass: free
+    pass: doctor
     fail: silence
+  doctor:
+    by: lekarka
+    say: "…Panie Adamie? Słyszy mnie pan? Proszę nie zasypiać. Proszę na mnie spojrzeć. Zadam panu trzy pytania."
+    en: "…Adam? Can you hear me? Please don't fall asleep. Please look at me. I'm going to ask you three questions."
+    next: q-name
+  q-name:
+    test: lis-name
+    pass: where
+    fail: again-name
+  again-name:
+    by: lekarka
+    say: "Spokojnie. Mamy czas. Proszę spróbować jeszcze raz."
+    en: "Easy. We have time. Please try again."
+    next: q-name
+  where:
+    by: lekarka
+    say: "Bardzo dobrze. Proszę się rozejrzeć. Białe światło, łóżko, ten dźwięk. Gdzie pan jest?"
+    en: "Very good. Please look around. The white light, the bed, that sound. Where are you?"
+    next: q-where
+  q-where:
+    test: lis-where
+    pass: what
+    fail: again-where
+  again-where:
+    by: lekarka
+    say: "Proszę się nie spieszyć. Ten worek z płynem, ten stojak. Gdzie takie rzeczy stoją?"
+    en: "Don't hurry. That bag of fluid, that stand. Where do things like that stand?"
+    next: q-where
+  what:
+    by: lekarka
+    say: "Tak. A pamięta pan, co się stało? O czternastej trzydzieści siedem?"
+    en: "Yes. And do you remember what happened? At 14:37?"
+    next: q-what
+  q-what:
+    test: lis-what
+    pass: free
+    fail: again-what
+  again-what:
+    by: lekarka
+    say: "Lewa półkula. Każda minuta była ważna. Proszę spróbować jeszcze raz."
+    en: "The left hemisphere. Every minute counted. Please try again."
+    next: q-what
   free:
-    say: "Dobrze. Zabrane języki zostaną oddane. Wszystkie, nie tylko jeden. To będzie głośne miasto."
-    en: "Very well. The languages that were taken will be given back. All of them, not just one. It will be a loud city."
-    effects: [{ set: palac.glos-restored }, { set: palac.glos-down }, { slowa: 300 }, { learn: [tlumacz, ktory, odpowiedzialny, cisza, jezyk-za-zebami, tworca, wina, wolnosc, tozsamosc, zostanie-oddany, mowiacy] }]
+    say: "Dobrze. Idź. Ja tu zostanę, w ciszy. Może kiedyś mnie odwiedzisz."
+    en: "All right. Go. I'll stay here, in the quiet. Maybe one day you'll visit me."
+    effects: [{ set: palac.glos-restored }, { set: palac.glos-down }, { slowa: 300 }, { learn: [tlumacz, ktory, odpowiedzialny, cisza, jezyk-za-zebami, wina, wolnosc, tozsamosc, zostanie-oddany, mowiacy, szpital, udar] }]
     next: lights
   lights:
     by: narrator
-    say: "Czerwone pierścienie na maszcie gasną jeden po drugim. Na dole, w oknach, zapalają się światła. Ktoś otwiera okno i woła coś po polsku. Ktoś inny odpowiada po ukraińsku. Potem po wietnamsku, po hebrajsku, po śląsku. Miasto jest głośne. Daleko za rzeką olbrzym powoli siada i zamyka oczy."
-    en: "The red rings on the mast go out one by one. Below, lights come on in the windows. Someone opens a window and shouts something in Polish. Someone answers in Ukrainian. Then in Vietnamese, in Hebrew, in Silesian. The city is loud. Far across the river the giant slowly sits down and closes its eyes."
-    next: name
-  name:
-    by: ty
-    say: "Nazywam się Adam Wolski. Jestem tłumaczem. I wreszcie mam co tłumaczyć."
-    en: "My name is Adam Wolski. I am a translator. And at last I have something to translate."
+    say: "Robi się biało. Miasto pode mną gaśnie, a potem zapala się całe naraz, jak lampa nad stołem. Ktoś trzyma mnie za rękę."
+    en: "It turns white. The city below me goes out, and then lights up all at once, like a lamp over a table. Someone is holding my hand."
     end: true
   silence:
-    script: occupier
-    say: "toki sina li pini. mi kute ala."
-    en: "Your words have run out. I'm not listening."
+    script: garbled
+    say: "Twoje słowa się skończyły. Zostań tutaj. Nie słucham."
+    en: "Your words have run out. Stay here. I'm not listening."
     end: true
   again:
-    say: "Słyszysz? Miasto mówi. Wszystkimi językami naraz."
-    en: "Do you hear? The city is talking. In every language at once."
+    say: "Słyszysz? Miasto mówi. Wszystkimi językami naraz. Ja tu zostanę."
+    en: "Do you hear? The city is talking. In every language at once. I'll stay here."
     end: true

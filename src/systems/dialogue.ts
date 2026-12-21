@@ -7,7 +7,7 @@ import type { GameState } from './state';
 import { itemLabel } from '../content/collect';
 
 export interface DialogueUI {
-  line(speaker: string, pl: string, en: string, script?: 'occupier'): Promise<void>;
+  line(speaker: string, pl: string, en: string, script?: 'garbled'): Promise<void>;
   choose(options: { pl: string; en: string }[]): Promise<number>;
   /** runs a test, returns whether it was passed */
   test(test: Test): Promise<boolean>;
@@ -36,7 +36,7 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
     if (n.branch) { id = n.branch.find(b => state.check(b.when))?.next; continue; }
     state.apply(n.effects, label);
     if (n.say) {
-      if (n.script !== 'occupier') state.meet(wordsIn(n.say, c));
+      if (n.script !== 'garbled') state.meet(wordsIn(n.say, c));
       await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '', n.script);
     }
     if (n.test) {

@@ -105,7 +105,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       if (n.test && !c.tests.has(n.test)) err(where, `unknown test "${n.test}"`);
       if (n.test && (!n.pass || !n.fail)) err(where, 'a test node needs both pass and fail');
       if (n.say && !n.en) err(where, 'a line needs its English translation (en)');
-      if (n.script !== 'occupier') pl(where, n.say);
+      if (n.script !== 'garbled') pl(where, n.say);
       const exits = !!(n.next || n.choices?.length || n.test || n.branch?.length || n.end);
       if (!exits) warn(where, 'node has no way on; mark it `end: true` if the conversation ends here');
     }
@@ -129,7 +129,10 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     cond(`quest ${q.id}`, q.open);
     cond(`quest ${q.id}`, q.done);
     pl(`quest ${q.id}`, q.note);
+    for (const n of q.notes ?? []) { cond(`quest ${q.id} note`, n.when); pl(`quest ${q.id} note`, n.note); }
   }
+  for (const f of c.recovery?.flags ?? []) flag('recovery', f);
+  for (const v of [...(c.voices?.family ?? []), ...(c.voices?.hospital ?? [])]) pl('voices', v.pl);
 
   const narrator = c.dialogues.get('narrator');
   if (c.secret) {

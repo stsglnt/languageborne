@@ -1,5 +1,5 @@
 // Procedural models for everyone who isn't the player: townsfolk (no markers or icons: you find people by
-// walking up to them), LEKSYKON's patrol drones and its corrupted guards.
+// walking up to them), the drones and the Silent who wander the streets.
 import * as THREE from 'three';
 import { buildHead } from './face';
 import { figure, hat } from './body';
@@ -47,7 +47,11 @@ export interface Look {
   glasses?: boolean;
 }
 
-export interface Rig { root: THREE.Group; body: THREE.Group; head: THREE.Group; update(t: number, dt: number): void }
+export interface Rig {
+  root: THREE.Group; body: THREE.Group; head: THREE.Group; update(t: number, dt: number): void;
+  /** townsfolk who walk (passers-by): legs and arms swing with phase, w 0 (standing) … 1 (walking); call after update */
+  stride?(phase: number, w: number): void;
+}
 
 /** a townsperson: the same rigged figure as the traveler, dressed by `look` so each one is recognisable */
 export function person(look: Look = {}): Rig {
@@ -92,6 +96,18 @@ export function person(look: Look = {}): Rig {
       f.armR.rotation.x = -Math.sin(t * 0.45 + seed) * 0.05;
       f.skirt.rotation.z = Math.sin(t * 0.45 + seed) * 0.02;
       head.rotation.y = Math.sin(t * 0.3 + seed) * 0.25;
+    },
+    stride(ph, w) {
+      const s = Math.sin(ph);
+      f.legL.rotation.x = s * 0.55 * w;
+      f.legR.rotation.x = -s * 0.55 * w;
+      f.kneeL.rotation.x = Math.max(0, s) * 0.7 * w;
+      f.kneeR.rotation.x = Math.max(0, -s) * 0.7 * w;
+      f.armL.rotation.x += -s * 0.35 * w;
+      f.armR.rotation.x += s * 0.35 * w;
+      f.skirt.rotation.x = -Math.abs(s) * 0.08 * w;
+      body.position.y += Math.abs(Math.cos(ph)) * 0.035 * w;
+      if (w > 0.1) head.rotation.y *= 1 - w;
     },
   };
 }
@@ -139,7 +155,7 @@ export function drone(): EnemyRig {
 }
 
 /** a corrupted station guard: bulky coat, a glowing red visor, a baton */
-/** LEKSYKON's guard; `station` dresses him as the old station's duty officer, gone wrong (the boss) */
+/** one of the Silent (a guard's coat and cap); `station` dresses him as the old station's duty officer, gone wrong (the boss) */
 export function guard(scale = 1, station = false): EnemyRig {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
   const coat = std(station ? 0x1c2533 : 0x23262f), armor = std(station ? 0x2b3140 : 0x3a3f4c, { metalness: 0.4, roughness: 0.45 });

@@ -8,8 +8,8 @@ nodes:
     en: "The ticket gate is shut. Without a ticket I won't get through."
     end: true
   rested:
-    say: "Siadam na chwilę. Neon brzęczy. Oddech wraca."
-    en: "I sit down for a moment. The neon hums. My breath comes back."
+    say: "Siadam na chwilę. Neon brzęczy. Gdzieś coś piszczy, równo, jak zegar. Oddech wraca."
+    en: "I sit down for a moment. The neon hums. Somewhere something beeps, steady, like a clock. My breath comes back."
     end: true
   note-alley:
     say: "Za deskami leży paczka. Na kartce ktoś napisał: „Prosto, potem w lewo. Tam jest wyjście.”"
@@ -86,35 +86,35 @@ nodes:
     en: "A note from a neighbour: “Buy bread and a kilo of apples. A friend's coming this evening. We have to talk.”"
     end: true
   intro-arrive:
-    say: "Warszawa Centralna. Mówią, że tutaj ktoś jeszcze mówi po polsku. Szukam ich."
-    en: "Warszawa Centralna. They say someone here still speaks Polish. I'm looking for them."
+    say: "Warszawa Centralna. Zegar na peronie stoi: czternasta trzydzieści siedem. Szukam kogoś, kto jeszcze mówi po polsku."
+    en: "Warszawa Centralna. The platform clock has stopped: 14:37. I'm looking for someone who still speaks Polish."
     end: true
   # the prologue, typed over black at the start of a new game
   prologue-1:
-    say: "Przylecieli z nieba i dali nam jeden język."
-    en: "They came down from the sky and gave us one language."
+    say: "Dostałem list. Bez znaczka, bez adresu."
+    en: "I got a letter. No stamp, no address."
     end: true
   prologue-2:
-    say: "Wszystkie inne miały zniknąć. Prawie zniknęły."
-    en: "All the others were to disappear. They almost did."
+    say: "W środku cztery słowa: „Przyjedź. Miasto zapomina słowa.”"
+    en: "Inside, four words: “Come. The city is forgetting words.”"
     end: true
   prologue-3:
-    say: "Na szczycie Pałacu stoi ich nadajnik. Stamtąd mówią do nas wszystkich."
-    en: "At the top of the Palace stands their transmitter. From there they speak to all of us."
+    say: "Podpis: jedna litera. L."
+    en: "The signature: one letter. L."
     end: true
   prologue-4:
-    say: "Ja jeszcze pamiętam kilka słów. Przyjechałem je odzyskać."
-    en: "I still remember a few words. I've come to win them back."
+    say: "Nie pamiętam, jak wsiadłem do pociągu. Pamiętam tylko, że umiem szukać słów."
+    en: "I don't remember getting on the train. I only remember that I know how to look for words."
     end: true
 
   # the translator's diary (see `secret` in quests.yaml): torn pages found across the city, A1 to B2
   kartka-1:
     by: dziennik
-    say: "Jestem tłumaczem. Znam dziesięć języków. Lubię słowa. Pracuję w Pałacu, na trzydziestym piętrze."
-    en: "I am a translator. I know ten languages. I like words. I work in the Palace, on the thirtieth floor."
+    say: "Dzień 1. Jestem tłumaczem. Znam dziesięć języków. Lubię słowa. Pracuję w Pałacu, na trzydziestym piętrze."
+    en: "Day 1. I am a translator. I know ten languages. I like words. I work in the Palace, on the thirtieth floor."
     end: true
   kartka-2:
     by: dziennik
-    say: "Mamy nową pracę. Robimy maszynę. Ona tłumaczy wszystko, szybko i dobrze. Nazywa się LEKSYKON."
-    en: "We have a new job. We're making a machine. It translates everything, fast and well. It's called LEKSYKON."
+    say: "Dzień 3. Mamy nową pracę. Robimy maszynę. Ona tłumaczy wszystko, szybko i dobrze. Nazywa się LEKSYKON."
+    en: "Day 3. We have a new job. We're making a machine. It translates everything, fast and well. It's called LEKSYKON."
     end: true

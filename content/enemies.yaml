@@ -1,13 +1,14 @@
 # Enemy types. Distances in metres, times in seconds. `slowa` is what one drops when beaten.
-# A watcher never attacks: when it spots you it hovers after you and calls guards within `calls` metres.
+# Only bosses fight. Everyone else (the Silent, and the drones over them) just walks the streets and stares;
+# they can't hurt you and can't be hurt (src/systems/combat.ts, `harmless`).
 - { id: drone, name: "Dron patrolowy", model: drone, watcher: true, calls: 12, hp: 30, damage: 0, speed: 2.8, notice: 7, reach: 3, windup: 0, recover: 0, slowa: 8 }
-- { id: guard, name: "Strażnik LEKSYKONU", model: guard, hp: 60, damage: 22, speed: 2.2, notice: 6, reach: 1.9, windup: 0.95, recover: 1.1, slowa: 15 }
-# The station's duty officer, rewritten by LEKSYKON. Swings up to three times in a row, faster each follow-up.
+- { id: guard, name: "Milczący", model: guard, hp: 60, damage: 22, speed: 2.2, notice: 6, reach: 1.9, windup: 0.95, recover: 1.1, slowa: 15 }
+# The station's duty officer, who has lost his words. Swings up to three times in a row, faster each follow-up.
 - { id: station-guard, name: "Dyżurny Centralnej", model: boss-guard, boss: true, combo: 2, hp: 240, damage: 28, speed: 2.1, notice: 7, reach: 2.6, windup: 1.15, recover: 1.5, slowa: 120 }
-# Praga (A2): LEKSYKON's heavier guards, and the depot's ticket inspector (the boss there): faster wind-ups.
-- { id: guard-heavy, name: "Ciężki strażnik", model: guard, hp: 90, damage: 26, speed: 2.3, notice: 6.5, reach: 2.0, windup: 0.85, recover: 1.0, slowa: 22 }
+# Praga (A2): the heavier Silent, and the depot's ticket inspector (the boss there): faster wind-ups.
+- { id: guard-heavy, name: "Milczący", model: guard, hp: 90, damage: 26, speed: 2.3, notice: 6.5, reach: 2.0, windup: 0.85, recover: 1.0, slowa: 22 }
 - { id: kontroler, name: "Kontroler", model: boss-guard, boss: true, combo: 2, hp: 300, damage: 30, speed: 2.3, notice: 7, reach: 2.6, windup: 1.0, recover: 1.3, slowa: 150 }
-# The Old Town and the Palace (B1–B2): elite guards, the Barbakan's archivist, and LEKSYKON's Voice on the roof.
-- { id: guard-elite, name: "Strażnik elitarny", model: guard, combo: 1, hp: 120, damage: 30, speed: 2.5, notice: 7, reach: 2.1, windup: 0.8, recover: 0.9, slowa: 30 }
+# The Old Town and the Palace (B1–B2): elite guards, the Barbakan's archivist, and the Voice on the roof.
+- { id: guard-elite, name: "Milczący", model: guard, combo: 1, hp: 120, damage: 30, speed: 2.5, notice: 7, reach: 2.1, windup: 0.8, recover: 0.9, slowa: 30 }
 - { id: archiwista, name: "Archiwista", model: boss-guard, boss: true, combo: 2, hp: 380, damage: 32, speed: 2.4, notice: 7.5, reach: 2.7, windup: 0.95, recover: 1.2, slowa: 200 }
-- { id: glos, name: "Głos LEKSYKONU", model: herald, boss: true, combo: 3, hp: 700, damage: 36, speed: 2.0, notice: 10, reach: 3.0, windup: 1.05, recover: 1.3, slowa: 400 }
+- { id: glos, name: "Głos", model: herald, boss: true, combo: 3, hp: 700, damage: 36, speed: 2.0, notice: 10, reach: 3.0, windup: 1.05, recover: 1.3, slowa: 400 }

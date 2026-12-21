@@ -22,8 +22,21 @@ nodes:
     next: q-agree
   q-agree:
     test: marta-agree
-    pass: plan
+    pass: from-where
     fail: wrong
+  from-where:
+    say: "A właściwie skąd jesteś? Nie mówisz jak ktoś ze Starówki."
+    en: "Where are you from, actually? You don't talk like someone from the Old Town."
+    next: from-me
+  from-me:
+    by: ty
+    say: "Z Mokotowa. Ulica… Puławska? Z okna widzę Pałac. Bardzo blisko."
+    en: "From Mokotów. The street… Puławska? I can see the Palace from my window. Very close."
+    next: from-doubt
+  from-doubt:
+    say: "Z Mokotowa? Stamtąd Pałacu nie widać tak blisko. Chyba że leżysz bardzo wysoko. Dobra, nieważne."
+    en: "From Mokotów? You can't see the Palace that close from there. Unless you're lying somewhere very high up. Okay, never mind."
+    next: plan
   plan:
     say: "Barbakan to stara brama w murach. W środku jest archiwum, wszystkie książki, które zabrali. Pilnuje go archiwista. Wszyscy się go boją. A ty co o nim myślisz?"
     en: "The Barbakan is an old gate in the walls. Inside is the archive, all the books they took. The archivist guards it. Everyone's afraid of him. And what do you think of him?"

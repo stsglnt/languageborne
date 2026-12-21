@@ -14,6 +14,7 @@ import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
 import { loadMap, type Breakable, type CheckpointDef, type Gate, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
 import type { Player } from './player';
+import { Life } from './life';
 
 const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1;
 
@@ -33,6 +34,8 @@ export class World {
   private sinceSpend = 99;
   busy = false;
   dead = false;
+  /** passers-by, dogs, cats and voices from windows */
+  private life: Life;
   /** walking through an exit, or waking at a checkpoint on another map */
   onTravel: (map: string, x: number, z: number, facing: number) => void = () => {};
   /** no exits for a moment after arriving, so you don't bounce straight back */
@@ -48,6 +51,7 @@ export class World {
     private state: GameState, private player: Player, private ui: { dialogue: DialogueBox; hud: Hud },
   ) {
     this.map = loadMap(def, engine, occlusion);
+    this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en));
     for (const n of def.npcs ?? []) {
       const rig = n.kind === 'terminal' ? terminal() : person(n.look);
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);
@@ -66,6 +70,7 @@ export class World {
     }
     this.echo = makeEcho();
     this.map.root.add(this.echo);
+    this.map.root.add(this.life.root);
     for (const g of this.map.gates) if (state.check(g.requires)) this.openGate(g, true);
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
@@ -284,6 +289,7 @@ export class World {
     if (id === 'ty') return 'Ty';
     if (id === 'narrator') return '';
     if (id === 'dziennik') return 'Kartka z dziennika';
+    if (id === 'lekarka') return 'Głos lekarki';
     const e = this.enemies.find(x => x.spawn.id === id);
     if (e) return e.spared && e.spawn.boss?.peace ? e.spawn.boss.peace.name : e.type.name;
     return this.npcs.find(n => n.def.id === id)?.def.name ?? id;
@@ -318,7 +324,7 @@ export class World {
       if (near) this.hitBreakable(b);
     }
     for (const e of this.enemies) {
-      if (!e.alive) continue;
+      if (!e.alive || e.harmless) continue;
       const r = e.type.model === 'boss-guard' ? 1.7 : e.type.model === 'herald' ? 2.4 : 1.25;
       if (Math.hypot(e.pos.x - at.x, e.pos.z - at.z) > r) continue;
       if (this.map.collision.lineBlocked(this.player.pos.x, this.player.pos.z, e.pos.x, e.pos.z)) continue;
@@ -337,16 +343,21 @@ export class World {
     if (b) { this.refreshGates(); this.onSave(); }
   }
 
+  /** where you stood when the boss you're fighting first noticed you: a lost fight starts again from there */
+  private arenaEntry: { x: number; z: number } | null = null;
+
   private async die() {
     this.dead = true;
     audio.play('death');
     this.player.walkTo(null);
-    this.state.die(this.id, this.player.pos.x, this.player.pos.z);
+    this.state.faint(this.id);
     this.player.model.root.rotation.z = 1.45;
     this.player.model.root.position.y = 0.25;
     await this.ui.hud.death();
-    // respawn at the last checkpoint (or the map's start)
-    const cp = this.state.s.checkpoint;
+    // the fight starts over from where it began (or, failing that, at the last checkpoint)
+    const entry = this.arenaEntry;
+    this.arenaEntry = null;
+    const cp = entry ? null : this.state.s.checkpoint;
     this.player.model.root.rotation.z = 0;
     this.player.model.root.position.y = 0;
     this.state.hp = MAX_HP;
@@ -357,7 +368,7 @@ export class World {
       this.onTravel(cp.map, cp.x, cp.z, 0);
       return;
     }
-    const [x, z] = cp ? [cp.x, cp.z] : this.map.def.spawn.at;
+    const [x, z] = entry ? [entry.x, entry.z] : cp ? [cp.x, cp.z] : this.map.def.spawn.at;
     this.player.place(x, z, 0);
     this.resetEnemies();
     this.engine.rig.focus.copy(this.player.pos);
@@ -374,6 +385,7 @@ export class World {
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
     for (const n of this.npcs) n.rig.update(t, dt);
+    this.life.update(dt, t, this.player.pos, this.busy || this.dead);
     // watchers that see you call the guards around them
     for (const d of this.enemies) {
       if (!d.spotting) continue;
@@ -396,6 +408,8 @@ export class World {
 
     // a boss that has noticed you gets its bar; a narration zone speaks once per visit
     const boss = this.enemies.find(e => e.boss && e.engaged && !this.peaceful(e) && Math.hypot(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z) < e.type.notice * 2.2);
+    if (boss && !this.dead && !this.arenaEntry) this.arenaEntry = { x: this.player.pos.x, z: this.player.pos.z };
+    if (!boss && !this.dead) this.arenaEntry = null;
     this.ui.hud.setBoss(boss && !this.dead ? boss.type.name : null, boss ? boss.hp / boss.type.hp : 0, dt);
     if (!this.busy && !this.dead) for (const tr of this.map.def.triggers ?? []) {
       if (tr.kind !== 'narrate' || this.told.has(tr.id) || !tr.node || (tr.when && !s.check(tr.when))) continue;

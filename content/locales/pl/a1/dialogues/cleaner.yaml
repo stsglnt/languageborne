@@ -52,6 +52,6 @@ nodes:
     end: true
 
   again:
-    say: "Osiem, dziewięć, dziesięć… Dobry wieczór! Ja dalej liczę."
-    en: "Eight, nine, ten… Good evening! I'm still counting."
+    say: "Osiem, dziewięć, dziesięć… Dobry wieczór! Ja dalej liczę. I myję. Tutaj musi być czysto. Wszystko musi być czyste."
+    en: "Eight, nine, ten… Good evening! I'm still counting. And mopping. It has to be clean here. Everything has to be clean."
     end: true

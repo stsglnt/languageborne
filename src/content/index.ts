@@ -1,6 +1,6 @@
 // Loads every content file at build time (YAML → JSON by the Vite plugin) and indexes it by id.
 import type { MapDef } from '../world/map';
-import type { Dialogue, EnemyType, ItemDef, KeyDef, QuestDef, LangMeta, QuestData, SecretDef, Test, Vocab, Word } from './types';
+import type { Dialogue, EnemyType, ItemDef, KeyDef, QuestDef, LangMeta, QuestData, SecretDef, Test, Vocab, Word, RecoveryDef, Voices } from './types';
 import { mergeDialogues } from './merge';
 
 const yaml = import.meta.glob<{ default: unknown }>('../../content/**/*.yaml', { eager: true });
@@ -22,6 +22,10 @@ export interface Content {
   /** the diary pages and the key in parts (quests.yaml) */
   secret?: SecretDef;
   key?: KeyDef;
+  /** how broken the world's words are as the story goes (quests.yaml) */
+  recovery?: RecoveryDef;
+  /** voices from windows (locales/<lang>/voices.yaml) */
+  voices?: Voices;
   enemies: Map<string, EnemyType>;
   maps: Map<string, MapDef>;
   /** where a new game starts */
@@ -61,6 +65,8 @@ export function indexContent(lang = 'pl'): Content {
     quests: quests.quests ?? [],
     secret: quests.secret,
     key: quests.key,
+    recovery: quests.recovery,
+    voices: files(base + 'voices.yaml')[0] as Voices | undefined,
     enemies: new Map(enemies.map(e => [e.id, e])),
     maps: new Map((files('/maps/') as MapDef[]).map(m => [m.id, m])),
     startMap: 'centralna',
