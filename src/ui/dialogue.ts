@@ -1,6 +1,7 @@
 // Talk is shown like film subtitles: no box, the speaker typed small above, the Polish line in Cormorant,
 // the English translation on demand. Tests come on a typed slip of paper, like a page from a case file:
 // multiple choice, word order and typed answers (with a row of Polish letters for keyboards without them).
+import { audio } from '../audio/audio';
 import type { Content } from '../content';
 import type { Test } from '../content/types';
 import type { DialogueUI } from '../systems/dialogue';
@@ -49,7 +50,7 @@ export class DialogueBox implements DialogueUI {
   /** resolve on click, Space, Enter or E; T toggles the translation */
   private waitKey(extra: (e: KeyboardEvent) => boolean = () => false): Promise<void> {
     return new Promise(resolve => {
-      const done = () => { removeEventListener('keydown', onKey, true); this.el.removeEventListener('click', onClick); resolve(); };
+      const done = () => { removeEventListener('keydown', onKey, true); this.el.removeEventListener('click', onClick); audio.play('tick'); resolve(); };
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); this.toggleEn(); return; }
         if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code) || extra(e)) { e.preventDefault(); e.stopPropagation(); done(); }
@@ -79,7 +80,7 @@ export class DialogueBox implements DialogueUI {
 
   private pickButton(n: number): Promise<number> {
     return new Promise(resolve => {
-      const finish = (i: number) => { removeEventListener('keydown', onKey, true); resolve(i); };
+      const finish = (i: number) => { removeEventListener('keydown', onKey, true); audio.play('tick'); resolve(i); };
       const onKey = (e: KeyboardEvent) => {
         const k = Number(e.key);
         if (k >= 1 && k <= n) { e.preventDefault(); e.stopPropagation(); finish(k - 1); }
@@ -133,7 +134,7 @@ export class DialogueBox implements DialogueUI {
       P.innerHTML = picked.length ? picked.map((k, n) => `<button class="tile" data-n="${n}">${esc(bank[k].w)}</button>`).join('') : '';
       B.innerHTML = bank.map((x, k) => `<button class="tile" data-k="${k}" ${picked.includes(k) ? 'disabled' : ''}>${esc(x.w)}</button>`).join('');
       P.querySelectorAll<HTMLButtonElement>('[data-n]').forEach(b => { b.onclick = () => { picked.splice(Number(b.dataset.n), 1); draw(); }; });
-      B.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b => { b.onclick = () => { picked.push(Number(b.dataset.k)); draw(); }; });
+      B.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b => { b.onclick = () => { picked.push(Number(b.dataset.k)); audio.play('type'); draw(); }; });
       check.disabled = picked.length === 0;
     };
     draw();
@@ -143,7 +144,7 @@ export class DialogueBox implements DialogueUI {
         if (e.code === 'Backspace' && picked.length) { e.preventDefault(); picked.pop(); draw(); }
         if ((e.code === 'Enter' || e.code === 'NumpadEnter') && picked.length) { e.preventDefault(); e.stopPropagation(); finish(); }
         const k = Number(e.key);
-        if (k >= 1 && k <= bank.length && !picked.includes(k - 1)) { picked.push(k - 1); draw(); }
+        if (k >= 1 && k <= bank.length && !picked.includes(k - 1)) { picked.push(k - 1); audio.play('type'); draw(); }
       };
       addEventListener('keydown', onKey, true);
       check.onclick = finish;
@@ -182,6 +183,7 @@ export class DialogueBox implements DialogueUI {
   }
 
   private async verdict(ok: boolean, exact: boolean, expected: string, explain?: string) {
+    audio.play(ok ? 'good' : 'bad');
     const body = ok
       ? `<div class="stamp good">Zgadza się</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected)}</b></div>`}`
       : `<div class="stamp bad">Błąd</div><div class="note">Poprawnie: <b>${esc(expected)}</b></div>${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;

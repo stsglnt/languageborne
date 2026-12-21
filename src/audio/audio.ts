@@ -1,0 +1,361 @@
+// Sound: licensed noir jazz for music, and effects drawn with Web Audio (no files to load).
+// Nothing is fetched until the game is running and the browser lets sound play (it needs a click or key first).
+// The first track starts from a ~200 KB clip of its opening; the full file streams in behind it and takes over
+// at the same moment in the music, so the page never waits on a 2–3 MB download.
+// Music: Kevin MacLeod (incompetech.com), CC BY 4.0. See public/audio/CREDITS.txt.
+
+export type Sfx =
+  | 'tick' | 'click' | 'good' | 'bad' | 'swing' | 'dodge' | 'hit' | 'break' | 'hurt' | 'death'
+  | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type';
+
+interface Track { src: string; intro?: string }
+
+const TRACKS: Track[] = [
+  { src: '/audio/docks.m4a', intro: '/audio/docks-intro.m4a' },
+  { src: '/audio/just-as-soon.m4a' },
+  { src: '/audio/anamalie.m4a' },
+];
+const MUSIC_LEVEL = 0.42, SFX_LEVEL = 0.8, RAIN_LEVEL = 0.16;
+/** silence between tracks, seconds: noir leaves room for the rain */
+const GAP: [number, number] = [18, 40];
+const PREF_KEY = 'lb-sound';
+
+class Voice {
+  readonly el: HTMLAudioElement;
+  readonly gain: GainNode;
+  constructor(private ctx: AudioContext, src: string, out: AudioNode) {
+    this.el = new Audio();
+    this.el.preload = 'auto';
+    this.el.src = src;
+    this.gain = ctx.createGain();
+    this.gain.gain.value = 0;
+    ctx.createMediaElementSource(this.el).connect(this.gain).connect(out);
+  }
+  fade(to: number, sec: number) {
+    const g = this.gain.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(to, now + sec);
+  }
+  /** resolves once enough is buffered to play through (or on error, so the caller can move on) */
+  ready(): Promise<boolean> {
+    return new Promise(res => {
+      if (this.el.readyState >= 4) return res(true);
+      const done = (ok: boolean) => { this.el.removeEventListener('canplaythrough', yes); this.el.removeEventListener('error', no); res(ok); };
+      const yes = () => done(true), no = () => done(false);
+      this.el.addEventListener('canplaythrough', yes);
+      this.el.addEventListener('error', no);
+    });
+  }
+  stop() { this.el.pause(); this.el.removeAttribute('src'); this.el.load(); this.gain.disconnect(); }
+}
+
+class GameAudio {
+  private ctx: AudioContext | null = null;
+  private master!: GainNode;
+  private musicBus!: GainNode;
+  private sfxBus!: GainNode;
+  private rainGain: GainNode | null = null;
+  private noiseBuf!: AudioBuffer;
+  private voice: Voice | null = null;
+  private trackIx = 0;
+  private musicStarted = false;
+  private gapTimer = 0;
+  private wantRain = false;
+  private ducked = false;
+  muted: boolean;
+  /** told when muting changes (the HUD button) */
+  onMute: (muted: boolean) => void = () => {};
+
+  constructor() {
+    let pref: string | null = null;
+    try { pref = localStorage.getItem(PREF_KEY); } catch { /* private mode */ }
+    this.muted = pref === 'off';
+  }
+
+  /** call once the game is up: sound starts on the first click/key (or at once if the browser already allows it) */
+  attach() {
+    if (typeof AudioContext === 'undefined' || this.ctx) return;
+    const ctx = this.ctx = new AudioContext();
+    this.master = ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 1;
+    this.master.connect(ctx.destination);
+    this.musicBus = ctx.createGain(); this.musicBus.gain.value = MUSIC_LEVEL; this.musicBus.connect(this.master);
+    this.sfxBus = ctx.createGain(); this.sfxBus.gain.value = SFX_LEVEL; this.sfxBus.connect(this.master);
+    // two seconds of white noise, reused by every noisy effect and the rain
+    this.noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+    const unlock = () => {
+      void ctx.resume().then(() => this.onRunning());
+    };
+    for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(ev, unlock, { capture: true, passive: true });
+    ctx.onstatechange = () => this.onRunning();
+    // pause everything while the tab is hidden
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { this.voice?.el.pause(); void ctx.suspend(); }
+      else { void ctx.resume(); if (!this.muted && this.voice && this.voice.el.currentTime > 0 && !this.voice.el.ended) void this.voice.el.play().catch(() => {}); }
+    });
+    this.onRunning();
+  }
+
+  private onRunning() {
+    if (this.ctx?.state !== 'running') return;
+    this.syncRain();
+    if (!this.musicStarted && !this.muted) { this.musicStarted = true; setTimeout(() => void this.startTrack(0, true), 1200); }
+  }
+
+  get running() { return this.ctx?.state === 'running'; }
+
+  toggleMute() { this.setMuted(!this.muted); }
+  setMuted(m: boolean) {
+    this.muted = m;
+    try { localStorage.setItem(PREF_KEY, m ? 'off' : 'on'); } catch { /* ok */ }
+    this.onMute(m);
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const g = this.master.gain;
+    g.cancelScheduledValues(ctx.currentTime);
+    g.setValueAtTime(g.value, ctx.currentTime);
+    g.linearRampToValueAtTime(m ? 0 : 1, ctx.currentTime + 0.4);
+    // muted: stop downloading and playing music; unmuted: pick it up again
+    if (m) setTimeout(() => { if (this.muted) this.voice?.el.pause(); }, 450);
+    else if (this.voice && !this.voice.el.ended) { const v = this.voice; void v.el.play().then(() => v.fade(1, 1)).catch(() => {}); }
+    else if (!this.voice) this.onRunning();
+    this.syncRain();
+  }
+
+  /** quieter music while someone talks or the notebook is open */
+  duck(on: boolean) {
+    if (on === this.ducked || !this.ctx) return;
+    this.ducked = on;
+    const g = this.musicBus.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(MUSIC_LEVEL * (on ? 0.55 : 1), now + 0.8);
+  }
+
+  // ---------- music ----------
+  private async startTrack(ix: number, first = false) {
+    const ctx = this.ctx;
+    if (!ctx || this.muted) { this.musicStarted = false; return; }
+    this.trackIx = ix % TRACKS.length;
+    const t = TRACKS[this.trackIx];
+    if (first && t.intro) {
+      // play the short opening at once, and fetch the whole piece behind it
+      const intro = new Voice(ctx, t.intro, this.musicBus);
+      this.voice = intro;
+      intro.el.play().then(() => intro.fade(1, 2.5)).catch(() => {});
+      const full = new Voice(ctx, t.src, this.musicBus);
+      full.el.onended = () => this.trackEnded(full);
+      let fullOk = false;
+      intro.el.onended = () => { if (this.voice === intro) { if (fullOk) this.handOver(intro, full, true); else this.trackEnded(intro); } };
+      fullOk = await full.ready();
+      if (fullOk && this.voice === intro && !intro.el.ended) this.handOver(intro, full, false);
+      return;
+    }
+    const v = new Voice(ctx, t.src, this.musicBus);
+    this.voice = v;
+    v.el.onended = () => this.trackEnded(v);
+    if (!(await v.ready())) { this.trackEnded(v); return; }
+    if (this.voice !== v || this.muted) return;
+    v.el.play().then(() => v.fade(1, 3)).catch(() => {});
+  }
+
+  /** the full piece takes over from the clip at the same point in the music */
+  private handOver(intro: Voice, full: Voice, introEnded: boolean) {
+    this.voice = full;
+    full.el.currentTime = introEnded ? intro.el.duration || 0 : intro.el.currentTime + 0.05;
+    const go = () => {
+      full.fade(1, introEnded ? 2 : 0.6);
+      intro.fade(0, 0.6);
+      setTimeout(() => intro.stop(), 800);
+    };
+    if (this.muted) { intro.stop(); return; }
+    full.el.play().then(go).catch(() => intro.stop());
+  }
+
+  private trackEnded(v: Voice) {
+    if (this.voice !== v) return;
+    v.stop();
+    this.voice = null;
+    clearTimeout(this.gapTimer);
+    this.gapTimer = window.setTimeout(() => void this.startTrack(this.trackIx + 1), (GAP[0] + Math.random() * (GAP[1] - GAP[0])) * 1000);
+  }
+
+  // ---------- rain ----------
+  setRain(on: boolean) { this.wantRain = on; this.syncRain(); }
+
+  private syncRain() {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (!this.rainGain) {
+      // hiss of the rain (band-limited noise) and a low rumble of water in the gutters
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf; src.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+      const rumble = ctx.createBufferSource();
+      rumble.buffer = this.noiseBuf; rumble.loop = true; rumble.playbackRate.value = 0.7;
+      const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 260;
+      const rg = ctx.createGain(); rg.gain.value = 0.9;
+      this.rainGain = ctx.createGain();
+      this.rainGain.gain.value = 0;
+      src.connect(hp).connect(lp).connect(this.rainGain);
+      rumble.connect(rlp).connect(rg).connect(this.rainGain);
+      this.rainGain.connect(this.master);
+      src.start(); rumble.start(0, 1);
+    }
+    const g = this.rainGain.gain, now = ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(this.wantRain ? RAIN_LEVEL : 0, now + 1.5);
+  }
+
+  // ---------- effects ----------
+  play(name: Sfx, level = 1) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running' || this.muted) return;
+    const t = ctx.currentTime;
+    switch (name) {
+      case 'type': // one typewriter key
+        this.noise(t, 0.025, 'bandpass', 3200 + Math.random() * 1400, 1.2, 0.18 * level, 0.001);
+        this.tone(t, 0.02, 'square', 140 + Math.random() * 40, 0.03 * level);
+        break;
+      case 'tick': // the next line of dialogue: a typewriter key with its carriage thunk
+        this.noise(t, 0.03, 'bandpass', 3600, 1.4, 0.22 * level, 0.001);
+        this.noise(t + 0.012, 0.06, 'lowpass', 500, 1, 0.12 * level, 0.002);
+        break;
+      case 'click':
+        this.noise(t, 0.02, 'highpass', 2500, 0.7, 0.14 * level, 0.001);
+        break;
+      case 'good': // a vibraphone: two soft notes
+        this.bell(t, 659.25, 0.9, 0.13 * level);
+        this.bell(t + 0.11, 987.77, 1.1, 0.11 * level);
+        break;
+      case 'bad': // a dull low thud and a sour pair of notes
+        this.noise(t, 0.15, 'lowpass', 220, 1, 0.35 * level, 0.003);
+        this.tone(t, 0.55, 'triangle', 146.83, 0.12 * level);
+        this.tone(t, 0.55, 'triangle', 155.56, 0.1 * level);
+        break;
+      case 'swing':
+        this.sweep(t, 0.2, 700, 2600, 0.22 * level);
+        break;
+      case 'dodge':
+        this.sweep(t, 0.3, 1400, 400, 0.18 * level);
+        this.noise(t + 0.22, 0.08, 'lowpass', 600, 1, 0.12 * level, 0.004);
+        break;
+      case 'hit': // a blow that lands
+        this.noise(t, 0.12, 'lowpass', 900, 1.5, 0.5 * level, 0.001);
+        this.tone(t, 0.12, 'sine', 95, 0.35 * level, 50);
+        break;
+      case 'break': // wood splintering
+        for (let i = 0; i < 6; i++) this.noise(t + i * 0.025 + Math.random() * 0.02, 0.05, 'bandpass', 1400 + Math.random() * 2200, 2, 0.28 * level, 0.001);
+        this.noise(t, 0.25, 'lowpass', 400, 1, 0.3 * level, 0.002);
+        break;
+      case 'hurt': // you take a hit
+        this.noise(t, 0.2, 'lowpass', 500, 1.2, 0.55 * level, 0.001);
+        this.tone(t, 0.3, 'sawtooth', 70, 0.12 * level, 42);
+        break;
+      case 'death':
+        this.tone(t, 2.8, 'sine', 110, 0.3 * level, 38);
+        this.tone(t + 0.05, 2.8, 'triangle', 116.5, 0.1 * level, 40);
+        this.noise(t, 2.4, 'lowpass', 300, 1, 0.18 * level, 0.6);
+        break;
+      case 'pickup': // something found
+        this.bell(t, 523.25, 0.8, 0.1 * level);
+        this.bell(t + 0.09, 783.99, 0.9, 0.09 * level);
+        this.bell(t + 0.18, 1046.5, 1.2, 0.07 * level);
+        break;
+      case 'coin': // słowa gathered
+        this.bell(t, 1318.5, 0.5, 0.06 * level);
+        this.bell(t + 0.06, 1760, 0.6, 0.05 * level);
+        break;
+      case 'rest': // a slow minor chord, rolled
+        [220, 261.63, 329.63, 392, 493.88].forEach((f, i) => this.bell(t + i * 0.14, f, 2.6, 0.08 * level));
+        break;
+      case 'gate': // a bolt sliding, a barrier lifting
+        this.noise(t, 0.05, 'bandpass', 1800, 3, 0.3 * level, 0.001);
+        this.noise(t + 0.08, 0.5, 'bandpass', 380, 2, 0.16 * level, 0.05);
+        this.noise(t + 0.62, 0.08, 'lowpass', 600, 1, 0.3 * level, 0.002);
+        break;
+      case 'travel':
+        this.sweep(t, 0.7, 1800, 200, 0.12 * level);
+        break;
+      case 'page': // paper
+        for (let i = 0; i < 4; i++) this.noise(t + i * 0.04 + Math.random() * 0.03, 0.07, 'bandpass', 2400 + Math.random() * 3000, 0.8, 0.07 * level, 0.01);
+        break;
+      case 'windup': // an enemy gathering itself: a rising whine
+        this.tone(t, 0.45, 'sawtooth', 180, 0.03 * level, 520);
+        break;
+      case 'step': // a footstep on wet stone
+        this.noise(t, 0.05, 'lowpass', 600 + Math.random() * 300, 1, 0.1 * level, 0.002);
+        this.noise(t + 0.01, 0.04, 'bandpass', 3000, 1, 0.025 * level, 0.002);
+        break;
+    }
+  }
+
+  private env(t: number, dur: number, peak: number, attack: number): GainNode {
+    const g = this.ctx!.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+    g.connect(this.sfxBus);
+    return g;
+  }
+
+  private noise(t: number, dur: number, type: BiquadFilterType, freq: number, q: number, peak: number, attack: number) {
+    const ctx = this.ctx!;
+    const s = ctx.createBufferSource();
+    s.buffer = this.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    s.connect(f).connect(this.env(t, dur, peak, attack));
+    s.start(t, Math.random() * 1.5);
+    s.stop(t + dur + 0.05);
+  }
+
+  private tone(t: number, dur: number, type: OscillatorType, freq: number, peak: number, glideTo?: number) {
+    const o = this.ctx!.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    o.connect(this.env(t, dur, peak, 0.005));
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  /** a vibraphone-ish note: sine with a faint octave and a slow shimmer */
+  private bell(t: number, freq: number, dur: number, peak: number) {
+    const ctx = this.ctx!;
+    const out = this.env(t, dur, peak, 0.004);
+    const trem = ctx.createGain();
+    const lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lfo.frequency.value = 5.5; depth.gain.value = 0.25;
+    lfo.connect(depth).connect(trem.gain);
+    trem.connect(out);
+    const a = ctx.createOscillator(); a.frequency.value = freq;
+    const b = ctx.createOscillator(); b.frequency.value = freq * 4;
+    const bg = ctx.createGain(); bg.gain.value = 0.08;
+    a.connect(trem); b.connect(bg).connect(trem);
+    for (const o of [a, b, lfo]) { o.start(t); o.stop(t + dur + 0.05); }
+  }
+
+  /** a whoosh: noise through a moving band */
+  private sweep(t: number, dur: number, from: number, to: number, peak: number) {
+    const ctx = this.ctx!;
+    const s = ctx.createBufferSource();
+    s.buffer = this.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.Q.value = 1.6;
+    f.frequency.setValueAtTime(from, t);
+    f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    s.connect(f).connect(this.env(t, dur, peak, dur * 0.35));
+    s.start(t, Math.random());
+    s.stop(t + dur + 0.05);
+  }
+}
+
+/** the one sound system; calls before it is attached or while muted do nothing */
+export const audio = new GameAudio();

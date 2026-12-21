@@ -1,6 +1,7 @@
 // Player movement and actions: walk (keys, stick or click-to-move), a dodge with invulnerable frames, and a
 // light attack. Stamina, damage and enemies come with the combat systems; the hooks are here.
 import * as THREE from 'three';
+import { audio } from '../audio/audio';
 import { Traveler } from '../actors/traveler';
 import type { Collision } from '../world/collision';
 
@@ -84,6 +85,7 @@ export class Player {
 
   private start(p: 'dodge' | 'attack') {
     this.model.pose = p;
+    audio.play(p === 'dodge' ? 'dodge' : 'swing');
     this.model.action = 0;
     this.actionT = 0;
     this.moveTarget = null;

@@ -36,6 +36,8 @@ export class Enemy {
   private decalMat: THREE.MeshBasicMaterial;
   /** set when its strike lands this frame (the world applies damage) */
   struck = false;
+  /** set when it starts winding up this frame (the world plays the telegraph sound) */
+  windingUp = false;
   /** seconds left of chasing after being called by a watcher, however far the player is */
   private alertT = 0;
   /** quick follow-up strikes left in this combo, and whether this wind-up is a quick one */
@@ -126,6 +128,7 @@ export class Enemy {
 
   update(dt: number, time: number, player: THREE.Vector3, playerAlive: boolean, collision: Collision) {
     this.struck = false;
+    this.windingUp = false;
     this.rig.update(time, dt);
     this.flashT = Math.max(0, this.flashT - dt);
     this.rig.flash(this.flashT > 0 ? 0.8 : 0);
@@ -167,7 +170,7 @@ export class Enemy {
           break;
         }
         if (dist > T.reach * 0.9) { const d = to.normalize(); dx = d.x * T.speed * dt; dz = d.z * T.speed * dt; }
-        else { this.phase = 'windup'; this.t = 0; this.target.copy(player); this.comboLeft = T.combo ?? 0; this.quick = false; }
+        else { this.phase = 'windup'; this.windingUp = true; this.t = 0; this.target.copy(player); this.comboLeft = T.combo ?? 0; this.quick = false; }
         break;
       }
       case 'windup': {

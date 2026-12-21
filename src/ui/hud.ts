@@ -15,6 +15,14 @@ export class Hud {
   private deathEl: HTMLElement;
   private lag = 1;
   onJournal: () => void = () => {};
+  onSound: () => void = () => {};
+  private soundBtn: HTMLButtonElement;
+
+  /** the sound toggle reads what you'd hear: "dźwięk" when on, struck through when muted */
+  setSound(on: boolean) {
+    this.soundBtn.classList.toggle('off', !on);
+    this.soundBtn.setAttribute('aria-pressed', String(on));
+  }
 
   constructor(host: HTMLElement) {
     this.root = document.createElement('div');
@@ -25,13 +33,15 @@ export class Hud {
         <div class="bar st"><i class="fill"></i></div>
         <div class="slowa"><span class="gem">◆</span><b>0</b> <span>słów</span></div>
       </div>
-      <button class="journal-btn" title="Tab">notatnik</button>`;
+      <div class="hud-btns"><button class="journal-btn" data-sound title="M">dźwięk</button><button class="journal-btn" data-journal title="Tab">notatnik</button></div>`;
     host.append(this.root);
     this.hp = this.root.querySelector('.hp .fill')!;
     this.hpLag = this.root.querySelector('.hp .lag')!;
     this.st = this.root.querySelector('.st .fill')!;
     this.slowa = this.root.querySelector('.slowa')!;
-    this.root.querySelector<HTMLButtonElement>('.journal-btn')!.onclick = () => this.onJournal();
+    this.root.querySelector<HTMLButtonElement>('[data-journal]')!.onclick = () => this.onJournal();
+    this.soundBtn = this.root.querySelector<HTMLButtonElement>('[data-sound]')!;
+    this.soundBtn.onclick = () => this.onSound();
     this.notices = el(host, 'notices');
     this.prompt = el(host, 'prompt');
     this.flashEl = el(host, 'hitflash');

@@ -2,6 +2,7 @@
 import '../ui/theme.css';
 import './game.css';
 import * as THREE from 'three';
+import { audio } from '../audio/audio';
 import { content } from '../content';
 import { Input } from '../input/input';
 import { connect } from '../platform/api';
@@ -72,6 +73,7 @@ async function boot() {
     const def = c.maps.get(id) ?? start;
     engine.setEnv(def.env);
     rain.object.visible = !!def.env?.rain;
+    audio.setRain(!!def.env?.rain);
     const [cx, cz] = def.center ?? [0, 0];
     rain.setArea(cx - def.size[0] / 2, cx + def.size[0] / 2, cz - def.size[1] / 2, cz + def.size[1] / 2);
     world = new World(def, engine, occlusion, c, state, player, { dialogue, hud });
@@ -88,6 +90,7 @@ async function boot() {
     if (traveling) return;
     traveling = true;
     player.walkTo(null);
+    audio.play('travel');
     fade.classList.add('on');
     await new Promise(r => setTimeout(r, 650));
     enter(to, x, z, facing);
@@ -102,14 +105,18 @@ async function boot() {
   if (!input.touch) {
     const help = document.createElement('div');
     help.className = 'help';
-    help.innerHTML = 'WASD, klik — idź<br>Spacja — unik<br>J, prawy klik — cios<br>E — mów<br>Tab — notatnik';
+    help.innerHTML = 'WASD, klik — idź<br>Spacja — unik<br>J, prawy klik — cios<br>E — mów<br>Tab — notatnik<br>M — dźwięk';
     hudEl.append(help);
     setTimeout(() => help.classList.add('fade'), 12000);
   }
-  hud.onJournal = () => journal.toggle(snapshot());
+  hud.onJournal = () => { audio.play('page'); journal.toggle(snapshot()); };
+  hud.onSound = () => audio.toggleMute();
+  hud.setSound(!audio.muted);
+  audio.onMute = m => hud.setSound(!m);
   addEventListener('keydown', e => {
+    if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement)) audio.toggleMute();
     if (dialogue.open) return;
-    if (e.code === 'Tab') { e.preventDefault(); journal.toggle(snapshot()); }
+    if (e.code === 'Tab') { e.preventDefault(); audio.play('page'); journal.toggle(snapshot()); }
     if (e.code === 'Escape') journal.close();
   });
 
@@ -128,7 +135,7 @@ async function boot() {
     return ray.ray.intersectPlane(ground, new THREE.Vector3());
   };
 
-  let shotTimer = 0;
+  let shotTimer = 0, stepT = 0;
   const clock = new THREE.Clock();
   let t = 0;
 
@@ -166,6 +173,12 @@ async function boot() {
     if (shotTimer > 0 && (shotTimer -= dt) <= 0) engine.rig.exitThirdPerson();
 
     if (!world.dead) player.update(dt, blocked ? new THREE.Vector3() : move);
+    // footsteps on the wet street, quicker the faster he walks
+    if (player.model.pose === 'walk' && player.speed > 0.4 && player.model.root.visible) {
+      stepT -= dt * player.speed;
+      if (stepT <= 0) { stepT = 1.25; audio.play('step'); }
+    } else stepT = 0.3;
+    audio.duck(dialogue.open || journal.open);
     world.update(dt, t);
     key.position.set(player.pos.x + 1.2, 2.6, player.pos.z + 1.4);
     engine.rig.update(dt, player.pos, player.facing);
@@ -189,6 +202,8 @@ async function boot() {
   };
   engine.renderer.setAnimationLoop(frame);
   document.getElementById('boot')!.remove();
+  // sound comes last, after the world is up: nothing is fetched before this
+  audio.attach();
   save();
   if (newGame && world.map.def.intro) void arrive(world.map.def.intro);
 
@@ -230,7 +245,7 @@ async function boot() {
   }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get world() { return world; } };
 }
 
 void boot();

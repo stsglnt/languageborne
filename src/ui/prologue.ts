@@ -1,5 +1,6 @@
 // The prologue: a few lines typed out over black, the traveler's own voice, each with its English beneath.
 // A click or a key shows the whole line at once, or moves on to the next.
+import { audio } from '../audio/audio';
 
 export function prologue(host: HTMLElement, lines: { pl: string; en: string }[]): Promise<void> {
   const el = document.createElement('div');
@@ -18,6 +19,7 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[])
       timer = window.setInterval(() => {
         shown++;
         pl.textContent = line.pl.slice(0, shown);
+        if (line.pl[shown - 1]?.trim()) audio.play('type', 0.7);
         if (shown >= line.pl.length) { clearInterval(timer); en.textContent = line.en; en.classList.add('on'); auto = window.setTimeout(next, 3200); }
       }, 42);
     };

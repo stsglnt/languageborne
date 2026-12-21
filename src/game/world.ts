@@ -1,6 +1,7 @@
 // One loaded map with everyone in it: townsfolk, enemies, gates, checkpoints and your dropped words.
 // It runs the rules that need several of those at once: talking, resting, hits both ways, dying and respawning.
 import * as THREE from 'three';
+import { audio } from '../audio/audio';
 import { person, terminal, type Rig } from '../actors/models';
 import type { Content } from '../content';
 import type { Engine } from '../render/engine';
@@ -98,7 +99,8 @@ export class World {
   private hitBreakable(b: Breakable) {
     b.hp -= 1;
     b.shake = 0.25;
-    if (b.hp > 0) return;
+    if (b.hp > 0) { audio.play('hit', 0.6); return; }
+    audio.play('break');
     this.shatter(b.root);
     this.removeBreakable(b);
     this.state.mark('broken', this.key(b.def.id!));
@@ -139,6 +141,7 @@ export class World {
     this.pickups = this.pickups.filter(x => x !== p);
     this.map.root.remove(p.root);
     const d = p.def;
+    audio.play('pickup');
     this.state.mark('taken', this.key(d.id));
     if (d.slowa) this.state.addSlowa(d.slowa);
     if (d.item) this.state.give(d.item, itemLabel(this.c, d.item, i => this.state.count(i)));
@@ -169,6 +172,7 @@ export class World {
     g.open = true;
     // a prop that only changes how it looks (the mast going quiet): it keeps its colliders
     const quiet = g.root.userData.quiet as (() => void) | undefined;
+    if (!instant) audio.play('gate');
     if (quiet) { quiet(); return; }
     this.map.collision.boxes = this.map.collision.boxes.filter(b => !g.colliders.includes(b));
     const arm = g.root.userData.arm as THREE.Object3D | undefined;
@@ -292,6 +296,7 @@ export class World {
   }
 
   rest(cp: CheckpointDef) {
+    audio.play('rest');
     this.state.rest(this.id, cp.id, cp.at[0], cp.at[1] + 1.2);
     this.resetEnemies();
     this.onSave();
@@ -317,12 +322,14 @@ export class World {
       const r = e.type.model === 'boss-guard' ? 1.7 : e.type.model === 'herald' ? 2.4 : 1.25;
       if (Math.hypot(e.pos.x - at.x, e.pos.z - at.z) > r) continue;
       if (this.map.collision.lineBlocked(this.player.pos.x, this.player.pos.z, e.pos.x, e.pos.z)) continue;
+      audio.play('hit');
       if (e.hurt(PLAYER_DAMAGE, this.player.pos)) this.defeated(e);
     }
   }
 
   private defeated(e: Enemy) {
     this.state.addSlowa(e.type.slowa);
+    setTimeout(() => audio.play('coin'), 250);
     const b = e.spawn.boss;
     if (e.boss) this.state.onEvent({ kind: 'boss', id: e.spawn.id });
     if (b?.flag) this.state.set(b.flag);
@@ -332,6 +339,7 @@ export class World {
 
   private async die() {
     this.dead = true;
+    audio.play('death');
     this.player.walkTo(null);
     this.state.die(this.id, this.player.pos.x, this.player.pos.z);
     this.player.model.root.rotation.z = 1.45;
@@ -374,9 +382,11 @@ export class World {
     }
     for (const e of this.enemies) {
       e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e), this.map.collision);
+      if (e.windingUp) audio.play('windup', e.boss ? 1.6 : 1);
       const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z);
       if (e.struck && !this.dead && e.hits(this.player.pos) && !this.player.invulnerable && !wall()) {
         s.hp -= e.type.damage;
+        audio.play('hurt');
         this.ui.hud.hit();
         const away = this.player.pos.clone().sub(e.pos).setY(0).normalize().multiplyScalar(0.5);
         [this.player.pos.x, this.player.pos.z] = this.map.collision.move(this.player.pos.x, this.player.pos.z, away.x, away.z, 0.34);
@@ -404,7 +414,7 @@ export class World {
       this.echo.position.set(echo.x, 0, echo.z);
       this.echo.children[0].rotation.y = t * 1.5;
       this.echo.children[0].position.y = 0.9 + Math.sin(t * 2) * 0.12;
-      if (!this.dead && Math.hypot(echo.x - this.player.pos.x, echo.z - this.player.pos.z) < ECHO_RANGE) { s.recoverEcho(); this.onSave(); }
+      if (!this.dead && Math.hypot(echo.x - this.player.pos.x, echo.z - this.player.pos.z) < ECHO_RANGE) { s.recoverEcho(); audio.play('pickup'); this.onSave(); }
     }
     // smashed things shake, splinters fall, finds bob and wait
     for (const b of this.map.breakables) {

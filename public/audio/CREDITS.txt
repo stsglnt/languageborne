@@ -1,0 +1,12 @@
+Music in Languageborne
+
+"Night on the Docks - Sax"  Kevin MacLeod (incompetech.com)
+"Just As Soon"              Kevin MacLeod (incompetech.com)
+"Anamalie"                  Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: re-encoded to AAC (96 kb/s); docks-intro.m4a is the first 34 seconds
+of "Night on the Docks - Sax" with a fade-out, used while the full track loads.
+
+Sound effects are synthesized in the browser (src/audio/audio.ts).

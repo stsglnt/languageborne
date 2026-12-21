@@ -1,3 +1,7 @@
 # Cloudflare Pages response headers. Hashed files in /assets/ never change, so browsers may keep them a year.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Music and its credits: not hashed, but they only change with a release
+/audio/*
+  Cache-Control: public, max-age=604800

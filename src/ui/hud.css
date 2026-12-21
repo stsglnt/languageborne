@@ -14,6 +14,8 @@
 .slowa span:last-child { color: var(--muted); }
 .journal-btn { pointer-events: auto; font-family: var(--type); font-size: 15px; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; text-shadow: 0 1px 2px #000; }
 .journal-btn:hover { color: var(--ink); }
+.hud-btns { display: flex; gap: 18px; align-items: flex-start; }
+.journal-btn.off { text-decoration: line-through; opacity: .6; }
 
 .notices { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); display: grid; gap: 4px; justify-items: center; pointer-events: none; }
 .notice { font-family: var(--type); font-size: 17px; color: var(--ink); text-align: center; text-shadow: 0 1px 3px #000, 0 0 12px #000;
