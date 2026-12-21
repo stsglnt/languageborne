@@ -1,0 +1,42 @@
+# A test diorama for the rendering core: a night street corner like the art mockup.
+# Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
+# Map 1 (Warszawa Centralna) and Map 2 (Warsaw at night) replace this in later PRs.
+id: test-diorama
+name: Ulica testowa
+size: [26, 26]
+spawn: { at: [2, 6.5], facing: 3.14 }
+
+props:
+  - { kind: slab, at: [0, 0], size: [26, 26, 2.4] }
+  - { kind: road, at: [0, 2], size: [26, 7] }
+  - { kind: tracks, at: [0, 2], size: [26] }
+  - { kind: tram, at: [-4, 2], size: [9, 2.3, 2.9], text: "17  CENTRUM" }
+
+  # north side: blocks, the propaganda screen, the tram stop
+  - { kind: block, at: [-8.5, -8], size: [8, 7, 15], seed: 11 }
+  - { kind: block, at: [-0.5, -9.5], size: [6, 5, 10], seed: 23 }
+  - { kind: neon, at: [-8.5, -4.45, 4.2], size: [5, 1.0], text: "BAR MLECZNY „Pod Łabędziem”", glow: magenta, seed: 3 }
+  - { kind: neon, at: [-0.5, -6.95, 3.0], size: [3.2, 0.8], text: "APTEKA", glow: cyan, seed: 7 }
+  - { kind: screen, at: [4.6, -3.4], size: [2.4, 1.35] }
+  - { kind: kiosk, at: [-3.2, -4.2], text: "KIOSK", glow: amber }
+  - { kind: stop, at: [-10, -2.6], size: [3.4, 1.4, 2.5] }
+  - { kind: spire, at: [8, -8.5], size: [0.42] }
+
+  # south side: a block near the camera that fades when you walk behind it
+  - { kind: block, at: [9.5, 9.5], size: [6, 6, 9], seed: 41 }
+  - { kind: block, at: [-9, 9.5], size: [7, 6, 7], seed: 57 }
+  - { kind: neon, at: [-5.45, 9.5, 2.6], rot: 90, size: [2.6, 0.7], text: "NOCNY", glow: amber, seed: 5 }
+
+  # street furniture
+  - { kind: lamp, at: [-12, -1.9], rot: 0 }
+  - { kind: lamp, at: [0, -1.9], rot: 0 }
+  - { kind: lamp, at: [11, -1.9], rot: 180 }
+  - { kind: lamp, at: [6, 6], rot: 180, glow: cyan }
+  - { kind: bench, at: [-10, -2.9] }
+  - { kind: barrier, at: [7.5, 2.5], rot: 90, size: [2.4] }
+  - { kind: crate, at: [5.2, 9.6] }
+  - { kind: crate, at: [5.9, 10.2], size: [0.7, 0.7, 0.6], rot: 20 }
+
+triggers:
+  # walking up to the screen: the camera drops behind you and looks up at the Palace
+  - { id: reveal-palace, kind: camera, at: [5.6, -1.7], radius: 1.4, lookAt: [8, 16, -8.5], hold: 4 }

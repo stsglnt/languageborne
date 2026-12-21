@@ -1,0 +1,50 @@
+// Ground-plane collision: the world is boxes (x/z), actors are circles. Movement is resolved one axis at a
+// time, so you slide along walls instead of sticking to them.
+
+export interface Box { minX: number; maxX: number; minZ: number; maxZ: number }
+
+function overlaps(b: Box, x: number, z: number, r: number): boolean {
+  const cx = Math.max(b.minX, Math.min(x, b.maxX));
+  const cz = Math.max(b.minZ, Math.min(z, b.maxZ));
+  const dx = x - cx, dz = z - cz;
+  return dx * dx + dz * dz < r * r;
+}
+
+/** push a circle at (x, z) out of one box along the shortest way */
+function pushOut(b: Box, x: number, z: number, r: number): [number, number] {
+  const cx = Math.max(b.minX, Math.min(x, b.maxX));
+  const cz = Math.max(b.minZ, Math.min(z, b.maxZ));
+  let dx = x - cx, dz = z - cz;
+  const d = Math.hypot(dx, dz);
+  if (d > 1e-6) return [cx + (dx / d) * r, cz + (dz / d) * r];
+  // centre inside the box: leave by the nearest side
+  const left = x - b.minX, right = b.maxX - x, top = z - b.minZ, bottom = b.maxZ - z;
+  const m = Math.min(left, right, top, bottom);
+  if (m === left) dx = b.minX - r - x; else if (m === right) dx = b.maxX + r - x; else dx = 0;
+  if (m === top) dz = b.minZ - r - z; else if (m === bottom) dz = b.maxZ + r - z; else dz = 0;
+  return [x + dx, z + dz];
+}
+
+export class Collision {
+  boxes: Box[] = [];
+  /** walkable area; actors are kept inside it */
+  bounds: Box = { minX: -1e9, maxX: 1e9, minZ: -1e9, maxZ: 1e9 };
+
+  blocked(x: number, z: number, r: number): boolean {
+    return this.boxes.some(b => overlaps(b, x, z, r));
+  }
+
+  /** move a circle by (dx, dz) and return where it ends up */
+  move(x: number, z: number, dx: number, dz: number, r: number): [number, number] {
+    // small steps so fast dodges don't tunnel through thin walls
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (r * 0.5)));
+    for (let i = 0; i < steps; i++) {
+      x += dx / steps;
+      for (const b of this.boxes) if (overlaps(b, x, z, r)) [x, z] = pushOut(b, x, z, r);
+      z += dz / steps;
+      for (const b of this.boxes) if (overlaps(b, x, z, r)) [x, z] = pushOut(b, x, z, r);
+    }
+    const B = this.bounds;
+    return [Math.max(B.minX + r, Math.min(B.maxX - r, x)), Math.max(B.minZ + r, Math.min(B.maxZ - r, z))];
+  }
+}

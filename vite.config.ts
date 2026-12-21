@@ -9,7 +9,7 @@ function yamlContent(): Plugin {
   return {
     name: 'languageborne-yaml',
     transform(code, id) {
-      if (!/\.ya?ml$/.test(id)) return null;
+      if (!/\.ya?ml$/.test(id.split('?')[0])) return null;
       return { code: `export default ${JSON.stringify(parse(code))};`, map: null };
     },
   };

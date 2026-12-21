@@ -13,6 +13,13 @@ npm run dev            # http://localhost:5174 (local mode: no sign-in, saves st
 With the shared API: run the Pythonborne server (`cd ../pythonborne/server && uvicorn app.main:app --reload`),
 copy `.env.example` to `.env.local` and fill in the publishable Supabase key.
 
+## Controls
+
+- **Keyboard:** WASD or arrows to walk, Space or Shift to dodge, J or F to attack, E to talk, C to toggle the third-person camera (testing).
+- **Mouse:** left click on the ground walks there, right click attacks toward the cursor.
+- **Touch:** a stick appears under your left thumb, buttons on the right (Atak, Unik, Mów), tap the ground to walk.
+- `?q=low` / `?q=high` forces the graphics quality, `?guest=1` plays without signing in.
+
 ## Checks (all must pass before a commit)
 
 ```bash

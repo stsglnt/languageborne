@@ -1,0 +1,416 @@
+// Procedural low-poly props. Every map is a list of these (content/maps/*.yaml): kind, position, size,
+// rotation and a few options. Each builder returns the object plus what the game needs from it: colliders
+// (boxes on the ground plane), light anchors for the neon light pool, whether it fades when it hides the
+// player, and an optional per-frame update (flicker, screens, moving beams).
+import * as THREE from 'three';
+import type { LightAnchor } from '../render/engine';
+import type { Box } from './collision';
+import { neonColor, neonText, propagandaScreen, rng, windowsTexture } from './textures';
+
+export interface PropDef {
+  kind: string;
+  /** [x, z] or [x, z, y] in metres; y is the height of the prop's base */
+  at: [number, number] | [number, number, number];
+  /** kind-specific: usually [width, depth, height] */
+  size?: number[];
+  /** degrees around the vertical axis */
+  rot?: number;
+  color?: string;
+  glow?: string;
+  text?: string;
+  lines?: string[];
+  seed?: number;
+  id?: string;
+  /** false: never fades out even if it covers the player */
+  occlude?: boolean;
+  /** false: no collider */
+  solid?: boolean;
+}
+
+export interface BuiltProp {
+  root: THREE.Object3D;
+  colliders: Box[];
+  anchors: LightAnchor[];
+  occluder: boolean;
+  update?: (t: number, dt: number) => void;
+}
+
+// ---------- shared materials ----------
+const flat = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05, flatShading: true, ...extra });
+const M = {
+  concrete: flat(0x4a4356),
+  concreteDark: flat(0x2e2838),
+  wetGround: new THREE.MeshStandardMaterial({ color: 0x2a2434, roughness: 0.3, metalness: 0.3 }),
+  asphalt: new THREE.MeshStandardMaterial({ color: 0x1b1822, roughness: 0.18, metalness: 0.45 }),
+  soil: flat(0x3a2a2a),
+  rock: flat(0x241c28),
+  metal: new THREE.MeshStandardMaterial({ color: 0x55586a, roughness: 0.35, metalness: 0.8, flatShading: true }),
+  darkMetal: new THREE.MeshStandardMaterial({ color: 0x222531, roughness: 0.5, metalness: 0.6, flatShading: true }),
+  wood: flat(0x3a2a22),
+  paint: (c: number) => flat(c, { roughness: 0.55 }),
+  glow: (c: number, power = 2.2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(power), toneMapped: true, fog: true }),
+};
+
+function box(w: number, h: number, d: number, mat: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y + h / 2, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+function rotatedBox(cx: number, cz: number, w: number, d: number, rotDeg: number): Box {
+  const quarter = Math.round((((rotDeg % 360) + 360) % 360) / 90) % 2 === 1;
+  const hw = (quarter ? d : w) / 2, hd = (quarter ? w : d) / 2;
+  return { minX: cx - hw, maxX: cx + hw, minZ: cz - hd, maxZ: cz + hd };
+}
+
+/** a local point of a prop, turned into world space */
+function local(def: PropDef, x: number, y: number, z: number): THREE.Vector3 {
+  const r = THREE.MathUtils.degToRad(def.rot ?? 0);
+  const [ax, az, ay = 0] = def.at;
+  return new THREE.Vector3(ax + x * Math.cos(r) + z * Math.sin(r), ay + y, az - x * Math.sin(r) + z * Math.cos(r));
+}
+
+// ---------- builders ----------
+type Builder = (def: PropDef, g: THREE.Group) => Omit<BuiltProp, 'root'>;
+
+const builders: Record<string, Builder> = {
+  /** the diorama base: a thick slab with a wet top and earth layers on the sides */
+  slab(def, g) {
+    const [w, d, t = 2.2] = def.size ?? [24, 24];
+    const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), M.wetGround);
+    top.position.y = -0.15; top.receiveShadow = true;
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.5, d + 0.1), M.concreteDark);
+    curb.position.y = -0.55;
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(w - 0.05, t * 0.45, d - 0.05), M.soil);
+    soil.position.y = -0.8 - (t * 0.45) / 2;
+    const rock = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, t * 0.4, d - 0.2), M.rock);
+    rock.position.y = -0.8 - t * 0.45 - (t * 0.4) / 2;
+    g.add(top, curb, soil, rock);
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a strip of wet asphalt with faded lane marks; size [length, width] along x before rotation */
+  road(def, g) {
+    const [len, wid] = def.size ?? [24, 6];
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(len, wid), M.asphalt);
+    road.rotation.x = -Math.PI / 2; road.position.y = 0.012; road.receiveShadow = true;
+    g.add(road);
+    const dash = M.paint(0x8a8494);
+    for (let x = -len / 2 + 1; x < len / 2 - 1; x += 3) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.12), dash);
+      m.rotation.x = -Math.PI / 2; m.position.set(x + 0.7, 0.014, 0); m.receiveShadow = true;
+      g.add(m);
+    }
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** tram or rail tracks; size [length] along x */
+  tracks(def, g) {
+    const [len, gauge = 1.44] = def.size ?? [24];
+    for (const z of [-gauge / 2, gauge / 2]) {
+      const rail = box(len, 0.08, 0.08, M.metal, 0, 0, z);
+      rail.castShadow = false;
+      g.add(rail);
+    }
+    const sleepers = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.05, gauge + 0.6), M.wood, Math.floor(len / 0.8));
+    const m4 = new THREE.Matrix4();
+    for (let i = 0; i < sleepers.count; i++) sleepers.setMatrixAt(i, m4.makeTranslation(-len / 2 + 0.4 + i * 0.8, 0.02, 0));
+    sleepers.receiveShadow = true;
+    g.add(sleepers);
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a concrete housing block ("blok") with lit windows; size [width, depth, height] */
+  block(def, g) {
+    const [w, d, h] = def.size ?? [6, 5, 12];
+    const seed = def.seed ?? Math.round(w * 13 + d * 7 + h * 3 + def.at[0] * 31 + def.at[1] * 17);
+    const floorH = 2.6, colW = 1.6;
+    const floors = Math.max(1, Math.round(h / floorH));
+    const facade = (cols: number, s: number) => {
+      const { map, emissive } = windowsTexture(cols, floors, s);
+      return new THREE.MeshStandardMaterial({ map, emissiveMap: emissive, emissive: 0xffffff, emissiveIntensity: 1.4, roughness: 0.8, flatShading: true });
+    };
+    const fx = facade(Math.max(1, Math.round(w / colW)), seed), fz = facade(Math.max(1, Math.round(d / colW)), seed + 1);
+    const fx2 = facade(Math.max(1, Math.round(w / colW)), seed + 2), fz2 = facade(Math.max(1, Math.round(d / colW)), seed + 3);
+    const body = box(w, h, d, [fz, fz2, M.concreteDark, M.concreteDark, fx, fx2]);
+    g.add(body);
+    // roof clutter: a parapet, a lift housing, an antenna
+    const r = rng(seed);
+    g.add(box(w + 0.2, 0.35, d + 0.2, M.concreteDark, 0, h, 0));
+    g.add(box(Math.min(2.2, w * 0.35), 1.4, Math.min(1.8, d * 0.35), M.concrete, (r() - 0.5) * w * 0.4, h + 0.35, (r() - 0.5) * d * 0.4));
+    const ant = box(0.06, 2.4, 0.06, M.darkMetal, w * 0.3, h + 0.35, -d * 0.25);
+    g.add(ant);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), M.glow(0xff2040, 3));
+    tip.position.set(w * 0.3, h + 2.8, -d * 0.25);
+    g.add(tip);
+    const blink = r() * 6;
+    return {
+      colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)],
+      anchors: [],
+      occluder: def.occlude !== false,
+      update: t => { tip.visible = Math.sin(t * 2 + blink) > -0.2; },
+    };
+  },
+
+  /** a plain wall or pillar; size [width, depth, height] */
+  wall(def, g) {
+    const [w, d, h] = def.size ?? [4, 0.4, 3];
+    const mat = def.color ? M.paint(new THREE.Color(def.color).getHex()) : M.concrete;
+    g.add(box(w, h, d, mat));
+    return { colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: def.occlude !== false && h > 1.6 };
+  },
+
+  /** the neon kiosk: a checkpoint. Front faces +z before rotation */
+  kiosk(def, g) {
+    const [w, d, h] = def.size ?? [2.4, 1.8, 2.5];
+    const glow = neonColor(def.glow, 'amber');
+    g.add(box(w, h, d, M.paint(0x3a3047)));
+    g.add(box(w + 0.5, 0.12, d + 0.7, M.darkMetal, 0, h, 0.2));
+    // the lit counter window
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, h * 0.42), M.glow(0xffc070, 1.6));
+    win.position.set(0, h * 0.48, d / 2 + 0.01);
+    g.add(win);
+    // shelves of goods behind the glass
+    for (let i = 0; i < 5; i++) {
+      const it = box(0.18, 0.22 + (i % 2) * 0.1, 0.05, M.paint([0x6a2b3a, 0x2b4a6a, 0x6a5a2b][i % 3]), -w * 0.32 + i * w * 0.16, h * 0.32, d / 2 + 0.03);
+      it.castShadow = false;
+      g.add(it);
+    }
+    g.add(box(w * 0.86, 0.08, 0.35, M.darkMetal, 0, h * 0.26, d / 2 + 0.17));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.42), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? 'KIOSK', glow, { border: true }), toneMapped: false }));
+    sign.position.set(0, h + 0.36, d / 2 + 0.36);
+    g.add(sign);
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)],
+      anchors: [{ pos: local(def, 0, 1.6, d / 2 + 1.0), color: 0xffb060, intensity: 9, distance: 7 }],
+      occluder: false,
+    };
+  },
+
+  /** an old two-tone tram; length along x */
+  tram(def, g) {
+    const [len, wid, h] = def.size ?? [9, 2.3, 2.9];
+    const cream = M.paint(0xe2d3b4), red = M.paint(0xa8232e);
+    g.add(box(len, h * 0.42, wid, red, 0, 0.35, 0));
+    g.add(box(len, h * 0.12, wid, cream, 0, 0.35 + h * 0.42 + h * 0.3, 0));
+    g.add(box(len - 0.2, 0.18, wid - 0.2, M.concreteDark, 0, 0.35 + h * 0.84, 0));
+    // window band
+    const band = new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, h * 0.3, wid + 0.02), [
+      M.glow(0xffd9a0, 1.3), M.glow(0xffd9a0, 1.3), cream, cream, M.glow(0xffcf8a, 1.1), M.glow(0xffcf8a, 1.1),
+    ]);
+    band.position.set(0, 0.35 + h * 0.42 + h * 0.15, 0);
+    g.add(band);
+    // pillars between windows
+    for (let x = -len / 2 + 0.6; x <= len / 2 - 0.5; x += 1.15) {
+      for (const z of [-wid / 2 - 0.02, wid / 2 + 0.02]) {
+        const p = box(0.14, h * 0.3, 0.04, cream, x, 0.35 + h * 0.42, z);
+        p.castShadow = false;
+        g.add(p);
+      }
+    }
+    // bogies and pantograph
+    for (const x of [-len * 0.32, len * 0.32]) g.add(box(1.8, 0.35, wid * 0.8, M.darkMetal, x, 0, 0));
+    const panto = new THREE.Group();
+    panto.position.set(0, 0.35 + h * 0.84 + 0.18, 0);
+    const a1 = box(0.05, 1.1, 0.05, M.darkMetal); a1.rotation.z = 0.6; panto.add(a1);
+    const a2 = box(0.05, 1.1, 0.05, M.darkMetal, 0.5, 0.5); a2.rotation.z = -0.6; panto.add(a2);
+    panto.add(box(1.2, 0.04, 0.5, M.darkMetal, 0.2, 0.95));
+    g.add(panto);
+    // headlights and the route sign
+    for (const z of [-0.7, 0.7]) {
+      const l = new THREE.Mesh(new THREE.CircleGeometry(0.13, 8), M.glow(0xfff2d0, 3));
+      l.position.set(len / 2 + 0.01, 0.75, z); l.rotation.y = Math.PI / 2;
+      g.add(l);
+    }
+    const route = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? '17  CENTRUM', 0xffb347), toneMapped: false }));
+    route.position.set(len / 2 + 0.01, 0.35 + h * 0.8, 0); route.rotation.y = Math.PI / 2;
+    g.add(route);
+    return {
+      colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], len, wid, def.rot ?? 0)],
+      anchors: [{ pos: local(def, len / 2 + 1.5, 1, 0), color: 0xfff0d0, intensity: 6, distance: 8 }, { pos: local(def, 0, 2.2, wid / 2 + 1.2), color: 0xffcf8a, intensity: 3, distance: 5 }],
+      occluder: def.occlude !== false,
+    };
+  },
+
+  /** a street lamp; arm points +x before rotation */
+  lamp(def, g) {
+    const h = def.size?.[0] ?? 4.6;
+    g.add(box(0.12, h, 0.12, M.darkMetal));
+    g.add(box(1.1, 0.08, 0.1, M.darkMetal, 0.5, h - 0.1, 0));
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.25, 6, 1, true), M.darkMetal);
+    head.position.set(1.0, h - 0.18, 0); g.add(head);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), M.glow(neonColor(def.glow, 'amber'), 3));
+    bulb.position.set(1.0, h - 0.27, 0); g.add(bulb);
+    return {
+      colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], 0.3, 0.3, 0)],
+      anchors: [{ pos: local(def, 1.0, h - 0.6, 0), color: neonColor(def.glow, 'amber'), intensity: 7, distance: 9 }],
+      occluder: false,
+    };
+  },
+
+  /** a neon sign board; size [width, height]; faces +z before rotation; `at` y lifts it up a wall */
+  neon(def, g) {
+    const [w, h] = def.size ?? [3, 0.8];
+    const color = neonColor(def.glow, 'magenta');
+    const mat = new THREE.MeshBasicMaterial({ map: neonText(def.text ?? '', color, { width: Math.round(256 * (w / h)), height: 256 }), toneMapped: false, transparent: false });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    sign.position.y = h / 2;
+    g.add(sign);
+    const back = box(w + 0.1, h + 0.1, 0.06, M.darkMetal, 0, -0.05, -0.05);
+    back.castShadow = false;
+    g.add(back);
+    const seed = def.seed ?? 0;
+    const flicker = rng(seed + 99);
+    let off = 0;
+    return {
+      colliders: [],
+      anchors: [{ pos: local(def, 0, h / 2, 1.1), color, intensity: 5, distance: 7 }],
+      occluder: false,
+      update: (_t, dt) => {
+        // an occasional stutter, like a failing tube
+        if (off > 0) { off -= dt; mat.color.setScalar(0.25); return; }
+        mat.color.setScalar(1);
+        if (flicker() < dt * 0.08) off = 0.05 + flicker() * 0.18;
+      },
+    };
+  },
+
+  /** LEKSYKON's propaganda screen on a post or a wall; size [width, height] */
+  screen(def, g) {
+    const [w, h] = def.size ?? [2.4, 1.35];
+    const lines = def.lines ?? ['OBYWATEL. SŁOWO = ZBĘDNE.', 'MOWA: NIEAUTORYZOWANA.', 'KONTYNUUJ. NIE PYTAJ.'];
+    const { tex, draw } = propagandaScreen(lines);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    const lift = def.at[2] === undefined ? 2.2 : 0;
+    panel.position.y = lift + h / 2;
+    g.add(panel);
+    g.add(box(w + 0.16, h + 0.16, 0.1, M.darkMetal, 0, lift - 0.08, -0.07));
+    if (lift) g.add(box(0.12, lift, 0.12, M.darkMetal, 0, 0, -0.1));
+    let i = 0, next = 3, glitch = 0;
+    return {
+      colliders: lift && def.solid !== false ? [rotatedBox(def.at[0], def.at[1], 0.3, 0.3, 0)] : [],
+      anchors: [{ pos: local(def, 0, lift + h / 2, 1.2), color: 0x3ef0ff, intensity: 4, distance: 6 }],
+      occluder: false,
+      update: (t, dt) => {
+        if (glitch > 0) { glitch -= dt; draw(i, 1); if (glitch <= 0) draw(i); return; }
+        if (t > next) { i++; next = t + 3.2; glitch = 0.25; }
+      },
+    };
+  },
+
+  /** the Palace of Culture as a huge dark stepped spire with cyan edges and two sweeping beams; size [scale] */
+  spire(def, g) {
+    const s = def.size?.[0] ?? 1;
+    const edge = new THREE.LineBasicMaterial({ color: new THREE.Color(0x3ef0ff).multiplyScalar(1.6), transparent: true, opacity: 0.85 });
+    const dark = flat(0x2a2338, { roughness: 0.9 });
+    const tiers: [number, number][] = [[14, 6], [11, 6], [8.5, 7], [6.5, 6], [5, 6], [3.6, 5], [2.4, 4]];
+    let y = 0;
+    for (const [w, h] of tiers) {
+      const geo = new THREE.BoxGeometry(w * s, h * s, w * s);
+      const m = new THREE.Mesh(geo, dark);
+      m.position.y = y + (h * s) / 2;
+      m.castShadow = true; m.receiveShadow = true;
+      const lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edge);
+      lines.position.copy(m.position);
+      g.add(m, lines);
+      // side wings on the lowest tiers
+      if (w > 10) for (const sx of [-1, 1]) {
+        const wing = box(w * 0.35 * s, h * 0.7 * s, w * 0.6 * s, dark, sx * (w * 0.62) * s, y, 0);
+        g.add(wing);
+      }
+      y += h * s;
+    }
+    const needle = new THREE.Mesh(new THREE.ConeGeometry(0.6 * s, 14 * s, 6), dark);
+    needle.position.y = y + 7 * s;
+    g.add(needle, new THREE.LineSegments(new THREE.EdgesGeometry(needle.geometry), edge).translateY(y + 7 * s));
+    // a crown of cyan light and two beams sweeping the clouds
+    const crown = new THREE.Mesh(new THREE.TorusGeometry(1.3 * s, 0.12 * s, 6, 16), M.glow(0x3ef0ff, 3));
+    crown.rotation.x = Math.PI / 2; crown.position.y = y + 1 * s;
+    g.add(crown);
+    // beams fade out along their length (per-vertex alpha), so they dissolve into the sky instead of ending
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0x3ef0ff, vertexColors: true, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const beams = new THREE.Group();
+    beams.position.y = y + 1 * s;
+    for (const a of [-0.35, 0.35]) {
+      const geo = new THREE.ConeGeometry(4 * s, 70 * s, 16, 6, true);
+      geo.translate(0, -35 * s, 0);
+      const pos = geo.attributes.position;
+      const rgba = new Float32Array(pos.count * 4);
+      for (let i = 0; i < pos.count; i++) {
+        const a = 1 + pos.getY(i) / (70 * s); // 1 at the tip, 0 at the far end
+        rgba.set([1, 1, 1, a * a], i * 4);
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+      const cone = new THREE.Mesh(geo, beamMat);
+      cone.rotation.z = Math.PI + a;
+      beams.add(cone);
+    }
+    g.add(beams);
+    const base = 14 * s;
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], base * 1.5, base, def.rot ?? 0)],
+      anchors: [],
+      occluder: false,
+      update: t => { beams.rotation.y = t * 0.15; beams.children.forEach((b, i) => { b.rotation.z = Math.PI + (i ? 0.35 : -0.35) + Math.sin(t * 0.4 + i) * 0.12; }); },
+    };
+  },
+
+  /** a tram stop shelter: a checkpoint in the city. Faces +z */
+  stop(def, g) {
+    const [w, d, h] = def.size ?? [3.4, 1.4, 2.5];
+    const glass = new THREE.MeshStandardMaterial({ color: 0x3ef0ff, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2 });
+    g.add(box(w, h, 0.06, glass, 0, 0, -d / 2));
+    g.add(box(0.08, h, d, M.darkMetal, -w / 2, 0, 0), box(0.08, h, d, M.darkMetal, w / 2, 0, 0));
+    g.add(box(w + 0.4, 0.12, d + 0.5, M.darkMetal, 0, h, 0.1));
+    g.add(box(w * 0.7, 0.08, 0.45, M.wood, 0, 0.5, -d / 2 + 0.3));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, 0.34), new THREE.MeshBasicMaterial({ map: neonText(def.text ?? 'PRZYSTANEK', 0x3ef0ff, { border: true }), toneMapped: false }));
+    sign.position.set(0, h + 0.32, d / 2 + 0.35);
+    g.add(sign);
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1] - d / 2 + 0.05, w, 0.3, def.rot ?? 0)],
+      anchors: [{ pos: local(def, 0, 2, 0.8), color: 0x3ef0ff, intensity: 6, distance: 7 }],
+      occluder: false,
+    };
+  },
+
+  bench(def, g) {
+    const [w] = def.size ?? [1.8];
+    g.add(box(w, 0.08, 0.5, M.wood, 0, 0.45, 0), box(w, 0.45, 0.06, M.wood, 0, 0.5, -0.24));
+    for (const x of [-w / 2 + 0.15, w / 2 - 0.15]) g.add(box(0.08, 0.45, 0.45, M.darkMetal, x, 0, 0));
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.55, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** a police-style barrier with a red light; size [width] */
+  barrier(def, g) {
+    const [w] = def.size ?? [2.4];
+    g.add(box(w, 0.9, 0.25, M.paint(0x2a2a33)));
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.18), M.glow(0xff4a5a, 1.4));
+    stripe.position.set(0, 0.7, 0.13);
+    g.add(stripe);
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.35, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  crate(def, g) {
+    const [w, d, h] = def.size ?? [0.9, 0.9, 0.8];
+    g.add(box(w, h, d, M.wood));
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+};
+
+export const propKinds = Object.keys(builders);
+
+export function buildProp(def: PropDef): BuiltProp {
+  const b = builders[def.kind];
+  if (!b) throw new Error(`unknown prop kind "${def.kind}"`);
+  const g = new THREE.Group();
+  const [x, z, y = 0] = def.at;
+  g.position.set(x, y, z);
+  g.rotation.y = THREE.MathUtils.degToRad(def.rot ?? 0);
+  const out = b(def, g);
+  g.userData.kind = def.kind;
+  if (def.id) g.name = def.id;
+  return { root: g, ...out };
+}

@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { Collision } from './collision';
+
+describe('collision', () => {
+  const c = new Collision();
+  c.boxes = [{ minX: 0, maxX: 2, minZ: -5, maxZ: 5 }];
+  c.bounds = { minX: -10, maxX: 10, minZ: -10, maxZ: 10 };
+
+  it('stops at a wall', () => {
+    const [x] = c.move(-2, 0, 3, 0, 0.4);
+    expect(x).toBeCloseTo(-0.4, 3);
+  });
+  it('slides along a wall', () => {
+    const [x, z] = c.move(-0.5, 0, 1, 1, 0.4);
+    expect(x).toBeLessThanOrEqual(-0.4 + 1e-6);
+    expect(z).toBeCloseTo(1, 3);
+  });
+  it('a fast dodge does not tunnel through', () => {
+    const [x] = c.move(-1, 0, 6, 0, 0.4);
+    expect(x).toBeLessThan(0);
+  });
+  it('stays inside the bounds', () => {
+    const [x, z] = c.move(9, 9, 5, 5, 0.4);
+    expect(x).toBeCloseTo(9.6); expect(z).toBeCloseTo(9.6);
+  });
+  it('reports blocked spots', () => {
+    expect(c.blocked(1, 0, 0.3)).toBe(true);
+    expect(c.blocked(-1, 0, 0.3)).toBe(false);
+  });
+});

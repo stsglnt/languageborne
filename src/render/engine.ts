@@ -1,0 +1,187 @@
+// Renderer, scene-wide lighting and the post-processing chain (tilt-shift depth of field, neon bloom, vignette).
+// Neon lights come from a fixed pool of point lights moved to the light sources nearest the player, so the
+// number of lights (and with it the shaders) never changes while you walk around.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { CameraRig } from './camera';
+import { TiltShiftShader } from './tiltshift';
+
+export type Quality = 'high' | 'low';
+
+/** a place a coloured light should be when the player is near (a neon sign, a kiosk window, a lamp) */
+export interface LightAnchor { pos: THREE.Vector3; color: THREE.ColorRepresentation; intensity: number; distance: number }
+
+export function detectQuality(): Quality {
+  const q = new URLSearchParams(location.search).get('q');
+  if (q === 'low' || q === 'high') return q;
+  return matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600 ? 'low' : 'high';
+}
+
+export class Engine {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly rig = new CameraRig();
+  readonly fog: THREE.Fog;
+  readonly moon: THREE.DirectionalLight;
+  private composer: EffectComposer;
+  private renderPass: RenderPass;
+  private tiltH: ShaderPass | null = null;
+  private tiltV: ShaderPass | null = null;
+  private bloom: UnrealBloomPass;
+  private pool: THREE.PointLight[] = [];
+  private anchors: LightAnchor[] = [];
+  private poolTimer = 0;
+  /** screen height (0..1, bottom to top) the tilt-shift keeps sharp; follows the player */
+  focusY = 0.45;
+
+  constructor(host: HTMLElement, readonly quality: Quality) {
+    const low = quality === 'low';
+    this.renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.25 : 2));
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = low ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+    host.appendChild(this.renderer.domElement);
+
+    this.scene.background = skyGradient();
+    this.fog = new THREE.Fog(0x1a1030, 60, 120);
+    this.scene.fog = this.fog;
+
+    // night sky light: cool from above, a faint violet bounce from the wet ground
+    this.scene.add(new THREE.HemisphereLight(0x7a70d0, 0x2a1634, 2.4));
+    this.moon = new THREE.DirectionalLight(0xa8b8ff, 1.5);
+    this.moon.position.set(-14, 26, 8);
+    this.moon.castShadow = true;
+    this.moon.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
+    Object.assign(this.moon.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 80 });
+    this.moon.shadow.bias = -0.0006;
+    this.moon.shadow.normalBias = 0.03;
+    this.scene.add(this.moon, this.moon.target);
+
+    // reflections for wet surfaces: a tiny environment of neon panels in the dark
+    this.scene.environment = neonEnvironment(this.renderer);
+    this.scene.environmentIntensity = 0.8;
+
+    for (let i = 0; i < (low ? 4 : 8); i++) {
+      const l = new THREE.PointLight(0xffffff, 0, 8, 2);
+      this.pool.push(l);
+      this.scene.add(l);
+    }
+
+    this.composer = new EffectComposer(this.renderer);
+    this.renderPass = new RenderPass(this.scene, this.rig.iso);
+    this.composer.addPass(this.renderPass);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), low ? 0.7 : 0.85, 0.55, 0.78);
+    this.composer.addPass(this.bloom);
+    if (!low) {
+      this.tiltH = new ShaderPass(TiltShiftShader);
+      this.tiltV = new ShaderPass(TiltShiftShader);
+      this.tiltH.uniforms.dir.value.set(1, 0);
+      this.tiltV.uniforms.dir.value.set(0, 1);
+      this.tiltV.uniforms.vignette.value = 1;
+      this.composer.addPass(this.tiltH);
+      this.composer.addPass(this.tiltV);
+    }
+    this.composer.addPass(new OutputPass());
+
+    this.resize();
+    addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    const w = innerWidth, h = innerHeight;
+    this.renderer.setSize(w, h);
+    this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    this.composer.setSize(w, h);
+    const scale = this.quality === 'low' ? 0.35 : 0.5;
+    this.bloom.resolution.set(w * scale, h * scale);
+    this.rig.resize(w, h);
+    for (const p of [this.tiltH, this.tiltV]) p?.uniforms.resolution.value.set(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
+  }
+
+  addAnchors(list: LightAnchor[]) { this.anchors.push(...list); this.poolTimer = 0; }
+  clearAnchors() { this.anchors = []; this.poolTimer = 0; }
+
+  /** move pooled lights to the anchors nearest the camera's focus (a few times a second) */
+  private updatePool(dt: number) {
+    this.poolTimer -= dt;
+    if (this.poolTimer > 0) return;
+    this.poolTimer = 0.25;
+    const f = this.rig.focus;
+    const near = [...this.anchors].sort((a, b) => a.pos.distanceToSquared(f) - b.pos.distanceToSquared(f)).slice(0, this.pool.length);
+    this.pool.forEach((l, i) => {
+      const a = near[i];
+      if (!a) { l.intensity = 0; return; }
+      l.position.copy(a.pos);
+      l.color.set(a.color);
+      l.intensity = a.intensity * 5; // anchors are written in friendly units; three's lights are physical
+      l.distance = a.distance;
+    });
+  }
+
+  /** call once per frame after the camera rig has been updated */
+  render(dt: number, time: number) {
+    this.updatePool(dt);
+    const f = this.rig.focus;
+    // the moon's shadow box follows the action
+    this.moon.position.set(f.x - 14, 26, f.z + 8);
+    this.moon.target.position.copy(f);
+    // fog is measured from the camera, which sits much further away in the iso view
+    const d = this.rig.distance;
+    const tp = this.rig.blend;
+    this.fog.near = d + THREE.MathUtils.lerp(-6, 4, tp);
+    this.fog.far = d + THREE.MathUtils.lerp(46, 70, tp);
+    this.renderPass.camera = this.rig.active;
+    for (const p of [this.tiltH, this.tiltV]) {
+      if (!p) continue;
+      p.uniforms.focusY.value = this.focusY;
+      // the third-person view keeps a softer, real-lens depth of field
+      p.uniforms.strength.value = THREE.MathUtils.lerp(1, 0.45, tp);
+      p.uniforms.time.value = time;
+    }
+    this.composer.render(dt);
+  }
+}
+
+/** a small neon-lit room baked into an environment map, so wet surfaces pick up magenta, cyan and amber */
+function neonEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x07050c);
+  const panel = (color: number, w: number, h: number, pos: [number, number, number], intensity = 3) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+    m.position.set(...pos);
+    m.lookAt(0, 0, 0);
+    env.add(m);
+  };
+  panel(0xff3fb4, 6, 2, [8, 3, -4]);
+  panel(0x3ef0ff, 5, 1.5, [-7, 2, 6]);
+  panel(0xffb347, 3, 3, [2, 4, 9], 2.5);
+  panel(0x6a5cff, 20, 4, [0, 12, 0], 0.6);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const tex = pmrem.fromScene(env, 0.04).texture;
+  pmrem.dispose();
+  return tex;
+}
+
+/** the night sky: near black at the top, a magenta city glow toward the horizon (seen in third person;
+ * behind the diorama it reads as a soft violet backdrop like the mockup) */
+function skyGradient(): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = 4; c.height = 256;
+  const g = c.getContext('2d')!;
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#07050d');
+  grad.addColorStop(0.45, '#130b22');
+  grad.addColorStop(0.75, '#3a1240');
+  grad.addColorStop(1, '#1a0b22');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}

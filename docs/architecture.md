@@ -79,7 +79,7 @@ Tests are added to `server/tests/test_lb.py`, covering the save, events, stats, 
 | `save/` | The local save always, plus the server (`/v1/lb/me/save`) when signed in. Events are batched to `/v1/lb/me/events` every 15 s and when the page hides. |
 | `ui/` | A dialogue box at the bottom (Cormorant Garamond for the Polish line, Space Grotesk for the hint), health and stamina bars, the słowa count, and a vocabulary journal (words met or learned, with translation and an example). |
 
-**Performance:** target 60 fps on a mid-range laptop and 30 fps on a phone. Mobile switches off bloom and DoF, keeps rain to about 30%, and caps the pixel ratio at 1.5.
+**Performance:** target 60 fps on a mid-range laptop and 30 fps on a phone. Phones (and `?q=low`) skip the tilt-shift and antialiasing, run bloom at a third of the resolution, use 4 pooled neon lights instead of 8, a third of the rain, and cap the pixel ratio at 1.25. `?q=high` forces the full look.
 
 ## 5. Content and data (easy to edit and extend)
 
