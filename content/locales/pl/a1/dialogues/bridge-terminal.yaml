@@ -1,4 +1,4 @@
-# LEKSYKON's terminal at the bridge gate. It speaks in capitals and wants a code and an answer.
+# The occupier's terminal at the bridge gate. It speaks only the occupier's tongue; the code comes from Pani Halina.
 id: bridge-terminal
 speaker: bridge-terminal
 start: begin
@@ -6,34 +6,37 @@ nodes:
   begin:
     branch:
       - { when: { flags: [srodmiescie.bridge-open] }, next: open-again }
-      - { next: hello }
-  hello:
-    say: "OBYWATEL. MOST: ZAMKNIĘTY. PODAJ KOD."
-    en: "CITIZEN. BRIDGE: CLOSED. GIVE THE CODE."
+      - { when: { flags: [srodmiescie.code-known] }, next: ask-known }
+      - { next: ask }
+  ask:
+    script: occupier
+    say: "nasin ni li pini. o pana e nanpa."
+    en: "This way is closed. Give the number."
     effects: [{ set: srodmiescie.bridge-seen }]
-    next: q-code
-  q-code:
-    test: bridge-code
-    pass: second
-    fail: denied
-  second:
-    say: "KOD: PRZYJĘTY. PYTANIE KONTROLNE."
-    en: "CODE: ACCEPTED. SECURITY QUESTION."
-    next: q-where
-  q-where:
-    test: bridge-where
-    pass: open
-    fail: denied
-  open:
-    say: "ODPOWIEDŹ: POPRAWNA. PRZEJŚCIE: OTWARTE. NIE OGLĄDAJ SIĘ."
-    en: "ANSWER: CORRECT. PASSAGE: OPEN. DON'T LOOK BACK."
-    effects: [{ set: srodmiescie.bridge-open }, { slowa: 15 }]
+    next: blank
+  blank:
+    by: narrator
+    say: "Nie znam kodu. Ktoś w mieście musi go znać."
+    en: "I don't know the code. Someone in the city must."
     end: true
-  denied:
-    say: "ODMOWA. SPRÓBUJ PONOWNIE."
-    en: "DENIED. TRY AGAIN."
+  ask-known:
+    script: occupier
+    say: "nasin ni li pini. o pana e nanpa."
+    en: "This way is closed. Give the number."
+    next: type
+  type:
+    by: narrator
+    say: "Wpisuję: dziesięć."
+    en: "I type in: ten."
+    next: open
+  open:
+    script: occupier
+    say: "nanpa li pona. o tawa."
+    en: "The number is good. Go."
+    effects: [{ set: srodmiescie.bridge-open }, { set: srodmiescie.bridge-seen }]
     end: true
   open-again:
-    say: "PRZEJŚCIE: OTWARTE."
-    en: "PASSAGE: OPEN."
+    script: occupier
+    say: "o tawa."
+    en: "Go."
     end: true

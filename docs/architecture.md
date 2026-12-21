@@ -108,7 +108,12 @@ content/
 > **Built so far** (the plan below came first; this is where it stands):
 > - Map 1: the station with its platform, ticket hall, kiosk checkpoint and ticket gate. Pan Zenon's glasses case opens the storeroom off the platform. The duty officer ("Dyżurny Centralnej", a boss with combo swings) drops the key to the grille on the stairs.
 > - Map 2: the street with its tram, milk bar and Palace, in fog. West of it are the embankment, the Vistula and the tram bridge. The bridge terminal's test opens the barrier. Halfway across, a reveal shot shows the giant on the far bank.
-> - Not yet built: the intro train, the cleaner and the vendor, and the milk bar's back room.
+> - The world: an occupier came down from the sky and made every nation speak one language. A secret society still speaks Polish; you climb towards the transmitter on top of the Palace by proving you know it. Bosses are mostly passed by helping people (Marek), not by beating them.
+> - The occupier's language is **Toki Pona** (its dictionary is public domain, CC0), written in **sitelen pona** glyphs with the **nasin nanpa** font (MIT, `public/fonts/`). Every public sign, screen and the occupier's speech use it (`script: occupier` on a dialogue line; signs by default, `script: pl` to opt out). Polish appears only where the society left it: chalk (`kind: chalk`), notes, and people.
+> - A new game opens with a typed prologue, then the train pulls in and you step out (`intro` in a map file). "Nowa gra" on the landing page wipes this browser's save; saves are version 2, so older ones start over.
+> - Marek (the station boss) stands down when you read him his own notebook (`boss.peace` on a map enemy: while `requires` holds he won't attack and can be talked to; passing his tests sets `restored` and he gives the key). Fighting him still works.
+> - The bridge code comes from Pani Halina by the river, for the society's password chalked on the hotel wall; the terminal only speaks glyphs.
+> - Not yet built: the cleaner and the vendor, and the milk bar's back room.
 
 **Intro:** a train pulls into Warszawa Centralna. A short camera move, then control. Propaganda screens loop machine pidgin ("OBYWATEL. SŁOWO = ZBĘDNE. KONTYNUUJ.").
 

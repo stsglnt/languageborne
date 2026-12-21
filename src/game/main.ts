@@ -14,6 +14,8 @@ import { DialogueBox } from '../ui/dialogue';
 import { Hud } from '../ui/hud';
 import { Journal } from '../ui/journal';
 import { startGrain } from '../ui/grain';
+import { prologue } from '../ui/prologue';
+import type { IntroDef } from '../world/map';
 import { Player } from './player';
 import { World } from './world';
 
@@ -28,7 +30,10 @@ async function boot() {
   const events = new EventQueue(api, c.meta.code, c.vocab.level);
   const start = c.maps.get(c.startMap)!;
   const fresh = () => freshSave(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
-  let loaded = params.has('new') ? fresh() : migrate(await saves.load(), fresh());
+  const blank = fresh();
+  let loaded = params.has('new') ? blank : migrate(await saves.load(), blank);
+  /** nothing saved yet: the game opens with the arrival */
+  const newGame = loaded === blank;
   // saves from before a map existed (or after one was renamed) start over at the station, keeping what was learned
   if (!c.maps.has(loaded.map)) loaded = { ...loaded, map: start.id, pos: { x: start.spawn.at[0], z: start.spawn.at[1], facing: start.spawn.facing ?? 0 }, checkpoint: null, echo: null };
   if (loaded.checkpoint && !c.maps.has(loaded.checkpoint.map)) loaded.checkpoint = null;
@@ -36,7 +41,7 @@ async function boot() {
   state.onEvent = e => events.push(e);
 
   // signs are drawn into canvases: their font must be ready first
-  await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("400 26px 'Courier Prime'"), document.fonts.load("500 30px 'Cormorant Garamond'")]).catch(() => {});
+  await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("400 26px 'Courier Prime'"), document.fonts.load("500 30px 'Cormorant Garamond'"), document.fonts.load("400 40px 'Occupier'", 'toki')]).catch(() => {});
 
   const engine = new Engine(document.getElementById('stage')!, detectQuality());
   const occlusion = new Occlusion();
@@ -58,7 +63,7 @@ async function boot() {
   let world!: World;
   const snapshot = (): SaveState => ({ ...state.s, map: world.id, pos: { x: player.pos.x, z: player.pos.z, facing: player.facing } });
   const save = () => saves.save(snapshot());
-  let dirty = false, saveTimer = 0, traveling = false;
+  let dirty = false, saveTimer = 0, traveling = false, cinematic = false;
   state.onChange = () => { dirty = true; };
   const fired = new Set<string>();
 
@@ -130,7 +135,7 @@ async function boot() {
   const frame = () => {
     const dt = Math.min(clock.getDelta(), 1 / 20);
     t += dt;
-    const blocked = world.busy || world.dead || journal.open || traveling;
+    const blocked = world.busy || world.dead || journal.open || traveling || cinematic;
     input.enabled = !blocked;
     hudEl.classList.toggle('ui-open', blocked);
     const intents = input.poll();
@@ -185,6 +190,44 @@ async function boot() {
   engine.renderer.setAnimationLoop(frame);
   document.getElementById('boot')!.remove();
   save();
+  if (newGame && world.map.def.intro) void arrive(world.map.def.intro);
+
+  /** the arrival: a few typed lines over black, then the train pulls in from the tunnel and you step out */
+  async function arrive(intro: IntroDef) {
+    const train = world.map.named.get(intro.prop);
+    cinematic = true;
+    world.busy = true;
+    player.model.root.visible = false;
+    const endX = train?.position.x ?? 0;
+    // the (still hidden) traveler rides along so the camera follows the train, but waits at the platform's end
+    const follow = (x: number) => player.place(Math.max(intro.door[0] + (x - endX), intro.door[0] - 7), intro.door[1], 0);
+    if (train) { train.position.x = intro.from; follow(intro.from); engine.rig.focus.copy(player.pos); }
+    const narrator = c.dialogues.get('narrator')!;
+    await prologue(document.body, intro.prologue.map(id => ({ pl: narrator.nodes[id]?.say ?? '', en: narrator.nodes[id]?.en ?? '' })));
+    if (train) {
+      // slow down into the station: fast in the tunnel, creeping at the end
+      const t0 = performance.now();
+      await new Promise<void>(done => {
+        const step = () => {
+          const k = Math.min(1, (performance.now() - t0) / (intro.seconds * 1000));
+          const x = intro.from + (endX - intro.from) * (1 - (1 - k) ** 3);
+          train.position.x = x;
+          follow(x);
+          if (k < 1) requestAnimationFrame(step); else done();
+        };
+        step();
+      });
+    }
+    await new Promise(r => setTimeout(r, 700));
+    player.place(intro.door[0], intro.door[1], 0);
+    player.model.root.visible = true;
+    player.walkTo(new THREE.Vector3(intro.step[0], 0, intro.step[1]));
+    await new Promise(r => setTimeout(r, 1300));
+    world.busy = false;
+    cinematic = false;
+    if (intro.node) { world.busy = true; await world.narrate(intro.node); world.busy = false; }
+    save();
+  }
 
   // for screenshots and debugging in the browser console
   (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, get world() { return world; } };

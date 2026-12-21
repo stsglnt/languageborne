@@ -48,6 +48,22 @@ export interface MapDef {
   env?: EnvDef;
   /** ways to other maps (stairs, doors); walking into one travels */
   exits?: ExitDef[];
+  /** how a new game opens on this map: the prologue over black, then a prop (the train) pulls in and you step out */
+  intro?: IntroDef;
+}
+
+export interface IntroDef {
+  /** narrator nodes typed over black, one after another */
+  prologue: string[];
+  /** the prop (by id) that arrives, sliding along x from `from` to where the map puts it, over `seconds` */
+  prop: string;
+  from: number;
+  seconds: number;
+  /** where you appear (a door) and the step you take onto the platform */
+  door: [number, number];
+  step: [number, number];
+  /** narrator node read once you're out */
+  node?: string;
 }
 
 export interface ExitDef {
@@ -102,6 +118,8 @@ export interface LoadedMap {
   anchors: LightAnchor[];
   gates: Gate[];
   breakables: Breakable[];
+  /** props that have an id, for scenes that move them (the intro train) */
+  named: Map<string, THREE.Object3D>;
   update: (t: number, dt: number) => void;
   dispose: () => void;
 }
@@ -116,11 +134,13 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   const updates: ((t: number, dt: number) => void)[] = [];
   const gates: Gate[] = [];
   const breakables: Breakable[] = [];
+  const named = new Map<string, THREE.Object3D>();
   for (const p of def.props) {
     const built = buildProp(p);
     if (p.requires) gates.push({ def: p, root: built.root, colliders: built.colliders, requires: p.requires, open: false });
     if (p.breakable) breakables.push({ def: p, root: built.root, colliders: built.colliders, hp: p.breakable.hits ?? 2, shake: 0 });
     root.add(built.root);
+    if (p.id) named.set(p.id, built.root);
     collision.boxes.push(...built.colliders);
     anchors.push(...built.anchors);
     if (built.occluder) occlusion.add(built.root);
@@ -129,7 +149,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   engine.scene.add(root);
   engine.addAnchors(anchors);
   return {
-    def, root, collision, anchors, gates, breakables,
+    def, root, collision, anchors, gates, breakables, named,
     update: (t, dt) => { for (const u of updates) u(t, dt); },
     dispose: () => {
       engine.scene.remove(root);

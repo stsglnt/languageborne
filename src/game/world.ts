@@ -57,7 +57,8 @@ export class World {
     }
     for (const s of def.enemies ?? []) {
       const e = makeEnemy(s, c.enemies);
-      if (s.boss?.flag && state.has(s.boss.flag)) e.phase = 'dead';
+      if (s.boss?.peace && state.has(s.boss.peace.restored)) e.spare();
+      else if (s.boss?.flag && state.has(s.boss.flag)) e.phase = 'dead';
       this.enemies.push(e);
       this.map.root.add(...e.object);
     }
@@ -191,9 +192,17 @@ export class World {
     return best;
   }
 
-  private target(): { kind: 'npc'; npc: Npc } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | null {
+  /** a boss that will listen instead of fight right now */
+  private peaceful(e: Enemy) {
+    const p = e.spawn.boss?.peace;
+    return !!p && !e.spared && e.alive && this.state.check(p.requires);
+  }
+
+  private target(): { kind: 'npc'; npc: Npc } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | null {
     const npc = this.nearest(this.npcs, n => n.pos, TALK_RANGE);
     if (npc) return { kind: 'npc', npc };
+    const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
+    if (enemy) return { kind: 'enemy', enemy };
     const cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE);
     if (cp) return { kind: 'rest', cp };
     const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => [g.def.at[0], g.def.at[1]] as [number, number], GATE_RANGE);
@@ -206,7 +215,7 @@ export class World {
     if (this.busy || this.dead) return null;
     const t = this.target();
     if (!t) return null;
-    return t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' ? 'E · …' : 'E · sprawdź';
+    return t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' ? 'E · …' : 'E · sprawdź';
   }
 
   async interact() {
@@ -225,6 +234,15 @@ export class World {
         if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id));
         this.refreshGates();
         this.onSave();
+      } else if (t.kind === 'enemy') {
+        const e = t.enemy, p = e.spawn.boss!.peace!;
+        e.facing = Math.atan2(this.player.pos.x - e.pos.x, this.player.pos.z - e.pos.z);
+        this.player.facing = Math.atan2(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z);
+        const d = this.c.dialogues.get(p.dialogue);
+        if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id));
+        if (this.state.has(p.restored)) { e.spare(); this.state.onEvent({ kind: 'boss', id: e.spawn.id }); }
+        this.refreshGates();
+        this.onSave();
       } else if (t.kind === 'rest') {
         this.rest(t.cp);
         await this.narrate('rested');
@@ -239,10 +257,13 @@ export class World {
   private name(id: string): string {
     if (id === 'ty') return 'Ty';
     if (id === 'narrator') return '';
+    const e = this.enemies.find(x => x.spawn.id === id);
+    if (e) return e.spared && e.spawn.boss?.peace ? e.spawn.boss.peace.name : e.type.name;
     return this.npcs.find(n => n.def.id === id)?.def.name ?? id;
   }
 
-  private async narrate(node: string) {
+  /** the narrator reads a node (also used by scenes such as the intro) */
+  async narrate(node: string) {
     const d = this.c.dialogues.get('narrator');
     if (d?.nodes[node]) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id), node);
   }
@@ -255,7 +276,7 @@ export class World {
 
   private resetEnemies() {
     for (const e of this.enemies) {
-      if (e.spawn.boss?.flag && this.state.has(e.spawn.boss.flag)) continue; // beaten bosses stay beaten
+      if (e.spared || (e.spawn.boss?.flag && this.state.has(e.spawn.boss.flag))) continue; // beaten or restored bosses stay so
       e.reset();
     }
   }
@@ -329,7 +350,7 @@ export class World {
       for (const e of this.enemies) if (e !== d && Math.hypot(e.pos.x - d.pos.x, e.pos.z - d.pos.z) < r) e.alert();
     }
     for (const e of this.enemies) {
-      e.update(dt, t, this.player.pos, !this.dead && !this.busy, this.map.collision);
+      e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e), this.map.collision);
       const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z);
       if (e.struck && !this.dead && e.hits(this.player.pos) && !this.player.invulnerable && !wall()) {
         s.hp -= e.type.damage;
@@ -341,7 +362,7 @@ export class World {
     }
 
     // a boss that has noticed you gets its bar; a narration zone speaks once per visit
-    const boss = this.enemies.find(e => e.boss && e.engaged && Math.hypot(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z) < e.type.notice * 2.2);
+    const boss = this.enemies.find(e => e.boss && e.engaged && !this.peaceful(e) && Math.hypot(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z) < e.type.notice * 2.2);
     this.ui.hud.setBoss(boss && !this.dead ? boss.type.name : null, boss ? boss.hp / boss.type.hp : 0, dt);
     if (!this.busy && !this.dead) for (const tr of this.map.def.triggers ?? []) {
       if (tr.kind !== 'narrate' || this.told.has(tr.id) || !tr.node || (tr.when && !s.check(tr.when))) continue;

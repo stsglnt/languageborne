@@ -6,7 +6,7 @@ import { normalize } from './grading';
 import type { GameState } from './state';
 
 export interface DialogueUI {
-  line(speaker: string, pl: string, en: string): Promise<void>;
+  line(speaker: string, pl: string, en: string, script?: 'occupier'): Promise<void>;
   choose(options: { pl: string; en: string }[]): Promise<number>;
   /** runs a test, returns whether it was passed */
   test(test: Test): Promise<boolean>;
@@ -35,8 +35,8 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
     if (n.branch) { id = n.branch.find(b => state.check(b.when))?.next; continue; }
     state.apply(n.effects, label);
     if (n.say) {
-      state.meet(wordsIn(n.say, c));
-      await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '');
+      if (n.script !== 'occupier') state.meet(wordsIn(n.say, c));
+      await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '', n.script);
     }
     if (n.test) {
       const t = c.tests.get(n.test);

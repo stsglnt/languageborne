@@ -74,7 +74,8 @@ describe('Pan Zenon and the storeroom', () => {
     expect(remind.at(-1)).toBe('remind');
     g.give('okulary', 'okulary');
     const path = await runDialogue(d, scriptedUI({}), g, c, names);
-    expect(path.at(-1)).toBe('open');
+    expect(path).toContain('open');
+    expect(path.at(-1)).toBe('again'); // then he tells you about Marek's notebook
     expect(g.has('centralna.zenon-done')).toBe(true);
     expect(g.count('okulary')).toBe(0);
     expect(g.s.slowa).toBe(20);
@@ -86,27 +87,59 @@ describe('Pan Zenon and the storeroom', () => {
     g.give('okulary', 'okulary');
     const path = await runDialogue(d, scriptedUI({ 'zenon-give': false, 'zenon-where': false }), g, c, names);
     expect(path).toContain('thanks-soft');
-    expect(path.at(-1)).toBe('open-soft');
+    expect(path).toContain('open-soft');
     expect(g.has('centralna.zenon-done')).toBe(true);
   });
 });
 
-describe('the bridge terminal', () => {
-  const d = c.dialogues.get('bridge-terminal')!;
+describe('the bridge: Pani Halina and the terminal', () => {
+  const halina = c.dialogues.get('halina')!, terminal = c.dialogues.get('bridge-terminal')!;
   const names = (id: string) => id;
 
-  it('opens the bridge after the code and the question', async () => {
+  it('the terminal stays shut until you know the code', async () => {
     const g = new GameState(freshSave('t', 0, 0));
-    const path = await runDialogue(d, scriptedUI({}), g, c, names);
-    expect(path.at(-1)).toBe('open');
+    const path = await runDialogue(terminal, scriptedUI({}), g, c, names);
+    expect(path.at(-1)).toBe('blank');
+    expect(g.has('srodmiescie.bridge-seen')).toBe(true);
+    expect(g.has('srodmiescie.bridge-open')).toBe(false);
+  });
+
+  it('Halina gives the code for the password, then the terminal opens', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const path = await runDialogue(halina, scriptedUI({}), g, c, names);
+    expect(path.at(-1)).toBe('right');
+    expect(g.has('srodmiescie.code-known')).toBe(true);
+    const t = await runDialogue(terminal, scriptedUI({}), g, c, names);
+    expect(t.at(-1)).toBe('open');
     expect(g.has('srodmiescie.bridge-open')).toBe(true);
   });
 
-  it('refuses a wrong code and keeps the bridge shut', async () => {
+  it('a wrong countersign gets you nothing', async () => {
     const g = new GameState(freshSave('t', 0, 0));
-    const path = await runDialogue(d, scriptedUI({ 'bridge-code': false }), g, c, names);
-    expect(path.at(-1)).toBe('denied');
-    expect(g.has('srodmiescie.bridge-seen')).toBe(true);
-    expect(g.has('srodmiescie.bridge-open')).toBe(false);
+    const path = await runDialogue(halina, scriptedUI({ 'bridge-where': false }), g, c, names);
+    expect(path.at(-1)).toBe('stranger');
+    expect(g.has('srodmiescie.code-known')).toBe(false);
+  });
+});
+
+describe('Marek, the duty officer', () => {
+  const d = c.dialogues.get('marek')!;
+  const names = (id: string) => id;
+
+  it('reading him his notebook brings him back and he gives the key', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const path = await runDialogue(d, scriptedUI({}), g, c, names);
+    expect(path.at(-1)).toBe('restored');
+    expect(g.has('centralna.marek-restored')).toBe(true);
+    expect(g.has('centralna.boss-down')).toBe(true);
+    expect(g.count('klucz')).toBe(1);
+  });
+
+  it('a wrong reading loses him for now (try again later)', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    const path = await runDialogue(d, scriptedUI({ 'marek-platform': false }), g, c, names);
+    expect(path.at(-1)).toBe('lost');
+    expect(g.has('centralna.marek-restored')).toBe(false);
+    expect(g.count('klucz')).toBe(0);
   });
 });

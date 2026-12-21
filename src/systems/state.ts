@@ -12,7 +12,8 @@ export const FAIL_COST = 3;
 export interface Echo { map: string; x: number; z: number; slowa: number }
 
 export interface SaveState {
-  version: 1;
+  /** 2: the occupier's world (underground start, cases). Older saves start over. */
+  version: 2;
   map: string;
   /** where you stand (restored on load) and the checkpoint you respawn at */
   pos: { x: number; z: number; facing: number };
@@ -35,14 +36,16 @@ export interface SaveState {
 
 export function freshSave(map: string, x: number, z: number, facing = 0): SaveState {
   return {
-    version: 1, map, pos: { x, z, facing }, checkpoint: null, slowa: 0, flags: [], items: {},
+    version: 2, map, pos: { x, z, facing }, checkpoint: null, slowa: 0, flags: [], items: {},
     met: [], learned: [], echo: null, deaths: 0, passed: [], broken: [], taken: [],
   };
 }
 
 /** a loaded save from an older build gets the fields it lacks */
+export const SAVE_VERSION = 2;
+
 export function migrate(raw: unknown, fallback: SaveState): SaveState {
-  if (!raw || typeof raw !== 'object' || (raw as SaveState).version !== 1) return fallback;
+  if (!raw || typeof raw !== 'object' || (raw as SaveState).version !== SAVE_VERSION) return fallback;
   return { ...fallback, ...(raw as SaveState) };
 }
 

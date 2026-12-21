@@ -63,14 +63,14 @@ nodes:
     say: "Tak, tam zawsze coś ginie. Magazyn jest otwarty. Za drzwiami na końcu peronu."
     en: "Yes, things always go missing there. The storeroom is open. Through the door at the end of the platform."
     effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
-    end: true
+    next: again
   open-soft:
     say: "Nieważne. Magazyn jest otwarty. Za drzwiami na końcu peronu."
     en: "Never mind. The storeroom is open. Through the door at the end of the platform."
     effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
-    end: true
+    next: again
 
   again:
-    say: "Niech pan uważa na dyżurnego. Kiedyś był dobrym człowiekiem."
-    en: "Mind the duty officer. He used to be a good man."
+    say: "Dyżurny to Marek, mój kolega. Jego notes jest w pokoju dyżurnego, za deskami. Niech pan mu go przeczyta. Może sobie przypomni."
+    en: "The duty officer is Marek, my colleague. His notebook is in the duty room, behind the boards. Read it to him. Maybe he'll remember."
     end: true

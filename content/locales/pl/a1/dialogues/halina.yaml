@@ -1,0 +1,53 @@
+# Pani Halina, by the river: one of the society. She knows tonight's code for the bridge terminal,
+# but only says it to someone who knows the password (chalked on the hotel wall: „Gdzie jest most?”).
+id: halina
+speaker: halina
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.code-known] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Ciii. Tutaj wszyscy słuchają. Kto pana przysłał?"
+    en: "Shh. Everyone listens here. Who sent you?"
+    next: who
+  who:
+    choices:
+      - { pl: "Marek.", en: "Marek.", next: password, when: { flags: [centralna.marek-restored] } }
+      - { pl: "Pan Zenon.", en: "Pan Zenon.", next: password, when: { flags: [centralna.zenon-done] } }
+      - { pl: "Nikt.", en: "Nobody.", next: password }
+  password:
+    say: "Dobrze. Hasło: „Gdzie jest most?”"
+    en: "All right. The password: “Where is the bridge?”"
+    next: q-password
+  q-password:
+    test: bridge-where
+    pass: code
+    fail: stranger
+  code:
+    say: "Tak. Jest pan jednym z nas. Terminal na moście chce kodu. Dzisiaj kod to trzy i siedem. Razem."
+    en: "Yes. You're one of us. The terminal on the bridge wants a code. Tonight the code is three and seven. Together."
+    next: q-code
+  q-code:
+    test: bridge-code
+    pass: right
+    fail: wrong
+  right:
+    say: "Dziesięć. Tak. Niech pan to wpisze. I niech pan nie patrzy za długo na drugi brzeg."
+    en: "Ten. Yes. Type it in. And don't look at the far bank for too long."
+    effects: [{ set: srodmiescie.code-known }, { slowa: 15 }]
+    end: true
+  wrong:
+    say: "Nie. Trzy i siedem to dziesięć. Proszę zapamiętać: dziesięć."
+    en: "No. Three and seven make ten. Remember it: ten."
+    effects: [{ set: srodmiescie.code-known }]
+    end: true
+  stranger:
+    say: "Nie znam pana. Proszę iść."
+    en: "I don't know you. Please go."
+    end: true
+  again:
+    say: "Kod to dziesięć. Na moście niech pan uważa."
+    en: "The code is ten. Be careful on the bridge."
+    end: true

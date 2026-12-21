@@ -3,7 +3,12 @@
 // Stats events are batched and sent every 15 s, and right away when the tab is hidden.
 import type { Api, LbEvent } from './api';
 
-const LOCAL_KEY = 'lb-save-v1';
+const LOCAL_KEY = 'lb-save-v2';
+// saves from before the world changed are dropped, so everyone starts at the beginning again
+try { localStorage.removeItem('lb-save-v1'); } catch { /* ok */ }
+
+/** forget this browser's save (the landing page's "Nowa gra") */
+export function clearLocal() { try { localStorage.removeItem(LOCAL_KEY); } catch { /* ok */ } }
 const FLUSH_MS = 15_000;
 const WRITE_MS = 4_000;
 const MAX_BATCH = 50;

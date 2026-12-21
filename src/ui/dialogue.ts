@@ -60,10 +60,15 @@ export class DialogueBox implements DialogueUI {
     });
   }
 
-  async line(speaker: string, pl: string, en: string) {
-    // the traveler's own voice and LEKSYKON's machines (they speak in capitals) are typed, people speak in serif
-    const typed = !speaker || (pl === pl.toUpperCase() && /[A-ZĄĆĘŁŃÓŚŹŻ]{3}/.test(pl));
-    this.frame(speaker, `<div class="pl${typed ? ' own' : ''}">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">▸</span>');
+  async line(speaker: string, pl: string, en: string, script?: 'occupier') {
+    if (script === 'occupier') {
+      // the occupier's tongue in its own glyphs; beneath, what the traveler makes of it, always shown
+      this.frame(speaker, `<div class="pl glyphs">${esc(pl)}</div><div class="gloss">${esc(en)}</div>`, '<span class="dlg-next">▸</span>');
+      await this.waitKey();
+      return;
+    }
+    // the traveler's own voice is typed, people speak in serif
+    this.frame(speaker, `<div class="pl${speaker ? '' : ' own'}">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">▸</span>');
     await this.waitKey();
   }
 

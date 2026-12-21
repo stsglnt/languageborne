@@ -20,8 +20,8 @@ nodes:
     en: "In the parcel is an old receipt: “A ticket — how much is it? Ten złoty.”"
     end: true
   note-service:
-    say: "W szafce dyżurnego leży notes. Ostatni wpis: „Peron 1. Pociąg stoi. Nikt nie wysiada. Cisza.”"
-    en: "In the duty officer's locker, a notebook. The last entry: “Platform 1. The train is standing. Nobody gets off. Silence.”"
+    say: "W szafce dyżurnego leży notes. Na okładce: „Marek”. Ostatni wpis: „Peron 1. Pociąg stoi. Nikt nie wysiada.”"
+    en: "In the duty officer's locker, a notebook. On the cover: “Marek”. The last entry: “Platform 1. The train is standing. Nobody gets off.”"
     end: true
   stairs-locked:
     say: "Krata na schodach. Zamknięta na klucz. Z góry ciągnie zimnem."
@@ -40,8 +40,8 @@ nodes:
     en: "Someone wrote on the wall in chalk: “LEKSYKON doesn't know the words we say out loud. Speak.”"
     end: true
   boss-arena:
-    say: "Ktoś stoi przy schodach. Czapka dyżurnego. Oczy jak sygnał „stop”."
-    en: "Someone is standing by the stairs. A duty officer's cap. Eyes like a stop signal."
+    say: "Ktoś stoi przy schodach. Czapka dyżurnego. Oczy jak sygnał „stop”. Może jeszcze coś pamięta."
+    en: "Someone is standing by the stairs. A duty officer's cap. Eyes like a stop signal. Maybe he still remembers something."
     end: true
   bridge-locked:
     say: "Szlaban na moście. Obok terminal. Czerwony ekran patrzy na mnie."
@@ -59,4 +59,25 @@ nodes:
   bridge-end:
     say: "Dalej nie przejdę. Jeszcze nie. Most kończy się zaporą."
     en: "I can't go further. Not yet. The bridge ends in a barricade."
+    end: true
+  intro-arrive:
+    say: "Warszawa Centralna. Mówią, że tutaj ktoś jeszcze mówi po polsku. Szukam ich."
+    en: "Warszawa Centralna. They say someone here still speaks Polish. I'm looking for them."
+    end: true
+  # the prologue, typed over black at the start of a new game
+  prologue-1:
+    say: "Przylecieli z nieba i dali nam jeden język."
+    en: "They came down from the sky and gave us one language."
+    end: true
+  prologue-2:
+    say: "Wszystkie inne miały zniknąć. Prawie zniknęły."
+    en: "All the others were to disappear. They almost did."
+    end: true
+  prologue-3:
+    say: "Na szczycie Pałacu stoi ich nadajnik. Stamtąd mówią do nas wszystkich."
+    en: "At the top of the Palace stands their transmitter. From there they speak to all of us."
+    end: true
+  prologue-4:
+    say: "Ja jeszcze pamiętam kilka słów. Przyjechałem je odzyskać."
+    en: "I still remember a few words. I've come to win them back."
     end: true

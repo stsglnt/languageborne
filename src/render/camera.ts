@@ -11,7 +11,7 @@ const FOV_ISO = 1.5;                            // degrees: a perspective camera
 const FOV_TP = 52;
 const TP_DIST = 5.8;
 const TP_HEIGHT = 0.75;                          // camera height above the player's head
-const BLEND_SECONDS = 1.6;
+const BLEND_SECONDS = 2.6;
 
 export interface ThirdPersonShot {
   /** world yaw the camera looks along (radians, 0 = toward -z); default: the player's facing */
@@ -27,7 +27,9 @@ const isoDir = new THREE.Vector3(
   Math.cos(ISO_PITCH) * Math.sin(ISO_YAW), Math.sin(ISO_PITCH), Math.cos(ISO_PITCH) * Math.cos(ISO_YAW),
 ).normalize();
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** smootherstep: starts and lands softer than smoothstep, so the swing never feels like a jolt */
+const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 export class CameraRig {
   readonly iso: THREE.OrthographicCamera;
@@ -39,6 +41,8 @@ export class CameraRig {
   /** 0 = isometric, 1 = third person */
   blend = 0;
   private goal = 0;
+  /** the third-person yaw, eased toward where it should look so turning never snaps */
+  private tpYaw: number | null = null;
   private shot: ThirdPersonShot = {};
   private aspect = 1;
   /** distance from camera to what it looks at this frame (fog follows it) */
@@ -63,7 +67,7 @@ export class CameraRig {
     this.persp.updateProjectionMatrix();
   }
 
-  enterThirdPerson(shot: ThirdPersonShot = {}) { this.shot = shot; this.goal = 1; }
+  enterThirdPerson(shot: ThirdPersonShot = {}) { this.shot = shot; this.goal = 1; if (this.blend <= 0.0001) this.tpYaw = null; }
   exitThirdPerson() { this.goal = 0; }
 
   /** move toward the goal and place the active camera; `player` is the player's feet, `facing` their yaw */
@@ -84,7 +88,10 @@ export class CameraRig {
     // third-person end: behind the player, looking where they face (or at the shot's subject)
     const head = player.clone().add(new THREE.Vector3(0, 1.45, 0));
     const look = this.shot.lookAt;
-    const yaw = look ? Math.atan2(look.x - player.x, look.z - player.z) : (this.shot.yaw ?? facing);
+    const wantYaw = look ? Math.atan2(look.x - player.x, look.z - player.z) : (this.shot.yaw ?? facing);
+    if (this.tpYaw === null) this.tpYaw = wantYaw;
+    this.tpYaw += wrap(wantYaw - this.tpYaw) * (1 - Math.exp(-dt * 2.2));
+    const yaw = this.tpYaw;
     const forward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
     const tpPos = head.clone().addScaledVector(forward, -(this.shot.dist ?? (look ? TP_DIST + 2 : TP_DIST))).add(new THREE.Vector3(0, (look ? 0.1 : TP_HEIGHT) + (this.shot.height ?? 0), 0));
     // looking at a landmark: aim between the player and it, so both stay in frame (the player low, the landmark high)
@@ -96,7 +103,12 @@ export class CameraRig {
     const fov = Math.exp(THREE.MathUtils.lerp(Math.log(FOV_ISO), Math.log(this.shot.lookAt ? 58 : FOV_TP), e));
     const isoDist = this.halfHeight / Math.tan(THREE.MathUtils.degToRad(FOV_ISO) / 2);
     const dist = Math.exp(THREE.MathUtils.lerp(Math.log(isoDist), Math.log(tpDist), e));
-    const dir = new THREE.Vector3().copy(isoDir).lerp(tpDir, e).normalize();
+    // swing around the player along the shorter arc, angle by angle (a straight lerp of the two directions
+    // passes near zero when they point apart, which made the camera whip sideways halfway through)
+    const isoYaw = Math.atan2(isoDir.x, isoDir.z), isoPitch = Math.asin(isoDir.y);
+    const tYaw = Math.atan2(tpDir.x, tpDir.z), tPitch = Math.asin(THREE.MathUtils.clamp(tpDir.y, -1, 1));
+    const yawNow = isoYaw + wrap(tYaw - isoYaw) * e, pitchNow = THREE.MathUtils.lerp(isoPitch, tPitch, e);
+    const dir = new THREE.Vector3(Math.cos(pitchNow) * Math.sin(yawNow), Math.sin(pitchNow), Math.cos(pitchNow) * Math.cos(yawNow));
     const target = new THREE.Vector3().copy(this.focus).lerp(tpTarget, e);
     const pos = target.clone().addScaledVector(dir, dist);
 

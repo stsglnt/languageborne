@@ -21,22 +21,22 @@ props:
   - { kind: slab, at: [0, 0], size: [26, 26, 2.4] }
   - { kind: road, at: [0, 2], size: [26, 7] }
   - { kind: tracks, at: [0, 2], size: [26] }
-  - { kind: tram, at: [-4, 2], size: [9, 2.3, 2.9], text: "17  CENTRUM" }
+  - { kind: tram, at: [-4, 2], size: [9, 2.3, 2.9], text: "tawa insa" }
 
   # north side: blocks, the propaganda screen, the tram stop
   - { kind: block, at: [-8.5, -8], size: [8, 7, 15], seed: 11 }
   - { kind: block, at: [-0.5, -9.5], size: [6, 5, 10], seed: 23 }
-  - { kind: neon, at: [-8.5, -4.45, 4.2], size: [5, 1.0], text: "BAR MLECZNY „Pod Łabędziem”", glow: magenta, seed: 3 }
-  - { kind: neon, at: [-0.5, -6.95, 3.0], size: [3.2, 0.8], text: "APTEKA", glow: cyan, seed: 7 }
+  - { kind: neon, at: [-8.5, -4.45, 4.2], size: [5, 1.0], text: "tomo moku", glow: magenta, seed: 3 }
+  - { kind: neon, at: [-0.5, -6.95, 3.0], size: [3.2, 0.8], text: "tomo misikeke", glow: cyan, seed: 7 }
   - { kind: screen, at: [4.6, -3.4], size: [2.4, 1.35] }
-  - { kind: kiosk, at: [-3.2, -4.2], text: "KIOSK", glow: "#6a5030" }
+  - { kind: kiosk, at: [-3.2, -4.2], text: "esun lili", glow: "#6a5030" }
   - { kind: stop, at: [-10, -2.6], size: [3.4, 1.4, 2.5] }
   - { kind: spire, at: [8, -8.5], size: [0.42] }
 
   # south side: a block near the camera that fades when you walk behind it
   - { kind: block, at: [10.5, 10], size: [5, 5, 9], seed: 41 }
   - { kind: block, at: [-9, 9.5], size: [7, 6, 7], seed: 57 }
-  - { kind: neon, at: [-5.45, 9.5, 2.6], rot: 90, size: [2.6, 0.7], text: "NOCNY", glow: amber, seed: 5 }
+  - { kind: neon, at: [-5.45, 9.5, 2.6], rot: 90, size: [2.6, 0.7], text: "esun pimeja", glow: amber, seed: 5 }
 
   # street furniture
   - { kind: lamp, at: [-12, -1.9], rot: 0 }
@@ -53,7 +53,7 @@ props:
   - { kind: road, at: [-17.5, 2], size: [9, 7] }
   - { kind: tracks, at: [-17.5, 2], size: [9] }
   - { kind: block, at: [-17.5, -10], size: [7, 5, 12], seed: 71 }
-  - { kind: neon, at: [-17.5, -7.45, 3.4], size: [2.6, 0.7], text: "HOTEL", glow: "#8e98a2", seed: 12 }
+  - { kind: neon, at: [-17.5, -7.45, 3.4], size: [2.6, 0.7], text: "tomo lape", glow: "#8e98a2", seed: 12 }
   - { kind: lamp, at: [-20.8, -4], rot: 0 }
   - { kind: bench, at: [-20.6, -6.2], rot: 90 }
   - { kind: crate, id: crate-embankment, at: [-20.9, 7.4], breakable: { drop: 4 } }
@@ -70,7 +70,7 @@ props:
   - { kind: lamp, at: [-35, 5.7], rot: 90 }
   - { kind: lamp, at: [-43, -1.7], rot: -90, glow: "#b0372c" }
   - { kind: gate, id: bridge-gate, at: [-23.2, 2], rot: 90, size: [7.6], requires: { flags: [srodmiescie.bridge-open] }, locked: bridge-locked }
-  - { kind: screen, at: [-24, -1.4], rot: 90, size: [2.2, 1.2], lines: ["MOST: ZAMKNIĘTY.", "DRUGI BRZEG: NIE ISTNIEJE.", "WRÓĆ DO DOMU."] }
+  - { kind: screen, at: [-24, -1.4], rot: 90, size: [2.2, 1.2], lines: ["nasin ni li pini", "ma ante li lon ala", "o tawa tomo sina"] }
   # the far end: a barricade (the far bank is for later)
   - { kind: wall, at: [-41.3, 2], size: [0.6, 7.6, 1.8], occlude: false }
   - { kind: crate, at: [-40.4, 0.2], size: [1, 1, 1.1], rot: 12 }
@@ -78,8 +78,13 @@ props:
   # on the far bank, waiting
   - { kind: colossus, at: [-80, -20], rot: 62, size: [46] }
 
+  # the society's chalk
+  - { kind: chalk, at: [-11.2, -4.48, 0.9], size: [1.4, 1.1], mark: swan, lines: ["Pod Łabędziem"], seed: 21 }
+  - { kind: chalk, at: [-6.4, -4.48, 0.8], size: [1.5, 0.8], lines: ["Pani Halina", "czeka nad rzeką."], seed: 23 }
+  - { kind: chalk, at: [-15.4, -7.48, 0.8], size: [1.6, 0.8], lines: ["Hasło:", "„Gdzie jest most?”"], seed: 25 }
+
   # the way down to the station
-  - { kind: entrance, at: [2, 9.6], size: [3.6, 2.2], text: "M" }
+  - { kind: entrance, at: [2, 9.6], size: [3.6, 2.2], text: "anpa" }
 
   # things to smash. Loose crates hold a few słowa; two of them block a walled corner with a parcel inside
   - { kind: crate, id: crate-stop-1, at: [-12, -4.3], breakable: { drop: 3 } }
@@ -106,6 +111,12 @@ pickups:
   - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
 
 npcs:
+  - id: halina
+    name: Pani Halina
+    at: [-19.8, -5.4]
+    facing: 1.2
+    look: { coat: "#4a3b3a", hair: "#d8d2c8", hat: scarf, stoop: 0.1 }
+    dialogue: halina
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 
 checkpoints:
@@ -118,5 +129,5 @@ enemies:
   - { id: drone-west, type: drone, at: [-7, 5.5] }
   - { id: drone-yard-1, type: drone, at: [10.5, -2] }
   - { id: guard-yard, type: guard, at: [11, 1.5], facing: -1.57 }
-  - { id: guard-embankment, type: guard, at: [-18.5, -4.5], facing: 1.57 }
+  - { id: guard-embankment, type: guard, at: [-17.5, 6.5], facing: 1.57 }
   - { id: drone-embankment, type: drone, at: [-19, 8] }

@@ -84,7 +84,8 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     e.learn?.forEach(w => { if (!c.words.has(w)) err(where, `unknown word "${w}"`); });
   };
 
-  const npcIds = new Set(maps.flatMap(m => (m.npcs ?? []).map(n => n.id)));
+  // who can speak: people on the maps, and bosses that can be talked down
+  const npcIds = new Set(maps.flatMap(m => [...(m.npcs ?? []).map(n => n.id), ...(m.enemies ?? []).filter(e => e.boss?.peace).map(e => e.id)]));
   for (const d of c.dialogues.values()) {
     const nodes = d.nodes;
     const ref = (where: string, id?: string) => { if (id && !nodes[id]) err(where, `no node "${id}"`); };
@@ -99,7 +100,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       if (n.test && !c.tests.has(n.test)) err(where, `unknown test "${n.test}"`);
       if (n.test && (!n.pass || !n.fail)) err(where, 'a test node needs both pass and fail');
       if (n.say && !n.en) err(where, 'a line needs its English translation (en)');
-      pl(where, n.say);
+      if (n.script !== 'occupier') pl(where, n.say);
       const exits = !!(n.next || n.choices?.length || n.test || n.branch?.length || n.end);
       if (!exits) warn(where, 'node has no way on; mark it `end: true` if the conversation ends here');
     }
@@ -142,9 +143,22 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       if (!c.enemies.has(e.type)) err(where, `enemy ${e.id}: unknown type "${e.type}"`);
       if (e.boss?.flag) flag(`${where} enemy ${e.id}`, e.boss.flag);
       if (e.boss?.drop) item(`${where} enemy ${e.id}`, e.boss.drop);
+      const peace = e.boss?.peace;
+      if (peace) {
+        cond(`${where} enemy ${e.id}`, peace.requires);
+        flag(`${where} enemy ${e.id}`, peace.restored);
+        if (!c.dialogues.has(peace.dialogue)) err(where, `enemy ${e.id}: unknown dialogue "${peace.dialogue}"`);
+      }
       inside(e.at, `enemy ${e.id}`);
     }
     for (const cp of m.checkpoints ?? []) inside(cp.at, `checkpoint ${cp.id}`);
+    if (m.intro) {
+      for (const p of m.intro.prologue) if (!narrator?.nodes[p]) err(where, `intro: no narrator node "${p}"`);
+      if (m.intro.node && !narrator?.nodes[m.intro.node]) err(where, `intro: no narrator node "${m.intro.node}"`);
+      if (!m.props.some(p => p.id === m.intro!.prop)) err(where, `intro: no prop with id "${m.intro.prop}"`);
+      inside(m.intro.door, 'intro door');
+      inside(m.intro.step, 'intro step');
+    }
     for (const tr of m.triggers ?? []) {
       inside(tr.at, `trigger ${tr.id}`);
       cond(`${where} trigger ${tr.id}`, tr.when);

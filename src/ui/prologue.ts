@@ -1,0 +1,44 @@
+// The prologue: a few lines typed out over black, the traveler's own voice, each with its English beneath.
+// A click or a key shows the whole line at once, or moves on to the next.
+
+export function prologue(host: HTMLElement, lines: { pl: string; en: string }[]): Promise<void> {
+  const el = document.createElement('div');
+  el.className = 'prologue';
+  el.innerHTML = '<div class="prologue-text"><p class="pl"></p><p class="en"></p></div><span class="prologue-next">▸</span>';
+  host.append(el);
+  const pl = el.querySelector<HTMLElement>('.pl')!, en = el.querySelector<HTMLElement>('.en')!;
+  return new Promise(resolve => {
+    let i = 0, shown = 0, timer = 0, auto = 0;
+    const show = () => {
+      const line = lines[i];
+      shown = 0;
+      en.textContent = '';
+      en.classList.remove('on');
+      clearInterval(timer);
+      timer = window.setInterval(() => {
+        shown++;
+        pl.textContent = line.pl.slice(0, shown);
+        if (shown >= line.pl.length) { clearInterval(timer); en.textContent = line.en; en.classList.add('on'); auto = window.setTimeout(next, 3200); }
+      }, 42);
+    };
+    const finish = () => {
+      removeEventListener('keydown', onKey, true);
+      el.removeEventListener('pointerdown', next);
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 1600);
+      resolve();
+    };
+    function next() {
+      clearTimeout(auto);
+      const line = lines[i];
+      // first press completes the typing, the second moves on
+      if (shown < line.pl.length) { clearInterval(timer); shown = line.pl.length; pl.textContent = line.pl; en.textContent = line.en; en.classList.add('on'); auto = window.setTimeout(next, 3200); return; }
+      i++;
+      if (i >= lines.length) finish(); else show();
+    }
+    const onKey = (e: KeyboardEvent) => { if (['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') { i = lines.length; finish(); } else next(); } };
+    addEventListener('keydown', onKey, true);
+    el.addEventListener('pointerdown', next);
+    if (lines.length) show(); else finish();
+  });
+}

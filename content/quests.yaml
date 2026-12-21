@@ -2,21 +2,24 @@
 items:
   - { id: bilet, pl: bilet, en: a ticket, note: "Na tramwaj i na metro." }
   - { id: klucz, pl: klucz do kraty, en: the key to the grille, note: "Ciężki, stary klucz. Dyżurny nosił go przy pasie." }
+  - { id: notes-marka, pl: notes Marka, en: Marek's notebook, note: "Notes dyżurnego. Ostatnie strony są po polsku, pisane drżącą ręką." }
   - { id: okulary, pl: okulary, en: glasses, note: "Okulary w drucianej oprawie. Jedno szkło pęknięte." }
 
 flags:
   centralna.met-kiosk: "Spoke with the kiosk keeper in the ticket hall"
-  centralna.boss-down: "The duty officer of Centralna is beaten"
+  centralna.boss-down: "The duty officer of Centralna is past: beaten or restored"
+  centralna.marek-restored: "You read Marek his own notebook and he remembered"
   centralna.zenon-asked: "Pan Zenon asked you to find his glasses"
   centralna.zenon-done: "Gave Pan Zenon his glasses; the storeroom is open"
   srodmiescie.bridge-seen: "Tried the bridge gate"
+  srodmiescie.code-known: "Pani Halina told you tonight's code"
   srodmiescie.bridge-open: "The terminal let you onto the bridge"
 
 quests:
   - id: wyjscie
     pl: Krata na schodach
     en: The grille on the stairs
-    note: "Wyjście na górę zamyka krata. Klucz ma dyżurny. On już nie jest sobą."
+    note: "Wyjście na górę zamyka krata. Klucz ma dyżurny, Marek. Może jeszcze pamięta słowa."
     open: { flags: [centralna.met-kiosk] }
     done: { flags: [centralna.boss-down] }
   - id: okulary
@@ -28,6 +31,6 @@ quests:
   - id: most
     pl: Most
     en: The bridge
-    note: "Terminal przy moście chce kodu. Na drugim brzegu coś stoi."
+    note: "Terminal przy moście chce kodu. Pani Halina nad rzeką go zna."
     open: { flags: [srodmiescie.bridge-seen] }
     done: { flags: [srodmiescie.bridge-open] }

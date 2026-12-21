@@ -11,7 +11,15 @@ export const STAMINA = { attack: 18, dodge: 24, regen: 34, delay: 0.55 };
 
 type Phase = 'idle' | 'chase' | 'windup' | 'strike' | 'recover' | 'dead';
 
-export interface EnemySpawn { id: string; type: string; at: [number, number]; facing?: number; boss?: { flag?: string; drop?: string } }
+export interface EnemySpawn {
+  id: string; type: string; at: [number, number]; facing?: number;
+  boss?: {
+    flag?: string; drop?: string;
+    /** a way past without a fight: while `requires` holds it won't attack and you can talk to it (`dialogue`);
+     *  once `restored` is set it stands down for good and goes by `name` */
+    peace?: { requires: import('../content/types').Condition; dialogue: string; name: string; restored: string };
+  };
+}
 
 export class Enemy {
   readonly rig: EnemyRig;
@@ -49,7 +57,10 @@ export class Enemy {
     this.reset();
   }
 
-  get alive() { return this.phase !== 'dead'; }
+  /** stood down for good (a boss you talked back to itself): no fighting, still standing */
+  spared = false;
+  get alive() { return this.phase !== 'dead' && !this.spared; }
+  spare() { this.spared = true; this.phase = 'idle'; this.rig.charge(0); this.decalMat.opacity = 0; }
   get boss() { return !!this.type.boss; }
   /** a boss that has noticed you (for the health bar) */
   get engaged() { return this.alive && this.phase !== 'idle'; }
@@ -118,6 +129,7 @@ export class Enemy {
     this.rig.update(time, dt);
     this.flashT = Math.max(0, this.flashT - dt);
     this.rig.flash(this.flashT > 0 ? 0.8 : 0);
+    if (this.spared) { this.decalMat.opacity = 0; return; }
     if (this.phase === 'dead') {
       this.deadT += dt;
       this.rig.die(Math.min(1, this.deadT / 0.6));

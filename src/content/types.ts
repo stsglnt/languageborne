@@ -50,6 +50,8 @@ export interface DialogueNode {
   /** a line spoken in Polish, with its English translation (shown on demand) */
   say?: string;
   en?: string;
+  /** occupier: the line is in the occupier's tongue (toki pona), shown in its glyphs with the English beneath */
+  script?: 'occupier';
   /** who speaks this line, if not the dialogue's NPC (e.g. "ty" for the player, "narrator") */
   by?: string;
   /** go here after the line */

@@ -16,15 +16,38 @@
 
 - id: bridge-code
   type: typed
-  prompt: "KOD: 3 + 7. Napisz liczbę słowem."
-  hint: "CODE: 3 + 7. Write the number as a word."
+  prompt: "„Trzy i siedem. Razem.” Ile to? Napisz słowem."
+  hint: "“Three and seven. Together.” How much is that? Write it as a word."
   answers: ["dziesięć"]
   words: [trzy, siedem, dziesiec, kod]
 
 - id: bridge-where
   type: order
-  prompt: "„Gdzie jest most?” — ułóż odpowiedź."
-  hint: "“Where is the bridge?” Answer: “The bridge is straight ahead.”"
+  prompt: "Hasło: „Gdzie jest most?” — ułóż odzew."
+  hint: "The password: “Where is the bridge?” Give the countersign: “The bridge is straight ahead.”"
   answer: "Most jest prosto."
   extra: ["w lewo"]
   words: [most, prosto]
+
+# Marek, the duty officer: reading him his own notebook
+- id: marek-name
+  type: order
+  prompt: "Pierwsza strona notesu. Przeczytaj mu: ułóż zdanie."
+  hint: "The first page of his notebook. Read it to him: “My name is Marek.”"
+  answer: "Nazywam się Marek."
+  extra: ["jestem"]
+  words: [nazywam-sie]
+
+- id: marek-platform
+  type: choice
+  prompt: "Ostatni wpis: „Peron 1. Pociąg stoi.” — Gdzie stoi pociąg?"
+  hint: "Last entry: “Platform 1. The train is standing.” Where is the train standing?"
+  options: ["Na peronie.", "Na ulicy.", "W kiosku."]
+  words: [peron]
+
+- id: marek-greet
+  type: typed
+  prompt: "Jest noc. Marek mówi: „Dobry… wieczór?” Odpowiedz mu."
+  hint: "It's night. Marek says “Good… evening?” Answer him."
+  answers: ["dobry wieczór"]
+  words: [dobry-wieczor]
