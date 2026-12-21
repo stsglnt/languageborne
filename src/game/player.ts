@@ -24,7 +24,7 @@ export class Player {
   /** asked before an action starts; return false to refuse (e.g. not enough stamina) */
   canAct: (what: 'dodge' | 'attack') => boolean = () => true;
 
-  constructor(private collision: Collision) {}
+  constructor(public collision: Collision) {}
 
   get busy() { return this.model.pose === 'dodge' || this.model.pose === 'attack'; }
 

@@ -1,0 +1,58 @@
+# The kiosk keeper in the test diorama. She speaks formally (pan = you, to a man).
+id: kiosk-keeper
+speaker: kiosk-keeper
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [diorama.met-kiosk] }, next: again }
+      - { next: hello }
+
+  hello:
+    say: "Dzień dobry. Rzadko ktoś tu jeszcze mówi po polsku."
+    en: "Good morning. Hardly anyone here speaks Polish any more."
+    next: q-greet
+  q-greet:
+    test: greet-reply
+    pass: from
+    fail: fail
+
+  from:
+    say: "O! Pan jeszcze pamięta słowa. Skąd pan jest?"
+    en: "Oh! You still remember the words. Where are you from?"
+    next: q-from
+  q-from:
+    test: intro-not-from-here
+    pass: gift
+    fail: fail
+
+  gift:
+    say: "Rozumiem. Proszę, to dla pana: bilet."
+    en: "I see. Here, this is for you: a ticket."
+    effects: [{ give: bilet }, { slowa: 15 }, { set: diorama.met-kiosk }, { learn: [bilet, prosze] }]
+    next: q-thanks
+  q-thanks:
+    test: greet-thank-you
+    pass: bye
+    fail: bye-soft
+
+  bye:
+    say: "Proszę bardzo. Barierka przy torach jest już otwarta. Niech pan uważa na drony."
+    en: "You're welcome. The barrier by the tracks is open now. Watch out for the drones."
+    effects: [{ set: diorama.gate-open }]
+    end: true
+  bye-soft:
+    say: "Mówi się „dziękuję”. Nic nie szkodzi. Barierka przy torach jest już otwarta."
+    en: "One says “dziękuję” (thank you). Never mind. The barrier by the tracks is open now."
+    effects: [{ set: diorama.gate-open }]
+    end: true
+
+  fail:
+    say: "Hm. Słowa się panu mylą. Proszę spróbować jeszcze raz."
+    en: "Hm. You're mixing up the words. Please try again."
+    end: true
+
+  again:
+    say: "Dobry wieczór. Może pan tu odpocząć, jeśli pan chce."
+    en: "Good evening. You can rest here, if you like."
+    end: true

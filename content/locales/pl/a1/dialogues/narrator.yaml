@@ -1,0 +1,13 @@
+# Short lines with no speaker (locked doors, signs). Each node is used on its own by id.
+id: narrator
+speaker: narrator
+start: gate-locked
+nodes:
+  gate-locked:
+    say: "Barierka jest zamknięta."
+    en: "The barrier is closed."
+    end: true
+  rested:
+    say: "Odpoczywasz przy kiosku. Światło neonu grzeje jak ogień."
+    en: "You rest by the kiosk. The neon light warms you like a fire."
+    end: true

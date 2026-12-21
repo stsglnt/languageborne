@@ -1,0 +1,160 @@
+// Everything the save remembers, and the only place it changes. Scenes and UI call these methods; each change
+// is reported (for the save, the stats and the HUD) through `onChange` and `onEvent`.
+import type { Condition, Effect } from '../content/types';
+import type { LbEvent } from '../platform/api';
+import { slowaWord } from './plural';
+
+export const MAX_HP = 100;
+export const MAX_STAMINA = 100;
+/** słowa lost when a language test is failed (never below zero) */
+export const FAIL_COST = 3;
+
+export interface Echo { map: string; x: number; z: number; slowa: number }
+
+export interface SaveState {
+  version: 1;
+  map: string;
+  /** where you stand (restored on load) and the checkpoint you respawn at */
+  pos: { x: number; z: number; facing: number };
+  checkpoint: { map: string; id: string; x: number; z: number } | null;
+  slowa: number;
+  flags: string[];
+  items: Record<string, number>;
+  /** words seen in dialogue (met) and passed in a test (learned) */
+  met: string[];
+  learned: string[];
+  /** your dropped słowa, waiting where you fell */
+  echo: Echo | null;
+  deaths: number;
+  /** tests passed (ids), for the journal */
+  passed: string[];
+}
+
+export function freshSave(map: string, x: number, z: number, facing = 0): SaveState {
+  return {
+    version: 1, map, pos: { x, z, facing }, checkpoint: null, slowa: 0, flags: [], items: {},
+    met: [], learned: [], echo: null, deaths: 0, passed: [],
+  };
+}
+
+/** a loaded save from an older build gets the fields it lacks */
+export function migrate(raw: unknown, fallback: SaveState): SaveState {
+  if (!raw || typeof raw !== 'object' || (raw as SaveState).version !== 1) return fallback;
+  return { ...fallback, ...(raw as SaveState) };
+}
+
+export class GameState {
+  hp = MAX_HP;
+  stamina = MAX_STAMINA;
+  onChange: () => void = () => {};
+  onEvent: (e: LbEvent) => void = () => {};
+  /** HUD notices: "+15 słów", "Masz: bilet" */
+  onNotice: (pl: string, en: string) => void = () => {};
+
+  constructor(public s: SaveState) {}
+
+  has(flag: string) { return this.s.flags.includes(flag); }
+  count(item: string) { return this.s.items[item] ?? 0; }
+
+  check(c?: Condition): boolean {
+    if (!c) return true;
+    return (c.flags ?? []).every(f => this.has(f))
+      && !(c.notFlags ?? []).some(f => this.has(f))
+      && (c.items ?? []).every(i => this.count(i) > 0);
+  }
+
+  set(flag: string) { if (!this.has(flag)) { this.s.flags.push(flag); this.onChange(); } }
+  unset(flag: string) { this.s.flags = this.s.flags.filter(f => f !== flag); this.onChange(); }
+
+  give(item: string, label?: string) {
+    this.s.items[item] = this.count(item) + 1;
+    if (label) this.onNotice(`Masz: ${label}`, `You got: ${label}`);
+    this.onChange();
+  }
+  take(item: string) {
+    if (this.count(item) > 0) this.s.items[item] = this.count(item) - 1;
+    if (this.s.items[item] === 0) delete this.s.items[item];
+    this.onChange();
+  }
+
+  addSlowa(n: number) {
+    if (!n) return;
+    this.s.slowa = Math.max(0, this.s.slowa + n);
+    this.onNotice(`${n > 0 ? '+' : '−'}${Math.abs(n)} ${slowaWord(n)}`, `${n > 0 ? '+' : '−'}${Math.abs(n)} words`);
+    this.onChange();
+  }
+
+  /** the player saw a word in a line or a test */
+  meet(ids: string[]) {
+    let changed = false;
+    for (const id of ids) if (!this.s.met.includes(id)) { this.s.met.push(id); changed = true; }
+    if (changed) this.onChange();
+  }
+
+  /** the player proved they know a word (passed a test with it, or was taught it) */
+  learn(ids: string[]) {
+    this.meet(ids);
+    for (const id of ids) {
+      if (this.s.learned.includes(id)) continue;
+      this.s.learned.push(id);
+      this.onEvent({ kind: 'word', id });
+    }
+    this.onChange();
+  }
+
+  testResult(id: string, ok: boolean, words: string[] = []) {
+    this.onEvent({ kind: 'test', id, ok });
+    if (ok) {
+      if (!this.s.passed.includes(id)) this.s.passed.push(id);
+      this.learn(words);
+    } else {
+      this.meet(words);
+      if (this.s.slowa > 0) this.addSlowa(-Math.min(FAIL_COST, this.s.slowa));
+    }
+    this.onChange();
+  }
+
+  apply(effects: Effect[] = [], labels: (item: string) => string = i => i) {
+    for (const e of effects) {
+      if (e.set) this.set(e.set);
+      if (e.unset) this.unset(e.unset);
+      if (e.give) this.give(e.give, labels(e.give));
+      if (e.take) this.take(e.take);
+      if (e.slowa) this.addSlowa(e.slowa);
+      if (e.learn) this.learn(e.learn);
+    }
+  }
+
+  /** stamina: spend if there is enough (actions can start at any positive stamina, souls-style) */
+  spend(n: number): boolean {
+    if (this.stamina <= 0) return false;
+    this.stamina = Math.max(-10, this.stamina - n);
+    return true;
+  }
+
+  /** dying drops your słowa where you fell; an older echo is lost for good */
+  die(map: string, x: number, z: number) {
+    this.s.deaths++;
+    this.s.echo = this.s.slowa > 0 ? { map, x, z, slowa: this.s.slowa } : null;
+    this.s.slowa = 0;
+    this.onEvent({ kind: 'death', id: map });
+    this.onChange();
+  }
+
+  recoverEcho() {
+    const e = this.s.echo;
+    if (!e) return 0;
+    this.s.echo = null;
+    this.s.slowa += e.slowa;
+    this.onNotice(`Odzyskane słowa: ${e.slowa}`, `Recovered words: ${e.slowa}`);
+    this.onChange();
+    return e.slowa;
+  }
+
+  rest(map: string, id: string, x: number, z: number) {
+    this.hp = MAX_HP;
+    this.stamina = MAX_STAMINA;
+    this.s.checkpoint = { map, id, x, z };
+    this.onChange();
+  }
+}

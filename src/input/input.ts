@@ -54,7 +54,7 @@ export class Input {
 
   private key(e: KeyboardEvent, down: boolean) {
     if ((e.target as HTMLElement)?.closest?.('input, textarea')) return;
-    if (down && !e.repeat) {
+    if (down && !e.repeat && this.enabled) {
       if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.intents.dodge = true;
       if (e.code === 'KeyJ' || e.code === 'KeyF') this.intents.attack = true;
       if (e.code === 'KeyE' || e.code === 'Enter') this.intents.interact = true;
@@ -65,6 +65,7 @@ export class Input {
   }
 
   private pointerDown(e: PointerEvent) {
+    if (!this.enabled) return;
     if (e.pointerType === 'touch') {
       // left 45% of the screen, lower 60%: that thumb drives the stick
       if (!this.touchStick && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) {

@@ -1,0 +1,192 @@
+// The dialogue box at the bottom of the screen: the speaker, the Polish line (Cormorant Garamond) and the
+// English translation on demand. It also runs the three test types: multiple choice, word order and typed
+// answers (with a row of Polish letters for keyboards without them).
+import type { Content } from '../content';
+import type { Test } from '../content/types';
+import type { DialogueUI } from '../systems/dialogue';
+import { gradeOrder, gradeTyped, shuffle, tiles } from '../systems/grading';
+import { esc } from './format';
+import './dialogue.css';
+
+const SHOW_EN_KEY = 'lb-show-translation';
+
+export class DialogueBox implements DialogueUI {
+  private el: HTMLDivElement;
+  private showEn: boolean;
+  open = false;
+
+  constructor(host: HTMLElement, private c: Content) {
+    this.el = document.createElement('div');
+    this.el.className = 'dlg';
+    this.el.hidden = true;
+    host.append(this.el);
+    try { this.showEn = localStorage.getItem(SHOW_EN_KEY) === '1'; } catch { this.showEn = false; }
+  }
+
+  private frame(speaker: string, body: string, foot = '') {
+    this.open = true;
+    this.el.hidden = false;
+    this.el.innerHTML = `
+      <div class="dlg-card">
+        <div class="dlg-portrait" aria-hidden="true"><span></span></div>
+        <div class="dlg-main">
+          <div class="dlg-who">${esc(speaker)}</div>
+          ${body}
+        </div>
+      </div>
+      <div class="dlg-foot">${foot}<button class="dlg-en ${this.showEn ? 'on' : ''}" data-en title="Translation (T)">EN</button></div>`;
+    const enBtn = this.el.querySelector<HTMLButtonElement>('[data-en]')!;
+    enBtn.onclick = e => { e.stopPropagation(); this.toggleEn(); };
+  }
+
+  private toggleEn() {
+    this.showEn = !this.showEn;
+    try { localStorage.setItem(SHOW_EN_KEY, this.showEn ? '1' : '0'); } catch { /* ok */ }
+    this.el.querySelectorAll('.en').forEach(e => e.classList.toggle('shown', this.showEn));
+    this.el.querySelector('[data-en]')?.classList.toggle('on', this.showEn);
+  }
+
+  private en(text: string) { return text ? `<div class="en ${this.showEn ? 'shown' : ''}">${esc(text)}</div>` : ''; }
+
+  /** resolve on click, Space, Enter or E; T toggles the translation */
+  private waitKey(extra: (e: KeyboardEvent) => boolean = () => false): Promise<void> {
+    return new Promise(resolve => {
+      const done = () => { removeEventListener('keydown', onKey, true); this.el.removeEventListener('click', onClick); resolve(); };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); this.toggleEn(); return; }
+        if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code) || extra(e)) { e.preventDefault(); e.stopPropagation(); done(); }
+      };
+      const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button')) done(); };
+      // let the key that opened the dialogue go up first
+      setTimeout(() => { addEventListener('keydown', onKey, true); this.el.addEventListener('click', onClick); }, 120);
+    });
+  }
+
+  async line(speaker: string, pl: string, en: string) {
+    this.frame(speaker, `<div class="pl">${esc(pl)}</div>${this.en(en)}`, '<span class="dlg-next">dalej ▸</span>');
+    await this.waitKey();
+  }
+
+  choose(options: { pl: string; en: string }[]): Promise<number> {
+    this.frame('Ty', `<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b> ${esc(o.pl)}${this.en(o.en)}</button>`).join('')}</div>`);
+    return this.pickButton(options.length);
+  }
+
+  private pickButton(n: number): Promise<number> {
+    return new Promise(resolve => {
+      const finish = (i: number) => { removeEventListener('keydown', onKey, true); resolve(i); };
+      const onKey = (e: KeyboardEvent) => {
+        const k = Number(e.key);
+        if (k >= 1 && k <= n) { e.preventDefault(); e.stopPropagation(); finish(k - 1); }
+        if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); this.toggleEn(); }
+      };
+      addEventListener('keydown', onKey, true);
+      this.el.querySelectorAll<HTMLButtonElement>('.opt').forEach(b => { b.onclick = () => finish(Number(b.dataset.i)); });
+    });
+  }
+
+  private head(t: Test) {
+    return `<div class="pl">${esc(t.prompt)}</div><div class="en shown hint" hidden>${esc(t.hint)}</div>`;
+  }
+
+  private hintButton() {
+    const h = this.el.querySelector<HTMLElement>('.hint');
+    const b = this.el.querySelector<HTMLButtonElement>('[data-hint]');
+    if (b && h) b.onclick = e => { e.stopPropagation(); h.hidden = false; b.disabled = true; };
+  }
+
+  async test(t: Test): Promise<boolean> {
+    const foot = '<button class="dlg-hint" data-hint>Podpowiedź</button>';
+    let ok: boolean, expected: string, exact = true;
+    if (t.type === 'choice') {
+      const order = shuffle(t.options.map((o, i) => ({ o, i })));
+      this.frame('Sprawdzian', `${this.head(t)}<div class="opts">${order.map((x, k) => `<button class="opt" data-i="${k}"><b>${k + 1}</b> ${esc(x.o)}</button>`).join('')}</div>`, foot);
+      this.hintButton();
+      const pick = await this.pickButton(order.length);
+      ok = order[pick].i === 0;
+      expected = t.options[0];
+    } else if (t.type === 'order') {
+      const r = await this.orderTest(t, foot);
+      ok = r.ok; expected = r.expected;
+    } else {
+      const r = await this.typedTest(t, foot);
+      ok = r.ok; expected = r.expected; exact = r.exact;
+    }
+    await this.verdict(ok, exact, expected, t.explain);
+    return ok;
+  }
+
+  private orderTest(t: Extract<Test, { type: 'order' }>, foot: string) {
+    const bank = shuffle([...tiles(t.answer), ...(t.extra ?? [])].map((w, i) => ({ w, i })));
+    const picked: number[] = [];
+    this.frame('Sprawdzian', `${this.head(t)}<div class="picked" data-picked></div><div class="bank" data-bank></div>`,
+      `${foot}<button class="dlg-check" data-check disabled>Sprawdź ▸</button>`);
+    this.hintButton();
+    const P = this.el.querySelector<HTMLElement>('[data-picked]')!, B = this.el.querySelector<HTMLElement>('[data-bank]')!;
+    const check = this.el.querySelector<HTMLButtonElement>('[data-check]')!;
+    const draw = () => {
+      P.innerHTML = picked.length ? picked.map((k, n) => `<button class="tile" data-n="${n}">${esc(bank[k].w)}</button>`).join('') : '<span class="muted">Dotknij słów po kolei · tap the words in order</span>';
+      B.innerHTML = bank.map((x, k) => `<button class="tile" data-k="${k}" ${picked.includes(k) ? 'disabled' : ''}>${esc(x.w)}</button>`).join('');
+      P.querySelectorAll<HTMLButtonElement>('[data-n]').forEach(b => { b.onclick = () => { picked.splice(Number(b.dataset.n), 1); draw(); }; });
+      B.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b => { b.onclick = () => { picked.push(Number(b.dataset.k)); draw(); }; });
+      check.disabled = picked.length === 0;
+    };
+    draw();
+    return new Promise<{ ok: boolean; expected: string }>(resolve => {
+      const finish = () => { removeEventListener('keydown', onKey, true); resolve(gradeOrder(picked.map(k => bank[k].w), t.answer)); };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.code === 'Backspace' && picked.length) { e.preventDefault(); picked.pop(); draw(); }
+        if ((e.code === 'Enter' || e.code === 'NumpadEnter') && picked.length) { e.preventDefault(); e.stopPropagation(); finish(); }
+        const k = Number(e.key);
+        if (k >= 1 && k <= bank.length && !picked.includes(k - 1)) { picked.push(k - 1); draw(); }
+      };
+      addEventListener('keydown', onKey, true);
+      check.onclick = finish;
+    });
+  }
+
+  private typedTest(t: Extract<Test, { type: 'typed' }>, foot: string) {
+    const letters = Object.keys(this.c.meta.diacritics);
+    this.frame('Sprawdzian', `${this.head(t)}
+      <form class="typed" data-form autocomplete="off"><input data-input lang="${this.c.meta.code}" autocapitalize="off" spellcheck="false" placeholder="Napisz po polsku…"></form>
+      <div class="letters">${letters.map(l => `<button class="tile small" data-l="${l}">${l}</button>`).join('')}</div>`,
+      `${foot}<button class="dlg-check" data-check>Sprawdź ▸</button>`);
+    this.hintButton();
+    const input = this.el.querySelector<HTMLInputElement>('[data-input]')!;
+    setTimeout(() => input.focus(), 50);
+    this.el.querySelectorAll<HTMLButtonElement>('[data-l]').forEach(b => {
+      b.onclick = e => {
+        e.preventDefault();
+        const s = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? s;
+        input.value = input.value.slice(0, s) + b.dataset.l + input.value.slice(en);
+        input.focus();
+        input.setSelectionRange(s + 1, s + 1);
+      };
+    });
+    return new Promise<{ ok: boolean; exact: boolean; expected: string }>(resolve => {
+      const finish = (e?: Event) => {
+        e?.preventDefault();
+        if (!input.value.trim()) return;
+        const v = gradeTyped(input.value, t.answers, this.c.meta.diacritics);
+        input.blur();
+        resolve({ ok: v.ok, exact: v.ok ? v.exact : true, expected: v.expected });
+      };
+      this.el.querySelector<HTMLFormElement>('[data-form]')!.onsubmit = finish;
+      this.el.querySelector<HTMLButtonElement>('[data-check]')!.onclick = finish;
+    });
+  }
+
+  private async verdict(ok: boolean, exact: boolean, expected: string, explain?: string) {
+    const body = ok
+      ? `<div class="verdict good">Dobrze!</div>${exact ? '' : `<div class="note">Pisownia · spelling: <b>${esc(expected)}</b></div>`}`
+      : `<div class="verdict bad">Nie tym razem.</div><div class="note">Poprawnie · correct: <b>${esc(expected)}</b></div>${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
+    this.frame('Sprawdzian', body, '<span class="dlg-next">dalej ▸</span>');
+    await this.waitKey();
+  }
+
+  close() {
+    this.open = false;
+    this.el.hidden = true;
+    this.el.innerHTML = '';
+  }
+}

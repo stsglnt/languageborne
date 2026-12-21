@@ -3,7 +3,10 @@
 import * as THREE from 'three';
 import type { Engine, LightAnchor } from '../render/engine';
 import type { Occlusion } from '../render/occlusion';
-import { Collision } from './collision';
+import type { Condition } from '../content/types';
+import type { EnemySpawn } from '../systems/combat';
+import type { Look } from '../actors/models';
+import { Collision, type Box } from './collision';
 import { buildProp, type PropDef } from './props';
 
 export interface TriggerDef {
@@ -28,13 +31,35 @@ export interface MapDef {
   spawn: { at: [number, number]; facing?: number };
   props: PropDef[];
   triggers?: TriggerDef[];
+  /** people you can talk to: no markers, you find them by walking up */
+  npcs?: NpcDef[];
+  enemies?: EnemySpawn[];
+  /** neon kiosks and tram stops: rest, respawn, enemies reset */
+  checkpoints?: CheckpointDef[];
 }
+
+export interface NpcDef {
+  id: string;
+  /** shown above their lines in the dialogue box */
+  name: string;
+  at: [number, number];
+  facing?: number;
+  look?: Look;
+  /** the dialogue id they start; dialogues branch on flags themselves */
+  dialogue: string;
+}
+
+export interface CheckpointDef { id: string; at: [number, number]; name: string }
+
+/** a prop that blocks the way until a condition holds (a gate, a barrier, a locked door) */
+export interface Gate { def: PropDef; root: THREE.Object3D; colliders: Box[]; requires: Condition; open: boolean }
 
 export interface LoadedMap {
   def: MapDef;
   root: THREE.Group;
   collision: Collision;
   anchors: LightAnchor[];
+  gates: Gate[];
   update: (t: number, dt: number) => void;
   dispose: () => void;
 }
@@ -47,8 +72,10 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   collision.bounds = { minX: -w / 2 + 0.4, maxX: w / 2 - 0.4, minZ: -d / 2 + 0.4, maxZ: d / 2 - 0.4 };
   const anchors: LightAnchor[] = [];
   const updates: ((t: number, dt: number) => void)[] = [];
+  const gates: Gate[] = [];
   for (const p of def.props) {
     const built = buildProp(p);
+    if (p.requires) gates.push({ def: p, root: built.root, colliders: built.colliders, requires: p.requires, open: false });
     root.add(built.root);
     collision.boxes.push(...built.colliders);
     anchors.push(...built.anchors);
@@ -58,7 +85,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   engine.scene.add(root);
   engine.addAnchors(anchors);
   return {
-    def, root, collision, anchors,
+    def, root, collision, anchors, gates,
     update: (t, dt) => { for (const u of updates) u(t, dt); },
     dispose: () => {
       engine.scene.remove(root);

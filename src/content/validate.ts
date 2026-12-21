@@ -1,0 +1,141 @@
+// Checks content for mistakes the game would only show at runtime: duplicate ids, references to tests, words,
+// flags, items, dialogue nodes or enemy types that don't exist, unreachable dialogue nodes, and Polish text
+// that looks like it lost its diacritics. Used by `npm run check` and the tests.
+import type { Content } from './index';
+import type { Condition, DialogueNode, Effect } from './types';
+import type { MapDef } from '../world/map';
+
+export interface Problem { where: string; msg: string; warn?: boolean }
+
+/** words that are almost always a missing diacritic when written without one (not real words on their own) */
+const SUSPECT = new Map(Object.entries({
+  dziekuje: 'dziękuję', prosze: 'proszę', poprosze: 'poproszę', dzien: 'dzień', jestes: 'jesteś', stad: 'stąd',
+  ktos: 'ktoś', sie: 'się', zle: 'źle', jezyk: 'język', pociag: 'pociąg', wejscie: 'wejście', wyjscie: 'wyjście',
+  moge: 'mogę', czesc: 'cześć', wieczor: 'wieczór', dzis: 'dziś', szesc: 'sześć',
+  dziewiec: 'dziewięć', dziesiec: 'dziesięć', zolty: 'żółty',
+}));
+
+export function polishLooksWrong(text: string): string | null {
+  for (const w of text.toLowerCase().split(/[^a-ząćęłńóśźż]+/)) {
+    const fix = SUSPECT.get(w);
+    if (fix) return `“${w}” — did you mean “${fix}”?`;
+  }
+  return null;
+}
+
+export function validate(c: Content, maps: MapDef[]): Problem[] {
+  const out: Problem[] = [];
+  const err = (where: string, msg: string) => out.push({ where, msg });
+  const warn = (where: string, msg: string) => out.push({ where, msg, warn: true });
+  const pl = (where: string, text: string | undefined) => { const w = text && polishLooksWrong(text); if (w) warn(where, w); };
+
+  // ids must be unique within each kind
+  const dup = (kind: string, ids: string[]) => {
+    const seen = new Set<string>();
+    for (const id of ids) { if (seen.has(id)) err(kind, `duplicate id "${id}"`); seen.add(id); }
+  };
+  dup('vocab', c.vocab.words.map(w => w.id));
+  dup('tests', [...c.tests.values()].map(t => t.id));
+  dup('maps', maps.map(m => m.id));
+
+  for (const w of c.vocab.words) {
+    if (!c.vocab.topics[w.topic]) err(`word ${w.id}`, `unknown topic "${w.topic}"`);
+    pl(`word ${w.id}`, w.pl);
+    pl(`word ${w.id} example`, w.ex);
+  }
+
+  for (const t of c.tests.values()) {
+    const where = `test ${t.id}`;
+    for (const w of t.words ?? []) if (!c.words.has(w)) err(where, `unknown word "${w}"`);
+    pl(where, t.prompt);
+    if (t.type === 'choice') {
+      if (t.options.length < 2) err(where, 'a choice test needs at least 2 options');
+      if (new Set(t.options).size !== t.options.length) err(where, 'duplicate options');
+      t.options.forEach(o => pl(where, o));
+    }
+    if (t.type === 'order') {
+      if (!t.answer.trim().includes(' ')) err(where, 'an order test needs at least 2 words');
+      pl(where, t.answer);
+    }
+    if (t.type === 'typed') {
+      if (!t.answers.length) err(where, 'a typed test needs answers');
+      t.answers.forEach(a => pl(where, a));
+    }
+  }
+
+  const flag = (where: string, f: string) => { if (!(f in c.flags)) err(where, `unknown flag "${f}" (declare it in quests.yaml)`); };
+  const item = (where: string, i: string) => { if (!c.items.has(i)) err(where, `unknown item "${i}"`); };
+  const cond = (where: string, k?: Condition) => {
+    if (!k) return;
+    k.flags?.forEach(f => flag(where, f));
+    k.notFlags?.forEach(f => flag(where, f));
+    k.items?.forEach(i => item(where, i));
+  };
+  const effect = (where: string, e: Effect) => {
+    if (e.set) flag(where, e.set);
+    if (e.unset) flag(where, e.unset);
+    if (e.give) item(where, e.give);
+    if (e.take) item(where, e.take);
+    e.learn?.forEach(w => { if (!c.words.has(w)) err(where, `unknown word "${w}"`); });
+  };
+
+  const npcIds = new Set(maps.flatMap(m => (m.npcs ?? []).map(n => n.id)));
+  for (const d of c.dialogues.values()) {
+    const nodes = d.nodes;
+    const ref = (where: string, id?: string) => { if (id && !nodes[id]) err(where, `no node "${id}"`); };
+    if (d.speaker !== 'narrator' && !npcIds.has(d.speaker)) warn(`dialogue ${d.id}`, `speaker "${d.speaker}" is on no map yet`);
+    if (d.start) ref(`dialogue ${d.id}`, d.start);
+    for (const [id, n] of Object.entries(nodes) as [string, DialogueNode][]) {
+      const where = `dialogue ${d.id}:${id}`;
+      ref(where, n.next); ref(where, n.pass); ref(where, n.fail);
+      n.choices?.forEach(ch => { ref(where, ch.next); cond(where, ch.when); pl(where, ch.pl); });
+      n.branch?.forEach(b => { ref(where, b.next); cond(where, b.when); });
+      n.effects?.forEach(e => effect(where, e));
+      if (n.test && !c.tests.has(n.test)) err(where, `unknown test "${n.test}"`);
+      if (n.test && (!n.pass || !n.fail)) err(where, 'a test node needs both pass and fail');
+      if (n.say && !n.en) err(where, 'a line needs its English translation (en)');
+      pl(where, n.say);
+      const exits = !!(n.next || n.choices?.length || n.test || n.branch?.length || n.end);
+      if (!exits) warn(where, 'node has no way on; mark it `end: true` if the conversation ends here');
+    }
+    // nodes nobody can reach (the narrator's nodes are entry points of their own)
+    if (d.id !== 'narrator') {
+      const seen = new Set<string>();
+      const stack = [d.start];
+      while (stack.length) {
+        const id = stack.pop()!;
+        if (seen.has(id) || !nodes[id]) continue;
+        seen.add(id);
+        const n = nodes[id];
+        stack.push(...[n.next, n.pass, n.fail].filter((x): x is string => !!x), ...(n.choices ?? []).map(x => x.next), ...(n.branch ?? []).map(x => x.next));
+      }
+      for (const id of Object.keys(nodes)) if (!seen.has(id)) warn(`dialogue ${d.id}:${id}`, 'unreachable node');
+    }
+  }
+
+  const narrator = c.dialogues.get('narrator');
+  for (const m of maps) {
+    const where = `map ${m.id}`;
+    const [w, d] = m.size;
+    const inside = (p: [number, number], what: string) => { if (Math.abs(p[0]) > w / 2 || Math.abs(p[1]) > d / 2) err(where, `${what} at [${p}] is outside the map`); };
+    inside(m.spawn.at, 'spawn');
+    dup(`${where} npcs`, (m.npcs ?? []).map(n => n.id));
+    dup(`${where} enemies`, (m.enemies ?? []).map(e => e.id));
+    for (const n of m.npcs ?? []) {
+      if (!c.dialogues.has(n.dialogue)) err(where, `npc ${n.id}: unknown dialogue "${n.dialogue}"`);
+      inside(n.at, `npc ${n.id}`);
+    }
+    for (const e of m.enemies ?? []) {
+      if (!c.enemies.has(e.type)) err(where, `enemy ${e.id}: unknown type "${e.type}"`);
+      if (e.boss?.flag) flag(`${where} enemy ${e.id}`, e.boss.flag);
+      if (e.boss?.drop) item(`${where} enemy ${e.id}`, e.boss.drop);
+      inside(e.at, `enemy ${e.id}`);
+    }
+    for (const cp of m.checkpoints ?? []) inside(cp.at, `checkpoint ${cp.id}`);
+    for (const p of m.props) {
+      cond(`${where} ${p.kind}${p.id ? ' ' + p.id : ''}`, p.requires);
+      if (p.locked && !narrator?.nodes[p.locked]) err(where, `${p.kind} ${p.id ?? ''}: no narrator node "${p.locked}"`);
+    }
+  }
+  return out;
+}

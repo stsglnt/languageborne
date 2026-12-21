@@ -1,0 +1,7 @@
+# Items and flags used by doors, gates, dialogue and bosses. Ids are stable.
+items:
+  - { id: bilet, pl: bilet, en: a ticket, note: "Na tramwaj i na metro." }
+
+flags:
+  diorama.met-kiosk: "Spoke with the kiosk keeper in the test diorama"
+  diorama.gate-open: "The barrier by the tracks in the test diorama is open"

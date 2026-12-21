@@ -1,0 +1,101 @@
+// The shape of everything in content/. Polish text, vocabulary, tests and dialogue live in YAML files there;
+// the engine only knows these types. Adding A2 or another language = new files with the same shapes.
+
+/** a word or phrase the player can learn */
+export interface Word {
+  id: string;
+  pl: string;
+  en: string;
+  topic: string;
+  /** grammar note, e.g. "noun, m." or "verb (ja: mam)" */
+  note?: string;
+  /** an example sentence and its translation */
+  ex?: string;
+  exEn?: string;
+}
+
+export interface Vocab {
+  lang: string;
+  level: string;
+  topics: Record<string, { pl: string; en: string }>;
+  words: Word[];
+}
+
+interface TestBase {
+  id: string;
+  /** what the player is asked, in Polish */
+  prompt: string;
+  /** the same in English, shown when the player asks for a hint */
+  hint: string;
+  /** vocabulary this test practises: passing it adds them to the journal as learned */
+  words?: string[];
+  /** a short line after a wrong answer (English), e.g. which form was needed */
+  explain?: string;
+}
+/** pick one; the FIRST option is the correct one (options are shuffled on screen) */
+export interface ChoiceTest extends TestBase { type: 'choice'; options: string[] }
+/** put the tiles in order; `answer` is the sentence, `extra` are decoy tiles */
+export interface OrderTest extends TestBase { type: 'order'; answer: string; extra?: string[] }
+/** type the answer; any of `answers` is accepted (case, punctuation and extra spaces are ignored) */
+export interface TypedTest extends TestBase { type: 'typed'; answers: string[] }
+export type Test = ChoiceTest | OrderTest | TypedTest;
+
+/** when something applies: all listed flags set, none of notFlags set, all items held */
+export interface Condition { flags?: string[]; notFlags?: string[]; items?: string[] }
+
+/** what happens: set/unset flags, give/take items, add or remove słowa, teach words */
+export interface Effect { set?: string; unset?: string; give?: string; take?: string; slowa?: number; learn?: string[] }
+
+export interface DialogueNode {
+  /** a line spoken in Polish, with its English translation (shown on demand) */
+  say?: string;
+  en?: string;
+  /** who speaks this line, if not the dialogue's NPC (e.g. "ty" for the player, "narrator") */
+  by?: string;
+  /** go here after the line */
+  next?: string;
+  /** player replies; each may need a condition */
+  choices?: { pl: string; en: string; next: string; when?: Condition }[];
+  /** a language test: where to go when passed or failed */
+  test?: string;
+  pass?: string;
+  fail?: string;
+  /** applied when this node is reached */
+  effects?: Effect[];
+  /** jump to the first branch whose condition holds */
+  branch?: { when?: Condition; next: string }[];
+  /** the conversation ends after this node */
+  end?: boolean;
+}
+
+export interface Dialogue {
+  id: string;
+  /** NPC id who speaks (their name comes from the map) */
+  speaker: string;
+  start: string;
+  nodes: Record<string, DialogueNode>;
+}
+
+export interface ItemDef { id: string; pl: string; en: string; note?: string }
+export interface QuestData { items: ItemDef[]; flags: Record<string, string> }
+
+export interface EnemyType {
+  id: string;
+  name: string;
+  model: 'drone' | 'guard' | 'boss-guard';
+  hp: number;
+  damage: number;
+  speed: number;
+  /** how far it notices the player, how close it strikes from (metres) */
+  notice: number;
+  reach: number;
+  /** telegraph wind-up and recovery after a strike (seconds) */
+  windup: number;
+  recover: number;
+  /** słowa dropped when beaten */
+  slowa: number;
+  /** a boss: defeating it can set a flag and drop an item */
+  boss?: boolean;
+}
+
+export interface LangMeta { code: string; name: string; nameEn: string; diacritics: Record<string, string> }

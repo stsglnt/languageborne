@@ -25,6 +25,10 @@ export interface PropDef {
   occlude?: boolean;
   /** false: no collider */
   solid?: boolean;
+  /** a gate: stays shut until this holds (see Gate in map.ts) */
+  requires?: import('../content/types').Condition;
+  /** narrator line (node id in dialogues/narrator.yaml) when you try a shut gate */
+  locked?: string;
 }
 
 export interface BuiltProp {
@@ -391,6 +395,27 @@ const builders: Record<string, Builder> = {
     stripe.position.set(0, 0.7, 0.13);
     g.add(stripe);
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.35, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** a striped boom barrier that lifts when opened; size [width]; the arm spans x */
+  gate(def, g) {
+    const [w] = def.size ?? [3];
+    g.add(box(0.3, 1.1, 0.3, M.paint(0x2a2a33), -w / 2 - 0.15, 0, 0));
+    const arm = new THREE.Group();
+    arm.position.set(-w / 2, 0.95, 0);
+    const stripes = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, 0.12), M.paint(0xd8d0c0));
+    stripes.position.x = w / 2; stripes.castShadow = true;
+    arm.add(stripes);
+    for (let x = 0.25; x < w; x += 0.6) {
+      const red = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.13, 0.13), M.paint(0xb3202e));
+      red.position.x = x; arm.add(red);
+    }
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), M.glow(0xff2a40, 3));
+    lamp.position.set(-w / 2 - 0.15, 1.2, 0);
+    g.add(arm, lamp);
+    g.userData.arm = arm;
+    g.userData.lamp = lamp;
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w + 0.3, 0.5, def.rot ?? 0)], anchors: [], occluder: false };
   },
 
   crate(def, g) {

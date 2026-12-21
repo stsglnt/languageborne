@@ -1,0 +1,68 @@
+# Polish A1 vocabulary. Ids are stable (saves and stats refer to them): never rename or reuse one.
+# note: a short grammar hint; ex/exEn: an example sentence and its translation.
+lang: pl
+level: A1
+topics:
+  greetings: { pl: Powitania, en: Greetings }
+  intro: { pl: Przedstawianie się, en: Introducing yourself }
+  numbers: { pl: Liczby, en: Numbers }
+  directions: { pl: Kierunki, en: Directions }
+  ordering: { pl: Zamawianie, en: Ordering }
+  tickets: { pl: Bilety, en: Tickets }
+
+words:
+  # greetings
+  - { id: dzien-dobry, pl: dzień dobry, en: "good morning, hello (formal)", topic: greetings, ex: "Dzień dobry, pani!", exEn: "Hello, madam!" }
+  - { id: dobry-wieczor, pl: dobry wieczór, en: good evening, topic: greetings, ex: "Dobry wieczór, panie Janie.", exEn: "Good evening, Mr Jan." }
+  - { id: czesc, pl: cześć, en: "hi, bye (informal)", topic: greetings, ex: "Cześć, Marta!", exEn: "Hi, Marta!" }
+  - { id: do-widzenia, pl: do widzenia, en: goodbye (formal), topic: greetings, ex: "Do widzenia, do jutra.", exEn: "Goodbye, see you tomorrow." }
+  - { id: dobranoc, pl: dobranoc, en: good night, topic: greetings }
+  - { id: dziekuje, pl: dziękuję, en: thank you, topic: greetings, ex: "Dziękuję bardzo!", exEn: "Thank you very much!" }
+  - { id: prosze, pl: proszę, en: "please; here you are; you're welcome", topic: greetings, ex: "Proszę bardzo.", exEn: "You're welcome." }
+  - { id: przepraszam, pl: przepraszam, en: "excuse me; sorry", topic: greetings, ex: "Przepraszam, gdzie jest peron?", exEn: "Excuse me, where is the platform?" }
+  - { id: tak, pl: tak, en: "yes", topic: greetings }
+  - { id: nie, pl: nie, en: "no; not", topic: greetings, ex: "Nie wiem.", exEn: "I don't know." }
+
+  # introducing yourself
+  - { id: nazywam-sie, pl: nazywam się, en: my name is, topic: intro, note: "verb nazywać się (ja: nazywam się)", ex: "Nazywam się Anna.", exEn: "My name is Anna." }
+  - { id: jak-sie-pan-nazywa, pl: jak się pan nazywa?, en: "what's your name? (formal, to a man)", topic: intro, note: "to a woman: jak się pani nazywa?" }
+  - { id: jestem, pl: jestem, en: I am, topic: intro, note: "verb być (ja: jestem, ty: jesteś)", ex: "Jestem zmęczony.", exEn: "I am tired." }
+  - { id: milo-mi, pl: miło mi, en: nice to meet you, topic: intro }
+  - { id: skad, pl: skąd, en: where from, topic: intro, ex: "Skąd pan jest?", exEn: "Where are you from, sir?" }
+  - { id: stad, pl: stąd, en: from here, topic: intro, ex: "Nie jestem stąd.", exEn: "I'm not from here." }
+  - { id: pan, pl: pan, en: "sir; you (formal, to a man)", topic: intro, note: "to a woman: pani" }
+
+  # numbers
+  - { id: jeden, pl: jeden, en: one, topic: numbers }
+  - { id: dwa, pl: dwa, en: two, topic: numbers }
+  - { id: trzy, pl: trzy, en: three, topic: numbers }
+  - { id: cztery, pl: cztery, en: four, topic: numbers }
+  - { id: piec, pl: pięć, en: five, topic: numbers }
+  - { id: szesc, pl: sześć, en: six, topic: numbers }
+  - { id: siedem, pl: siedem, en: seven, topic: numbers }
+  - { id: osiem, pl: osiem, en: eight, topic: numbers }
+  - { id: dziewiec, pl: dziewięć, en: nine, topic: numbers }
+  - { id: dziesiec, pl: dziesięć, en: ten, topic: numbers }
+  - { id: ile, pl: ile, en: "how much, how many", topic: numbers, ex: "Ile to kosztuje?", exEn: "How much does it cost?" }
+
+  # directions
+  - { id: gdzie, pl: gdzie, en: where, topic: directions, ex: "Gdzie jest wyjście?", exEn: "Where is the exit?" }
+  - { id: prosto, pl: prosto, en: straight on, topic: directions }
+  - { id: w-lewo, pl: w lewo, en: (to the) left, topic: directions }
+  - { id: w-prawo, pl: w prawo, en: (to the) right, topic: directions }
+  - { id: tutaj, pl: tutaj, en: here, topic: directions }
+  - { id: tam, pl: tam, en: there, topic: directions }
+  - { id: wyjscie, pl: wyjście, en: exit, topic: directions, note: "noun, n." }
+  - { id: peron, pl: peron, en: platform, topic: directions, note: "noun, m." }
+
+  # ordering
+  - { id: poprosze, pl: poproszę, en: "I'd like (when ordering)", topic: ordering, ex: "Poproszę kawę.", exEn: "A coffee, please." }
+  - { id: kawa, pl: kawa, en: coffee, topic: ordering, note: "noun, f. (poproszę kawę)" }
+  - { id: herbata, pl: herbata, en: tea, topic: ordering, note: "noun, f. (poproszę herbatę)" }
+  - { id: woda, pl: woda, en: water, topic: ordering, note: "noun, f. (poproszę wodę)" }
+  - { id: ile-kosztuje, pl: ile kosztuje?, en: how much does it cost?, topic: ordering }
+
+  # tickets
+  - { id: bilet, pl: bilet, en: ticket, topic: tickets, note: "noun, m." }
+  - { id: normalny, pl: normalny, en: full-price (ticket), topic: tickets }
+  - { id: ulgowy, pl: ulgowy, en: reduced (ticket), topic: tickets }

@@ -1,0 +1,6 @@
+# Polish. `diacritics` maps each letter to its plain form: a typed answer without them is accepted with a
+# gentle reminder of the correct spelling (many players have no Polish keyboard).
+code: pl
+name: polski
+nameEn: Polish
+diacritics: { ą: a, ć: c, ę: e, ł: l, ń: n, ó: o, ś: s, ź: z, ż: z }

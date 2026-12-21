@@ -30,3 +30,7 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 .padbtn.atk { width: 84px; height: 84px; right: 0; bottom: 0; border-color: rgba(255,63,180,.6); }
 .padbtn.dodge { width: 64px; height: 64px; right: 98px; bottom: 6px; border-color: rgba(62,240,255,.6); }
 .padbtn.talk { width: 58px; height: 58px; right: 20px; bottom: 100px; border-color: rgba(255,179,71,.6); }
+.help { transition: opacity 1.5s; }
+.help.fade { opacity: 0; }
+/* while a dialogue, the journal or the death screen is up, the touch controls step aside */
+.ui-open .pad, .ui-open .stick, .ui-open .prompt { opacity: 0; pointer-events: none; visibility: hidden; }
