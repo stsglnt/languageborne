@@ -6,7 +6,9 @@
 
 export type Sfx =
   | 'tick' | 'click' | 'good' | 'bad' | 'swing' | 'dodge' | 'hit' | 'break' | 'hurt' | 'death'
-  | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type';
+  | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type'
+  // from somewhere just outside the city: a flat tone, a thump on a chest, the monitor's beep
+  | 'flatline' | 'thump' | 'beep';
 
 interface Track { src: string; intro?: string }
 
@@ -262,6 +264,16 @@ class GameAudio {
         this.tone(t, 2.8, 'sine', 110, 0.3 * level, 38);
         this.tone(t + 0.05, 2.8, 'triangle', 116.5, 0.1 * level, 40);
         this.noise(t, 2.4, 'lowpass', 300, 1, 0.18 * level, 0.6);
+        break;
+      case 'flatline': // one long, flat tone
+        this.tone(t, 1.6 * level, 'sine', 880, 0.05);
+        break;
+      case 'thump': // something pressing on a chest
+        this.tone(t, 0.35, 'sine', 110, 0.4 * level, 38);
+        this.noise(t, 0.2, 'lowpass', 180, 1, 0.3 * level, 0.004);
+        break;
+      case 'beep': // the monitor, steady
+        this.tone(t, 0.09, 'sine', 880, 0.05 * level);
         break;
       case 'pickup': // something found
         this.bell(t, 523.25, 0.8, 0.1 * level);
