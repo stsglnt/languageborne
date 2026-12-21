@@ -266,8 +266,10 @@ async function boot() {
     cinematic = true;
     world.busy = true;
     player.walkTo(null);
+    audio.hush(true);
     beeps(6);
     await prologue(document.body, lines(nodesFrom('epilogue-')), { white: true });
+    audio.hush(false);
     world.busy = false;
     cinematic = false;
     save();
@@ -280,8 +282,10 @@ async function boot() {
     world.busy = true;
     state.unset('palac.false-end');
     state.unset('palac.glos-down');
+    audio.hush(true);
     flatline(2.4);
     await prologue(document.body, lines(nodesFrom('petla-')), { white: true });
+    audio.hush(false);
     await travel(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
     cinematic = false;
     world.busy = true;

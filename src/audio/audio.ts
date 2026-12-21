@@ -132,10 +132,24 @@ class GameAudio {
   duck(on: boolean) {
     if (on === this.ducked || !this.ctx) return;
     this.ducked = on;
+    this.rampMusic();
+  }
+
+  /** the white room of the endings: the music and the rain fall away, only the monitor is left */
+  private hushed = false;
+  hush(on: boolean) {
+    if (on === this.hushed) return;
+    this.hushed = on;
+    this.rampMusic(2.5);
+    this.syncRain();
+  }
+
+  private rampMusic(secs = 0.8) {
+    if (!this.ctx) return;
     const g = this.musicBus.gain, now = this.ctx.currentTime;
     g.cancelScheduledValues(now);
     g.setValueAtTime(g.value, now);
-    g.linearRampToValueAtTime(MUSIC_LEVEL * (on ? 0.55 : 1), now + 0.8);
+    g.linearRampToValueAtTime(this.hushed ? 0 : MUSIC_LEVEL * (this.ducked ? 0.55 : 1), now + secs);
   }
 
   // ---------- music ----------
@@ -212,7 +226,7 @@ class GameAudio {
     const g = this.rainGain.gain, now = ctx.currentTime;
     g.cancelScheduledValues(now);
     g.setValueAtTime(g.value, now);
-    g.linearRampToValueAtTime(this.wantRain ? RAIN_LEVEL : 0, now + 1.5);
+    g.linearRampToValueAtTime(this.wantRain && !this.hushed ? RAIN_LEVEL : 0, now + 1.5);
   }
 
   // ---------- effects ----------

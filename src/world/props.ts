@@ -996,7 +996,8 @@ const builders: Record<string, Builder> = {
     };
   },
 
-  /** LEKSYKON's transmitter on the Palace roof: a lattice mast with red rings that climb it, pulsing; size [height] */
+  /** the mast on the Palace roof (people call it LEKSYKON's transmitter): red rings climb it and its tip beats like a
+   *  heart, about 72 a minute (it's a monitor, as the roof finally shows); size [height] */
   mast(def, g) {
     const h = def.size?.[0] ?? 14;
     const steel = M.darkMetal, red = M.glow(0xff2a40, 2.6);
@@ -1021,7 +1022,7 @@ const builders: Record<string, Builder> = {
     tip.position.y = h + 3.1;
     g.add(dish, needle, tip);
     const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 24), red); m.rotation.x = Math.PI / 2; g.add(m); return m; });
-    // when LEKSYKON falls quiet (the prop's `requires` is met) the rings stop climbing and the tip goes warm
+    // when the Voice falls quiet (the prop's `requires` is met) the rings stop climbing and the tip goes warm
     let quiet = false;
     g.userData.quiet = () => { quiet = true; (tip.material as THREE.MeshBasicMaterial).color.setRGB(1, 0.7, 0.35); };
     return {
@@ -1035,7 +1036,10 @@ const builders: Record<string, Builder> = {
           m.scale.setScalar(((0.25 + (base - 0.25) * (1 - k)) / 2 + 0.35) * (quiet ? 0 : 1));
           (m.material as THREE.MeshBasicMaterial).opacity = 1 - k;
         });
-        tip.scale.setScalar(quiet ? 1 : 1 + 0.3 * Math.sin(t * 5));
+        // lub-dub: a sharp beat, a smaller one, then rest
+        const ph = (t / 0.83) % 1, bump = (at: number) => Math.exp(-(((ph - at) / 0.035) ** 2));
+        const beat = bump(0.04) + 0.55 * bump(0.22);
+        tip.scale.setScalar(quiet ? 1 : 1 + 0.5 * beat);
       },
     };
   },

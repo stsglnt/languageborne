@@ -205,7 +205,7 @@ export function guard(scale = 1, station = false): EnemyRig {
   };
 }
 
-/** LEKSYKON's Voice, the last boss: a tall hooded shape that hovers, a red ring for a face, glyph rings
+/** the Voice on the roof, the last boss: a tall hooded shape that hovers, a red ring for a face, glyph rings
  *  turning around it and two long arms of light */
 export function herald(): EnemyRig {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
@@ -260,7 +260,7 @@ export function herald(): EnemyRig {
   };
 }
 
-/** a LEKSYKON terminal on a post: you talk to it like a person, its screen is its face */
+/** a terminal on a post (the bridge's): you talk to it like a person, its screen is its face */
 export function terminal(): Rig {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
   const metal = std(0x2a2d36, { metalness: 0.6, roughness: 0.4 });
