@@ -115,7 +115,7 @@ npcs:
     name: Pani Halina
     at: [-19.8, -5.4]
     facing: 1.2
-    look: { coat: "#4a3b3a", hair: "#d8d2c8", hat: scarf, stoop: 0.1 }
+    look: { coat: "#4a3b3a", hair: "#d8d2c8", hat: scarf, stoop: 0.1, age: 0.85, stubble: 0 }
     dialogue: halina
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 

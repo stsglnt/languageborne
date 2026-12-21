@@ -1,6 +1,7 @@
 // Procedural models for everyone who isn't the player: townsfolk (no markers or icons: you find people by
 // walking up to them), LEKSYKON's patrol drones and its corrupted guards.
 import * as THREE from 'three';
+import { buildHead } from './face';
 
 const std = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.7, flatShading: true, ...extra });
@@ -23,6 +24,11 @@ export interface Look {
   /** slight stoop for older people */
   stoop?: number;
   height?: number;
+  /** face: 0 young … 1 old, stubble 0..1, a beard, wire glasses */
+  age?: number;
+  stubble?: number;
+  beard?: boolean;
+  glasses?: boolean;
 }
 
 export interface Rig { root: THREE.Group; body: THREE.Group; head: THREE.Group; update(t: number, dt: number): void }
@@ -32,7 +38,6 @@ export function person(look: Look = {}): Rig {
   const root = new THREE.Group();
   const body = new THREE.Group();
   const coat = std(new THREE.Color(look.coat ?? '#4a5560').getHex());
-  const skin = std(new THREE.Color(look.skin ?? '#c49478').getHex());
   const hair = std(new THREE.Color(look.hair ?? '#2a2020').getHex());
   const dark = std(0x18151d);
   const long = look.long ?? true;
@@ -47,12 +52,14 @@ export function person(look: Look = {}): Rig {
   }
   const head = new THREE.Group();
   head.position.y = 1.72;
-  const h = mesh(new THREE.SphereGeometry(0.125, 8, 6), skin, 0, 0, 0.01);
-  h.scale.set(0.9, 1.06, 0.95);
-  head.add(h);
   const hat = look.hat ?? 'none';
-  if (hat === 'none' || hat === 'scarf') head.add(mesh(new THREE.SphereGeometry(0.13, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), hair, 0, 0.03, -0.01));
-  if (hat === 'cap') { head.add(mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.09, 8), hair, 0, 0.09, 0)); head.add(mesh(new THREE.BoxGeometry(0.16, 0.02, 0.12), hair, 0, 0.06, 0.12)); }
+  const seed = Math.random() * 10;
+  const face = buildHead({
+    skin: look.skin ?? '#c49478', hair: look.hair ?? '#2a2020', hairTop: hat === 'none' || hat === 'scarf',
+    age: look.age ?? (look.stoop ? 0.8 : 0.35), stubble: look.stubble ?? 0.2, beard: look.beard, glasses: look.glasses, seed,
+  });
+  head.add(face.group);
+  if (hat === 'cap') { head.add(mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.08, 10), hair, 0, 0.105, -0.005)); head.add(mesh(new THREE.BoxGeometry(0.15, 0.015, 0.09), hair, 0, 0.075, 0.12)); }
   if (hat === 'beret') { const b = mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.06, 10), hair, 0.02, 0.11, 0); b.rotation.z = 0.15; head.add(b); }
   if (hat === 'scarf') body.add(mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.14, 8), std(0x8a2a3a), 0, 1.58, 0));
   if (hat === 'hood') { const hd = mesh(new THREE.SphereGeometry(0.17, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.62), coat, 0, 0.0, -0.02); head.add(hd); }
@@ -60,10 +67,10 @@ export function person(look: Look = {}): Rig {
   body.rotation.x = look.stoop ?? 0;
   body.scale.setScalar(look.height ?? 1);
   root.add(body);
-  const seed = Math.random() * 10;
   return {
     root, body, head,
     update(t) {
+      face.update(t);
       // breathing and a slow weight shift
       body.position.y = Math.sin(t * 1.6 + seed) * 0.008;
       body.rotation.z = Math.sin(t * 0.45 + seed) * 0.025;

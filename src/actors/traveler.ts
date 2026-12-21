@@ -3,6 +3,7 @@
 // idle (breathing, coat sway), walk (legs, arms, coat flare), dodge (low lunge with coat streaming back) and
 // attack (wind-up, a cane swing with a light trail, recovery).
 import * as THREE from 'three';
+import { buildHead, type Head } from './face';
 
 export type Pose = 'idle' | 'walk' | 'dodge' | 'attack';
 
@@ -39,6 +40,7 @@ export class Traveler {
   private armL: THREE.Group; private armR: THREE.Group;
   private skirt: THREE.Group;
   private head: THREE.Group;
+  private face: Head;
   private trail: THREE.Mesh;
   private trailMat: THREE.MeshBasicMaterial;
   private t = 0;
@@ -71,7 +73,9 @@ export class Traveler {
     // the back vent and lapels, darker, give the coat a front and a back
     const vent = mesh(new THREE.BoxGeometry(0.04, 0.6, 0.02), coatDark, 0, -0.42, -0.32);
     this.skirt = pivot(0, 0.98, 0, skirtMesh, vent);
-    const collar = mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.2, 7, 1, true), coatDark, 0, 1.62, -0.02);
+    // a turned-up collar, open at the front so the face shows
+    const collar = mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.2, 10, 1, true, 0.75, Math.PI * 2 - 1.5), coatDark, 0, 1.6, -0.02);
+    (collar.material as THREE.Material).side = THREE.DoubleSide;
     collar.scale.z = 0.8;
     const lapel = mesh(new THREE.BoxGeometry(0.2, 0.36, 0.03), coatDark, 0, 1.34, 0.2);
     lapel.rotation.x = -0.12;
@@ -97,14 +101,16 @@ export class Traveler {
     this.armL = arm(false); this.armL.position.set(-0.3, 1.52, 0);
     this.armR = arm(true); this.armR.position.set(0.3, 1.52, 0);
 
-    // head and fedora: a wide brim and a pinched crown make the shape you recognise at a glance
-    const headMesh = mesh(new THREE.SphereGeometry(0.12, 8, 6), skinMat, 0, 0.1, 0.01);
-    headMesh.scale.set(0.9, 1.08, 0.95);
-    const brim = mesh(new THREE.CylinderGeometry(0.3, 0.31, 0.025, 12), hatMat, 0, 0.2, 0);
+    // head and fedora: a wide brim and a pinched crown make the shape you recognise at a glance;
+    // under it a lean, stubbled face with heavy lids (see face.ts)
+    this.face = buildHead({ skin: '#b98a70', hair: '#241c17', age: 0.45, stubble: 0.75, seed: 3 });
+    const headMesh = this.face.group;
+    headMesh.position.set(0, 0.1, 0.01);
+    const brim = mesh(new THREE.CylinderGeometry(0.3, 0.31, 0.025, 12), hatMat, 0, 0.17, 0);
     brim.rotation.x = 0.06;
-    const crown = mesh(new THREE.CylinderGeometry(0.135, 0.165, 0.17, 8), hatMat, 0, 0.3, 0);
-    const pinch = mesh(new THREE.BoxGeometry(0.06, 0.02, 0.2), hatMat, 0, 0.39, -0.01);
-    const band = mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.04, 8), bandMat, 0, 0.235, 0);
+    const crown = mesh(new THREE.CylinderGeometry(0.135, 0.165, 0.17, 8), hatMat, 0, 0.27, 0);
+    const pinch = mesh(new THREE.BoxGeometry(0.06, 0.02, 0.2), hatMat, 0, 0.36, -0.01);
+    const band = mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.04, 8), bandMat, 0, 0.205, 0);
     this.head = pivot(0, 1.62, 0, headMesh, brim, crown, pinch, band);
 
     this.torso = pivot(0, 0, 0, upper, belt, collar, lapel, this.armL, this.armR, this.head);
@@ -125,6 +131,7 @@ export class Traveler {
   update(dt: number, speed: number) {
     this.t += dt;
     const t = this.t;
+    this.face.update(t);
     const target = this.pose === 'walk' ? Math.min(1, speed / 3.6) : 0;
     this.walkAmt += (target - this.walkAmt) * Math.min(1, dt * 10);
     this.walkPhase += dt * (2.2 + speed * 1.55);
