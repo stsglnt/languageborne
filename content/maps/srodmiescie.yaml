@@ -115,13 +115,13 @@ npcs:
     name: Pan Leszek
     at: [-1.5, -3.7]
     facing: 0.5
-    look: { coat: "#5a4a3a", hair: "#3a2a22", hat: cap, long: false, age: 0.5, stubble: 0.8 }
+    look: { coat: "#5a4a3a", hair: "#3a2a22", hat: cap, long: false, trousers: "#2e3a44", shirt: "#b8a888", age: 0.5, stubble: 0.8 }
     dialogue: vendor
   - id: halina
     name: Pani Halina
     at: [-19.8, -5.4]
     facing: 1.2
-    look: { coat: "#4a3b3a", hair: "#d8d2c8", hat: scarf, stoop: 0.1, age: 0.85, stubble: 0 }
+    look: { coat: "#4a3b3a", hair: "#d8d2c8", hat: scarf, skirt: "#2a2430", stoop: 0.1, age: 0.85, stubble: 0 }
     dialogue: halina
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 

@@ -1,42 +1,29 @@
-// The player: a lone traveler in a long trench coat and a fedora, built from simple shapes so the silhouette
-// reads from the isometric angle (wide hat brim, flared coat hem, long cane). Animation is procedural:
+// The player: a lone traveler in a belted trench coat over a teal waistcoat, and a fedora. The body is the
+// shared rigged figure from body.ts; the silhouette still reads from the isometric angle (wide hat brim, flared coat hem, long cane). Animation is procedural:
 // idle (breathing, coat sway), walk (legs, arms, coat flare), dodge (low lunge with coat streaming back) and
 // attack (wind-up, a cane swing with a light trail, recovery).
 import * as THREE from 'three';
 import { buildHead, type Head } from './face';
+import { figure, hat, solid, mesh, type Outfit } from './body';
 
 export type Pose = 'idle' | 'walk' | 'dodge' | 'attack' | 'sit';
 
 /** seconds standing still (or sitting) before he lights a cigar */
 export const SMOKE_AFTER = 7, SMOKE_AFTER_SEATED = 2;
 
-const coatMat = new THREE.MeshStandardMaterial({ color: 0x9a7b55, roughness: 0.7, flatShading: true });
-const coatDark = new THREE.MeshStandardMaterial({ color: 0x5e4a33, roughness: 0.8, flatShading: true });
-const hatMat = new THREE.MeshStandardMaterial({ color: 0x1c1822, roughness: 0.6, flatShading: true });
-const bandMat = new THREE.MeshStandardMaterial({ color: 0x8a3a2a, roughness: 0.5, flatShading: true });
-const skinMat = new THREE.MeshStandardMaterial({ color: 0xb98a70, roughness: 0.7, flatShading: true });
-const trouserMat = new THREE.MeshStandardMaterial({ color: 0x17141c, roughness: 0.8, flatShading: true });
-const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0b0a0e, roughness: 0.3, metalness: 0.3, flatShading: true });
-const caneMat = new THREE.MeshStandardMaterial({ color: 0x101014, roughness: 0.25, metalness: 0.6, flatShading: true });
-
-function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  return m;
-}
-
-/** a pivot group at (x, y, z) holding `child` hung below it */
-function pivot(x: number, y: number, z: number, ...children: THREE.Object3D[]): THREE.Group {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  g.add(...children);
-  return g;
-}
+/** the traveler's clothes: a tan trench coat open over a teal waistcoat, brown trousers and brogues */
+const OUTFIT: Outfit = {
+  skin: '#b98a70', coat: '#9a7b55', trim: '#7a5e3e', cut: 'trench',
+  vest: '#2c6466', shirt: '#d9d0bc', tie: '#3a221a', trousers: '#5a3e2a', shoes: '#4a2c1a',
+};
+/** the arms hang a little away from the body so they clear the coat */
+const ARM_OUT = 0.12;
+const caneMat = solid(0x101014, 0.25, 0.6);
+const silver = solid(0xb8b4aa, 0.25, 0.9);
 
 export class Traveler {
   readonly root = new THREE.Group();
-  private body = new THREE.Group();
+  private body: THREE.Group;
   private hips: THREE.Group;
   private torso: THREE.Group;
   private legL: THREE.Group; private legR: THREE.Group;
@@ -68,7 +55,6 @@ export class Traveler {
   action = 0;
 
   constructor() {
-    this.root.add(this.body);
     this.ember = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff6a20).multiplyScalar(2), toneMapped: false });
     // a soft round puff for the smoke
     const c = document.createElement('canvas');
@@ -82,85 +68,45 @@ export class Traveler {
     g.fillRect(0, 0, 64, 64);
     this.puffTex = new THREE.CanvasTexture(c);
 
-    // legs: a thigh from the hip, a shin from the knee (so he can sit)
-    const leg = () => {
-      const knee = pivot(0, -0.43, 0,
-        mesh(new THREE.BoxGeometry(0.14, 0.42, 0.16), trouserMat, 0, -0.2, 0),
-        mesh(new THREE.BoxGeometry(0.16, 0.1, 0.3), shoeMat, 0, -0.42, 0.05));
-      return { hip: pivot(0, 0, 0, mesh(new THREE.BoxGeometry(0.15, 0.45, 0.17), trouserMat, 0, -0.215, 0), knee), knee };
-    };
-    const l = leg(), r = leg();
-    this.legL = l.hip; this.kneeL = l.knee; this.legL.position.set(-0.11, 0.9, 0);
-    this.legR = r.hip; this.kneeR = r.knee; this.legR.position.set(0.11, 0.9, 0);
+    // the body: a rigged figure shared with the townsfolk (see body.ts)
+    const f = figure(OUTFIT);
+    this.body = f.body;
+    this.root.add(this.body);
+    this.hips = f.hips; this.torso = f.torso; this.skirt = f.skirt; this.head = f.head;
+    this.legL = f.legL; this.legR = f.legR; this.kneeL = f.kneeL; this.kneeR = f.kneeR;
+    this.armL = f.armL; this.armR = f.armR; this.elbowL = f.elbowL;
+    f.elbowR.rotation.x = -0.18;
 
-    this.hips = pivot(0, 0, 0, this.legL, this.legR);
+    // the cigar sits between the fingers of the left hand, pointing forward; an ember at its tip
+    const cig = mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.13, 10), solid(0x4a2e1c, 0.8), 0, 0, 0.06);
+    cig.rotation.x = Math.PI / 2;
+    const ember = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), this.ember);
+    ember.position.set(0, 0, 0.128);
+    this.cigar.add(cig, ember);
+    this.cigar.position.set(0.02, -0.06, 0.05);
+    this.cigar.visible = false;
+    f.handL.add(this.cigar);
 
-    // coat: upper body, then a flared skirt pivoting at the waist so it swings and flares
-    const upper = mesh(new THREE.CylinderGeometry(0.25, 0.27, 0.62, 7), coatMat, 0, 1.26, 0);
-    upper.scale.z = 0.78;
-    const belt = mesh(new THREE.CylinderGeometry(0.275, 0.275, 0.07, 7), coatDark, 0, 0.98, 0);
-    belt.scale.z = 0.8;
-    const skirtMesh = mesh(new THREE.CylinderGeometry(0.28, 0.42, 0.78, 8, 1, true), coatMat, 0, -0.39, 0);
-    skirtMesh.scale.z = 0.82;
-    (skirtMesh.material as THREE.Material).side = THREE.DoubleSide;
-    // the back vent and lapels, darker, give the coat a front and a back
-    const vent = mesh(new THREE.BoxGeometry(0.04, 0.6, 0.02), coatDark, 0, -0.42, -0.32);
-    this.skirt = pivot(0, 0.98, 0, skirtMesh, vent);
-    // a turned-up collar, open at the front so the face shows
-    const collar = mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.2, 10, 1, true, 0.75, Math.PI * 2 - 1.5), coatDark, 0, 1.6, -0.02);
-    (collar.material as THREE.Material).side = THREE.DoubleSide;
-    collar.scale.z = 0.8;
-    const lapel = mesh(new THREE.BoxGeometry(0.2, 0.36, 0.03), coatDark, 0, 1.34, 0.2);
-    lapel.rotation.x = -0.12;
+    // the cane in the right hand: a black shaft, a silver collar and ferrule, a crook handle
+    const cane = new THREE.Group();
+    cane.position.set(0, -0.05, 0.03);
+    cane.add(mesh(new THREE.CylinderGeometry(0.016, 0.012, 0.95, 12), caneMat, 0, -0.3, 0.12));
+    cane.add(mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.04, 12), silver, 0, 0.16, 0.12));
+    cane.add(mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.04, 10), silver, 0, -0.78, 0.12));
+    const crook = mesh(new THREE.TorusGeometry(0.06, 0.016, 10, 18, Math.PI), caneMat, 0, 0.18, 0.18);
+    crook.rotation.y = Math.PI / 2;
+    cane.add(crook);
+    cane.children.forEach(c => (c as THREE.Mesh).castShadow = true);
+    cane.rotation.x = 0.35;
+    f.handR.add(cane);
 
-    // arms: pivot at the shoulder; the left one bends at the elbow and holds the cigar
-    const arm = (withCane: boolean) => {
-      if (!withCane) {
-        const hand = mesh(new THREE.SphereGeometry(0.06, 6, 4), skinMat, 0, -0.33, 0.02);
-        // the cigar sits between the fingers, pointing forward; an ember at its tip
-        this.cigar.add(mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.13, 6), new THREE.MeshStandardMaterial({ color: 0x4a2e1c, roughness: 0.8 }), 0, 0, 0.06));
-        this.cigar.children[0].rotation.x = Math.PI / 2;
-        const ember = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 4), this.ember);
-        ember.position.set(0, 0, 0.128);
-        this.cigar.add(ember);
-        this.cigar.position.set(0.02, -0.35, 0.05);
-        this.cigar.visible = false;
-        this.elbowL = pivot(0, -0.33, 0, mesh(new THREE.CylinderGeometry(0.07, 0.075, 0.31, 6), coatMat, 0, -0.155, 0), hand, this.cigar);
-        return pivot(0, 0, 0, mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.33, 6), coatMat, 0, -0.165, 0), this.elbowL);
-      }
-      const parts: THREE.Object3D[] = [
-        mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.62, 6), coatMat, 0, -0.31, 0),
-        mesh(new THREE.SphereGeometry(0.06, 6, 4), skinMat, 0, -0.66, 0.02),
-      ];
-      {
-        const cane = new THREE.Group();
-        cane.position.set(0, -0.66, 0.04);
-        cane.add(mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.95, 5), caneMat, 0, -0.3, 0.12));
-        const crook = mesh(new THREE.TorusGeometry(0.06, 0.018, 4, 8, Math.PI), caneMat, 0, 0.17, 0.15);
-        crook.rotation.y = Math.PI / 2;
-        cane.add(crook);
-        cane.rotation.x = 0.35;
-        parts.push(cane);
-      }
-      return pivot(0, 0, 0, ...parts);
-    };
-    this.armL = arm(false); this.armL.position.set(-0.3, 1.52, 0);
-    this.armR = arm(true); this.armR.position.set(0.3, 1.52, 0);
-
-    // head and fedora: a wide brim and a pinched crown make the shape you recognise at a glance;
+    // head and fedora: a wide snap brim and a pinched crown make the shape you recognise at a glance;
     // under it a lean, stubbled face with heavy lids (see face.ts)
     this.face = buildHead({ skin: '#b98a70', hair: '#241c17', age: 0.45, stubble: 0.75, seed: 3 });
-    const headMesh = this.face.group;
-    headMesh.position.set(0, 0.1, 0.01);
-    const brim = mesh(new THREE.CylinderGeometry(0.3, 0.31, 0.025, 12), hatMat, 0, 0.17, 0);
-    brim.rotation.x = 0.06;
-    const crown = mesh(new THREE.CylinderGeometry(0.135, 0.165, 0.17, 8), hatMat, 0, 0.27, 0);
-    const pinch = mesh(new THREE.BoxGeometry(0.06, 0.02, 0.2), hatMat, 0, 0.36, -0.01);
-    const band = mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.04, 8), bandMat, 0, 0.205, 0);
-    this.head = pivot(0, 1.62, 0, headMesh, brim, crown, pinch, band);
-
-    this.torso = pivot(0, 0, 0, upper, belt, collar, lapel, this.armL, this.armR, this.head);
-    this.body.add(this.hips, this.skirt, this.torso);
+    const skull = new THREE.Group();
+    skull.position.set(0, 0.1, 0.01);
+    skull.add(this.face.group, hat('fedora', '#1c1822', '#8a3a2a'));
+    this.head.add(skull);
 
     // the attack's light trail: an arc shown during the swing
     this.trailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x3ef0ff).multiplyScalar(1.8), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -197,7 +143,7 @@ export class Traveler {
     this.elbowL.rotation.x = -0.15 - 0.2 * w;
     this.armL.rotation.x = -s * 0.42 * w;
     this.armR.rotation.x = s * 0.3 * w - 0.08;
-    this.armL.rotation.z = 0.06; this.armR.rotation.z = -0.06;
+    this.armL.rotation.z = -ARM_OUT; this.armR.rotation.z = ARM_OUT;
     this.body.position.y = Math.abs(Math.cos(this.walkPhase)) * 0.045 * w;
     this.body.rotation.x = 0.06 * w;
     this.body.rotation.z = 0;
@@ -249,7 +195,7 @@ export class Traveler {
     this.cigarOut = lit ? 3 : Math.max(0, this.cigarOut - dt);
     const holding = this.cigarOut > 0 && this.pose !== 'dodge' && this.pose !== 'attack';
     this.cigar.visible = holding;
-    if (!holding) { this.smokeT = 0; this.armL.rotation.z = 0.06; this.armL.rotation.y = 0; }
+    if (!holding) { this.smokeT = 0; this.armL.rotation.z = -ARM_OUT; this.armL.rotation.y = 0; }
     else {
       // a 6 s cycle: raise (0–0.9), draw on it (0.9–1.8), lower (1.8–2.6), rest
       this.smokeT += dt;
@@ -258,10 +204,10 @@ export class Traveler {
       const e = up * up * (3 - 2 * up);
       // the pose that puts the cigar's end on his lips (found by a search over the arm's angles,
       // keeping the elbow forward and below the shoulder so the arm doesn't cover the face)
-      this.armL.rotation.x = THREE.MathUtils.lerp(this.armL.rotation.x, -1.62, e);
-      this.armL.rotation.y = 1.0 * e;
-      this.armL.rotation.z = THREE.MathUtils.lerp(0.06, 0.3, e);
-      this.elbowL.rotation.x = THREE.MathUtils.lerp(this.elbowL.rotation.x, -1.95, e);
+      this.armL.rotation.x = THREE.MathUtils.lerp(this.armL.rotation.x, -1.11, e);
+      this.armL.rotation.y = 0.51 * e;
+      this.armL.rotation.z = THREE.MathUtils.lerp(-ARM_OUT, 1.0, e);
+      this.elbowL.rotation.x = THREE.MathUtils.lerp(this.elbowL.rotation.x, -2.17, e);
       // at rest the cigar hand hangs a little forward
       if (e < 0.01) this.elbowL.rotation.x = Math.min(this.elbowL.rotation.x, -0.55);
       const drawing = c > 0.9 && c < 1.8;
@@ -323,7 +269,7 @@ export class Traveler {
     const sw = swing * swing * (3 - 2 * swing);
     this.torso.rotation.y = (0.75 * wind - 1.5 * sw) * (1 - rec);
     this.armR.rotation.x = (-2.1 * wind + 2.2 * sw) * (1 - rec);
-    this.armR.rotation.z = (-0.5 * wind - 0.4 * sw) * (1 - rec) - 0.06;
+    this.armR.rotation.z = (-0.5 * wind - 0.4 * sw) * (1 - rec) + ARM_OUT;
     this.body.rotation.x = (0.08 + 0.18 * sw) * (1 - rec);
     this.legL.rotation.x = -0.35 * sw * (1 - rec);
     this.legR.rotation.x = 0.25 * sw * (1 - rec);

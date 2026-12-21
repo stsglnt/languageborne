@@ -1,0 +1,77 @@
+// /characters/: a turntable of everyone in the game, to look at the models up close. Drag to orbit, scroll to zoom.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { Traveler, type Pose } from './actors/traveler';
+import { person, guard, type Look } from './actors/models';
+import mapA from '../content/maps/centralna.yaml';
+import mapB from '../content/maps/srodmiescie.yaml';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1820);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
+camera.position.set(0, 1.6, 4.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.0, 0);
+
+scene.add(new THREE.HemisphereLight(0xc8c4d8, 0x302820, 1.2));
+const key = new THREE.DirectionalLight(0xfff0dc, 2.6);
+key.position.set(3, 5, 4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -8, right: 8, top: 4, bottom: -2 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x7aa8ff, 1.4);
+rim.position.set(-3, 3, -4);
+scene.add(rim);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x2a2730, roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const traveler = new Traveler();
+scene.add(traveler.root, traveler.fx);
+type Npc = { look?: Look; kind?: string };
+const looks = [...((mapA as { npcs?: Npc[] }).npcs ?? []), ...((mapB as { npcs?: Npc[] }).npcs ?? [])].filter(n => n.kind !== 'terminal').map(n => n.look ?? {});
+// townsfolk either side of the traveler, alternating left and right
+const rigs = looks.map((l, i) => {
+  const r = person(l);
+  r.root.position.set((i % 2 ? -1 : 1) * 1.1 * Math.ceil((i + 1) / 2), 0, -0.4);
+  scene.add(r.root);
+  return r;
+});
+const g = guard(); g.root.position.set(0, 0, -2.5); scene.add(g.root);
+
+const ui = document.getElementById('ui')!;
+const poses: Pose[] = ['idle', 'walk', 'attack', 'dodge', 'sit'];
+let pose: Pose = 'idle';
+for (const p of poses) {
+  const b = document.createElement('button');
+  b.textContent = p;
+  b.onclick = () => { pose = p; ui.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  ui.append(b);
+}
+
+const clock = new THREE.Clock();
+let t = 0;
+function frame() {
+  const dt = Math.min(0.05, clock.getDelta());
+  t += dt;
+  traveler.pose = pose;
+  if (pose === 'attack' || pose === 'dodge') traveler.action = (t % 1.2) / 1.2;
+  traveler.update(dt, pose === 'walk' ? 2.4 : 0);
+  for (const r of rigs) r.update(t, dt);
+  g.update(t, dt);
+  const w = innerWidth, h = innerHeight;
+  if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) { renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();

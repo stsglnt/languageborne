@@ -15,7 +15,7 @@ function yamlContent(): Plugin {
   };
 }
 
-// Three pages: / (landing), /play/ (the game), /admin/ (owner only). Served by Cloudflare Pages from dist/.
+// Pages: / (landing), /play/ (the game), /admin/ (owner only), /characters/ (a turntable of the models). Served by Cloudflare Pages from dist/.
 export default defineConfig({
   plugins: [yamlContent()],
   server: { port: 5174 },
@@ -27,6 +27,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         play: resolve(__dirname, 'play/index.html'),
         admin: resolve(__dirname, 'admin/index.html'),
+        characters: resolve(__dirname, 'characters/index.html'),
       },
       output: {
         codeSplitting: {

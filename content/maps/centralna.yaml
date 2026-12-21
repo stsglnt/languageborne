@@ -127,19 +127,19 @@ npcs:
     name: Strażniczka kiosku
     at: [-6.3, 5.2]
     facing: -0.6
-    look: { coat: "#6a3a4a", hair: "#8d8a94", hat: beret, stoop: 0.07, age: 0.7, stubble: 0 }
+    look: { coat: "#6a3a4a", hair: "#8d8a94", hat: beret, hatColor: "#2a2230", skirt: "#3a3440", shoes: "#2a1a14", stoop: 0.07, age: 0.7, stubble: 0 }
     dialogue: kiosk-keeper
   - id: cleaner
     name: Pani Krysia
     at: [-1.6, 6.8]
     facing: -0.5
-    look: { coat: "#3d5a6e", hair: "#8a3a40", hat: kerchief, apron: "#b8b2a2", long: false, age: 0.6, stubble: 0, height: 0.94 }
+    look: { coat: "#3d5a6e", hair: "#8a3a40", hat: kerchief, apron: "#b8b2a2", skirt: "#2e3a48", long: false, age: 0.6, stubble: 0, height: 0.94 }
     dialogue: cleaner
   - id: zenon
     name: Pan Zenon
     at: [-10.6, -0.8]
     facing: 0.9
-    look: { coat: "#3b3f47", hair: "#b8b4ac", hat: cap, stoop: 0.12, age: 0.9, beard: true }
+    look: { coat: "#3b3f47", hair: "#b8b4ac", hat: cap, trousers: "#3a3530", vest: "#4a3a2a", stoop: 0.12, age: 0.9, beard: true }
     dialogue: zenon
 
 enemies:

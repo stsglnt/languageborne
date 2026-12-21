@@ -2,6 +2,7 @@
 // walking up to them), LEKSYKON's patrol drones and its corrupted guards.
 import * as THREE from 'three';
 import { buildHead } from './face';
+import { figure, hat } from './body';
 
 const std = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.7, flatShading: true, ...extra });
@@ -18,14 +19,25 @@ export interface Look {
   skin?: string;
   hair?: string;
   /** what's on the head */
-  hat?: 'none' | 'cap' | 'beret' | 'scarf' | 'hood' | 'kerchief';
+  hat?: 'none' | 'cap' | 'beret' | 'scarf' | 'hood' | 'kerchief' | 'fedora';
+  /** the hat's colour (defaults to a dark shade of the coat; a kerchief defaults to the hair colour) */
+  hatColor?: string;
   /** what they carry or wear on top: an apron */
   apron?: string;
   /** a long coat (true) or a short jacket */
   long?: boolean;
+  /** a skirt in this colour instead of trousers */
+  skirt?: string;
+  trousers?: string;
+  shoes?: string;
+  vest?: string;
+  tie?: string;
+  shirt?: string;
   /** slight stoop for older people */
   stoop?: number;
   height?: number;
+  /** shoulders: 1 average, less for slight people */
+  build?: number;
   /** face: 0 young … 1 old, stubble 0..1, a beard, wire glasses */
   age?: number;
   stubble?: number;
@@ -35,53 +47,34 @@ export interface Look {
 
 export interface Rig { root: THREE.Group; body: THREE.Group; head: THREE.Group; update(t: number, dt: number): void }
 
-/** a townsperson; `look` varies coat, hair and headwear so each one is recognisable */
+/** a townsperson: the same rigged figure as the traveler, dressed by `look` so each one is recognisable */
 export function person(look: Look = {}): Rig {
   const root = new THREE.Group();
-  const body = new THREE.Group();
-  const coat = std(new THREE.Color(look.coat ?? '#4a5560').getHex());
-  const hair = std(new THREE.Color(look.hair ?? '#2a2020').getHex());
-  const dark = std(0x18151d);
-  const long = look.long ?? true;
-  body.add(mesh(new THREE.BoxGeometry(0.14, 0.82, 0.16), dark, -0.1, 0.41, 0), mesh(new THREE.BoxGeometry(0.14, 0.82, 0.16), dark, 0.1, 0.41, 0));
-  const torso = mesh(new THREE.CylinderGeometry(0.23, long ? 0.36 : 0.26, long ? 1.0 : 0.7, 7), coat, 0, long ? 1.12 : 1.27, 0);
-  torso.scale.z = 0.78;
-  body.add(torso);
-  for (const x of [-0.29, 0.29]) {
-    const arm = mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.6, 6), coat, x, 1.28, 0);
-    arm.rotation.z = x > 0 ? -0.08 : 0.08;
-    body.add(arm);
-  }
-  const head = new THREE.Group();
-  head.position.y = 1.72;
-  const hat = look.hat ?? 'none';
+  const hatKind = look.hat ?? 'none';
+  const coatC = look.coat ?? '#4a5560';
+  const f = figure({
+    skin: look.skin ?? '#c49478', coat: coatC, cut: look.long === false ? 'jacket' : 'long',
+    skirt: look.skirt, trousers: look.trousers ?? '#26232a', shoes: look.shoes ?? '#1e1612',
+    vest: look.vest, tie: look.tie, shirt: look.shirt, apron: look.apron,
+    scarf: hatKind === 'scarf' ? '#8a2a3a' : undefined, build: look.build ?? (look.skirt ? 0.9 : 1),
+  });
+  const { body, head } = f;
   const seed = Math.random() * 10;
   const face = buildHead({
-    skin: look.skin ?? '#c49478', hair: look.hair ?? '#2a2020', hairTop: hat === 'none' || hat === 'scarf',
+    skin: look.skin ?? '#c49478', hair: look.hair ?? '#2a2020', hairTop: hatKind === 'none' || hatKind === 'scarf',
     age: look.age ?? (look.stoop ? 0.8 : 0.35), stubble: look.stubble ?? 0.2, beard: look.beard, glasses: look.glasses, seed,
   });
-  head.add(face.group);
-  if (hat === 'cap') { head.add(mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.08, 10), hair, 0, 0.105, -0.005)); head.add(mesh(new THREE.BoxGeometry(0.15, 0.015, 0.09), hair, 0, 0.075, 0.12)); }
-  if (hat === 'beret') { const b = mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.06, 10), hair, 0.02, 0.11, 0); b.rotation.z = 0.15; head.add(b); }
-  if (hat === 'scarf') body.add(mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.14, 8), std(0x8a2a3a), 0, 1.58, 0));
-  if (hat === 'kerchief') {
-    // a headscarf tied at the back of the neck
-    const cloth = std(new THREE.Color(look.hair ?? '#7a3a3a').getHex());
-    const k = mesh(new THREE.SphereGeometry(0.138, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), cloth, 0, 0.01, -0.01);
-    k.scale.set(0.92, 1.1, 1);
-    k.rotation.x = -0.25;
-    head.add(k);
-    const knot = mesh(new THREE.ConeGeometry(0.05, 0.1, 4), cloth, 0, -0.08, -0.12);
-    knot.rotation.x = 0.5;
-    head.add(knot);
+  const skull = new THREE.Group();
+  skull.position.set(0, 0.1, 0.01);
+  skull.add(face.group);
+  if (hatKind !== 'none' && hatKind !== 'scarf') {
+    const hc = look.hatColor ?? (hatKind === 'kerchief' ? look.hair ?? '#7a3a3a' : hatKind === 'hood' ? coatC : `#${new THREE.Color(coatC).multiplyScalar(0.55).getHexString()}`);
+    skull.add(hat(hatKind, hc));
   }
-  if (look.apron) {
-    const a = mesh(new THREE.BoxGeometry(0.34, 0.6, 0.02), std(new THREE.Color(look.apron).getHex()), 0, 1.05, 0.25);
-    a.rotation.x = -0.12;
-    body.add(a);
-  }
-  if (hat === 'hood') { const hd = mesh(new THREE.SphereGeometry(0.17, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.62), coat, 0, 0.0, -0.02); head.add(hd); }
-  body.add(head);
+  head.add(skull);
+  // hands at rest: arms a little out from the coat, elbows soft
+  f.armL.rotation.z = -0.12; f.armR.rotation.z = 0.12;
+  f.elbowL.rotation.x = f.elbowR.rotation.x = -0.2;
   body.rotation.x = look.stoop ?? 0;
   body.scale.setScalar(look.height ?? 1);
   root.add(body);
@@ -89,9 +82,13 @@ export function person(look: Look = {}): Rig {
     root, body, head,
     update(t) {
       face.update(t);
-      // breathing and a slow weight shift
+      // breathing and a slow weight shift; the arms drift with it, the head looks about
       body.position.y = Math.sin(t * 1.6 + seed) * 0.008;
       body.rotation.z = Math.sin(t * 0.45 + seed) * 0.025;
+      f.torso.scale.y = 1 + Math.sin(t * 1.6 + seed) * 0.008;
+      f.armL.rotation.x = Math.sin(t * 0.45 + seed) * 0.05;
+      f.armR.rotation.x = -Math.sin(t * 0.45 + seed) * 0.05;
+      f.skirt.rotation.z = Math.sin(t * 0.45 + seed) * 0.02;
       head.rotation.y = Math.sin(t * 0.3 + seed) * 0.25;
     },
   };
