@@ -1,7 +1,6 @@
 // The minimal HUD: health and stamina, the słowa count, short notices, a quiet "talk" prompt, the hit flash
 // and the death screen. Kept small so the diorama stays the picture.
 import { slowaWord } from '../systems/plural';
-import { esc } from './format';
 import './hud.css';
 
 export { slowaWord } from '../systems/plural';
@@ -26,7 +25,7 @@ export class Hud {
         <div class="bar st"><i class="fill"></i></div>
         <div class="slowa"><span class="gem">◆</span><b>0</b> <span>słów</span></div>
       </div>
-      <button class="journal-btn" title="Dziennik · Journal (Tab)">Dziennik</button>`;
+      <button class="journal-btn" title="Tab">Dziennik</button>`;
     host.append(this.root);
     this.hp = this.root.querySelector('.hp .fill')!;
     this.hpLag = this.root.querySelector('.hp .lag')!;
@@ -53,7 +52,9 @@ export class Hud {
   notice(pl: string, en: string) {
     const n = document.createElement('div');
     n.className = 'notice';
-    n.innerHTML = `${esc(pl)}<small>${esc(en)}</small>`;
+    n.textContent = pl;
+    n.lang = 'pl';
+    void en;
     this.notices.append(n);
     setTimeout(() => n.classList.add('out'), 2600);
     setTimeout(() => n.remove(), 3200);
@@ -73,7 +74,7 @@ export class Hud {
 
   /** the death screen; resolves when it has faded to black (respawn happens behind it) */
   async death(): Promise<void> {
-    this.deathEl.innerHTML = '<div><b>ZAMILKŁEŚ</b><small>You fell silent. Your words wait where you fell.</small></div>';
+    this.deathEl.innerHTML = '<div><b>ZAMILKŁEŚ</b></div>';
     this.deathEl.classList.add('on');
     await new Promise(r => setTimeout(r, 2600));
   }

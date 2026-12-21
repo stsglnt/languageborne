@@ -1,3 +1,4 @@
 # Enemy types. Distances in metres, times in seconds. `slowa` is what one drops when beaten.
-- { id: drone, name: "Dron patrolowy", model: drone, hp: 30, damage: 12, speed: 2.8, notice: 7, reach: 1.6, windup: 0.7, recover: 0.9, slowa: 8 }
+# A watcher never attacks: when it spots you it hovers after you and calls guards within `calls` metres.
+- { id: drone, name: "Dron patrolowy", model: drone, watcher: true, calls: 12, hp: 30, damage: 0, speed: 2.8, notice: 7, reach: 3, windup: 0, recover: 0, slowa: 8 }
 - { id: guard, name: "Strażnik LEKSYKONU", model: guard, hp: 60, damage: 22, speed: 2.2, notice: 6, reach: 1.9, windup: 0.95, recover: 1.1, slowa: 15 }

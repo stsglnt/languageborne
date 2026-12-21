@@ -25,6 +25,8 @@ export interface PropDef {
   occlude?: boolean;
   /** false: no collider */
   solid?: boolean;
+  /** can be smashed with attacks: `hits` blows (default 2), `drop` słowa when it breaks. Needs an `id`. */
+  breakable?: { hits?: number; drop?: number };
   /** a gate: stays shut until this holds (see Gate in map.ts) */
   requires?: import('../content/types').Condition;
   /** narrator line (node id in dialogues/narrator.yaml) when you try a shut gate */
@@ -51,7 +53,8 @@ const M = {
   rock: flat(0x241c28),
   metal: new THREE.MeshStandardMaterial({ color: 0x55586a, roughness: 0.35, metalness: 0.8, flatShading: true }),
   darkMetal: new THREE.MeshStandardMaterial({ color: 0x222531, roughness: 0.5, metalness: 0.6, flatShading: true }),
-  wood: flat(0x3a2a22),
+  wood: flat(0x5a4130),
+  woodDark: flat(0x3a2a22),
   paint: (c: number) => flat(c, { roughness: 0.55 }),
   glow: (c: number, power = 2.2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(power), toneMapped: true, fog: true }),
 };
@@ -397,6 +400,19 @@ const builders: Record<string, Builder> = {
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.35, def.rot ?? 0)], anchors: [], occluder: false };
   },
 
+  /** boards nailed across a gap; size [width, height]; spans x */
+  planks(def, g) {
+    const [w, h] = def.size ?? [1.4, 2];
+    g.add(box(0.12, h, 0.12, M.woodDark, -w / 2, 0, 0), box(0.12, h, 0.12, M.woodDark, w / 2, 0, 0));
+    const n = Math.max(3, Math.round(h / 0.45));
+    for (let i = 0; i < n; i++) {
+      const b = box(w + 0.2, 0.2, 0.05, i % 2 ? M.wood : M.woodDark, 0, 0.15 + (i * (h - 0.4)) / (n - 1), 0.07);
+      b.rotation.z = ((i * 37) % 7 - 3) * 0.035;
+      g.add(b);
+    }
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w + 0.2, 0.4, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
   /** a striped boom barrier that lifts when opened; size [width]; the arm spans x */
   gate(def, g) {
     const [w] = def.size ?? [3];
@@ -420,7 +436,13 @@ const builders: Record<string, Builder> = {
 
   crate(def, g) {
     const [w, d, h] = def.size ?? [0.9, 0.9, 0.8];
-    g.add(box(w, h, d, M.wood));
+    g.add(box(w - 0.04, h - 0.04, d - 0.04, M.woodDark, 0, 0.02, 0));
+    // slats on all four sides and a frame on top, so it reads as wood from above
+    for (let y = 0.08; y < h - 0.05; y += h / 3) {
+      g.add(box(w, h / 3 - 0.05, 0.03, M.wood, 0, y, d / 2), box(w, h / 3 - 0.05, 0.03, M.wood, 0, y, -d / 2));
+      g.add(box(0.03, h / 3 - 0.05, d, M.wood, w / 2, y, 0), box(0.03, h / 3 - 0.05, d, M.wood, -w / 2, y, 0));
+    }
+    g.add(box(w, 0.04, 0.1, M.wood, 0, h - 0.04, d / 2 - 0.05), box(w, 0.04, 0.1, M.wood, 0, h - 0.04, -d / 2 + 0.05));
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
   },
 };

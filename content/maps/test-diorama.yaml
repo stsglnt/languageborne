@@ -37,12 +37,25 @@ props:
   - { kind: wall, at: [8, -2.6], size: [0.4, 5.9, 1.3], occlude: false }
   - { kind: wall, at: [8, 5.6], size: [0.4, 3.8, 1.3], occlude: false }
   - { kind: gate, id: east-gate, at: [8, 2.0], rot: 90, size: [3.2], requires: { flags: [diorama.gate-open] }, locked: gate-locked }
-  - { kind: crate, at: [5.2, 9.6] }
-  - { kind: crate, at: [5.9, 10.2], size: [0.7, 0.7, 0.6], rot: 20 }
+
+  # things to smash. Loose crates hold a few słowa; two of them block a walled corner with a parcel inside
+  - { kind: crate, id: crate-stop-1, at: [-12, -4.3], breakable: { drop: 3 } }
+  - { kind: crate, id: crate-stop-2, at: [-11.1, -4.5], size: [0.7, 0.7, 0.6], rot: 20, breakable: { drop: 2 } }
+  - { kind: crate, id: crate-nocny, at: [-4.9, 7.3], breakable: { drop: 3 } }
+  - { kind: wall, at: [4.5, 10.25], size: [0.4, 5.5, 1.3], occlude: false }
+  - { kind: wall, at: [5.4, 7.5], size: [1.8, 0.4, 1.3], occlude: false }
+  - { kind: crate, id: crate-corner-1, at: [6.72, 7.5], size: [0.84, 0.84, 0.95], breakable: {} }
+  - { kind: crate, id: crate-corner-2, at: [7.58, 7.5], size: [0.84, 0.84, 0.95], rot: 6, breakable: {} }
+  # a gap between the two north blocks, boarded up; behind the boards, a stash nobody came back for
+  - { kind: planks, id: planks-alley, at: [-4, -7.05], size: [1.0, 2.2], breakable: { hits: 3 } }
 
 triggers:
   # walking up to the screen: the camera drops behind you and looks up at the Palace
   - { id: reveal-palace, kind: camera, at: [5.6, -1.7], radius: 1.4, lookAt: [8, 16, -8.5], hold: 4 }
+
+pickups:
+  - { id: stash-alley, at: [-4, -11.2], slowa: 25, meet: [prosto, w-lewo, wyjscie], note: note-alley }
+  - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
 
 checkpoints:
   - { id: kiosk, at: [-3.2, -2.6], name: Kiosk }

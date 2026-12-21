@@ -22,7 +22,4 @@ h1 span { color: var(--magenta); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
 .who { min-height: 1.4em; margin: 0; font-size: 14px; }
 .who button { margin-left: 6px; min-height: 0; padding: 0; border: 0; background: none; color: var(--cyan); cursor: pointer; text-decoration: underline; }
-.features { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; max-width: 600px; }
-.features li { padding: 14px 18px; border-left: 2px solid var(--cyan); background: rgba(255,255,255,.03); line-height: 1.5; color: #cfc6da; }
-.features b { color: #fff; }
 footer { position: relative; text-align: center; padding: 24px; font-size: 13px; }

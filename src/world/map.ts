@@ -36,6 +36,19 @@ export interface MapDef {
   enemies?: EnemySpawn[];
   /** neon kiosks and tram stops: rest, respawn, enemies reset */
   checkpoints?: CheckpointDef[];
+  /** things lying around to find, often behind something breakable */
+  pickups?: PickupDef[];
+}
+
+export interface PickupDef {
+  id: string;
+  at: [number, number];
+  slowa?: number;
+  item?: string;
+  /** words this find shows you (they appear in the journal as met) */
+  meet?: string[];
+  /** narrator node read out when you pick it up (a note, a scribble) */
+  note?: string;
 }
 
 export interface NpcDef {
@@ -54,12 +67,16 @@ export interface CheckpointDef { id: string; at: [number, number]; name: string 
 /** a prop that blocks the way until a condition holds (a gate, a barrier, a locked door) */
 export interface Gate { def: PropDef; root: THREE.Object3D; colliders: Box[]; requires: Condition; open: boolean }
 
+/** a prop you can smash (crates, boarded gaps) */
+export interface Breakable { def: PropDef; root: THREE.Object3D; colliders: Box[]; hp: number; shake: number }
+
 export interface LoadedMap {
   def: MapDef;
   root: THREE.Group;
   collision: Collision;
   anchors: LightAnchor[];
   gates: Gate[];
+  breakables: Breakable[];
   update: (t: number, dt: number) => void;
   dispose: () => void;
 }
@@ -73,9 +90,11 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   const anchors: LightAnchor[] = [];
   const updates: ((t: number, dt: number) => void)[] = [];
   const gates: Gate[] = [];
+  const breakables: Breakable[] = [];
   for (const p of def.props) {
     const built = buildProp(p);
     if (p.requires) gates.push({ def: p, root: built.root, colliders: built.colliders, requires: p.requires, open: false });
+    if (p.breakable) breakables.push({ def: p, root: built.root, colliders: built.colliders, hp: p.breakable.hits ?? 2, shake: 0 });
     root.add(built.root);
     collision.boxes.push(...built.colliders);
     anchors.push(...built.anchors);
@@ -85,7 +104,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   engine.scene.add(root);
   engine.addAnchors(anchors);
   return {
-    def, root, collision, anchors, gates,
+    def, root, collision, anchors, gates, breakables,
     update: (t, dt) => { for (const u of updates) u(t, dt); },
     dispose: () => {
       engine.scene.remove(root);

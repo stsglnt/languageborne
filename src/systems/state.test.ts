@@ -65,3 +65,22 @@ describe('game state', () => {
     expect(migrate({ version: 1, slowa: 9 }, fb).flags).toEqual([]);
   });
 });
+
+describe('broken and taken things', () => {
+  it('are remembered once and survive a save round trip', () => {
+    const g = new GameState(freshSave('m', 0, 0));
+    let changes = 0;
+    g.onChange = () => { changes++; };
+    g.mark('broken', 'm:crate-1');
+    g.mark('broken', 'm:crate-1');
+    g.mark('taken', 'm:stash');
+    expect(changes).toBe(2);
+    const back = migrate(JSON.parse(JSON.stringify(g.s)), freshSave('m', 0, 0));
+    expect(back.broken).toEqual(['m:crate-1']);
+    expect(back.taken).toEqual(['m:stash']);
+    // an old save without the fields gets empty lists
+    const old = { ...g.s } as Partial<typeof g.s>;
+    delete old.broken;
+    expect(migrate(old, freshSave('m', 0, 0)).broken).toEqual([]);
+  });
+});

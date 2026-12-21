@@ -34,7 +34,7 @@ export class DialogueBox implements DialogueUI {
           ${body}
         </div>
       </div>
-      <div class="dlg-foot">${foot}<button class="dlg-en ${this.showEn ? 'on' : ''}" data-en title="Translation (T)">EN</button></div>`;
+      <div class="dlg-foot">${foot}<button class="dlg-en ${this.showEn ? 'on' : ''}" data-en title="T">EN</button></div>`;
     const enBtn = this.el.querySelector<HTMLButtonElement>('[data-en]')!;
     enBtn.onclick = e => { e.stopPropagation(); this.toggleEn(); };
   }
@@ -125,7 +125,7 @@ export class DialogueBox implements DialogueUI {
     const P = this.el.querySelector<HTMLElement>('[data-picked]')!, B = this.el.querySelector<HTMLElement>('[data-bank]')!;
     const check = this.el.querySelector<HTMLButtonElement>('[data-check]')!;
     const draw = () => {
-      P.innerHTML = picked.length ? picked.map((k, n) => `<button class="tile" data-n="${n}">${esc(bank[k].w)}</button>`).join('') : '<span class="muted">Dotknij słów po kolei · tap the words in order</span>';
+      P.innerHTML = picked.length ? picked.map((k, n) => `<button class="tile" data-n="${n}">${esc(bank[k].w)}</button>`).join('') : '';
       B.innerHTML = bank.map((x, k) => `<button class="tile" data-k="${k}" ${picked.includes(k) ? 'disabled' : ''}>${esc(x.w)}</button>`).join('');
       P.querySelectorAll<HTMLButtonElement>('[data-n]').forEach(b => { b.onclick = () => { picked.splice(Number(b.dataset.n), 1); draw(); }; });
       B.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b => { b.onclick = () => { picked.push(Number(b.dataset.k)); draw(); }; });
@@ -178,8 +178,8 @@ export class DialogueBox implements DialogueUI {
 
   private async verdict(ok: boolean, exact: boolean, expected: string, explain?: string) {
     const body = ok
-      ? `<div class="verdict good">Dobrze!</div>${exact ? '' : `<div class="note">Pisownia · spelling: <b>${esc(expected)}</b></div>`}`
-      : `<div class="verdict bad">Nie tym razem.</div><div class="note">Poprawnie · correct: <b>${esc(expected)}</b></div>${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
+      ? `<div class="verdict good">Dobrze!</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected)}</b></div>`}`
+      : `<div class="verdict bad">Nie tym razem.</div><div class="note">Poprawnie: <b>${esc(expected)}</b></div>${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
     this.frame('Sprawdzian', body, '<span class="dlg-next">dalej ▸</span>');
     await this.waitKey();
   }

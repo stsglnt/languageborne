@@ -112,7 +112,10 @@ export class Traveler {
 
     // the attack's light trail: an arc shown during the swing
     this.trailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x3ef0ff).multiplyScalar(1.8), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-    this.trail = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.25, 20, 1, -Math.PI * 0.35, Math.PI * 0.95), this.trailMat);
+    // flat on the ground plane the ring's angle -90° points along +z, the way he faces:
+    // centre the arc there so the slash sweeps across the front of him
+    const arc = Math.PI * 0.8;
+    this.trail = new THREE.Mesh(new THREE.RingGeometry(0.55, 1.2, 20, 1, -Math.PI / 2 - arc / 2, arc), this.trailMat);
     this.trail.rotation.x = -Math.PI / 2;
     this.trail.position.y = 1.0;
     this.root.add(this.trail);

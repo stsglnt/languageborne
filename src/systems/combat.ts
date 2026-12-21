@@ -28,6 +28,8 @@ export class Enemy {
   private decalMat: THREE.MeshBasicMaterial;
   /** set when its strike lands this frame (the world applies damage) */
   struck = false;
+  /** seconds left of chasing after being called by a watcher, however far the player is */
+  private alertT = 0;
 
   constructor(readonly spawn: EnemySpawn, readonly type: EnemyType) {
     this.rig = type.model === 'drone' ? drone() : guard(type.model === 'boss-guard' ? 1.6 : 1);
@@ -46,6 +48,11 @@ export class Enemy {
 
   get alive() { return this.phase !== 'dead'; }
   get boss() { return !!this.type.boss; }
+  /** a watcher that has the player in sight */
+  get spotting() { return !!this.type.watcher && this.phase === 'chase'; }
+
+  /** a watcher saw the player: come and look */
+  alert() { if (this.alive && !this.type.watcher) { this.alertT = 6; if (this.phase === 'idle') this.phase = 'chase'; } }
   get object(): THREE.Object3D[] { return [this.rig.root, this.decal]; }
 
   reset() {
@@ -95,6 +102,7 @@ export class Enemy {
     this.pos.add(away);
     if (this.phase === 'idle') this.phase = 'chase';
     // drones are light: a hit interrupts their wind-up
+    if (this.type.watcher) this.rig.charge(0);
     if (this.type.model === 'drone' && this.phase === 'windup') { this.phase = 'recover'; this.t = 0; this.decalMat.opacity = 0; this.rig.charge(0); }
     if (this.hp <= 0) { this.phase = 'dead'; this.deadT = 0; this.decalMat.opacity = 0; return true; }
     return false;
@@ -132,8 +140,15 @@ export class Enemy {
         break;
       }
       case 'chase': {
-        if (!playerAlive || dist > T.notice * 1.8) { this.phase = 'idle'; break; }
+        this.alertT = Math.max(0, this.alertT - dt);
+        if (!playerAlive || (dist > T.notice * 1.8 && this.alertT <= 0)) { this.phase = 'idle'; this.rig.charge(0); break; }
         face(to, 8);
+        if (T.watcher) {
+          // keep its distance and stare: the eye burns while it has you
+          this.rig.charge(0.6 + 0.2 * Math.sin(time * 8));
+          if (dist > T.reach) { const d = to.normalize(); dx = d.x * T.speed * 0.8 * dt; dz = d.z * T.speed * 0.8 * dt; }
+          break;
+        }
         if (dist > T.reach * 0.9) { const d = to.normalize(); dx = d.x * T.speed * dt; dz = d.z * T.speed * dt; }
         else { this.phase = 'windup'; this.t = 0; this.target.copy(player); }
         break;

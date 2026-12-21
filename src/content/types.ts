@@ -96,6 +96,9 @@ export interface EnemyType {
   slowa: number;
   /** a boss: defeating it can set a flag and drop an item */
   boss?: boolean;
+  /** never attacks: follows the player at `reach` metres and alerts others within `calls` metres */
+  watcher?: boolean;
+  calls?: number;
 }
 
 export interface LangMeta { code: string; name: string; nameEn: string; diacritics: Record<string, string> }

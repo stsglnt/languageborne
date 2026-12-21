@@ -11,3 +11,11 @@ nodes:
     say: "Odpoczywasz przy kiosku. Światło neonu grzeje jak ogień."
     en: "You rest by the kiosk. The neon light warms you like a fire."
     end: true
+  note-alley:
+    say: "Za deskami leży paczka. Na kartce ktoś napisał: „Prosto, potem w lewo. Tam jest wyjście.”"
+    en: "Behind the boards lies a parcel. Someone wrote on a scrap of paper: “Straight on, then left. The exit is there.”"
+    end: true
+  note-corner:
+    say: "W paczce jest stary paragon: „Bilet — ile kosztuje? Dziesięć złotych.”"
+    en: "In the parcel is an old receipt: “A ticket — how much is it? Ten złoty.”"
+    end: true

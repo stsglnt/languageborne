@@ -28,3 +28,14 @@ describe('collision', () => {
     expect(c.blocked(-1, 0, 0.3)).toBe(false);
   });
 });
+
+describe('line of sight', () => {
+  it('is blocked by a wall between two points and clear around it', () => {
+    const c = new Collision();
+    c.boxes.push({ minX: -0.2, maxX: 0.2, minZ: -2, maxZ: 2 });
+    expect(c.lineBlocked(-1, 0, 1, 0)).toBe(true);
+    expect(c.lineBlocked(-1, 3, 1, 3)).toBe(false);
+    expect(c.lineBlocked(-1, 0, -0.5, 0)).toBe(false);
+    expect(c.lineBlocked(0, -3, 0, 3)).toBe(true);
+  });
+});

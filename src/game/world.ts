@@ -10,18 +10,24 @@ import { runDialogue } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
-import { loadMap, type CheckpointDef, type Gate, type LoadedMap, type MapDef, type NpcDef } from '../world/map';
+import { loadMap, type Breakable, type CheckpointDef, type Gate, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
 import type { Player } from './player';
 
 const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1;
 
 interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3 }
+interface Pickup { def: PickupDef; root: THREE.Group }
+interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; life: number }
+
+const PICKUP_RANGE = 0.9;
 
 export class World {
   readonly map: LoadedMap;
   readonly enemies: Enemy[] = [];
   readonly npcs: Npc[] = [];
   private echo: THREE.Group;
+  private pickups: Pickup[] = [];
+  private shards: Shard[] = [];
   private sinceSpend = 99;
   busy = false;
   dead = false;
@@ -51,6 +57,14 @@ export class World {
     this.echo = makeEcho();
     this.map.root.add(this.echo);
     for (const g of this.map.gates) if (state.check(g.requires)) this.openGate(g, true);
+    for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
+    for (const p of def.pickups ?? []) {
+      if (state.marked('taken', this.key(p.id))) continue;
+      const root = makeParcel();
+      root.position.set(p.at[0], 0, p.at[1]);
+      this.map.root.add(root);
+      this.pickups.push({ def: p, root });
+    }
 
     player.canAct = what => {
       if (this.busy || this.dead) return false;
@@ -62,6 +76,70 @@ export class World {
   }
 
   get id() { return this.map.def.id; }
+  private key(id: string) { return `${this.id}:${id}`; }
+
+  // ---------- breakables and finds ----------
+  private removeBreakable(b: Breakable) {
+    this.map.collision.boxes = this.map.collision.boxes.filter(x => !b.colliders.includes(x));
+    b.root.visible = false;
+    b.hp = 0;
+  }
+
+  private hitBreakable(b: Breakable) {
+    b.hp -= 1;
+    b.shake = 0.25;
+    if (b.hp > 0) return;
+    this.shatter(b.root);
+    this.removeBreakable(b);
+    this.state.mark('broken', this.key(b.def.id!));
+    if (b.def.breakable?.drop) this.state.addSlowa(b.def.breakable.drop);
+  }
+
+  /** splinters fly out from what broke */
+  private shatter(root: THREE.Object3D) {
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+    const mat = new THREE.MeshStandardMaterial({ color: 0x5a4130, roughness: 0.9, flatShading: true, transparent: true });
+    const n = Math.min(18, 8 + Math.round(size.x * size.y * 4));
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.06 + Math.random() * 0.12, 0.04 + Math.random() * 0.06, 0.18 + Math.random() * 0.3), mat);
+      m.position.set(mid.x + (Math.random() - 0.5) * size.x, box.min.y + Math.random() * size.y, mid.z + (Math.random() - 0.5) * size.z);
+      m.castShadow = true;
+      const out = m.position.clone().sub(this.player.pos).setY(0).normalize();
+      const vel = out.multiplyScalar(1.5 + Math.random() * 2.5).add(new THREE.Vector3((Math.random() - 0.5) * 2, 2 + Math.random() * 3, (Math.random() - 0.5) * 2));
+      this.map.root.add(m);
+      this.shards.push({ mesh: m, vel, spin: new THREE.Vector3(Math.random() * 12, Math.random() * 12, Math.random() * 12), life: 1.6 + Math.random() * 0.6 });
+    }
+  }
+
+  private updateShards(dt: number) {
+    for (const s of this.shards) {
+      s.life -= dt;
+      s.vel.y -= 14 * dt;
+      s.mesh.position.addScaledVector(s.vel, dt);
+      if (s.mesh.position.y < 0.03) { s.mesh.position.y = 0.03; s.vel.multiplyScalar(0.4); s.vel.y = Math.abs(s.vel.y) * 0.3; s.spin.multiplyScalar(0.5); }
+      s.mesh.rotation.x += s.spin.x * dt; s.mesh.rotation.y += s.spin.y * dt; s.mesh.rotation.z += s.spin.z * dt;
+      (s.mesh.material as THREE.MeshStandardMaterial).opacity = Math.min(1, s.life * 2);
+      if (s.life <= 0) { this.map.root.remove(s.mesh); s.mesh.geometry.dispose(); }
+    }
+    this.shards = this.shards.filter(s => s.life > 0);
+  }
+
+  private async takePickup(p: Pickup) {
+    this.pickups = this.pickups.filter(x => x !== p);
+    this.map.root.remove(p.root);
+    const d = p.def;
+    this.state.mark('taken', this.key(d.id));
+    if (d.slowa) this.state.addSlowa(d.slowa);
+    if (d.item) this.state.give(d.item, this.c.items.get(d.item)?.pl ?? d.item);
+    if (d.meet?.length) this.state.meet(d.meet);
+    this.onSave();
+    if (d.note && !this.busy) {
+      this.busy = true;
+      this.player.walkTo(null);
+      try { await this.narrate(d.note); } finally { this.busy = false; }
+    }
+  }
 
   // ---------- gates ----------
   private openGate(g: Gate, instant = false) {
@@ -167,10 +245,17 @@ export class World {
 
   // ---------- combat ----------
   private playerStrike(at: THREE.Vector3) {
+    for (const b of this.map.breakables) {
+      if (b.hp <= 0) continue;
+      // close enough to any of its collider boxes
+      const near = b.colliders.some(c => Math.hypot(Math.max(c.minX - at.x, 0, at.x - c.maxX), Math.max(c.minZ - at.z, 0, at.z - c.maxZ)) < 0.75);
+      if (near) this.hitBreakable(b);
+    }
     for (const e of this.enemies) {
       if (!e.alive) continue;
       const r = e.type.model === 'boss-guard' ? 1.7 : 1.25;
       if (Math.hypot(e.pos.x - at.x, e.pos.z - at.z) > r) continue;
+      if (this.map.collision.lineBlocked(this.player.pos.x, this.player.pos.z, e.pos.x, e.pos.z)) continue;
       if (e.hurt(PLAYER_DAMAGE, this.player.pos)) this.defeated(e);
     }
   }
@@ -213,9 +298,16 @@ export class World {
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
     for (const n of this.npcs) n.rig.update(t, dt);
+    // watchers that see you call the guards around them
+    for (const d of this.enemies) {
+      if (!d.spotting) continue;
+      const r = d.type.calls ?? 10;
+      for (const e of this.enemies) if (e !== d && Math.hypot(e.pos.x - d.pos.x, e.pos.z - d.pos.z) < r) e.alert();
+    }
     for (const e of this.enemies) {
       e.update(dt, t, this.player.pos, !this.dead && !this.busy, this.map.collision);
-      if (e.struck && !this.dead && e.hits(this.player.pos) && !this.player.invulnerable) {
+      const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z);
+      if (e.struck && !this.dead && e.hits(this.player.pos) && !this.player.invulnerable && !wall()) {
         s.hp -= e.type.damage;
         this.ui.hud.hit();
         const away = this.player.pos.clone().sub(e.pos).setY(0).normalize().multiplyScalar(0.5);
@@ -233,8 +325,38 @@ export class World {
       this.echo.children[0].position.y = 0.9 + Math.sin(t * 2) * 0.12;
       if (!this.dead && Math.hypot(echo.x - this.player.pos.x, echo.z - this.player.pos.z) < ECHO_RANGE) { s.recoverEcho(); this.onSave(); }
     }
+    // smashed things shake, splinters fall, finds bob and wait
+    for (const b of this.map.breakables) {
+      if (b.shake <= 0) continue;
+      b.shake = Math.max(0, b.shake - dt);
+      const k = b.shake * 0.35;
+      b.root.rotation.z = Math.sin(t * 70) * k * 0.4;
+      b.root.position.x = b.def.at[0] + Math.sin(t * 90) * k * 0.3;
+    }
+    this.updateShards(dt);
+    for (const p of this.pickups) {
+      p.root.children[0].position.y = 0.55 + Math.sin(t * 2.2) * 0.07;
+      p.root.children[0].rotation.y = t * 0.8;
+      if (!this.dead && !this.busy && Math.hypot(p.def.at[0] - this.player.pos.x, p.def.at[1] - this.player.pos.z) < PICKUP_RANGE) void this.takePickup(p);
+    }
     this.map.update(t, dt);
   }
+}
+
+/** a small wrapped parcel with a warm glow under it: something someone hid */
+function makeParcel(): THREE.Group {
+  const g = new THREE.Group();
+  const parcel = new THREE.Group();
+  const paper = new THREE.MeshStandardMaterial({ color: 0xc9a36a, roughness: 0.8, flatShading: true, emissive: 0x3a2208 });
+  const string = new THREE.MeshBasicMaterial({ color: 0x2a1a10 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.26), paper);
+  body.castShadow = true;
+  parcel.add(body, new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.21, 0.025), string), new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.21, 0.28), string));
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.y = 0.03;
+  g.add(parcel, glow);
+  return g;
 }
 
 /** a slowly turning amber crystal with a halo: the słowa you dropped */

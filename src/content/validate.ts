@@ -132,6 +132,16 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       inside(e.at, `enemy ${e.id}`);
     }
     for (const cp of m.checkpoints ?? []) inside(cp.at, `checkpoint ${cp.id}`);
+    dup(`${where} pickups`, (m.pickups ?? []).map(p => p.id));
+    for (const p of m.pickups ?? []) {
+      inside(p.at, `pickup ${p.id}`);
+      if (p.item) item(`${where} pickup ${p.id}`, p.item);
+      p.meet?.forEach(w => { if (!c.words.has(w)) err(where, `pickup ${p.id}: unknown word "${w}"`); });
+      if (p.note && !narrator?.nodes[p.note]) err(where, `pickup ${p.id}: no narrator node "${p.note}"`);
+    }
+    const breakables = m.props.filter(p => p.breakable);
+    breakables.forEach(p => { if (!p.id) err(where, `breakable ${p.kind} at [${p.at}] needs an id (to stay broken in the save)`); });
+    dup(`${where} breakables`, breakables.flatMap(p => p.id ? [p.id] : []));
     for (const p of m.props) {
       cond(`${where} ${p.kind}${p.id ? ' ' + p.id : ''}`, p.requires);
       if (p.locked && !narrator?.nodes[p.locked]) err(where, `${p.kind} ${p.id ?? ''}: no narrator node "${p.locked}"`);

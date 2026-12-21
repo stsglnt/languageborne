@@ -8,29 +8,27 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 startRain($('rain') as unknown as HTMLCanvasElement);
 
 const play = $('play'), signin = $('signin'), guest = $('guest'), who = $('who');
+// Google sign-in is switched off until the shared API is set up for this site; guests save in the browser.
+const SIGN_IN = false;
 const goPlay = (mode?: 'guest') => { location.href = '/play/' + (mode ? '?guest=1' : ''); };
 
 async function init() {
-  const api = await connect();
+  const api = SIGN_IN ? await connect() : null;
   const hasLocal = !!readLocal();
   if (api) {
     play.hidden = false;
-    play.textContent = 'Graj · Play';
     who.innerHTML = '';
-    who.append(`Signed in as ${api.email ?? 'you'}. Progress is saved to your account.`);
+    who.append(api.email ?? '');
     const out = document.createElement('button');
-    out.textContent = 'Sign out';
+    out.textContent = 'Wyloguj';
     out.onclick = async () => { await signOut(); location.reload(); };
     who.append(out);
     const me = await api.me();
     if (me?.is_owner) $('adminlink').hidden = false;
   } else {
-    if (apiMode) signin.hidden = false;
+    if (apiMode && SIGN_IN) signin.hidden = false;
     guest.hidden = false;
-    guest.textContent = hasLocal ? 'Continue as guest' : apiMode ? 'Play as guest' : 'Play';
-    who.textContent = apiMode
-      ? 'Same account as Pythonborne. As a guest, progress stays in this browser.'
-      : 'Local mode: progress stays in this browser.';
+    guest.textContent = hasLocal ? 'Kontynuuj' : 'Graj';
   }
 }
 

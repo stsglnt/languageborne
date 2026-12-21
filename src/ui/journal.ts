@@ -24,7 +24,7 @@ export class Journal {
     const topics = Object.entries(this.c.vocab.topics).map(([key, t]) => {
       const words = this.c.vocab.words.filter(w => w.topic === key);
       const n = words.filter(w => learned.has(w.id)).length;
-      return `<h3>${esc(t.pl)}<small>${esc(t.en)} · ${n}/${words.length}</small></h3><ul>${words.map(w => {
+      return `<h3>${esc(t.pl)}<small>${n}/${words.length}</small></h3><ul>${words.map(w => {
         if (learned.has(w.id)) return `<li class="learned"><span class="pl">${esc(w.pl)}</span><span class="mark">✓</span> <span class="tr">${esc(w.en)}</span>${w.ex ? `<span class="ex">${esc(w.ex)} — ${esc(w.exEn ?? '')}</span>` : ''}</li>`;
         if (met.has(w.id)) return `<li class="met"><span class="pl">${esc(w.pl)}</span> <span class="tr">${esc(w.en)}</span></li>`;
         return '<li class="unknown"><span class="pl">· · ·</span></li>';
@@ -34,9 +34,9 @@ export class Journal {
     this.el.innerHTML = `<div class="journal-card">
       <button class="btn ghost close" data-close>Zamknij ✕</button>
       <h2>DZIENNIK</h2>
-      <div class="stats"><span>Nauczone · learned: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
-        <span>Sprawdziany · tests passed: <b>${s.passed.length}</b></span>
-        <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty · items: <b>${items}</b></span></div>
+      <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
+        <span>Sprawdziany: <b>${s.passed.length}</b></span>
+        <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>
       ${topics}</div>`;
     this.el.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => this.close();
     this.el.hidden = false;

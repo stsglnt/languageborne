@@ -11,25 +11,17 @@
 <body class="landing">
   <canvas id="rain" aria-hidden="true"></canvas>
   <main>
-    <div class="chip"><b>PL</b> · Polski · A1</div>
+    <div class="chip">Polski A1</div>
     <h1>LANGUAGE<span>BORNE</span></h1>
     <p class="quote" lang="pl">Miasto zapomniało swoje słowa.</p>
-    <p class="quote-en">The city has forgotten its words.</p>
-    <p class="pitch">After the Silence, the corporate AI LEKSYKON overwrote Warsaw's language with machine pidgin.
-      Arrive at Warszawa Centralna, talk your way past its guardians, and win back Polish, region by region.</p>
     <div class="actions" id="actions">
-      <button class="btn primary" id="play" hidden>Kontynuuj · Continue</button>
+      <button class="btn primary" id="play" hidden>Graj</button>
       <button class="btn primary" id="signin" hidden>Sign in with Google</button>
-      <button class="btn" id="guest" hidden>Play as guest</button>
+      <button class="btn primary" id="guest" hidden>Graj</button>
     </div>
     <p class="who muted" id="who"></p>
-    <ul class="features">
-      <li><b>Talk, don't tap.</b> No markers. Walk up to people and try your Polish.</li>
-      <li><b>Every word counts.</b> Dialogue tests are the gates: greetings, numbers, directions, tickets.</li>
-      <li><b>Rest at the kiosks.</b> Neon kiosks and tram stops are your checkpoints. Die, and your words wait where you fell.</li>
-    </ul>
   </main>
-  <footer class="muted">A1 slice · keyboard, mouse or touch · <a href="/admin/" id="adminlink" hidden>Admin</a></footer>
+  <footer class="muted"><a href="/admin/" id="adminlink" hidden>Admin</a></footer>
   <script type="module" src="/src/landing.ts"></script>
 </body>
 </html>

@@ -22,6 +22,14 @@ describe('content validation', () => {
     expect(msgs).toEqual(expect.arrayContaining(['no node "nowhere"', expect.stringContaining('unknown flag "no.such.flag"'), 'unknown item "no-item"']));
   });
 
+  it('needs ids on breakables and real narrator notes on pickups', () => {
+    const map = structuredClone(maps[0]);
+    map.props.push({ kind: 'crate', at: [0, 0], breakable: {} });
+    map.pickups = [{ id: 'x', at: [0, 0], note: 'no-such-note' }];
+    const msgs = validate(indexContent(), [map]).filter(p => !p.warn).map(p => p.msg);
+    expect(msgs).toEqual(expect.arrayContaining([expect.stringContaining('needs an id'), 'pickup x: no narrator node "no-such-note"']));
+  });
+
   it('flags Polish that lost its diacritics', () => {
     expect(polishLooksWrong('Dziekuje bardzo')).toContain('dziękuję');
     expect(polishLooksWrong('Dziękuję bardzo')).toBeNull();

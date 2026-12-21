@@ -28,12 +28,15 @@ export interface SaveState {
   deaths: number;
   /** tests passed (ids), for the journal */
   passed: string[];
+  /** "map:id" of things smashed and pickups taken: they stay that way */
+  broken: string[];
+  taken: string[];
 }
 
 export function freshSave(map: string, x: number, z: number, facing = 0): SaveState {
   return {
     version: 1, map, pos: { x, z, facing }, checkpoint: null, slowa: 0, flags: [], items: {},
-    met: [], learned: [], echo: null, deaths: 0, passed: [],
+    met: [], learned: [], echo: null, deaths: 0, passed: [], broken: [], taken: [],
   };
 }
 
@@ -85,6 +88,14 @@ export class GameState {
   }
 
   /** the player saw a word in a line or a test */
+  /** smashed props and taken pickups, keyed "map:id" */
+  marked(list: 'broken' | 'taken', key: string) { return this.s[list].includes(key); }
+  mark(list: 'broken' | 'taken', key: string) {
+    if (this.marked(list, key)) return;
+    this.s[list].push(key);
+    this.onChange();
+  }
+
   meet(ids: string[]) {
     let changed = false;
     for (const id of ids) if (!this.s.met.includes(id)) { this.s.met.push(id); changed = true; }

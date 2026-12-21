@@ -30,6 +30,22 @@ export class Collision {
   /** walkable area; actors are kept inside it */
   bounds: Box = { minX: -1e9, maxX: 1e9, minZ: -1e9, maxZ: 1e9 };
 
+  /** does a wall or prop stand between two points? (slab test of the segment against each box) */
+  lineBlocked(x1: number, z1: number, x2: number, z2: number): boolean {
+    const dx = x2 - x1, dz = z2 - z1;
+    return this.boxes.some(b => {
+      let t0 = 0, t1 = 1;
+      for (const [p, d, lo, hi] of [[x1, dx, b.minX, b.maxX], [z1, dz, b.minZ, b.maxZ]]) {
+        if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return false; continue; }
+        let a = (lo - p) / d, c = (hi - p) / d;
+        if (a > c) [a, c] = [c, a];
+        t0 = Math.max(t0, a); t1 = Math.min(t1, c);
+        if (t0 > t1) return false;
+      }
+      return true;
+    });
+  }
+
   blocked(x: number, z: number, r: number): boolean {
     return this.boxes.some(b => overlaps(b, x, z, r));
   }
