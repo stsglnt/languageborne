@@ -6,6 +6,7 @@ import type { Content } from '../content';
 import type { Engine } from '../render/engine';
 import type { Occlusion } from '../render/occlusion';
 import { Enemy, makeEnemy, PLAYER_DAMAGE, STAMINA } from '../systems/combat';
+import { itemLabel, secretComplete } from '../content/collect';
 import { runDialogue } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
@@ -68,7 +69,7 @@ export class World {
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
       if (state.marked('taken', this.key(p.id))) continue;
-      const root = makeParcel();
+      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : makeParcel();
       root.position.set(p.at[0], 0, p.at[1]);
       this.map.root.add(root);
       this.pickups.push({ def: p, root });
@@ -140,7 +141,7 @@ export class World {
     const d = p.def;
     this.state.mark('taken', this.key(d.id));
     if (d.slowa) this.state.addSlowa(d.slowa);
-    if (d.item) this.state.give(d.item, this.c.items.get(d.item)?.pl ?? d.item);
+    if (d.item) this.state.give(d.item, itemLabel(this.c, d.item, i => this.state.count(i)));
     if (d.meet?.length) this.state.meet(d.meet);
     this.onSave();
     if (d.note && !this.busy) {
@@ -148,6 +149,19 @@ export class World {
       this.player.walkTo(null);
       try { await this.narrate(d.note); } finally { this.busy = false; }
     }
+    await this.revealSecret();
+  }
+
+  /** the last diary page found: the narrator reads what they add up to (once) */
+  private async revealSecret() {
+    const done = this.c.secret?.complete;
+    if (!done || this.state.marked('taken', 'secret:' + done) || !secretComplete(this.c, i => this.state.count(i))) return;
+    if (this.busy) { setTimeout(() => void this.revealSecret(), 400); return; }
+    this.state.mark('taken', 'secret:' + done);
+    this.onSave();
+    this.busy = true;
+    this.player.walkTo(null);
+    try { await this.narrate(done); } finally { this.busy = false; }
   }
 
   // ---------- gates ----------
@@ -234,6 +248,8 @@ export class World {
         if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id));
         this.refreshGates();
         this.onSave();
+        this.busy = false;
+        await this.revealSecret();
       } else if (t.kind === 'enemy') {
         const e = t.enemy, p = e.spawn.boss!.peace!;
         e.facing = Math.atan2(this.player.pos.x - e.pos.x, this.player.pos.z - e.pos.z);
@@ -259,6 +275,7 @@ export class World {
   private name(id: string): string {
     if (id === 'ty') return 'Ty';
     if (id === 'narrator') return '';
+    if (id === 'dziennik') return 'Kartka z dziennika';
     const e = this.enemies.find(x => x.spawn.id === id);
     if (e) return e.spared && e.spawn.boss?.peace ? e.spawn.boss.peace.name : e.type.name;
     return this.npcs.find(n => n.def.id === id)?.def.name ?? id;
@@ -293,7 +310,7 @@ export class World {
     }
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      const r = e.type.model === 'boss-guard' ? 1.7 : 1.25;
+      const r = e.type.model === 'boss-guard' ? 1.7 : e.type.model === 'herald' ? 2.4 : 1.25;
       if (Math.hypot(e.pos.x - at.x, e.pos.z - at.z) > r) continue;
       if (this.map.collision.lineBlocked(this.player.pos.x, this.player.pos.z, e.pos.x, e.pos.z)) continue;
       if (e.hurt(PLAYER_DAMAGE, this.player.pos)) this.defeated(e);
@@ -305,7 +322,7 @@ export class World {
     const b = e.spawn.boss;
     if (e.boss) this.state.onEvent({ kind: 'boss', id: e.spawn.id });
     if (b?.flag) this.state.set(b.flag);
-    if (b?.drop) this.state.give(b.drop, this.c.items.get(b.drop)?.pl ?? b.drop);
+    if (b?.drop) { this.state.give(b.drop, itemLabel(this.c, b.drop, i => this.state.count(i))); void this.revealSecret(); }
     if (b) { this.refreshGates(); this.onSave(); }
   }
 
@@ -429,6 +446,38 @@ function makeParcel(): THREE.Group {
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = 0.03;
   g.add(parcel, glow);
+  return g;
+}
+
+/** a torn diary page, folded, glowing pale blue: part of the secret */
+function makePage(): THREE.Group {
+  const g = new THREE.Group(), page = new THREE.Group();
+  const paper = new THREE.MeshStandardMaterial({ color: 0xe8e2d0, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x30405a, flatShading: true });
+  const a = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.34), paper), b = a.clone();
+  a.rotation.y = 0.35; a.position.x = -0.06; b.rotation.y = -0.35; b.position.x = 0.06;
+  const ink = new THREE.MeshBasicMaterial({ color: 0x24304a });
+  for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.012), ink); l.position.set(0, 0.1 - i * 0.06, 0.002); a.add(l); }
+  page.add(a, b);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 24), new THREE.MeshBasicMaterial({ color: 0x8ab8ff, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
+  g.add(page, glow);
+  return g;
+}
+
+/** a piece of an old brass key, glinting: part of the key to the Palace */
+function makeKeyPart(): THREE.Group {
+  const g = new THREE.Group(), part = new THREE.Group();
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: 0.85, roughness: 0.3, emissive: 0x3a2a08 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 6, 14), brass);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 6), brass);
+  shaft.rotation.z = Math.PI / 2; shaft.position.x = 0.24;
+  const bit = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.02), brass);
+  bit.position.set(0.36, -0.05, 0);
+  part.add(ring, shaft, bit);
+  part.rotation.x = 0.4;
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 24), new THREE.MeshBasicMaterial({ color: 0xffd070, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
+  g.add(part, glow);
   return g;
 }
 

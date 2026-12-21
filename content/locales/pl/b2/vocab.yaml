@@ -1,0 +1,41 @@
+# Polish B2 vocabulary (Plac Defilad and the Palace): the passive, participles, the formal register,
+# idioms about the tongue, and the abstract words the ending needs. Ids are unique across all levels.
+lang: pl
+level: B2
+topics:
+  passive: { pl: Strona bierna, en: The passive voice }
+  formal: { pl: Język oficjalny, en: The formal register }
+  idioms: { pl: Idiomy, en: Idioms }
+  abstract: { pl: Wina i wolność, en: Guilt and freedom }
+  craft: { pl: U ślusarza, en: At the locksmith's }
+words:
+  - { id: zostal-zbudowany, pl: został zbudowany, en: was built, topic: passive, note: "zostać + passive participle: został / została / zostało", ex: "LEKSYKON został zbudowany w Pałacu.", exEn: "LEKSYKON was built in the Palace." }
+  - { id: zostaly-zabrane, pl: zostały zabrane, en: were taken (away), topic: passive, note: "plural, non-personal: zabrane" }
+  - { id: zostanie-oddany, pl: zostanie oddany, en: will be given back, topic: passive }
+  - { id: przez-kogo, pl: przez kogo?, en: by whom?, topic: passive, note: "zbudowany przeze mnie: built by me" }
+  - { id: zabrany, pl: zabrany / zabrane, en: taken, topic: passive }
+  - { id: zapomniany, pl: zapomniany, en: forgotten, topic: passive }
+  - { id: mowiacy, pl: mówiący, en: speaking (one who speaks), topic: passive, note: "active participle: mówiący po polsku" }
+  - { id: ktory, pl: który / którego, en: "who, which (whom)", topic: passive, note: "tłumacz, który cię zbudował" }
+  - { id: czy-moglby-pan, pl: czy mógłby pan…?, en: "could you… (formal, to a man)", topic: formal }
+  - { id: uprzejmie-prosze, pl: uprzejmie proszę, en: "I kindly ask", topic: formal }
+  - { id: do-uslug, pl: do usług, en: at your service, topic: formal }
+  - { id: pan-doktor, pl: panie doktorze, en: "Doctor (addressing)", topic: formal, note: "vocative: panie doktorze, pani doktor" }
+  - { id: na-koncu-jezyka, pl: mieć coś na końcu języka, en: to have sth on the tip of your tongue, topic: idioms }
+  - { id: jezyk-za-zebami, pl: trzymać język za zębami, en: "to hold your tongue, keep quiet", topic: idioms }
+  - { id: nie-ma-tego-zlego, pl: nie ma tego złego…, en: every cloud has a silver lining, topic: idioms, note: "…co by na dobre nie wyszło" }
+  - { id: wziac-sie-w-garsc, pl: wziąć się w garść, en: to pull yourself together, topic: idioms }
+  - { id: odpowiedzialny, pl: odpowiedzialny, en: responsible, topic: abstract, note: "odpowiedzialny za coś" }
+  - { id: wina, pl: wina, en: "guilt, fault", topic: abstract, note: "to moja wina: it's my fault" }
+  - { id: wolnosc, pl: wolność, en: freedom, topic: abstract }
+  - { id: wladza, pl: władza, en: power (authority), topic: abstract }
+  - { id: cisza, pl: cisza, en: silence, topic: abstract }
+  - { id: tozsamosc, pl: tożsamość, en: identity, topic: abstract }
+  - { id: tlumacz, pl: tłumacz, en: translator, topic: abstract, note: "tłumaczem (instr.)" }
+  - { id: nadajnik, pl: nadajnik, en: transmitter, topic: abstract }
+  - { id: tworca, pl: twórca, en: "maker, creator", topic: abstract }
+  - { id: slusarz, pl: ślusarz, en: locksmith, topic: craft }
+  - { id: zlozyc, pl: złożyć, en: "to put together, assemble", topic: craft }
+  - { id: rozlozony, pl: rozłożony, en: taken apart, topic: craft }
+  - { id: czesc-klucza, pl: część / części, en: "part / parts", topic: craft }
+  - { id: pasowac, pl: pasować, en: "to fit", topic: craft, note: "pasuje, pasują" }

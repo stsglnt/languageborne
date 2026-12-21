@@ -1,0 +1,47 @@
+# Marta studied history before the university was shut. She says ty. She wants to know what you think
+# (opinions) and opens the Barbakan gate for you, where the archive is.
+id: marta
+speaker: marta
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [stare.marta-done] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Cześć! Jestem Marta. Studiowałam historię, zanim zamknęli uniwersytet. Mówisz po polsku? Super. To powiedz mi: co myślisz o LEKSYKONIE?"
+    en: "Hi! I'm Marta. I studied history before they shut the university. You speak Polish? Great. So tell me: what do you think about LEKSYKON?"
+    next: q-opinion
+  q-opinion:
+    test: marta-opinion
+    pass: agree
+    fail: wrong
+  agree:
+    say: "Też tak uważam. Ja mam swoją teorię: słowa trzeba mówić na głos, inaczej znikają. Jak ludzie, o których nikt nie mówi."
+    en: "I think so too. I have my own theory: words have to be said out loud, or they disappear. Like people nobody talks about."
+    next: q-agree
+  q-agree:
+    test: marta-agree
+    pass: plan
+    fail: wrong
+  plan:
+    say: "Barbakan to stara brama w murach. W środku jest archiwum, wszystkie książki, które zabrali. Pilnuje go archiwista. Wszyscy się go boją. A ty co o nim myślisz?"
+    en: "The Barbakan is an old gate in the walls. Inside is the archive, all the books they took. The archivist guards it. Everyone's afraid of him. And what do you think of him?"
+    next: q-think
+  q-think:
+    test: marta-think
+    pass: open
+    fail: wrong
+  open:
+    say: "Wiedziałam, że się zgadzamy! Znam kod do bramy, otworzę ci. Ale najpierw porozmawiaj z panią Ireną na Rynku. Ona go znała. Za archiwum jest droga na plac Defilad."
+    en: "I knew we agreed! I know the code to the gate, I'll open it for you. But talk to Pani Irena on the square first. She knew him. Past the archive is the way to Plac Defilad."
+    effects: [{ set: stare.marta-done }, { slowa: 40 }, { learn: [moim-zdaniem, za-malo, zgadzam-sie, uwazam-ze, archiwum, brama, wydaje-mi-sie] }]
+    end: true
+  wrong:
+    say: "Hmm, nie do końca cię rozumiem. Pomyśl i wróć, poczekam."
+    en: "Hmm, I don't quite get you. Think about it and come back, I'll wait."
+    end: true
+  again:
+    say: "Brama jest otwarta. Moim zdaniem archiwista nie jest zły, tylko zapomniał. Pani Irena jest na Rynku, przy Syrence."
+    en: "The gate's open. In my opinion the archivist isn't evil, he's just forgotten. Pani Irena is on the square, by the Mermaid."
+    end: true

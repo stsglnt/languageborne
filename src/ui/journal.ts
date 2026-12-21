@@ -5,6 +5,7 @@ import type { SaveState } from '../systems/state';
 import type { Condition } from '../content/types';
 import { esc } from './format';
 import { slowaWord } from './hud';
+import { pagesHeld, secretComplete } from '../content/collect';
 
 export class Journal {
   private el: HTMLDivElement;
@@ -40,6 +41,16 @@ export class Journal {
     const holds = (k: Condition) => (k.flags ?? []).every(f => s.flags.includes(f)) && (k.notFlags ?? []).every(f => !s.flags.includes(f)) && (k.items ?? []).every(i => (s.items[i] ?? 0) > 0);
     const cases = this.c.quests.filter(q => holds(q.open) || holds(q.done)).map(q => ({ q, done: holds(q.done) })).sort((a, b) => Number(a.done) - Number(b.done));
     const casesHtml = cases.length ? `<h3>Sprawy</h3>${cases.map(({ q, done }) => `<div class="case${done ? ' done' : ''}"><b>${esc(q.pl)}</b><p>${esc(q.note)}</p></div>`).join('')}` : '';
+    // the diary pages, in story order (gaps stay as gaps), and the key's parts
+    const has = (i: string) => s.items[i] ?? 0;
+    const narrator = this.c.dialogues.get('narrator');
+    const sec = this.c.secret, key = this.c.key;
+    const held = sec ? pagesHeld(this.c, has) : [];
+    const diaryHtml = sec && held.length ? `<h3>${esc(sec.pl)}<small>${held.length}/${sec.pages.length}</small></h3><div class="diary">${sec.pages.map((p, i) => {
+      const n = narrator?.nodes[p];
+      return has(p) && n ? `<div class="page"><span class="no">${i + 1}</span><p class="pl">${esc(n.say ?? '')}</p><p class="tr">${esc(n.en ?? '')}</p></div>` : `<div class="page missing"><span class="no">${i + 1}</span><p>· · ·</p></div>`;
+    }).join('')}${secretComplete(this.c, has) && sec.complete && narrator?.nodes[sec.complete] ? `<div class="page whole"><p class="pl">${esc(narrator.nodes[sec.complete].say ?? '')}</p><p class="tr">${esc(narrator.nodes[sec.complete].en ?? '')}</p></div>` : ''}</div>` : '';
+    const keyHtml = key && (has(key.item) || key.parts.some(has)) ? `<h3>${esc(this.c.items.get(key.item)?.pl ?? key.item)}<small>${has(key.item) ? '✓' : `${key.parts.filter(has).length}/${key.parts.length}`}</small></h3><div class="keyparts">${key.parts.map(p => `<span class="${has(p) || has(key.item) ? 'got' : ''}">${esc(this.c.items.get(p)?.pl ?? p)}</span>`).join('')}</div>` : '';
     const items = Object.entries(s.items).map(([id, n]) => `${esc(this.c.items.get(id)?.pl ?? id)}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
     this.el.innerHTML = `<div class="journal-card">
       <button class="btn ghost close" data-close>zamknij</button>
@@ -47,7 +58,7 @@ export class Journal {
       <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
         <span>Sprawdziany: <b>${s.passed.length}</b></span>
         <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>
-      ${casesHtml}${topics}</div>`;
+      ${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
     this.el.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => this.close();
     this.el.hidden = false;
   }

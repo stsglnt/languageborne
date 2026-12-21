@@ -1,0 +1,55 @@
+# Witold, the Barbakan's archivist, rewritten by the occupier (the Old Town's boss). With Irena's sketch you
+# remind him who he was; he gives up the key's bit, which the translator left with him long ago.
+id: witold
+speaker: archiwista
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [stare.witold-restored] }, next: again }
+      - { next: halt }
+  halt:
+    script: occupier
+    say: "lipu ale li lon ni. jan sin o weka."
+    en: "All the papers are here. New one, go away."
+    next: show
+  show:
+    by: narrator
+    say: "Pokazuję mu szkic pani Ireny. Młody mężczyzna w okularach, za nim regały. Czytam podpis na głos."
+    en: "I show him Pani Irena's sketch. A young man in glasses, shelves behind him. I read the signature aloud."
+    next: q-was
+  q-was:
+    test: witold-was
+    pass: stir
+    fail: lost
+  stir:
+    script: occupier
+    say: "mi… jan pi lipu mute?"
+    en: "I… a man of many papers?"
+    next: q-if
+  q-if:
+    test: witold-if
+    pass: remember
+    fail: lost
+  remember:
+    say: "Witold… Tak. Byłem archiwistą. Pilnowałem książek. Nie przed ludźmi, tylko dla ludzi. Co się ze mną stało?"
+    en: "Witold… Yes. I was an archivist. I looked after books. Not from people, for people. What happened to me?"
+    next: q-memory
+  q-memory:
+    test: witold-memory
+    pass: give
+    fail: lost
+  give:
+    say: "Dziękuję. Lata temu był tu mężczyzna w okularach, tłumacz z Pałacu. Dał mi to na przechowanie i powiedział: „Jeśli wrócę i nie będę pamiętał, niech mi pan to odda.” Proszę. Droga na plac Defilad jest otwarta. Ja zostanę z książkami."
+    en: "Thank you. Years ago a man in glasses came here, a translator from the Palace. He gave me this to keep and said: “If I come back and don't remember, give it back to me.” Here. The way to Plac Defilad is open. I'll stay with the books."
+    effects: [{ set: stare.witold-restored }, { set: stare.archive-down }, { give: klucz-pioro }, { slowa: 110 }, { learn: [archiwista, gdyby, pamiec, by] }]
+    end: true
+  lost:
+    script: occupier
+    say: "toki sina li ike. o weka!"
+    en: "Your words are bad. Go away!"
+    end: true
+  again:
+    say: "Książki są bezpieczne. Niech pan idzie do Pałacu. I niech pan powie wszystkim, że archiwum jest otwarte."
+    en: "The books are safe. Go to the Palace. And tell everyone the archive is open."
+    end: true

@@ -70,8 +70,12 @@ nodes:
   after:
     say: "Słyszysz? Ludzie odpowiadają. Ale on też słyszy. Ten olbrzym za rzeką… odwrócił głowę."
     en: "Do you hear that? People are answering. But he hears it too. The giant across the river… turned his head."
+    next: tram
+  tram:
+    say: "Słuchaj, w zajezdni stoi tramwaj. Kiedy radio gra, tramwaje znowu jeżdżą. Pojedź nim na Stare Miasto. Tam jest archiwum, a za nim droga do Pałacu."
+    en: "Listen, there's a tram standing in the depot. When the radio plays, the trams run again. Take it to the Old Town. There's an archive there, and past it the road to the Palace."
     end: true
   again:
-    say: "Nadajemy co noc. Jutro też będziemy. A olbrzym… patrzy na nas."
-    en: "We broadcast every night. Tomorrow we will too. And the giant… is watching us."
+    say: "Nadajemy co noc. Jutro też będziemy. A olbrzym… patrzy na nas. Tramwaj w zajezdni jedzie na Stare Miasto."
+    en: "We broadcast every night. Tomorrow we will too. And the giant… is watching us. The tram in the depot goes to the Old Town."
     end: true

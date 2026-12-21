@@ -71,3 +71,19 @@
 .journal .case.done p { display: none; }
 .journal .close { float: right; color: #5e584d; border-bottom-color: transparent; font-size: 15px; min-height: 0; }
 .journal .close:hover { color: var(--paper-ink); }
+
+/* the translator's diary: torn pages in story order, gaps kept */
+.journal .diary { display: grid; gap: 10px; margin: 6px 0 14px; }
+.journal .diary .page { position: relative; padding: 10px 14px 10px 40px; background: #f3eedf; border: 1px solid #d8cfb6; box-shadow: 1px 2px 0 rgba(0,0,0,.06); transform: rotate(-.3deg); }
+.journal .diary .page:nth-child(even) { transform: rotate(.35deg); }
+.journal .diary .page .no { position: absolute; left: 12px; top: 10px; font-family: var(--type); font-size: 12px; color: #9a907a; }
+.journal .diary .page .pl { font-family: var(--speech); font-size: 18px; color: var(--paper-ink); margin: 0 0 4px; font-style: italic; }
+.journal .diary .page .tr { font-family: var(--type); font-size: 12px; color: #7a7364; margin: 0; }
+.journal .diary .page.missing { background: transparent; border-style: dashed; color: #b0a890; }
+.journal .diary .page.missing p { margin: 0; letter-spacing: .4em; }
+.journal .diary .page.whole { background: #24304a; border-color: #24304a; padding-left: 14px; transform: none; }
+.journal .diary .page.whole .pl { color: #e8e2d0; }
+.journal .diary .page.whole .tr { color: #a8b4c8; }
+.journal .keyparts { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+.journal .keyparts span { font-family: var(--type); font-size: 13px; padding: 4px 10px; border: 1px dashed #b0a890; color: #b0a890; }
+.journal .keyparts span.got { border: 1px solid #a8823a; color: #6a4a10; background: #f0e2b8; }

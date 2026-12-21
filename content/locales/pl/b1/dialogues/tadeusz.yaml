@@ -1,0 +1,47 @@
+# Pan Tadeusz keeps a shut second-hand bookshop. Someone sold him a diary page years ago; the handwriting
+# looks like yours (aspect, reported speech). He knows of another page hidden behind the boards next door.
+id: tadeusz
+speaker: tadeusz
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [stare.tadeusz-done] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Antykwariat jest zamknięty. Książki są zakazane, wie pan? Ale pan wygląda na kogoś, kto czyta. Zna pan tę? Czytał ją pan?"
+    en: "The bookshop is shut. Books are forbidden, you know? But you look like someone who reads. Do you know this one? Have you read it?"
+    next: q-aspect
+  q-aspect:
+    test: tadeusz-aspect
+    pass: page
+    fail: wrong
+  page:
+    say: "Całą! Brawo. To teraz coś dziwnego. Lata temu ktoś sprzedał mi kartkę z dziennika. Za grosze. Niech pan spojrzy: zapisana do końca."
+    en: "All of it! Bravo. Now something odd. Years ago someone sold me a page from a diary. For pennies. Look: it's written to the very end."
+    next: q-write
+  q-write:
+    test: tadeusz-write
+    pass: hand
+    fail: wrong
+  hand:
+    say: "No właśnie. Ale proszę popatrzeć na litery. To „A”, te długie ogonki… Czy pan zna ten charakter pisma?"
+    en: "Exactly. But look at the letters. That “A”, those long tails… Do you know this handwriting?"
+    next: q-said
+  q-said:
+    test: tadeusz-said
+    pass: give
+    fail: wrong
+  give:
+    say: "Pan pisze tak samo. Niech pan ją weźmie, należy do pana. I jeszcze jedno: za deskami obok antykwariatu ktoś schował coś podobnego. Ja jestem za stary, żeby tam wchodzić."
+    en: "You write the same way. Take it, it belongs to you. And one more thing: behind the boards next to the shop someone hid something similar. I'm too old to climb in there."
+    effects: [{ give: kartka-6 }, { set: stare.tadeusz-done }, { slowa: 45 }, { learn: [przeczytalem, czytac, napisal, pisac, zapytal-czy, charakter-pisma, ksiazka, antykwariat] }]
+    end: true
+  wrong:
+    say: "Hm. Niech pan jeszcze trochę poczyta i wróci. Ja nigdzie nie idę."
+    en: "Hm. Read a bit more and come back. I'm not going anywhere."
+    end: true
+  again:
+    say: "Za deskami, obok antykwariatu. A potem niech pan uważa na archiwistę."
+    en: "Behind the boards, next to the shop. And after that, watch out for the archivist."
+    end: true

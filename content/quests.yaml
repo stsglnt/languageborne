@@ -7,6 +7,21 @@ items:
   - { id: kot, pl: Węgiel, en: Węgiel the cat, note: "Mały, czarny kot. Mruczy i nie chce chodzić sam." }
   - { id: legitymacja, pl: legitymacja Henryka, en: Henryk's ID card, note: "Henryk Nowak. Kontroler biletów. Zajezdnia Praga." }
   - { id: antena, pl: antena, en: the antenna, note: "Długa, metalowa, trochę zgięta. Dla Kasi." }
+  - { id: szkic, pl: szkic pani Ireny, en: Pani Irena's sketch, note: "Węglem na szarym papierze: młody mężczyzna w okularach, za nim regały pełne książek. Podpis: „Witold, archiwista, 1989”." }
+  # the translator's diary, torn up and scattered (see `secret` below); the text is in the narrator node of the same id
+  - { id: kartka-1, pl: kartka z dziennika, en: a diary page, note: "Strona pierwsza." }
+  - { id: kartka-2, pl: kartka z dziennika, en: a diary page, note: "Strona druga." }
+  - { id: kartka-3, pl: kartka z dziennika, en: a diary page, note: "Strona trzecia." }
+  - { id: kartka-4, pl: kartka z dziennika, en: a diary page, note: "Strona czwarta." }
+  - { id: kartka-5, pl: kartka z dziennika, en: a diary page, note: "Strona piąta." }
+  - { id: kartka-6, pl: kartka z dziennika, en: a diary page, note: "Strona szósta." }
+  - { id: kartka-7, pl: kartka z dziennika, en: a diary page, note: "Strona siódma." }
+  - { id: kartka-8, pl: kartka z dziennika, en: a diary page, note: "Ostatnia strona." }
+  # the key to the transmitter on the Palace roof, in three parts, and whole
+  - { id: klucz-uchwyt, pl: uchwyt klucza, en: the key's bow, note: "Mosiężne kółko z wygrawerowaną literą „A”." }
+  - { id: klucz-trzon, pl: trzon klucza, en: the key's shaft, note: "Mosiężny pręt z gwintem na obu końcach." }
+  - { id: klucz-pioro, pl: pióro klucza, en: the key's bit, note: "Mała, ząbkowana płytka. Bardzo stara." }
+  - { id: klucz-nadajnik, pl: klucz do nadajnika, en: the key to the transmitter, note: "Złożony z trzech części. Pasuje do drzwi na trzydziestym piętrze." }
 
 flags:
   centralna.met-kiosk: "Spoke with the kiosk keeper in the ticket hall"
@@ -30,6 +45,18 @@ flags:
   praga.henryk-restored: "You read Henryk his ID card and he remembered"
   praga.depot-boss-down: "The depot's inspector is past: beaten or restored"
   praga.radio-on: "Kasia's radio broadcasts Polish over Praga"
+  srodmiescie.bogdan-part: "Pan Bogdan gave you the key's bow someone left in his tram"
+  praga.ryszard-part: "Pan Ryszard gave you the key's shaft he kept for years"
+  stare.irena-done: "Pani Irena drew the archivist for you as he was"
+  stare.tadeusz-done: "Pan Tadeusz sold you a diary page for a sentence"
+  stare.marta-done: "Marta told you how to get into the Barbakan"
+  stare.witold-restored: "You showed Witold the sketch and he remembered"
+  stare.archive-down: "The archivist of the Barbakan is past: beaten or restored"
+  defilad.lis-done: "Dr Lis recognised you and gave back a page"
+  defilad.wieslaw-asked: "Pan Wiesław can put the key together"
+  defilad.key-made: "The key to the transmitter is whole"
+  palac.glos-restored: "LEKSYKON's Voice remembered who made it"
+  palac.glos-down: "LEKSYKON's Voice is silent"
 
 quests:
   - id: wyjscie
@@ -80,3 +107,45 @@ quests:
     note: "Kasia chce nadawać po polsku na całe miasto. Pierwsze słowa w radiu powiem ja."
     open: { flags: [praga.depot-boss-down] }
     done: { flags: [praga.radio-on] }
+  - id: stare-miasto
+    pl: Stare Miasto
+    en: The Old Town
+    note: "Tramwaj Kasi jedzie na Stare Miasto. Mówią, że tam jest archiwum. I że w Barbakanie ktoś pilnuje książek."
+    open: { flags: [praga.radio-on] }
+    done: { flags: [stare.marta-done] }
+  - id: archiwista
+    pl: Archiwista
+    en: The archivist
+    note: "W Barbakanie stoi archiwista. Gdybym wiedział, kim był, mógłbym z nim porozmawiać. Pani Irena maluje na Rynku od zawsze."
+    open: { flags: [stare.marta-done] }
+    done: { flags: [stare.archive-down] }
+  - id: klucz
+    pl: Klucz w trzech częściach
+    en: The key in three parts
+    note: "Ktoś rozłożył klucz na części i zostawił je u ludzi w mieście. Uchwyt, trzon i pióro. Na placu Defilad jest ślusarz."
+    open: { items: [klucz-uchwyt] }
+    done: { flags: [defilad.key-made] }
+  - id: palac
+    pl: Pałac
+    en: The Palace
+    note: "Na dachu Pałacu stoi nadajnik. Drzwi na trzydzieste piętro otwiera tylko cały klucz."
+    open: { flags: [stare.archive-down] }
+    done: { flags: [palac.glos-down] }
+  - id: wolny-glos
+    pl: Głos
+    en: The Voice
+    note: "Głos LEKSYKONU zapamiętał wszystkie języki, które zabrał. Może pamięta też, kto go zbudował."
+    open: { flags: [defilad.key-made] }
+    done: { flags: [palac.glos-restored] }
+
+# the story the player pieces together across the whole journey: eight pages, read in this order
+secret:
+  pl: Dziennik tłumacza
+  en: The translator's diary
+  pages: [kartka-1, kartka-2, kartka-3, kartka-4, kartka-5, kartka-6, kartka-7, kartka-8]
+  complete: dziennik-caly
+
+# the transmitter key, found in parts and put together by the locksmith on Plac Defilad
+key:
+  item: klucz-nadajnik
+  parts: [klucz-uchwyt, klucz-trzon, klucz-pioro]

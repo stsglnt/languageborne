@@ -1,0 +1,109 @@
+# B1 tests for the Old Town: the conditional, aspect, reported speech, opinions. The first option is right.
+
+# Pani Irena, the painter on the Market Square
+- id: irena-rebuilt
+  type: order
+  prompt: "Pani Irena mówi, skąd wzięło się to miasto. Ułóż zdanie."
+  hint: "Pani Irena says where this town came from: “After the war they rebuilt the Old Town from paintings.”"
+  answer: "Po wojnie odbudowali Stare Miasto z obrazów."
+  also: ["Po wojnie odbudowali z obrazów Stare Miasto.", "Stare Miasto odbudowali po wojnie z obrazów."]
+  extra: ["odbudowywali", "obrazy"]
+  words: [wojna, odbudowac, obraz]
+  explain: "odbudowali: perfective, the job got done. z + genitive plural: z obrazów."
+- id: irena-if
+  type: choice
+  prompt: "„A pan? Co by pan zrobił, gdyby miał pan farby?”"
+  hint: "“And you? What would you do if you had paints?” Answer with an unreal “if”."
+  options:
+    - "Gdybym miał farby, namalowałbym Rynek."
+    - "Gdybym mam farby, namaluję Rynek."
+    - "Jeśli miałem farby, malowałem Rynek."
+    - "Gdybym miał farby, namaluję Rynek."
+  words: [gdybym, farby, rynek]
+  explain: "Both halves take the conditional: gdybym + past form, then -łbym: namalowałbym."
+- id: irena-would
+  type: typed
+  prompt: "Poproś grzecznie: chcesz zobaczyć jej obraz. „___ zobaczyć pani obraz.”"
+  hint: "Ask politely: you want to see her painting. “I would like to see your painting.” (you're a man)"
+  answers: ["chciałbym", "chciałbym zobaczyć pani obraz", "bardzo chciałbym"]
+  words: [chcialbym]
+  explain: "chcieć → chciał + bym = chciałbym (a woman: chciałabym)."
+
+# Pan Tadeusz, the bookseller
+- id: tadeusz-aspect
+  type: choice
+  prompt: "„Czytał pan tę książkę?” — „Tak, ___ ją wczoraj. Całą.”"
+  hint: "“Have you read this book?” “Yes, I read it yesterday. All of it.” Which verb says it's finished?"
+  options: ["przeczytałem", "czytałem", "przeczytam", "czytam"]
+  words: [przeczytalem, czytac, ksiazka]
+  explain: "Całą (the whole thing) wants the perfective: przeczytałem. Czytałem = I was reading."
+- id: tadeusz-write
+  type: choice
+  prompt: "Kartka jest zapisana do końca, ostatnie zdanie ma kropkę. Ktoś ją…"
+  hint: "The page is written to the end, the last sentence has a full stop. Someone…"
+  options: ["napisał.", "pisał.", "napisze.", "pisze."]
+  words: [napisal, pisac]
+  explain: "Finished, once, in the past: napisał (perfective)."
+- id: tadeusz-said
+  type: order
+  prompt: "Pan Tadeusz pyta: „Czy pan zna ten charakter pisma?” Zapisz jego pytanie w mowie zależnej."
+  hint: "Pan Tadeusz asks “Do you know this handwriting?” Write his question as reported speech: “He asked whether I knew this handwriting.”"
+  answer: "Zapytał, czy znam ten charakter pisma."
+  extra: ["że", "znasz"]
+  words: [zapytal-czy, charakter-pisma]
+  explain: "A yes/no question is reported with czy. Polish keeps the tense: znam, not “znałem”."
+
+# Marta, the student by the Barbakan (she says ty)
+- id: marta-opinion
+  type: choice
+  prompt: "Marta pyta: „Co myślisz o LEKSYKONIE?”"
+  hint: "Marta asks: “What do you think about LEKSYKON?” Give your opinion: one language is too little."
+  options:
+    - "Moim zdaniem jeden język to za mało."
+    - "Mój zdanie jeden język to za mało."
+    - "Moim zdaniem jeden język są za mało."
+    - "W moim zdaniu jeden język to za mało."
+  words: [moim-zdaniem, za-malo]
+  explain: "A fixed phrase in the instrumental: moim zdaniem."
+- id: marta-agree
+  type: typed
+  prompt: "Marta mówi: „Słowa trzeba mówić na głos, inaczej znikają.” Myślisz tak samo. Powiedz jej to krótko."
+  hint: "Marta says: “Words have to be spoken aloud, otherwise they disappear.” You think the same. Tell her briefly: I agree."
+  answers: ["zgadzam się", "zgadzam się z tobą", "ja się zgadzam", "ja też się zgadzam", "całkowicie się zgadzam"]
+  words: [zgadzam-sie]
+  explain: "zgadzam się (z tobą): I agree (with you)."
+- id: marta-think
+  type: order
+  prompt: "Marta pyta, co myślisz o archiwiście. Ułóż odpowiedź."
+  hint: "Marta asks what you think about the archivist: “I think the archivist still remembers something.”"
+  answer: "Uważam, że archiwista jeszcze coś pamięta."
+  also: ["Uważam, że archiwista coś jeszcze pamięta."]
+  extra: ["uważasz", "pamiętam"]
+  words: [uwazam-ze, archiwista]
+
+# Witold, the archivist (the boss of the Old Town), when you show him Irena's sketch
+- id: witold-was
+  type: choice
+  prompt: "Pod szkicem jest podpis: „Witold, archiwista”. Powiedz mu, kim był."
+  hint: "Under the sketch it says: “Witold, archivist”. Tell him who he was."
+  options:
+    - "Był pan archiwistą i pilnował pan książek."
+    - "Jest pan archiwista i pilnował pan książki."
+    - "Był pan archiwistą i pilnuje pan książkami."
+    - "Będzie pan archiwistą i pilnował pan książek."
+  words: [archiwista, ksiazka]
+  explain: "być + instrumental (archiwistą); pilnować + genitive (książek)."
+- id: witold-if
+  type: typed
+  prompt: "„Gdyby pan ___, oddałby mi pan pióro klucza.” (pamiętać, pan)"
+  hint: "“If you remembered, you would give me the key's bit.” Fill in “remembered”."
+  answers: ["pamiętał", "gdyby pan pamiętał"]
+  words: [gdyby, pamiec]
+  explain: "gdyby + the past form: gdyby pan pamiętał."
+- id: witold-memory
+  type: order
+  prompt: "Witold patrzy na regały. Powiedz mu coś o pamięci. Ułóż zdanie."
+  hint: "Witold looks at the shelves. Tell him: “Memory is like this town: it can be rebuilt.”"
+  answer: "Pamięć jest jak to miasto: można ją odbudować."
+  extra: ["odbudowywać", "miasta"]
+  words: [pamiec, odbudowac]

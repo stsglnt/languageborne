@@ -120,6 +120,7 @@ props:
 pickups:
   - { id: zenon-glasses, at: [-13.9, -6.1], item: okulary, meet: [okulary], note: note-glasses }
   - { id: storeroom-stash, at: [-18.6, -4.6], slowa: 40, meet: [klucz], note: note-storeroom }
+  - { id: page-storeroom, at: [-16.6, -0.6], item: kartka-1, note: kartka-1 }
   - { id: duty-notebook, at: [-13.4, 11.2], slowa: 20, item: notes-marka, meet: [peron, nie], note: note-service }
 
 checkpoints:

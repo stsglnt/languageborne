@@ -1,0 +1,96 @@
+# B2 tests for Plac Defilad and the Palace: the passive, the formal register, idioms, the hardest sentences.
+
+# Dr Agnieszka Lis, who worked with you on the thirtieth floor
+- id: lis-tongue
+  type: choice
+  prompt: "Wiesz, jak ona ma na imię, ale nie możesz sobie przypomnieć. Jak to się mówi?"
+  hint: "You know her name but can't bring it to mind. What's the idiom?"
+  options: ["Mam to na końcu języka.", "Mam to na początku języka.", "Mam język na końcu.", "Trzymam to za zębami."]
+  words: [na-koncu-jezyka]
+  explain: "mieć coś na końcu języka: on the tip of your tongue."
+- id: lis-passive
+  type: choice
+  prompt: "„Kto zbudował LEKSYKON?” Nie wiesz kto, wiesz tylko gdzie. Odpowiedz w stronie biernej."
+  hint: "“Who built LEKSYKON?” You don't know who, only where. Answer in the passive."
+  options:
+    - "LEKSYKON został zbudowany w tym Pałacu."
+    - "LEKSYKON został zbudował w tym Pałacu."
+    - "LEKSYKON była zbudowana w tym Pałacu."
+    - "LEKSYKON zbudował się w tym Pałacu."
+  words: [zostal-zbudowany]
+  explain: "zostać + passive participle, matching the noun: LEKSYKON (m.) został zbudowany."
+- id: lis-taken
+  type: typed
+  prompt: "„W jedną noc języki zostały ludziom ___.” (zabrać)"
+  hint: "“In one night the languages were taken from people.” The participle of zabrać, plural."
+  answers: ["zabrane"]
+  words: [zostaly-zabrane, zabrany]
+  explain: "języki: a plural of things, so -e: zabrane (people would be zabrani)."
+
+# Pan Wiesław, the locksmith
+- id: wieslaw-formal
+  type: choice
+  prompt: "Pan Wiesław to starszy pan, którego nie znasz. Poproś go, żeby złożył klucz."
+  hint: "Pan Wiesław is an older man you don't know. Ask him to put the key together."
+  options:
+    - "Czy mógłby pan złożyć ten klucz?"
+    - "Czy mógłbyś złożyć ten klucz?"
+    - "Złóż ten klucz."
+    - "Czy mógłby pan złożył ten klucz?"
+  words: [czy-moglby-pan, zlozyc]
+  explain: "To a stranger: pan + the third person, and the infinitive after mógłby: złożyć."
+- id: wieslaw-parts
+  type: order
+  prompt: "Pan Wiesław ogląda części. Wyjaśnij, co się stało z kluczem."
+  hint: "Pan Wiesław looks at the parts. Explain: “The key was taken apart into three parts.”"
+  answer: "Klucz został rozłożony na trzy części."
+  extra: ["rozłożył", "częściach"]
+  words: [rozlozony, czesc-klucza]
+- id: wieslaw-fit
+  type: typed
+  prompt: "Klik. Ostatnia część weszła na miejsce. „Wszystkie części ___.” (pasować)"
+  hint: "Click. The last part went into place. “All the parts fit.”"
+  answers: ["pasują", "pasują do siebie"]
+  words: [pasowac]
+  explain: "pasować: pasuje (one), pasują (they)."
+
+# LEKSYKON's Voice, on the roof (the last boss, if you have every page)
+- id: glos-who
+  type: choice
+  prompt: "Głos mówi twoim głosem: „Kim jesteś?”"
+  hint: "The Voice speaks in your own voice: “Who are you?” Say: I'm the translator who built you."
+  options:
+    - "Jestem tłumaczem, który cię zbudował."
+    - "Jestem tłumaczem, którego cię zbudował."
+    - "Jestem tłumacz, który cię zbudował."
+    - "Jestem tłumaczem, która cię zbudowała."
+  words: [tlumacz, ktory]
+  explain: "być + instrumental: tłumaczem; który (subject, m.) cię zbudował."
+- id: glos-if
+  type: choice
+  prompt: "„Gdybyś wtedy powiedział „nie”…” Dokończ."
+  hint: "“If you had said “no” back then…” Finish the sentence: …nothing would have happened."
+  options: ["…nic by się nie stało.", "…nic się nie stało by.", "…nic nie stanie się.", "…nic by się nie stanie."]
+  words: [by, gdyby]
+  explain: "by + the past form: nic by się nie stało."
+- id: glos-guilt
+  type: typed
+  prompt: "„Kto jest odpowiedzialny za ciszę nad miastem?” Odpowiedz całym zdaniem: ja + być + odpowiedzialny."
+  hint: "“Who is responsible for the silence over the city?” Answer in a full sentence: I am responsible."
+  answers: ["ja jestem odpowiedzialny", "jestem odpowiedzialny", "jestem za to odpowiedzialny", "ja jestem za to odpowiedzialny", "to ja jestem odpowiedzialny", "to ja jestem za to odpowiedzialny"]
+  words: [odpowiedzialny, cisza]
+- id: glos-tongue
+  type: typed
+  prompt: "„Milczałeś dwadzieścia lat. Dlaczego?” — „Bałem się. Trzymałem język za ___.”"
+  hint: "“You were silent for twenty years. Why?” “I was afraid. I held my tongue.” (literally: behind my teeth)"
+  answers: ["zębami"]
+  words: [jezyk-za-zebami]
+  explain: "za + instrumental: za zębami."
+- id: glos-give
+  type: order
+  prompt: "„Czego chcesz, twórco?” Powiedz mu."
+  hint: "“What do you want, maker?” Tell it: “Give people back all the languages you took.”"
+  answer: "Oddaj ludziom wszystkie zabrane języki."
+  also: ["Oddaj wszystkie zabrane języki ludziom."]
+  extra: ["zabrany", "oddajesz"]
+  words: [zabrany, tworca]

@@ -5,19 +5,20 @@ import { polishLooksWrong, validate } from './validate';
 const maps = [...indexContent().maps.values()];
 
 describe('content validation', () => {
-  it('has all three maps, starting underground', () => {
+  it('has every map, starting underground', () => {
     const c = indexContent();
     expect(c.startMap).toBe('centralna');
-    expect([...c.maps.keys()].sort()).toEqual(['centralna', 'praga', 'srodmiescie']);
+    expect([...c.maps.keys()].sort()).toEqual(['centralna', 'palac', 'plac-defilad', 'praga', 'srodmiescie', 'stare-miasto']);
     expect(c.maps.get('centralna')!.env?.rain).toBe(false);
     expect(c.maps.get('srodmiescie')!.env?.rain).toBe(false);
     expect(c.maps.get('praga')!.env?.rain).toBe(true);
   });
 
-  it('loads every level in order, A2 after A1', () => {
+  it('loads every level in order, A1 to B2', () => {
     const c = indexContent();
     const levels = [...new Set(c.vocab.words.map(w => w.level))];
-    expect(levels).toEqual(['A1', 'A2']);
+    expect(levels).toEqual(['A1', 'A2', 'B1', 'B2']);
+    expect(c.tests.has('glos-give') && c.tests.has('witold-memory')).toBe(true);
     expect(c.tests.has('ola-time') && c.tests.has('henryk-ticket')).toBe(true);
   });
 
@@ -48,5 +49,13 @@ describe('content validation', () => {
     expect(polishLooksWrong('Dziekuje bardzo')).toContain('dziękuję');
     expect(polishLooksWrong('Dziękuję bardzo')).toBeNull();
     expect(polishLooksWrong('jeśli pan chce')).toBeNull();
+  });
+
+  it('merges the narrator from every level and has every diary page', () => {
+    const c = indexContent();
+    const n = c.dialogues.get('narrator')!;
+    expect(n.nodes['kartka-1'] && n.nodes['kartka-8'] && n.nodes['dziennik-caly']).toBeTruthy();
+    expect(c.secret?.pages.length).toBe(8);
+    expect(c.key?.parts).toEqual(['klucz-uchwyt', 'klucz-trzon', 'klucz-pioro']);
   });
 });

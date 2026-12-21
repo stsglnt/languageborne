@@ -1,0 +1,58 @@
+# Pan Wiesław, a locksmith of the old school (the formal register): he puts the three parts of the key together.
+id: wieslaw
+speaker: wieslaw
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [defilad.key-made] }, next: again }
+      - { when: { items: [klucz-uchwyt, klucz-trzon, klucz-pioro] }, next: ready }
+      - { when: { flags: [defilad.wieslaw-asked] }, next: missing }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Wiesław Kowal, ślusarz, do usług. Klucz w częściach? Widziałem taki raz w życiu. Uchwyt, trzon i pióro. Proszę przynieść wszystkie trzy, to złożę."
+    en: "Good evening. Wiesław Kowal, locksmith, at your service. A key in parts? I've seen one like that once in my life. Bow, shaft and bit. Bring all three and I'll put it together."
+    effects: [{ set: defilad.wieslaw-asked }, { learn: [do-uslug, slusarz] }]
+    end: true
+  missing:
+    say: "Jeszcze nie wszystko. Uchwyt, trzon, pióro. Ktoś je zostawił u ludzi, którym ufał. Może u kierowcy tramwaju, może u nauczyciela, może u archiwisty?"
+    en: "Not everything yet. Bow, shaft, bit. Someone left them with people he trusted. Maybe a tram driver, maybe a teacher, maybe an archivist?"
+    end: true
+  ready:
+    say: "O, wszystkie trzy części. Słucham pana."
+    en: "Oh, all three parts. I'm listening."
+    next: q-formal
+  q-formal:
+    test: wieslaw-formal
+    pass: look
+    fail: rude
+  rude:
+    say: "Hola, hola. Do starszego pana mówi się „pan”, młody człowieku. Proszę spróbować jeszcze raz, grzecznie."
+    en: "Now, now. To an older man you say “pan”, young man. Try again, politely."
+    end: true
+  look:
+    say: "Oczywiście. Proszę bardzo. Hm… Ciekawa robota. Co się stało z tym kluczem?"
+    en: "Of course. With pleasure. Hm… Interesting work. What happened to this key?"
+    next: q-parts
+  q-parts:
+    test: wieslaw-parts
+    pass: click
+    fail: rude
+  click:
+    by: narrator
+    say: "Pan Wiesław wkręca trzon w uchwyt, wsuwa pióro, dokręca śrubkę. Klik."
+    en: "Pan Wiesław screws the shaft into the bow, slides the bit in, tightens a little screw. Click."
+    next: q-fit
+  q-fit:
+    test: wieslaw-fit
+    pass: done
+    fail: done
+  done:
+    say: "Gotowe. Klucz do nadajnika. Na uchwycie jest litera „A”. Tak samo jak na pana teczce, prawda? Drzwi do Pałacu są na północy placu. Powodzenia, panie A."
+    en: "Done. The key to the transmitter. There's a letter “A” on the bow. Same as on your briefcase, isn't it? The Palace doors are at the north of the square. Good luck, Mr A."
+    effects: [{ take: klucz-uchwyt }, { take: klucz-trzon }, { take: klucz-pioro }, { give: klucz-nadajnik }, { set: defilad.key-made }, { slowa: 70 }, { learn: [czy-moglby-pan, zlozyc, rozlozony, czesc-klucza, pasowac, uprzejmie-prosze] }]
+    end: true
+  again:
+    say: "Klucz działa, ręczę za to. Drzwi są na północy placu."
+    en: "The key works, I guarantee it. The doors are at the north of the square."
+    end: true

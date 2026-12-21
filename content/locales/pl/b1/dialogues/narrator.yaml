@@ -1,0 +1,35 @@
+# Narrator lines for the Old Town (B1), merged with the other levels' narrator files.
+id: narrator
+speaker: narrator
+start: stare-arrive
+nodes:
+  stare-arrive:
+    say: "Stare Miasto. Kolorowe kamienice, jak z obrazka. Bo naprawdę są z obrazka: po wojnie odbudowano je z obrazów. Tutaj ludzie mówią o tym, co by było, gdyby…"
+    en: "The Old Town. Colourful houses, pretty as a picture. Because they really are from a picture: after the war they were rebuilt from paintings. Here people talk about what would be, if only…"
+    end: true
+  barbakan-locked:
+    say: "Brama Barbakanu. Zamknięta. Obok klawiatura z kodem. Ktoś w mieście musi go znać."
+    en: "The Barbakan gate. Shut. A keypad beside it. Someone in town must know the code."
+    end: true
+  archive-boss:
+    say: "Archiwista. Długi płaszcz, okulary bez szkieł, czerwone światło zamiast oczu. Wokół niego książki, których nikt nie może czytać."
+    en: "The archivist. A long coat, glasses with no lenses, red light instead of eyes. Around him, books nobody is allowed to read."
+    end: true
+  west-locked:
+    say: "Dalej jest droga na plac Defilad. Archiwista stoi mi na drodze."
+    en: "Beyond is the road to Plac Defilad. The archivist is standing in my way."
+    end: true
+  note-stare:
+    say: "W skrzynce stary przewodnik po Warszawie. Na marginesie ktoś napisał: „Gdybyś tu wrócił, idź do Pałacu.”"
+    en: "In the crate, an old guidebook to Warsaw. In the margin someone wrote: “If you ever come back here, go to the Palace.”"
+    end: true
+  kartka-5:
+    by: dziennik
+    say: "Mówią, że przylecieli z nieba. To nieprawda. Gdyby ktoś zapytał mnie, skąd przyszli, musiałbym powiedzieć: z naszego laboratorium. Drony i strażników zaprojektowaliśmy sami."
+    en: "They say they came down from the sky. That isn't true. If anyone asked me where they came from, I'd have to say: from our laboratory. We designed the drones and the guards ourselves."
+    end: true
+  kartka-6:
+    by: dziennik
+    say: "Podpisałem. Dopiero teraz rozumiem, co zrobiłem. Rozłożyłem klucz do nadajnika na trzy części i zostawiłem je u ludzi, którym ufam. Jeśli zapomnę, kim jestem, oni mi przypomną."
+    en: "I signed. Only now do I understand what I've done. I took the transmitter key apart into three pieces and left them with people I trust. If I forget who I am, they will remind me."
+    end: true

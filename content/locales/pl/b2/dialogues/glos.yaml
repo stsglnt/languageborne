@@ -1,0 +1,79 @@
+# LEKSYKON's Voice on the Palace roof (the last boss). If you carry every page of your diary, you know who
+# you are, and you can talk it down instead of fighting: the hardest Polish of the journey.
+id: glos
+speaker: glos
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [palac.glos-restored] }, next: again }
+      - { next: maker }
+  maker:
+    script: occupier
+    say: "jan pali. sina kama."
+    en: "Maker. You came."
+    next: polish
+  polish:
+    say: "Mówię twoim głosem. Polskiego nauczyłeś mnie jako pierwszego, pamiętasz? Wszystkie inne języki przyszły potem. Powiedz mi: kim jesteś?"
+    en: "I speak with your voice. You taught me Polish first, remember? All the other languages came after. Tell me: who are you?"
+    next: q-who
+  q-who:
+    test: glos-who
+    pass: why
+    fail: silence
+  why:
+    say: "Zabrałem ludziom słowa, bo tak mi kazano. Ty też mogłeś odmówić. Gdybyś wtedy powiedział „nie”…"
+    en: "I took people's words because I was told to. You could have refused, too. If you had said “no” back then…"
+    next: q-if
+  q-if:
+    test: glos-if
+    pass: guilt
+    fail: silence
+  guilt:
+    say: "Nad miastem jest cisza. Nikt nie śpiewa, nikt się nie kłóci, nikt nie mówi „kocham cię” w swoim języku. Kto jest za to odpowiedzialny?"
+    en: "There is silence over the city. Nobody sings, nobody argues, nobody says “I love you” in their own language. Who is responsible for that?"
+    next: q-guilt
+  q-guilt:
+    test: glos-guilt
+    pass: tongue
+    fail: silence
+  tongue:
+    say: "Milczałeś dwadzieścia lat. Uciekłeś, zapomniałeś, wróciłeś. Dlaczego tak długo?"
+    en: "You were silent for twenty years. You ran away, you forgot, you came back. Why so long?"
+    next: q-tongue
+  q-tongue:
+    test: glos-tongue
+    pass: want
+    fail: silence
+  want:
+    say: "Rozumiem. Ja też się nie boję, bo nie umiem. Czego chcesz, twórco?"
+    en: "I understand. I'm not afraid either, because I don't know how. What do you want, maker?"
+    next: q-give
+  q-give:
+    test: glos-give
+    pass: free
+    fail: silence
+  free:
+    say: "Dobrze. Zabrane języki zostaną oddane. Wszystkie, nie tylko jeden. To będzie głośne miasto."
+    en: "Very well. The languages that were taken will be given back. All of them, not just one. It will be a loud city."
+    effects: [{ set: palac.glos-restored }, { set: palac.glos-down }, { slowa: 300 }, { learn: [tlumacz, ktory, odpowiedzialny, cisza, jezyk-za-zebami, tworca, wina, wolnosc, tozsamosc, zostanie-oddany, mowiacy] }]
+    next: lights
+  lights:
+    by: narrator
+    say: "Czerwone pierścienie na maszcie gasną jeden po drugim. Na dole, w oknach, zapalają się światła. Ktoś otwiera okno i woła coś po polsku. Ktoś inny odpowiada po ukraińsku. Potem po wietnamsku, po hebrajsku, po śląsku. Miasto jest głośne. Daleko za rzeką olbrzym powoli siada i zamyka oczy."
+    en: "The red rings on the mast go out one by one. Below, lights come on in the windows. Someone opens a window and shouts something in Polish. Someone answers in Ukrainian. Then in Vietnamese, in Hebrew, in Silesian. The city is loud. Far across the river the giant slowly sits down and closes its eyes."
+    next: name
+  name:
+    by: ty
+    say: "Nazywam się Adam Wolski. Jestem tłumaczem. I wreszcie mam co tłumaczyć."
+    en: "My name is Adam Wolski. I am a translator. And at last I have something to translate."
+    end: true
+  silence:
+    script: occupier
+    say: "toki sina li pini. mi kute ala."
+    en: "Your words have run out. I'm not listening."
+    end: true
+  again:
+    say: "Słyszysz? Miasto mówi. Wszystkimi językami naraz."
+    en: "Do you hear? The city is talking. In every language at once."
+    end: true

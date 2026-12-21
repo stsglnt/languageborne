@@ -1,6 +1,7 @@
 // Loads every content file at build time (YAML → JSON by the Vite plugin) and indexes it by id.
 import type { MapDef } from '../world/map';
-import type { Dialogue, EnemyType, ItemDef, QuestDef, LangMeta, QuestData, Test, Vocab, Word } from './types';
+import type { Dialogue, EnemyType, ItemDef, KeyDef, QuestDef, LangMeta, QuestData, SecretDef, Test, Vocab, Word } from './types';
+import { mergeDialogues } from './merge';
 
 const yaml = import.meta.glob<{ default: unknown }>('../../content/**/*.yaml', { eager: true });
 
@@ -18,6 +19,9 @@ export interface Content {
   flags: Record<string, string>;
   /** cases shown in the notebook */
   quests: QuestDef[];
+  /** the diary pages and the key in parts (quests.yaml) */
+  secret?: SecretDef;
+  key?: KeyDef;
   enemies: Map<string, EnemyType>;
   maps: Map<string, MapDef>;
   /** where a new game starts */
@@ -44,7 +48,7 @@ export function indexContent(lang = 'pl'): Content {
   const under = (kind: string) => Object.entries(yaml).filter(([p]) => p.includes(base) && p.includes(`/${kind}/`))
     .sort(([x], [y]) => x.localeCompare(y)).map(([, m]) => m.default);
   const tests = (under('tests') as Test[][]).flat();
-  const dialogues = under('dialogues') as Dialogue[];
+  const { dialogues } = mergeDialogues((under('dialogues') as (Dialogue | Dialogue[])[]).flat());
   const quests = files('/quests.yaml')[0] as QuestData;
   const enemies = files('/enemies.yaml')[0] as EnemyType[];
   return {
@@ -55,6 +59,8 @@ export function indexContent(lang = 'pl'): Content {
     items: new Map(quests.items.map(i => [i.id, i])),
     flags: quests.flags,
     quests: quests.quests ?? [],
+    secret: quests.secret,
+    key: quests.key,
     enemies: new Map(enemies.map(e => [e.id, e])),
     maps: new Map((files('/maps/') as MapDef[]).map(m => [m.id, m])),
     startMap: 'centralna',

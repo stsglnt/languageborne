@@ -2,7 +2,7 @@
 // shape grows on the ground where the strike will land. Step out of it or dodge through it (dodge frames
 // are invulnerable). Beaten enemies drop słowa and stay down until you rest at a checkpoint.
 import * as THREE from 'three';
-import { drone, guard, type EnemyRig } from '../actors/models';
+import { drone, guard, herald, type EnemyRig } from '../actors/models';
 import type { EnemyType } from '../content/types';
 import type { Collision } from '../world/collision';
 
@@ -43,7 +43,7 @@ export class Enemy {
   private quick = false;
 
   constructor(readonly spawn: EnemySpawn, readonly type: EnemyType) {
-    this.rig = type.model === 'drone' ? drone() : type.model === 'boss-guard' ? guard(1.55, true) : guard(1);
+    this.rig = type.model === 'drone' ? drone() : type.model === 'boss-guard' ? guard(1.55, true) : type.model === 'herald' ? herald() : guard(1);
     this.hp = type.hp;
     // the telegraph: a sector for guards (a swing), a disc for drones (a dive)
     const geo = type.model === 'drone'
@@ -202,7 +202,7 @@ export class Enemy {
       }
     }
     if (dx || dz) {
-      const r = T.model === 'boss-guard' ? 0.7 : 0.4;
+      const r = T.model === 'boss-guard' ? 0.7 : T.model === 'herald' ? 1.0 : 0.4;
       [this.pos.x, this.pos.z] = collision.move(this.pos.x, this.pos.z, dx, dz, r);
     }
     this.sync();

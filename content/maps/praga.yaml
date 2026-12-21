@@ -97,6 +97,8 @@ triggers:
 
 pickups:
   - { id: stash-courtyard, at: [-2, -14.2], slowa: 30, meet: [mieszkalem, zapomnialem, pamietam], note: note-praga-letter }
+  - { id: page-depot, at: [-24, 4.6], item: kartka-3, note: kartka-3 }
+  - { id: page-market, at: [-2.6, 12.8], item: kartka-4, note: kartka-4 }
   - { id: note-kiosk, at: [16.8, 7.6], slowa: 10, meet: [chleb, sasiad, kolega, musze], note: note-praga-list }
 
 npcs:
@@ -124,6 +126,8 @@ checkpoints:
 
 exits:
   - { id: bridge, at: [24.3, 2], radius: 0.9, to: srodmiescie, spawn: [-38.5, 2], facing: 1.57 }
+  # once Kasia's radio is on, the depot's tram runs again: to the Old Town
+  - { id: tram, at: [-20.5, 3.75], radius: 0.8, to: stare-miasto, spawn: [20, 9], facing: -1.57, requires: { flags: [praga.radio-on] }, locked: tram-wait }
 
 enemies:
   - { id: drone-street, type: drone, at: [9, -1.5] }

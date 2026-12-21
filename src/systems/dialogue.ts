@@ -4,6 +4,7 @@ import type { Content } from '../content';
 import type { Dialogue, Test } from '../content/types';
 import { normalize } from './grading';
 import type { GameState } from './state';
+import { itemLabel } from '../content/collect';
 
 export interface DialogueUI {
   line(speaker: string, pl: string, en: string, script?: 'occupier'): Promise<void>;
@@ -27,7 +28,7 @@ export function wordsIn(line: string, c: Content): string[] {
 export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState, c: Content, names: (id: string) => string, start = d.start): Promise<string[]> {
   const visited: string[] = [];
   let id: string | undefined = start;
-  const label = (item: string) => c.items.get(item)?.pl ?? item;
+  const label = (item: string) => itemLabel(c, item, i => state.count(i));
   for (let steps = 0; id && steps < 200; steps++) {
     const n: Dialogue['nodes'][string] | undefined = d.nodes[id];
     if (!n) throw new Error(`dialogue ${d.id}: no node "${id}"`);

@@ -6,6 +6,7 @@ start: begin
 nodes:
   begin:
     branch:
+      - { when: { flags: [praga.ryszard-done], notFlags: [praga.ryszard-part] }, next: part }
       - { when: { flags: [praga.ryszard-done] }, next: again }
       - { next: hello }
   hello:
@@ -51,6 +52,11 @@ nodes:
     say: "Antena jest w zajezdni, a w zajezdni jest Henryk. Był kontrolerem. Dobry człowiek. Teraz słucha tylko ich. Niech pan idzie do Kasi, do garażu."
     en: "The antenna is at the depot, and at the depot is Henryk. He was an inspector. A good man. Now he listens only to them. Go to Kasia, in the garage."
     effects: [{ set: praga.ryszard-done }, { slowa: 30 }, { learn: [bylem, wczoraj, przylecieli, nauczyciel, musze, kapliczka, na-podworku] }]
+    next: part
+  part:
+    say: "Jeszcze jedno. Dwadzieścia lat temu był tu pan w okularach. Dał mi ten kawałek metalu i powiedział: „Kiedy wrócę, nie będę pamiętał. Niech pan mi to odda.” Myślę, że to był pan."
+    en: "One more thing. Twenty years ago a man in glasses was here. He gave me this piece of metal and said: “When I come back, I won't remember. Please give it back to me.” I think it was you."
+    effects: [{ give: klucz-trzon }, { set: praga.ryszard-part }]
     end: true
   wrong:
     say: "Hm. Jeszcze pan nie pamięta. Niech pan wróci, jak pan sobie przypomni."

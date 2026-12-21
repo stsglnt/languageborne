@@ -871,6 +871,171 @@ const builders: Record<string, Builder> = {
     g.add(box(w, 0.04, 0.1, M.wood, 0, h - 0.04, d / 2 - 0.05), box(w, 0.04, 0.1, M.wood, 0, h - 0.04, -d / 2 + 0.05));
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
   },
+
+  /** a row of narrow Old Town houses, each its own colour, with gables, pitched roofs and lit windows;
+   *  size [width, depth, height], facing +z; `seed` picks the colours */
+  townhouse(def, g) {
+    const [w, d, h] = def.size ?? [12, 6, 10];
+    const r = rng(def.seed ?? 5);
+    const colours = [0xc8a24a, 0xb0563a, 0x7a9a6a, 0xd8c8a0, 0x6a8aa8, 0xc87a5a, 0xa8506a, 0xe0b070];
+    const n = Math.max(1, Math.round(w / 3.2)), hw = w / n;
+    const lit = M.glow(0xffc070, 1.6), dark = M.paint(0x1c1a22), frame = M.paint(0xe8e0d0), tile = M.paint(0x6a2e22);
+    const blinks: THREE.Mesh[] = [];
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + hw * (i + 0.5);
+      const hh = h * (0.85 + r() * 0.25);
+      const wall = M.paint(colours[Math.floor(r() * colours.length)]);
+      g.add(box(hw - 0.04, hh, d, wall, x, 0, 0));
+      g.add(box(hw, 0.18, 0.12, frame, x, hh * 0.18, d / 2));
+      // a stepped gable (attic) on the front, and a steep tiled roof behind it
+      for (let s = 0; s < 3; s++) g.add(box(hw * (0.9 - s * 0.28), 0.55, 0.3, wall, x, hh + s * 0.55, d / 2 - 0.15));
+      const roof = box(hw - 0.1, 0.12, d * 0.62, tile, x, hh + 0.2, -d * 0.1);
+      roof.rotation.x = -0.55;
+      g.add(roof);
+      // windows: three columns, a floor every 2.6 m; an arched door below
+      const floors = Math.max(1, Math.floor((hh - 2.4) / 2.4));
+      for (let f = 0; f < floors; f++) for (let c = -1; c <= 1; c++) {
+        const on = r() < 0.45;
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.8), on ? lit : dark);
+        win.position.set(x + c * hw * 0.28, 2.9 + f * 2.4, d / 2 + 0.01);
+        g.add(win, box(0.52, 0.08, 0.1, frame, x + c * hw * 0.28, 2.42 + f * 2.4, d / 2));
+        if (on && r() < 0.2) blinks.push(win);
+      }
+      // the two end houses show their side walls: give those windows too
+      if (i === 0 || i === n - 1) {
+        const side = i === 0 ? -1 : 1, cols = Math.max(1, Math.floor(d / 1.8));
+        for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) {
+          const on = r() < 0.4;
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.8), on ? lit : dark);
+          win.rotation.y = side * Math.PI / 2;
+          win.position.set(x + side * (hw / 2 - 0.01), 2.9 + f * 2.4, -d / 2 + (c + 0.5) * (d / cols));
+          g.add(win);
+        }
+      }
+      g.add(box(0.9, 1.7, 0.06, M.paint(0x3a2418), x, 0, d / 2 + 0.01));
+      const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 12, 1, false, 0, Math.PI), M.paint(0x3a2418));
+      arch.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+      arch.position.set(x, 1.7, d / 2 + 0.01);
+      g.add(arch);
+    }
+    const seed = (def.seed ?? 5) * 1.7;
+    return {
+      colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)],
+      anchors: [],
+      occluder: def.occlude !== false,
+      update: t => { blinks.forEach((b, i) => { b.visible = Math.sin(t * 0.7 + i * 2.3 + seed) > -0.6; }); },
+    };
+  },
+
+  /** the Mermaid (Syrenka) of the Old Town square: a pedestal, a fish tail, a raised sword and a round shield */
+  statue(def, g) {
+    const s = def.size?.[0] ?? 1;
+    const stone = M.paint(0x8a8478), bronze = new THREE.MeshStandardMaterial({ color: 0x3e6a5a, metalness: 0.55, roughness: 0.4, flatShading: true });
+    g.add(box(1.6 * s, 0.4 * s, 1.6 * s, stone, 0, 0, 0), box(1.0 * s, 1.4 * s, 1.0 * s, stone, 0, 0.4 * s, 0), box(1.2 * s, 0.15 * s, 1.2 * s, stone, 0, 1.8 * s, 0));
+    const fig = new THREE.Group();
+    fig.position.y = 1.95 * s;
+    fig.scale.setScalar(s);
+    // the tail coils up from the base
+    const tail = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.11, 8, 14, Math.PI * 1.5), bronze);
+    tail.rotation.set(0, 0.4, 0); tail.position.set(0.05, 0.25, 0);
+    const fin = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.3, 4), bronze);
+    fin.position.set(0.3, 0.35, -0.1); fin.rotation.z = -1.0;
+    const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.5, 8), bronze);
+    hips.position.set(-0.1, 0.65, 0.05); hips.rotation.z = 0.15;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.45, 8), bronze);
+    torso.position.set(-0.13, 1.08, 0.05);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), bronze);
+    head.position.set(-0.14, 1.42, 0.06);
+    const hair = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 8), bronze);
+    hair.position.set(-0.15, 1.3, -0.04); hair.rotation.x = 0.4;
+    // right arm up with the sabre, left arm forward with the shield
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 6), bronze);
+    arm.position.set(0.05, 1.45, 0.05); arm.rotation.z = -0.5;
+    const sword = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.8, 0.015), bronze);
+    sword.position.set(0.25, 1.95, 0.05); sword.rotation.z = -0.25;
+    const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 14), bronze);
+    shield.rotation.x = Math.PI / 2; shield.position.set(-0.3, 1.05, 0.28);
+    fig.add(tail, fin, hips, torso, head, hair, arm, sword, shield);
+    g.add(fig);
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], 1.6 * s, 1.6 * s, 0)],
+      anchors: [{ pos: local(def, 0, 2.6 * s, 1.6 * s), color: 0xffd8a0, intensity: 5, distance: 7 }],
+      occluder: false,
+    };
+  },
+
+  /** the Palace's great bronze doors in a stone frame, an "A" over the lock; size [width, height].
+   *  As a gate (with `requires`) they slide away to the left when they open. */
+  doors(def, g) {
+    const [w, h] = def.size ?? [4, 5.5];
+    const stone = M.paint(0xb8ae98), bronze = new THREE.MeshStandardMaterial({ color: 0x6a5030, metalness: 0.75, roughness: 0.35, flatShading: true });
+    for (const x of [-w / 2 - 0.5, w / 2 + 0.5]) g.add(box(0.9, h + 0.6, 0.9, stone, x, 0, 0));
+    g.add(box(w + 2, 0.9, 1.0, stone, 0, h, 0), box(w + 2.6, 0.3, 1.2, stone, 0, h + 0.9, 0));
+    const fold = new THREE.Group();
+    fold.position.x = -w / 2;
+    for (const x of [w / 4, (3 * w) / 4]) {
+      fold.add(box(w / 2 - 0.04, h, 0.18, bronze, x, 0, 0));
+      for (let y = 0.6; y < h - 0.4; y += 1.3) fold.add(box(w / 2 - 0.4, 0.9, 0.06, bronze, x, y, 0.1));
+    }
+    fold.add(box(0.12, 0.3, 0.1, flat(0xc8a050, { metalness: 0.9 }), w / 2, 1.3, 0.14));
+    g.add(fold);
+    g.userData.fold = fold;
+    // the letter over the lock, faintly lit
+    const a = new THREE.Group();
+    const l1 = box(0.08, 0.6, 0.04, M.glow(0xffd070, 1.6), -0.13, 0, 0); l1.rotation.z = -0.35;
+    const l2 = box(0.08, 0.6, 0.04, M.glow(0xffd070, 1.6), 0.13, 0, 0); l2.rotation.z = 0.35;
+    a.add(l1, l2, box(0.24, 0.06, 0.04, M.glow(0xffd070, 1.6), 0, 0.2, 0));
+    a.position.set(0, h + 0.15, 0.52);
+    g.add(a);
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], w, 0.6, def.rot ?? 0)],
+      anchors: [{ pos: local(def, 0, h + 0.5, 1.6), color: 0xffc070, intensity: 7, distance: 8 }],
+      occluder: false,
+    };
+  },
+
+  /** LEKSYKON's transmitter on the Palace roof: a lattice mast with red rings that climb it, pulsing; size [height] */
+  mast(def, g) {
+    const h = def.size?.[0] ?? 14;
+    const steel = M.darkMetal, red = M.glow(0xff2a40, 2.6);
+    const base = 1.6;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, h, 5), steel);
+      const top = 0.25;
+      leg.position.set(sx * (base + top) / 2, h / 2, sz * (base + top) / 2);
+      leg.rotation.set(sz * Math.atan((base - top) / 2 / h), 0, -sx * Math.atan((base - top) / 2 / h));
+      g.add(leg);
+    }
+    for (let y = 1; y < h; y += 1.4) {
+      const k = 1 - y / h, half = (0.25 + (base - 0.25) * k) / 2 + 0.02;
+      for (const [w, dd, z, x] of [[half * 2, 0.05, half, 0], [half * 2, 0.05, -half, 0], [0.05, half * 2, 0, half], [0.05, half * 2, 0, -half]] as const) g.add(box(w, 0.05, dd, steel, x, y, z));
+    }
+    // a dish, a needle, and rings of red light rising up the mast
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, 1.0), steel);
+    dish.rotation.x = -1.2; dish.position.set(0, h * 0.62, 0.7);
+    const needle = new THREE.Mesh(new THREE.ConeGeometry(0.08, 3, 5), steel);
+    needle.position.y = h + 1.5;
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), red);
+    tip.position.y = h + 3.1;
+    g.add(dish, needle, tip);
+    const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 24), red); m.rotation.x = Math.PI / 2; g.add(m); return m; });
+    let quiet = false;
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], base + 0.6, base + 0.6, 0)],
+      anchors: [{ pos: local(def, 0, h + 3, 0), color: 0xff2a40, intensity: 18, distance: 22 }],
+      occluder: false,
+      update: t => {
+        rings.forEach((m, i) => {
+          const k = ((t * 0.25 + i / rings.length) % 1);
+          m.position.y = k * h;
+          m.scale.setScalar(((0.25 + (base - 0.25) * (1 - k)) / 2 + 0.35) * (quiet ? 0 : 1));
+          (m.material as THREE.MeshBasicMaterial).opacity = 1 - k;
+        });
+        tip.scale.setScalar(1 + 0.3 * Math.sin(t * 5));
+        quiet = false;
+      },
+    };
+  },
 };
 
 export const propKinds = Object.keys(builders);

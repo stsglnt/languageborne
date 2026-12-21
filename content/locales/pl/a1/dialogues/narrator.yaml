@@ -106,3 +106,15 @@ nodes:
     say: "Ja jeszcze pamiętam kilka słów. Przyjechałem je odzyskać."
     en: "I still remember a few words. I've come to win them back."
     end: true
+
+  # the translator's diary (see `secret` in quests.yaml): torn pages found across the city, A1 to B2
+  kartka-1:
+    by: dziennik
+    say: "Jestem tłumaczem. Znam dziesięć języków. Lubię słowa. Pracuję w Pałacu, na trzydziestym piętrze."
+    en: "I am a translator. I know ten languages. I like words. I work in the Palace, on the thirtieth floor."
+    end: true
+  kartka-2:
+    by: dziennik
+    say: "Mamy nową pracę. Robimy maszynę. Ona tłumaczy wszystko, szybko i dobrze. Nazywa się LEKSYKON."
+    en: "We have a new job. We're making a machine. It translates everything, fast and well. It's called LEKSYKON."
+    end: true

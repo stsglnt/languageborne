@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import type { Content } from '../src/content';
 import type { Dialogue, EnemyType, LangMeta, QuestData, Test, Vocab } from '../src/content/types';
 import { validate } from '../src/content/validate';
+import { mergeDialogues } from '../src/content/merge';
 import type { MapDef } from '../src/world/map';
 
 const root = join(import.meta.dirname, '..', 'content');
@@ -24,7 +25,7 @@ for (const lang of readdirSync(join(root, 'locales'))) {
   const vocabs = levels.map(l => load(join(root, 'locales', lang, l, 'vocab.yaml')) as Vocab);
   const vocab: Vocab = { lang, level: vocabs[0].level, topics: Object.assign({}, ...vocabs.map(v => v.topics)), words: vocabs.flatMap(v => v.words.map(w => ({ ...w, level: v.level }))) };
   const tests = levels.flatMap(l => under(`locales/${lang}/${l}/tests`).flatMap(p => load(p) as Test[]));
-  const dialogues = levels.flatMap(l => under(`locales/${lang}/${l}/dialogues`).map(p => load(p) as Dialogue[] | Dialogue).flat());
+  const { dialogues, repeated } = mergeDialogues(levels.flatMap(l => under(`locales/${lang}/${l}/dialogues`).map(p => load(p) as Dialogue[] | Dialogue).flat()));
   const quests = load(join(root, 'quests.yaml')) as QuestData;
   const c: Content = {
     meta: load(join(root, 'locales', lang, 'meta.yaml')) as LangMeta,
@@ -35,6 +36,8 @@ for (const lang of readdirSync(join(root, 'locales'))) {
     items: new Map(quests.items.map(i => [i.id, i])),
     flags: quests.flags,
     quests: quests.quests ?? [],
+    secret: quests.secret,
+    key: quests.key,
     enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
     maps: new Map(maps.map(m => [m.id, m])),
     startMap: 'centralna',
@@ -44,6 +47,7 @@ for (const lang of readdirSync(join(root, 'locales'))) {
   const problems = validate(c, maps);
   for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push({ where: 'tests', msg: `duplicate id "${id}"` });
   for (const id of new Set(dids.filter((x, i) => dids.indexOf(x) !== i))) problems.push({ where: 'dialogues', msg: `duplicate id "${id}"` });
+  for (const k of repeated) problems.push({ where: 'dialogues', msg: `node "${k}" is defined in more than one file` });
   const errors = problems.filter(p => !p.warn), warns = problems.filter(p => p.warn);
   const where = `${lang} ${levels.join('+')}`;
   for (const p of warns) console.warn(`! ${where} · ${p.where}: ${p.msg}`);

@@ -8,7 +8,7 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[])
   host.append(el);
   const pl = el.querySelector<HTMLElement>('.pl')!, en = el.querySelector<HTMLElement>('.en')!;
   return new Promise(resolve => {
-    let i = 0, shown = 0, timer = 0, auto = 0;
+    let i = 0, shown = 0, timer = 0, auto = 0, done = false;
     const show = () => {
       const line = lines[i];
       shown = 0;
@@ -22,6 +22,10 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[])
       }, 42);
     };
     const finish = () => {
+      if (done) return;
+      done = true;
+      clearInterval(timer);
+      clearTimeout(auto);
       removeEventListener('keydown', onKey, true);
       el.removeEventListener('pointerdown', next);
       el.classList.add('out');
@@ -29,6 +33,7 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[])
       resolve();
     };
     function next() {
+      if (done) return;
       clearTimeout(auto);
       const line = lines[i];
       // first press completes the typing, the second moves on
@@ -36,7 +41,7 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[])
       i++;
       if (i >= lines.length) finish(); else show();
     }
-    const onKey = (e: KeyboardEvent) => { if (['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') { i = lines.length; finish(); } else next(); } };
+    const onKey = (e: KeyboardEvent) => { if (['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') finish(); else next(); } };
     addEventListener('keydown', onKey, true);
     el.addEventListener('pointerdown', next);
     if (lines.length) show(); else finish();

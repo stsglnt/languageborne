@@ -132,6 +132,20 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
   }
 
   const narrator = c.dialogues.get('narrator');
+  if (c.secret) {
+    dup('secret pages', c.secret.pages);
+    for (const p of c.secret.pages) {
+      item('secret', p);
+      if (!narrator?.nodes[p]) err('secret', `page "${p}" has no narrator node of the same id (its text)`);
+    }
+    if (c.secret.complete && !narrator?.nodes[c.secret.complete]) err('secret', `no narrator node "${c.secret.complete}"`);
+    // every page must be findable somewhere: a pickup, a boss drop or a dialogue that gives it
+    const given = new Set<string>();
+    for (const m of maps) { m.pickups?.forEach(p => p.item && given.add(p.item)); m.enemies?.forEach(e => e.boss?.drop && given.add(e.boss.drop)); }
+    for (const d of c.dialogues.values()) for (const n of Object.values(d.nodes)) n.effects?.forEach(e => e.give && given.add(e.give));
+    for (const p of [...c.secret.pages, ...(c.key?.parts ?? []), ...(c.key ? [c.key.item] : [])]) if (!given.has(p)) err('secret', `"${p}" is never given (no pickup, drop or dialogue)`);
+  }
+  if (c.key) { item('key', c.key.item); c.key.parts.forEach(p => item('key', p)); }
   const byId = new Map(maps.map(m => [m.id, m]));
   if (!byId.has(c.startMap)) err('maps', `the start map "${c.startMap}" doesn't exist`);
   for (const m of maps) {

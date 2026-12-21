@@ -111,6 +111,7 @@ triggers:
 pickups:
   - { id: stash-alley, at: [-4, -11.2], slowa: 25, meet: [prosto, w-lewo, wyjscie], note: note-alley }
   - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
+  - { id: page-corner, at: [5.4, 9.4], item: kartka-2, note: kartka-2 }
   - { id: cat-yard, at: [11.6, -4.4], item: kot, meet: [kot, czarny, maly], note: note-cat }
 
 npcs:

@@ -33,6 +33,8 @@ export interface Look {
   vest?: string;
   tie?: string;
   shirt?: string;
+  /** a scarf round the neck in this colour */
+  scarf?: string;
   /** slight stoop for older people */
   stoop?: number;
   height?: number;
@@ -56,7 +58,7 @@ export function person(look: Look = {}): Rig {
     skin: look.skin ?? '#c49478', coat: coatC, cut: look.long === false ? 'jacket' : 'long',
     skirt: look.skirt, trousers: look.trousers ?? '#26232a', shoes: look.shoes ?? '#1e1612',
     vest: look.vest, tie: look.tie, shirt: look.shirt, apron: look.apron,
-    scarf: hatKind === 'scarf' ? '#8a2a3a' : undefined, build: look.build ?? (look.skirt ? 0.9 : 1),
+    scarf: look.scarf ?? (hatKind === 'scarf' ? '#8a2a3a' : undefined), build: look.build ?? (look.skirt ? 0.9 : 1),
   });
   const { body, head } = f;
   const seed = Math.random() * 10;
@@ -182,6 +184,55 @@ export function guard(scale = 1, station = false): EnemyRig {
     charge(k) { chargeK = k; armR.rotation.x = -2.3 * k; armR.rotation.z = 0.3 * k; visorMat.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 + k * 4); },
     flash(k) { flashK = k; },
     die(k) { deadK = k; body.rotation.x = -k * 1.45; body.position.y = -k * 0.2; visorMat.color.setRGB(0.3, 0.05, 0.08).multiplyScalar(1 - k * 0.8); },
+  };
+}
+
+/** LEKSYKON's Voice, the last boss: a tall hooded shape that hovers, a red ring for a face, glyph rings
+ *  turning around it and two long arms of light */
+export function herald(): EnemyRig {
+  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+  const cloth = std(0x15131c, { roughness: 0.95 });
+  const red = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a40).multiplyScalar(2) });
+  const pale = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff6070), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const robe = mesh(new THREE.ConeGeometry(0.95, 3.0, 9, 1, true), cloth, 0, 1.5, 0);
+  const chest = mesh(new THREE.CylinderGeometry(0.36, 0.55, 0.9, 9), cloth, 0, 2.7, 0);
+  const hood = mesh(new THREE.SphereGeometry(0.42, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), cloth, 0, 0.05, -0.04);
+  const void_ = mesh(new THREE.CircleGeometry(0.27, 16), new THREE.MeshBasicMaterial({ color: 0x050308 }), 0, -0.02, 0.33);
+  const face = mesh(new THREE.TorusGeometry(0.17, 0.03, 6, 20), red, 0, -0.02, 0.35);
+  const eye = mesh(new THREE.SphereGeometry(0.06, 8, 6), red, 0, -0.02, 0.36);
+  head.position.y = 3.35;
+  head.add(hood, void_, face, eye);
+  const arms = [-1, 1].map(sx => {
+    const a = new THREE.Group();
+    a.position.set(sx * 0.5, 3.0, 0);
+    a.add(mesh(new THREE.BoxGeometry(0.06, 1.7, 0.06), red, 0, -0.85, 0.1));
+    a.rotation.z = sx * 0.35;
+    body.add(a);
+    return a;
+  });
+  const rings = [0, 1, 2].map(i => { const r = mesh(new THREE.TorusGeometry(1.1 + i * 0.35, 0.02, 4, 40), pale, 0, 1.4 + i * 0.7, 0); r.rotation.x = Math.PI / 2 + (i - 1) * 0.3; body.add(r); return r; });
+  body.add(robe, chest, head);
+  root.add(body);
+  let flashK = 0, chargeK = 0, deadK = 0;
+  return {
+    root, body, head,
+    update(t) {
+      if (deadK === 0) body.position.y = 0.35 + Math.sin(t * 1.3) * 0.12;
+      rings.forEach((r, i) => { r.rotation.z = t * (0.4 + i * 0.25) * (i % 2 ? -1 : 1); });
+      eye.scale.setScalar(1 + chargeK * 1.6 + (Math.sin(t * 11) > 0.95 ? 0.6 : 0));
+      cloth.emissive.setRGB(flashK, flashK * 0.9, flashK * 0.9);
+    },
+    charge(k) { chargeK = k; arms.forEach((a, i) => { a.rotation.x = -1.9 * k; a.rotation.z = (i ? 1 : -1) * (0.35 - 0.25 * k); }); red.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 + k * 4); },
+    flash(k) { flashK = k; },
+    die(k) {
+      deadK = k;
+      body.position.y = 0.35 * (1 - k);
+      body.scale.set(1, 1 - k * 0.85, 1);
+      red.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 * (1 - k) + 0.05);
+      pale.opacity = 0.55 * (1 - k);
+      // when it falls quiet the light that is left turns warm, like the lamps in the windows below
+      if (k > 0.9) red.color.setRGB(1, 0.7, 0.35).multiplyScalar(0.8);
+    },
   };
 }
 

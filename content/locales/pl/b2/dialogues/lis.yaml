@@ -1,0 +1,61 @@
+# Dr Agnieszka Lis worked beside the translator on the thirtieth floor. She recognises you before you
+# recognise yourself (idioms, the passive) and gives back a page she kept from your office.
+id: lis
+speaker: lis
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [defilad.lis-done] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Przepraszam… panie doktorze? Nie, to niemożliwe. Pan mnie nie poznaje? Pracowaliśmy razem przez sześć lat. Na trzydziestym piętrze."
+    en: "Excuse me… Doctor? No, it can't be. You don't recognise me? We worked together for six years. On the thirtieth floor."
+    next: name
+  name:
+    by: ty
+    say: "Pani… Pani na imię… Wiem, wiem…"
+    en: "Your… your name is… I know it, I know…"
+    next: q-tongue
+  q-tongue:
+    test: lis-tongue
+    pass: agnieszka
+    fail: agnieszka-help
+  agnieszka-help:
+    say: "Mówi się: „mam to na końcu języka”. Agnieszka. Agnieszka Lis."
+    en: "We say: “it's on the tip of my tongue”. Agnieszka. Agnieszka Lis."
+    next: work
+  agnieszka:
+    say: "Agnieszka. Agnieszka Lis. Dobrze, że chociaż to zostało."
+    en: "Agnieszka. Agnieszka Lis. Good that at least that's still there."
+    next: work
+  work:
+    say: "Wszyscy pytają, kto to zrobił. Kto zbudował maszynę. Ludzie mówią o niebie, o statkach… A pan? Jak by pan to powiedział, nie mówiąc kto?"
+    en: "Everyone asks who did it. Who built the machine. People talk about the sky, about ships… And you? How would you put it, without saying who?"
+    next: q-passive
+  q-passive:
+    test: lis-passive
+    pass: night
+    fail: wrong
+  night:
+    say: "Tak. A potem była ta noc. Rano nikt w mieście nie umiał powiedzieć „dzień dobry”."
+    en: "Yes. And then came that night. In the morning nobody in the city could say “good morning”."
+    next: q-taken
+  q-taken:
+    test: lis-taken
+    pass: give
+    fail: wrong
+  give:
+    say: "Po wszystkim sprzątałam pana biuro. W szufladzie znalazłam kartkę. Trzymałam ją dla pana przez dwadzieścia lat, nie wiem po co. Teraz wiem. Proszę. Na górę, do nadajnika, prowadzą tylko jedne drzwi i otwiera je tylko jeden klucz. Pan Wiesław, ślusarz, ma warsztat po drugiej stronie placu."
+    en: "Afterwards I cleaned your office. In a drawer I found a page. I kept it for you for twenty years, I didn't know why. Now I do. Here. Only one door leads up to the transmitter, and only one key opens it. Pan Wiesław, the locksmith, has a workshop across the square."
+    effects: [{ give: kartka-7 }, { set: defilad.lis-done }, { slowa: 70 }, { learn: [na-koncu-jezyka, zostal-zbudowany, zostaly-zabrane, zabrany, pan-doktor, nadajnik, slusarz] }]
+    end: true
+  wrong:
+    say: "Nie… Niech pan się weźmie w garść, panie doktorze. Proszę odpocząć i wrócić."
+    en: "No… Pull yourself together, Doctor. Please rest and come back."
+    effects: [{ learn: [wziac-sie-w-garsc] }]
+    end: true
+  again:
+    say: "Pan Wiesław jest po drugiej stronie placu. I proszę uważać na górze. On mówi pana głosem."
+    en: "Pan Wiesław is across the square. And be careful up there. It speaks with your voice."
+    end: true

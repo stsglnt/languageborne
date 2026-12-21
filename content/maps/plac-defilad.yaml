@@ -1,0 +1,97 @@
+# Map 5: Plac Defilad (B2). A wide, empty parade square under the Palace of Culture. You come in from the
+# east (from the Old Town). Dr Agnieszka Lis on a bench in the east, Pan Wiesław's locksmith booth in the west,
+# and in the north the Palace's great doors, which only the whole key opens. Elite guards stand before them.
+id: plac-defilad
+name: Plac Defilad
+size: [52, 34]
+center: [0, 0]
+spawn: { at: [23, 4], facing: -1.57 }
+
+env:
+  sky: ["#0e1018", "#161a26", "#1e2432", "#1e2432"]
+  fog: { color: "#1e2432", near: -6, far: 30 }
+  ambient: { sky: "#7a88a8", ground: "#1c1c24", intensity: 1.8 }
+  key: { color: "#c8d8ff", intensity: 0.9 }
+  reflections: 0.35
+  exposure: 1.1
+
+props:
+  - { kind: slab, at: [0, 0], size: [52, 34, 2.4] }
+  - { kind: floor, at: [0, 0], size: [52, 34], color: "#5e5c58", seed: 12 }
+
+  # the Palace: its front wall along the north edge with the great doors, the tower rising far behind it
+  - { kind: spire, at: [0, -40], size: [2.0] }
+  - { kind: wall, at: [-10, -16], size: [16, 1.5, 9], color: "#b8ae98" }
+  - { kind: wall, at: [10, -16], size: [16, 1.5, 9], color: "#b8ae98" }
+  - { kind: doors, id: palace-doors, at: [0, -15.9], size: [4, 5.5], requires: { items: [klucz-nadajnik] }, locked: palace-locked }
+  - { kind: pillar, at: [-14, -13.6] }
+  - { kind: pillar, at: [-10, -13.6] }
+  - { kind: pillar, at: [-6, -13.6] }
+  - { kind: pillar, at: [6, -13.6] }
+  - { kind: pillar, at: [10, -13.6] }
+  - { kind: pillar, at: [14, -13.6] }
+  - { kind: screen, at: [-9, -15.2, 3.6], size: [4, 2], lines: ["toki wan", "jan ale li kute", "o toki ala"] }
+  - { kind: screen, at: [9, -15.2, 3.6], size: [4, 2], lines: ["toki pona taso", "tenpo ale"] }
+  - { kind: barrier, at: [-4.5, -11], size: [2.4] }
+  - { kind: barrier, at: [4.5, -11], size: [2.4] }
+
+  # the square: plinths, lamps on long poles, cold light
+  - { kind: wall, at: [-8, 2], size: [2.2, 2.2, 1.2], color: "#8a8478" }
+  - { kind: wall, at: [8, 2], size: [2.2, 2.2, 1.2], color: "#8a8478" }
+  - { kind: lamp, at: [-12, -8], rot: 0, glow: "#d8e8ff" }
+  - { kind: lamp, at: [12, -8], rot: 0, glow: "#d8e8ff" }
+  - { kind: lamp, at: [-12, 8], rot: 180, glow: "#d8e8ff" }
+  - { kind: lamp, at: [12, 8], rot: 180, glow: "#d8e8ff" }
+  - { kind: lamp, at: [0, 11], rot: 180, glow: "#d8e8ff" }
+
+  # east: Dr Lis's bench
+  - { kind: bench, at: [13, -3] }
+  - { kind: crate, id: crate-defilad-e, at: [17.5, -6.5], breakable: { drop: 5 } }
+
+  # west: the locksmith's booth
+  - { kind: kiosk, at: [-18, 6], text: "esun ilo", glow: amber }
+  - { kind: screen, at: [-18, 7.0, 2.6], size: [2.2, 0.8], script: pl, lines: ["ŚLUSARZ", "klucze · zamki"] }
+  - { kind: crate, id: crate-defilad-w, at: [-21.5, 9], breakable: { drop: 5 } }
+  - { kind: chalk, at: [-19.6, 7.02, 0.6], size: [1.4, 0.7], mark: swan, lines: ["Klucz?", "Do Wiesława."], seed: 51 }
+
+  # east edge: the tram stop
+  - { kind: tracks, at: [20, 12], size: [12] }
+  - { kind: stop, at: [20, 9.5], size: [3.4, 1.4, 2.5] }
+
+triggers:
+  - { id: arrive-shot, kind: camera, at: [21.5, 4], radius: 1.6, lookAt: [0, 55, -40], hold: 5 }
+  - { id: arrive-line, kind: narrate, at: [21.5, 4], radius: 1.6, node: defilad-arrive }
+
+pickups:
+  - { id: leaflets, at: [14.4, -2.6], slowa: 40, meet: [nie-ma-tego-zlego, cisza], note: defilad-note }
+
+npcs:
+  - id: lis
+    name: Dr Agnieszka Lis
+    at: [11.6, -4.2]
+    facing: -2.2
+    look: { coat: "#4a4a52", hair: "#3a2a22", long: true, scarf: "#6a8aa8", glasses: true, trousers: "#22222a", age: 0.55, stubble: 0, height: 0.95, build: 0.9 }
+    dialogue: lis
+  - id: wieslaw
+    name: Pan Wiesław
+    at: [-16.2, 7.6]
+    facing: 0.4
+    look: { coat: "#3a3a3a", hair: "#7a746a", hat: cap, hatColor: "#2a2a2a", apron: "#5a4030", shirt: "#8a8270", age: 0.7, stubble: 0.6, beard: true, build: 1.15 }
+    dialogue: wieslaw
+
+checkpoints:
+  - { id: centrum, at: [20, 10.9], name: Centrum, seat: { at: [20, 9.15], facing: 0, h: 0.54 } }
+
+exits:
+  - { id: east, at: [25.3, 4], radius: 0.9, to: stare-miasto, spawn: [-22, -6], facing: 1.57 }
+  - { id: palace, at: [0, -16.2], radius: 1.0, to: palac, spawn: [0, 7.4], facing: 3.14, requires: { items: [klucz-nadajnik] }, locked: palace-locked }
+
+enemies:
+  - { id: drone-n, type: drone, at: [-6, -4] }
+  - { id: drone-e, type: drone, at: [8, -6] }
+  - { id: drone-w, type: drone, at: [-16, -9] }
+  - { id: guard-square, type: guard, at: [0, 5], facing: 0 }
+  - { id: heavy-w, type: guard-heavy, at: [-12, 2], facing: 1.57 }
+  - { id: heavy-e, type: guard-heavy, at: [12, 4], facing: -1.57 }
+  - { id: elite-door-w, type: guard-elite, at: [-3, -12.6], facing: 0 }
+  - { id: elite-door-e, type: guard-elite, at: [3, -12.6], facing: 0 }

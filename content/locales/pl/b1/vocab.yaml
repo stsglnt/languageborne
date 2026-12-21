@@ -1,0 +1,50 @@
+# Polish B1 vocabulary (the Old Town): the conditional, aspect (finished / unfinished), giving an opinion,
+# reported speech, and the words of a city rebuilt from memory. Ids are unique across all levels.
+lang: pl
+level: B1
+topics:
+  conditional: { pl: Tryb przypuszczający, en: "The conditional (would, if)" }
+  aspect: { pl: Aspekt, en: "Aspect: doing vs. done" }
+  opinion: { pl: Moim zdaniem, en: Giving an opinion }
+  reported: { pl: Mowa zależna, en: Reported speech }
+  oldtown: { pl: Stare Miasto, en: The Old Town }
+words:
+  # conditional
+  - { id: gdyby, pl: gdyby, en: if (unreal), topic: conditional, note: "gdybym, gdybyś, gdyby… + past form", ex: "Gdyby pamiętał, byłoby łatwiej.", exEn: "If he remembered, it would be easier." }
+  - { id: gdybym, pl: gdybym, en: "if I (were / had…)", topic: conditional, ex: "Gdybym miał farby, namalowałbym Rynek.", exEn: "If I had paints, I'd paint the Market Square." }
+  - { id: chcialbym, pl: chciałbym / chciałabym, en: "I would like (m. / f.)", topic: conditional, ex: "Chciałbym zobaczyć pani obraz.", exEn: "I'd like to see your painting." }
+  - { id: moglbym, pl: mógłbym, en: "I could, I might (m.)", topic: conditional }
+  - { id: byloby, pl: byłoby, en: it would be, topic: conditional }
+  - { id: by, pl: by, en: "would (the particle)", topic: conditional, note: "zrobiłby, zrobiłbyś; or loose: nic by się nie stało" }
+  # aspect: imperfective (process) vs perfective (done, once)
+  - { id: czytac, pl: czytać / przeczytać, en: "to read / to read through", topic: aspect, note: "czytałem (I was reading) vs przeczytałem (I read it all)" }
+  - { id: pisac, pl: pisać / napisać, en: "to write / to finish writing", topic: aspect }
+  - { id: robic, pl: robić / zrobić, en: "to do / to get done", topic: aspect }
+  - { id: odbudowac, pl: odbudować, en: "to rebuild (perf.)", topic: aspect, ex: "Po wojnie odbudowali Stare Miasto.", exEn: "After the war they rebuilt the Old Town." }
+  - { id: przeczytalem, pl: przeczytałem, en: "I read (it, all of it)", topic: aspect }
+  - { id: napisal, pl: napisał, en: "he wrote (finished)", topic: aspect }
+  # opinions
+  - { id: moim-zdaniem, pl: moim zdaniem, en: in my opinion, topic: opinion }
+  - { id: uwazam-ze, pl: uważam, że…, en: "I think that…", topic: opinion }
+  - { id: zgadzam-sie, pl: zgadzam się, en: I agree, topic: opinion, note: "z tobą / z panem" }
+  - { id: nie-zgadzam-sie, pl: nie zgadzam się, en: I disagree, topic: opinion }
+  - { id: wydaje-mi-sie, pl: wydaje mi się, en: it seems to me, topic: opinion }
+  - { id: za-malo, pl: za mało, en: too little, topic: opinion }
+  # reported speech
+  - { id: powiedzial-ze, pl: powiedział, że…, en: "he said that…", topic: reported }
+  - { id: zapytal-czy, pl: zapytał, czy…, en: "he asked whether…", topic: reported, ex: "Zapytał, czy znam ten charakter pisma.", exEn: "He asked whether I knew this handwriting." }
+  - { id: charakter-pisma, pl: charakter pisma, en: handwriting, topic: reported }
+  # the Old Town
+  - { id: rynek, pl: rynek, en: market square, topic: oldtown }
+  - { id: kamienica, pl: kamienica, en: tenement house, topic: oldtown }
+  - { id: wojna, pl: wojna, en: war, topic: oldtown, note: "po wojnie: after the war" }
+  - { id: zniszczony, pl: zniszczony, en: destroyed, topic: oldtown }
+  - { id: obraz, pl: obraz, en: painting, topic: oldtown, note: "z obrazów: from paintings" }
+  - { id: malarka, pl: malarka / malarz, en: "painter (f. / m.)", topic: oldtown }
+  - { id: farby, pl: farby, en: paints, topic: oldtown }
+  - { id: ksiazka, pl: książka, en: book, topic: oldtown, note: "książki, książek" }
+  - { id: antykwariat, pl: antykwariat, en: second-hand bookshop, topic: oldtown }
+  - { id: archiwum, pl: archiwum, en: archive, topic: oldtown }
+  - { id: archiwista, pl: archiwista, en: archivist, topic: oldtown, note: "był archiwistą (instr.)" }
+  - { id: pamiec, pl: pamięć, en: memory, topic: oldtown, note: "noun, f." }
+  - { id: brama, pl: brama, en: gate, topic: oldtown }

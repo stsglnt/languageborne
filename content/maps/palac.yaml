@@ -1,0 +1,77 @@
+# Map 6: the Palace roof, the thirtieth floor (B2). A square terrace in the wind, the dark city far below,
+# LEKSYKON's transmitter mast in the middle and, under it, the Voice (the last boss). You come up in the lift.
+# With every page of your diary you know who you are and can talk it down; without them, you fight.
+id: palac
+name: Pałac · 30. piętro
+size: [24, 24]
+center: [0, 0]
+spawn: { at: [0, 7.4], facing: 3.14 }
+
+env:
+  sky: ["#120a10", "#1e0e16", "#2a121a", "#2a121a"]
+  fog: { color: "#1a0c12", near: 4, far: 60 }
+  ambient: { sky: "#a07888", ground: "#1a1014", intensity: 1.6 }
+  key: { color: "#ffb0b8", intensity: 0.7 }
+  reflections: 0.3
+  exposure: 1.15
+
+props:
+  - { kind: floor, at: [0, 0], size: [20, 20, 3], color: "#5a5560", seed: 8 }
+  - { kind: railing, at: [0, -10], size: [20] }
+  - { kind: railing, at: [0, 10], size: [20] }
+  - { kind: railing, at: [-10, 0], rot: 90, size: [20] }
+  - { kind: railing, at: [10, 0], rot: 90, size: [20] }
+  - { kind: wall, at: [-9.6, -9.6], size: [0.8, 0.8, 1.6], color: "#8a8478" }
+  - { kind: wall, at: [9.6, -9.6], size: [0.8, 0.8, 1.6], color: "#8a8478" }
+  - { kind: wall, at: [-9.6, 9.6], size: [0.8, 0.8, 1.6], color: "#8a8478" }
+  - { kind: wall, at: [9.6, 9.6], size: [0.8, 0.8, 1.6], color: "#8a8478" }
+
+  # the lift you came up in
+  - { kind: wall, at: [0, 9.6], size: [4.4, 0.4, 3], color: "#4a4650", occlude: false }
+  - { kind: wall, at: [-2.2, 8.8], size: [0.3, 1.6, 3], color: "#4a4650", occlude: false }
+  - { kind: wall, at: [2.2, 8.8], size: [0.3, 1.6, 3], color: "#4a4650", occlude: false }
+  - { kind: screen, at: [0, 9.38, 2.4], size: [1.4, 0.5], script: pl, lines: ["30"] }
+  - { kind: bench, at: [-5, 8.6] }
+
+  # the transmitter
+  - { kind: mast, at: [0, -5], size: [16] }
+  - { kind: lamp, at: [-8.5, -8.5], rot: 45, glow: "#ff2a40" }
+  - { kind: lamp, at: [8.5, -8.5], rot: -45, glow: "#ff2a40" }
+
+  # the city, far below in the dark
+  - { kind: block, at: [-28, -20, -62], size: [10, 10, 30], seed: 201, solid: false, occlude: false }
+  - { kind: block, at: [24, -24, -60], size: [12, 9, 34], seed: 203, solid: false, occlude: false }
+  - { kind: block, at: [-32, 14, -64], size: [9, 12, 30], seed: 205, solid: false, occlude: false }
+  - { kind: block, at: [30, 16, -58], size: [11, 10, 26], seed: 207, solid: false, occlude: false }
+  - { kind: block, at: [0, -36, -62], size: [14, 8, 32], seed: 209, solid: false, occlude: false }
+  - { kind: block, at: [-14, 32, -60], size: [10, 10, 28], seed: 211, solid: false, occlude: false }
+  - { kind: block, at: [14, 34, -62], size: [12, 8, 30], seed: 213, solid: false, occlude: false }
+  - { kind: block, at: [38, -2, -60], size: [8, 14, 28], seed: 215, solid: false, occlude: false }
+  - { kind: colossus, at: [-60, -90, -60], rot: 30, size: [58] }
+
+triggers:
+  - { id: arrive-shot, kind: camera, at: [0, 7.4], radius: 1.4, lookAt: [0, 18, -5], hold: 4 }
+  - { id: arrive-line, kind: narrate, at: [0, 7.4], radius: 1.4, node: taras-arrive }
+  - { id: after-fight, kind: narrate, at: [0, 0], radius: 12, node: koniec-walka, when: { flags: [palac.glos-down], notFlags: [palac.glos-restored] } }
+
+pickups:
+  - { id: page-lift, at: [3.4, 7.8], item: kartka-8, note: kartka-8 }
+
+checkpoints:
+  - { id: winda, at: [-5, 7.4], name: Winda, seat: { at: [-5, 8.6], facing: 0, h: 0.49 } }
+
+exits:
+  - { id: lift, at: [0, 9.1], radius: 0.6, to: plac-defilad, spawn: [0, -13.4], facing: 0 }
+
+enemies:
+  - id: glos
+    type: glos
+    at: [0, -1.4]
+    facing: 0
+    boss:
+      flag: palac.glos-down
+      peace:
+        requires: { items: [kartka-1, kartka-2, kartka-3, kartka-4, kartka-5, kartka-6, kartka-7, kartka-8] }
+        dialogue: glos
+        name: Głos
+        restored: palac.glos-restored
