@@ -1,9 +1,9 @@
 # Pani Ola (the station announcer), Zosia and her father Pan Bogdan (the street). Ids are stable.
 - id: ola-time
   type: typed
-  prompt: "Zegar: 10:00. „Która jest godzina?”"
-  hint: "The clock says 10:00. “What time is it?” (hours are feminine ordinals: one o'clock is pierwsza)"
-  answers: ["dziesiąta", "jest dziesiąta"]
+  prompt: "Tablica: „Kraków, 10:00”. Która to godzina?"
+  hint: "The departures board says “Kraków, 10:00”. What time is that? (hours are feminine ordinals: one o'clock is pierwsza)"
+  answers: ["dziesiąta", "jest dziesiąta", "to dziesiąta"]
   words: [ktora-godzina, dziesiata, godzina]
   explain: "Hours use the feminine ordinal: (jest) dziesiąta."
 

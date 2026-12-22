@@ -21,8 +21,8 @@
   explain: "zostać + passive participle, matching the noun: LEKSYKON (m.) został zbudowany."
 - id: lis-taken
   type: typed
-  prompt: "„W jedną noc języki zostały ludziom ___.” (zabrać)"
-  hint: "“In one night the languages were taken from people.” The participle of zabrać, plural."
+  prompt: "„W jednej chwili języki zostały ludziom ___.” (zabrać)"
+  hint: "“In a single moment the languages were taken from people.” The participle of zabrać, plural."
   answers: ["zabrane"]
   words: [zostaly-zabrane, zabrany]
   explain: "języki: a plural of things, so -e: zabrane (people would be zabrani)."

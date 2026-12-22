@@ -53,11 +53,11 @@ nodes:
     next: q-passive
   q-passive:
     test: lis-passive
-    pass: night
+    pass: moment
     fail: wrong
-  night:
-    say: "Tak. A potem była ta noc. Rano nikt w mieście nie umiał powiedzieć „dzień dobry”."
-    en: "Yes. And then came that night. In the morning nobody in the city could say “good morning”."
+  moment:
+    say: "Tak. A potem przyszła ta chwila. Czternasta trzydzieści siedem. Nikt w mieście nie umiał już powiedzieć „dzień dobry”."
+    en: "Yes. And then came that moment. 14:37. Nobody in the city could say “good afternoon” any more."
     next: q-taken
   q-taken:
     test: lis-taken

@@ -39,12 +39,12 @@ nodes:
     en: "Yesterday I… I am… No. I…"
     next: missing-help
   missing-help:
-    say: "Nie ma pan słów na wczoraj. Świeczki przy kapliczce zgasły tamtej nocy. Kto zapali wszystkie siedem, ten sobie przypomina. Tak mówią."
-    en: "You have no words for yesterday. The candles at the shrine went out that night. Whoever lights all seven remembers. So they say."
+    say: "Nie ma pan słów na wczoraj. Świeczki przy kapliczce zgasły tamtego dnia. Kto zapali wszystkie siedem, ten sobie przypomina. Tak mówią."
+    en: "You have no words for yesterday. The candles at the shrine went out that day. Whoever lights all seven remembers. So they say."
     end: true
   story:
-    say: "Dobrze. Teraz ja. Byłem nauczycielem. Trzydzieści lat uczyłem dzieci polskiego. Potem wszyscy zapomnieli. W jedną noc. Rano dzieci nie umiały powiedzieć „mama”."
-    en: "Good. Now me. I was a teacher. For thirty years I taught children Polish. Then everybody forgot. In one night. By morning the children couldn't say “mum”."
+    say: "Dobrze. Teraz ja. Byłem nauczycielem. Trzydzieści lat uczyłem dzieci polskiego. Potem wszyscy zapomnieli. W jednej chwili. Dzieci na lekcji nie umiały powiedzieć „mama”."
+    en: "Good. Now me. I was a teacher. For thirty years I taught children Polish. Then everybody forgot. In a single moment. The children in my class couldn't say “mum”."
     next: q-story
   q-story:
     test: ryszard-story
@@ -64,7 +64,7 @@ nodes:
     next: done
   done:
     say: "Antena jest w zajezdni, a w zajezdni jest Henryk. Był kontrolerem. Dobry człowiek. Teraz słucha tylko ciszy. Niech pan idzie do Kasi, do garażu."
-    en: "The antenna is at the depot, and at the depot is Henryk. He was an inspector. A good man. Now he listens only to them. Go to Kasia, in the garage."
+    en: "The antenna is at the depot, and at the depot is Henryk. He was an inspector. A good man. Now he listens only to the silence. Go to Kasia, in the garage."
     effects: [{ set: praga.ryszard-done }, { slowa: 30 }, { learn: [bylem, wczoraj, zapomnieli, nauczyciel, musze, kapliczka, na-podworku] }]
     next: part
   part:

@@ -101,7 +101,7 @@ Each one has an innocent reading. They get more frequent and more explicit with 
 | The giant | its red visor beats at ~72/min, faintly in Śródmieście, clearer in Praga, plainly on the roof | a guard watching the city | the monitor by his bed |
 | Death | **white flash**, a flat tone, then a *thump* and the respawn. Later deaths add a garbled voice that resolves with clarity: „…tracimy go… raz, dwa, trzy…” | stylised death | resuscitation |
 | Centralna | Marek's notebook: "Peron 1. Pociąg stoi. Nikt nie wysiada." | creepy station | ambulance bay |
-| Centralna | Pani Ola's PA, once fixed, reads a train list **and** one line that doesn't fit: „Doktor Lis proszona na salę trzecią.” | odd announcement | hospital paging |
+| Centralna | Pani Ola's PA, once fixed, reads a train list **and** one line that doesn't fit: „Pani doktor, proszę na salę trzecią.” (no name: L. stays open until Plac Defilad) | odd announcement | hospital paging |
 | Śródmieście | Pani Krysia mops the same tile and says "Musi być czysto. Tu wszystko musi być czyste." | cleaner | sterile ward |
 | Praga | Radio Praga, once on, hisses numbers between songs: „…ciśnienie sto czterdzieści na dziewięćdziesiąt…” | a code broadcast (he writes it down as a clue!) | vitals |
 | Stare Miasto | Witold's archive holds a card: „Karta nr 4471. Wolski A. Przyjęty 14:37. Lewa półkula.” | a police record, a file on him: the case gets personal | patient chart |
@@ -141,7 +141,7 @@ The eight pages stay where they are (A1 → B2) and keep the "I built the machin
 - Every page gets a heading: „Dzień 1”, „Dzień 4”, „Dzień 9”, … „Dzień 41”. The detective reads them as a diary.
   On a second run they are clearly the days of a hospital stay. The handwriting text grows in step: page 1 is
   short A1 sentences, the way a speech therapist would set them.
-- Page 8 is in **someone else's hand**: „Pan Adam pisze coraz lepiej. Dzień 41. Proszę dalej ćwiczyć. — A.L.”
+- Page 8 is in **someone else's hand**: „Pan Adam Wolski pisze coraz lepiej. Dzień 41. Proszę dalej ćwiczyć. — A.L.”
   The detective thinks: so L. has been reading my diary. (A.L. = Agnieszka Lis.)
 - The "diary complete" line changes from "I built LEKSYKON" to the doubt that sets up the roof:
   „To moje pismo. Ale ostatnia strona nie. Ktoś czytał, co pisałem. Ktoś czekał, aż skończę.”
@@ -167,6 +167,7 @@ There's no machine. The mast is a pole with a bag of clear fluid, the rings are 
 - **Epilogue over white** (the prologue component with a white theme): a beep that settles into rhythm,
   then: „Czterdzieści jeden dni temu miał pan udar. Stracił pan mowę. Dziś pierwszy raz powiedział pan całe zdanie.”
   — „Za oknem stoi Pałac Kultury. Pada deszcz. Na korytarzu ktoś mówi po ukraińsku. Rozumiem każde słowo.”
+  — The letter from the opening was her voice at the bed, every day: „Proszę wrócić. Czekamy na pana.” Signed L.
   — Lis: „I żadnych cygar.” Then the title card: **Languageborne**.
 
 **Without the pages** (the beaten Voice, the false ending): the Voice dies, the city lights up, and he thinks he won.

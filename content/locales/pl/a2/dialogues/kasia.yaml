@@ -92,6 +92,6 @@ nodes:
     en: "Listen, there's a tram standing in the depot. When the radio plays, the trams run again. Take it to the Old Town. There's an archive there, and past it the road to the Palace."
     end: true
   again:
-    say: "Nadajemy co noc, od tamtej nocy, kiedy wszystko ucichło. Jutro też będziemy. A olbrzym… patrzy na nas. Tramwaj w zajezdni jedzie na Stare Miasto."
-    en: "We broadcast every night, ever since the night everything went quiet. Tomorrow we will too. And the giant… is watching us. The tram in the depot goes to the Old Town."
+    say: "Radio gra! Jutro też będziemy nadawać. I pojutrze. A olbrzym… patrzy na nas. Tramwaj w zajezdni jedzie na Stare Miasto."
+    en: "The radio's on! We'll be broadcasting tomorrow, too. And the day after. And the giant… is watching us. The tram in the depot goes to the Old Town."
     end: true

@@ -1,4 +1,4 @@
-# Marta studied history before the university was shut. She says ty. She wants to know what you think
+# Marta studied history before the city lost its words. She says ty. She wants to know what you think
 # (opinions) and opens the Barbakan gate for you, where the archive is.
 id: marta
 speaker: marta
@@ -9,8 +9,8 @@ nodes:
       - { when: { flags: [stare.marta-done] }, next: again }
       - { next: hello }
   hello:
-    say: "Cześć! Jestem Marta. Studiowałam historię, zanim zamknęli uniwersytet. Mówisz po polsku? Super. To powiedz mi: co myślisz o LEKSYKONIE?"
-    en: "Hi! I'm Marta. I studied history before they shut the university. You speak Polish? Great. So tell me: what do you think about LEKSYKON?"
+    say: "Cześć! Jestem Marta. Studiowałam historię, zanim wszyscy zapomnieli słowa. Mówisz po polsku? Super. To powiedz mi: co myślisz o LEKSYKONIE?"
+    en: "Hi! I'm Marta. I studied history before everyone forgot the words. You speak Polish? Great. So tell me: what do you think about LEKSYKON?"
     next: words
   # words for an opinion: the letter wheel on the old wall (puzzles.yaml, kolo)
   words:
@@ -52,8 +52,8 @@ nodes:
     en: "From Mokotów? You can't see the Palace that close from there. Unless you're lying somewhere very high up. Okay, never mind."
     next: plan
   plan:
-    say: "Barbakan to stara brama w murach. W środku jest archiwum, wszystkie książki, które zabrali. Pilnuje go archiwista. Wszyscy się go boją. A ty co o nim myślisz?"
-    en: "The Barbakan is an old gate in the walls. Inside is the archive, all the books they took. The archivist guards it. Everyone's afraid of him. And what do you think of him?"
+    say: "Barbakan to stara brama w murach. W środku jest archiwum, a w nim książki z całego miasta. Pilnuje go archiwista. Wszyscy się go boją. A ty co o nim myślisz?"
+    en: "The Barbakan is an old gate in the walls. Inside is the archive, with books from all over the city. The archivist guards it. Everyone's afraid of him. And what do you think of him?"
     next: q-think
   q-think:
     test: marta-think

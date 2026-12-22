@@ -10,8 +10,8 @@ nodes:
       - { when: { flags: [stare.tadeusz-done] }, next: again }
       - { next: hello }
   hello:
-    say: "Antykwariat jest zamknięty. Książki są zakazane, wie pan? Ale pan wygląda na kogoś, kto czyta. Zna pan tę? Czytał ją pan?"
-    en: "The bookshop is shut. Books are forbidden, you know? But you look like someone who reads. Do you know this one? Have you read it?"
+    say: "Antykwariat jest zamknięty. Nikt już nie umie czytać, wie pan? Ale pan wygląda na kogoś, kto czyta. Zna pan tę? Czytał ją pan?"
+    en: "The bookshop is shut. Nobody can read any more, you know? But you look like someone who reads. Do you know this one? Have you read it?"
     next: words
   # the words for reading are on his shelf (puzzles.yaml, regal)
   words:

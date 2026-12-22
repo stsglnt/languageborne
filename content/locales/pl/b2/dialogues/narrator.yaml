@@ -37,8 +37,8 @@ nodes:
     end: true
   kartka-8:
     by: dziennik
-    say: "Dzień 41. To nie jest moje pismo. „Pan Adam pisze coraz lepiej. Wszystkie ćwiczenia zostały zrobione, powoli, ale starannie. Proszę nie szukać winnych: to nie była niczyja wina. Jutro zapytam pana, kim pan jest. Proszę być gotowym. A.L.”"
-    en: "Day 41. This isn't my handwriting. “Adam writes better and better. All the exercises have been done, slowly but carefully. Please don't look for anyone to blame: it was nobody's fault. Tomorrow I'll ask you who you are. Please be ready. A.L.”"
+    say: "Dzień 41. To nie jest moje pismo. „Pan Adam Wolski pisze coraz lepiej. Wszystkie ćwiczenia zostały zrobione, powoli, ale starannie. Proszę nie szukać winnych: to nie była niczyja wina. Jutro zapytam pana, kim pan jest. Proszę być gotowym. A.L.”"
+    en: "Day 41. This isn't my handwriting. “Adam Wolski writes better and better. All the exercises have been done, slowly but carefully. Please don't look for anyone to blame: it was nobody's fault. Tomorrow I'll ask you who you are. Please be ready. A.L.”"
     end: true
   dziennik-caly:
     say: "Kartki pasują do siebie jak części klucza. Siedem stron to moje pismo, ósma nie. Ktoś czytał, co pisałem, i odpowiadał. A.L. Agnieszka Lis. „Dzień 41.” Nie dwadzieścia lat. Czterdzieści jeden dni. Ale czego?"
@@ -63,14 +63,18 @@ nodes:
     en: "Doctor Agnieszka Lis is sitting by the bed. Beside her stands a monitor with one red light. The giant by the river. It watched over me for forty-one nights."
     end: true
   epilogue-5:
+    say: "„Codziennie mówiłam panu to samo: proszę wrócić. Czekamy na pana.” Więc to był ten list. Bez znaczka, bez adresu. Podpis: jedna litera. L."
+    en: "“Every day I told you the same thing: please come back. We're waiting for you.” So that was the letter. No stamp, no address. Signed with one letter. L."
+    end: true
+  epilogue-6:
     say: "Za oknem stoi Pałac Kultury. Pada deszcz. Na korytarzu ktoś rozmawia przez telefon po ukraińsku. Rozumiem każde słowo."
     en: "Outside the window stands the Palace of Culture. It's raining. In the corridor someone is on the phone in Ukrainian. I understand every word."
     end: true
-  epilogue-6:
+  epilogue-7:
     say: "„Jutro przyjdzie żona z synem. Proszę dużo mówić. I żadnych cygar, panie Adamie.”"
     en: "“Tomorrow your wife is coming with your son. Talk a lot, please. And no cigars, Adam.”"
     end: true
-  epilogue-7:
+  epilogue-8:
     say: "Nazywam się Adam Wolski. Jestem tłumaczem. Mam syna. Ma na imię Kuba. Sprawa zamknięta."
     en: "My name is Adam Wolski. I am a translator. I have a son. His name is Kuba. Case closed."
     end: true

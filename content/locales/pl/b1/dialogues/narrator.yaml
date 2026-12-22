@@ -12,8 +12,8 @@ nodes:
     en: "The Barbakan gate. Shut. A keypad beside it. Someone in town must know the code."
     end: true
   archive-boss:
-    say: "Archiwista. Długi płaszcz, okulary bez szkieł, czerwone światło zamiast oczu. Wokół niego książki, których nikt nie może czytać."
-    en: "The archivist. A long coat, glasses with no lenses, red light instead of eyes. Around him, books nobody is allowed to read."
+    say: "Archiwista. Długi płaszcz, okulary bez szkieł, czerwone światło zamiast oczu. Wokół niego książki, których nikt nie umie już przeczytać."
+    en: "The archivist. A long coat, glasses with no lenses, red light instead of eyes. Around him, books nobody can read any more."
     end: true
   west-locked:
     say: "Dalej jest droga na plac Defilad. Archiwista stoi mi na drodze."
@@ -26,7 +26,7 @@ nodes:
     end: true
   note-stare:
     say: "W skrzynce stary przewodnik po Warszawie. Na marginesie ktoś napisał moim pismem: „Gdybyś tu wrócił, idź do Pałacu.”"
-    en: "In the crate, an old guidebook to Warsaw. In the margin someone wrote: “If you ever come back here, go to the Palace.”"
+    en: "In the crate, an old guidebook to Warsaw. In the margin someone wrote, in my handwriting: “If you ever come back here, go to the Palace.”"
     end: true
   kartka-5:
     by: dziennik

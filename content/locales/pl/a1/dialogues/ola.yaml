@@ -40,8 +40,8 @@ nodes:
     en: "You came back! Let's try again."
     next: start
   start:
-    say: "Najpierw godzina. Na zegarze jest dziesięć zero zero."
-    en: "First, the time. The clock says ten zero zero."
+    say: "Najpierw godzina. Zegar stoi, ale na tablicy jest dziesięć zero zero."
+    en: "First, the time. The clock has stopped, but the board says ten zero zero."
     effects: [{ set: centralna.ola-asked }]
     next: q-time
   q-time:
@@ -72,8 +72,8 @@ nodes:
     next: other-voice
   other-voice:
     by: narrator
-    say: "Potem z głośników płynie inny głos. Nie jej. Cichy i spokojny: „Doktor Lis, proszę na salę trzecią.” Pani Ola patrzy na mikrofon. Nie rozumie."
-    en: "Then another voice comes out of the loudspeakers. Not hers. Quiet and calm: “Doctor Lis, to room three, please.” Pani Ola looks at the microphone. She doesn't understand."
+    say: "Potem z głośników płynie inny głos. Nie jej. Cichy i spokojny: „Pani doktor, proszę na salę trzecią.” Pani Ola patrzy na mikrofon. Nie rozumie."
+    en: "Then another voice comes out of the loudspeakers. Not hers. Quiet and calm: “Doctor, to room three, please.” Pani Ola looks at the microphone. She doesn't understand."
     next: thanks
   thanks:
     say: "Dziękuję panu. Pociąg nie odjedzie, ja wiem. Ale ludzie słyszą. To ważne."
@@ -88,6 +88,6 @@ nodes:
     en: "All right. I'll be here. So will the microphone."
     end: true
   again:
-    say: "Dzisiaj jest piątek, jest dziesiąta, a pociąg do Krakowa stoi. Stoi od tamtego dnia. Ale mówimy po polsku."
-    en: "Today is Friday, it's ten o'clock, and the train to Kraków isn't moving. It hasn't moved since that day. But we're speaking Polish."
+    say: "Pociąg do Krakowa: piątek, dziesiąta, peron pierwszy. Nie odjeżdża. Zegar też stoi, od tamtego dnia. Ale mówimy po polsku."
+    en: "The train to Kraków: Friday, ten o'clock, platform one. It doesn't leave. The clock hasn't moved either, since that day. But we're speaking Polish."
     end: true
