@@ -57,6 +57,7 @@ props:
   - { kind: crate, at: [-19.3, 0.4], size: [0.9, 0.9, 1.2], rot: 8 }
   - { kind: screen, at: [-19.65, -2.6, 1.4], rot: 90, size: [1.6, 0.9], script: pl, lines: ["MÓW.", "MÓW GŁOŚNO.", "KTOŚ CIĘ SŁUCHA."] }
   - { kind: portal, at: [-14.55, -8.75], size: [4.1, 4.6] }
+  - { kind: portal, at: [14.75, -8.75], rot: 180, size: [4.1, 4.6] }
   - { kind: neon, at: [0, -12.55, 3.1], size: [7.5, 0.9], text: "WARSZAWA CENTRALNA", glow: "#8e98a2", seed: 4 }
   - { kind: neon, at: [-10, -12.55, 3.3], size: [2.2, 0.6], text: "WYJŚCIE", glow: amber, seed: 8 }
 
@@ -182,9 +183,9 @@ exits:
 # two of them wait for the train, pacing the platform or leaning on its pillars
 life: { people: 4 }
 
-# the train goes back into the tunnel now and then, and comes in again (src/game/trains.ts). He can get on while it stands:
+# the train leaves through the eastern tunnel now and then, and comes in again from the western one (src/game/trains.ts). He can get on while it stands:
 # it only ever brings him back here (src/game/departure.ts)
-timetable: { prop: train, mouth: -14.3, away: [40, 70], stands: [25, 40], back: train-back }
+timetable: { prop: train, mouth: -14.3, exit: 14.7, away: [40, 70], stands: [25, 40], back: train-back }
 
 triggers:
   # through the ticket gate: the duty officer by the stairs (until he is beaten)

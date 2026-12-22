@@ -30,10 +30,9 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 .whiteout { position: fixed; inset: 0; z-index: 14; background: #f2f4f0; opacity: 0; pointer-events: none; transition: opacity 1.3s ease-in; }
 .whiteout.dark { background: #000; }
 .whiteout.on { opacity: 1; }
-/* a slow connection between districts: a lamp swings in the dark */
-.fade::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #ffce82; box-shadow: 0 0 34px 12px rgba(255,190,100,.35); opacity: 0; }
-.fade.wait::after { animation: lamp 1.4s ease-in-out .5s infinite alternate; }
-@keyframes lamp { from { opacity: .15; transform: translateX(-46px); } to { opacity: .9; transform: translateX(46px); } }
+/* between districts: the ring of the loading screen */
+.fade::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; box-sizing: border-box; border: 3px solid #34322e; border-top-color: #b0372c; border-radius: 50%; opacity: 0; }
+.fade.wait::after { opacity: 1; transition: opacity .3s .4s; animation: turn 1s linear infinite; }
 
 /* the opening comic: a panel at a time over black, English beneath */
 .comic { position: fixed; inset: 0; z-index: 15; background: #000; display: grid; place-items: center; padding: 24px; transition: opacity 1.4s ease; cursor: pointer; }

@@ -51,5 +51,5 @@ button { font: inherit; }
 .muted { color: var(--muted); }
 
 /* grain over everything, never in the way */
-.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .045; mix-blend-mode: screen; z-index: 30; }
+.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .045; z-index: 30; }
 

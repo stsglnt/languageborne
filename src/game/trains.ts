@@ -1,5 +1,5 @@
-// The metro at the platform: now and then it leaves, back into the tunnel it came from, and after a while it comes in
-// again. Whoever rode along gets off, whoever waited gets on, the doors shut and it goes.
+// The metro at the platform: now and then it leaves through the tunnel ahead, and after a while it comes in again from the
+// one behind, always the same way. Whoever rode along gets off, whoever waited gets on, the doors shut and it goes.
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import type { Engine, LightAnchor } from '../render/engine';
@@ -11,7 +11,7 @@ const DOORS = 1.1;      // seconds for the doors
 const COMING = 5.5;     // seconds to pull in (the length of its sound)
 const WAY = 25.7;       // metres it is seen to roll while pulling in
 const START = 1.4;      // how hard it pulls away, m/s²
-const REACH = 11.4;     // half its length: past the mouth by this much, none of it is left to see
+const REACH = 11.4;     // half its length: past the exit by this much, none of it is left to see
 const BOARD = 1.8;      // metres from a door he can get in by
 const PATIENCE = 12;    // seconds the doors wait for somebody still on the way to them
 
@@ -41,6 +41,8 @@ export class Trains {
   get home() { return this.endX; }
   /** where nothing west of is drawn: the tunnel's mouth */
   get mouth() { return this.def.mouth; }
+  /** and nothing east of: where it leaves */
+  get exit() { return this.def.exit; }
   private set(stage: Trains['stage'], wait = 0) { this.stage = stage; this.t = 0; this.wait = wait; }
 
   /** the arrival moves the train itself; somebody already waits beside door `k` */
@@ -78,9 +80,9 @@ export class Trains {
     return open;
   }
   /** a scene moves the train to x; whoever is inside is seen east of `mouth` */
-  carry(x: number, mouth = -1e4) {
+  carry(x: number, mouth = -1e4, exit = 1e4) {
     this.train.position.x = x;
-    this.life.ride(x, mouth);
+    this.life.ride(x, mouth, exit);
   }
 
   /** the train at x; its lamps and whoever is inside go with it */
@@ -88,9 +90,9 @@ export class Trains {
     this.train.position.x = x;
     for (const l of this.lamps) {
       l.a.pos.x = l.x + x - this.endX;
-      l.a.intensity = this.train.visible && l.a.pos.x > this.mouth ? l.intensity : 0;
+      l.a.intensity = this.train.visible && l.a.pos.x > this.mouth && l.a.pos.x < this.exit ? l.intensity : 0;
     }
-    this.life.ride(x, this.mouth);
+    this.life.ride(x, this.mouth, this.exit);
     this.engine.relight();
   }
 
@@ -104,11 +106,11 @@ export class Trains {
     switch (this.stage) {
       case 'stands':
         if (t < this.wait || quiet) return;
-        car.tunnel(this.mouth);
+        car.tunnel(this.mouth, this.exit);
         audio.play('depart', level);
         return this.set('leaving');
       case 'leaving': {
-        const x = this.endX - (START * t * t) / 2, gone = x + REACH < this.mouth;
+        const x = this.endX + (START * t * t) / 2, gone = x - REACH > this.exit;
         if (gone) this.train.visible = false;
         this.at(x);
         if (gone) this.set('away', randFloat(...this.def.away));

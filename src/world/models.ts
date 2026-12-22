@@ -51,6 +51,8 @@ export class Carriage {
   private lit = { value: 0.3 };
   /** nothing west of this is drawn: the train comes out of the tunnel's mouth, not through the wall */
   private mouth = { value: -1e4 };
+  /** nor east of this, where it leaves */
+  private exit = { value: 1e4 };
   private lamps: THREE.MeshStandardMaterial | null = null;
 
   constructor(readonly root: THREE.Group, tint: THREE.ColorRepresentation) {
@@ -101,10 +103,12 @@ export class Carriage {
   private patch<T extends THREE.MeshStandardMaterial>(m: T, inside = false): T {
     m.onBeforeCompile = sh => {
       sh.uniforms.mouth = this.mouth;
+      sh.uniforms.exit = this.exit;
       sh.uniforms.lit = this.lit;
-      sh.fragmentShader = 'uniform float mouth, lit;\n' + sh.fragmentShader
+      sh.fragmentShader = 'uniform float mouth, exit, lit;\n' + sh.fragmentShader
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-          if ( ( ( vec4( - vViewPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).x < mouth ) discard;`)
+          float along = ( ( vec4( - vViewPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).x;
+          if ( along < mouth || along > exit ) discard;`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + (inside ? '\ntotalEmissiveRadiance += diffuseColor.rgb * lit;' : ''));
     };
     m.customProgramCacheKey = () => (inside ? 'carriage-in' : 'carriage');
@@ -120,6 +124,6 @@ export class Carriage {
   }
   /** how bright it is inside (1 = as usual) */
   light(k: number) { this.lit.value = 0.3 * k; if (this.lamps) this.lamps.emissiveIntensity = 0.6 * k; }
-  /** hide what is still west of the tunnel's mouth at x; null shows everything */
-  tunnel(x: number | null) { this.mouth.value = x ?? -1e4; }
+  /** hide what is still west of the tunnel's mouth, or already east of the one it leaves by; null shows everything */
+  tunnel(mouth: number | null, exit: number | null = null) { this.mouth.value = mouth ?? -1e4; this.exit.value = exit ?? 1e4; }
 }

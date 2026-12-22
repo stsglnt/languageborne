@@ -336,9 +336,9 @@ export class Life {
   get riders() { return this.walkers.filter(w => w.trip?.stage === 'aboard'); }
   /** those inside move along to its far end, out of the way of the traveler's seat */
   stow() { this.riders.forEach((w, i) => { w.rig.root.position.x = 5 + i * 0.8; }); }
-  /** the train has moved: whoever is inside is seen while they are this side of the tunnel's mouth */
-  ride(trainX: number, mouth: number) {
-    for (const w of this.riders) { w.pos.x = trainX + w.rig.root.position.x; w.rig.root.visible = w.pos.x > mouth + 0.3; }
+  /** the train has moved: whoever is inside is seen while they are between the two tunnels */
+  ride(trainX: number, mouth: number, exit: number) {
+    for (const w of this.riders) { w.pos.x = trainX + w.rig.root.position.x; w.rig.root.visible = w.pos.x > mouth + 0.3 && w.pos.x < exit - 0.3; }
   }
   /** out of the train and on along the platform */
   alight(w: Walker, doorX: number, trainZ: number) {

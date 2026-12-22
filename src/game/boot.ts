@@ -1,5 +1,5 @@
 // The first script of /play/, kept tiny. The loading screen is already moving (it is plain HTML and CSS in
-// play/index.html); this starts everything the first picture needs at the same time, moves the train's line forward
+// play/index.html); this starts everything the first picture needs at the same time, moves the line forward
 // as it arrives, and then hands over to the game.
 import traveler from '../actors/people/traveler.glb?url';
 import clips from '../actors/people/clips.glb?url';

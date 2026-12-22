@@ -32,6 +32,12 @@ const patch = (name: string, at: string, code: string) => {
   chunk[name] = chunk[name].replace(at, code + at);
 };
 chunk.lights_pars_begin = `uniform vec4 darkBox[${MAX_DARK}];\nuniform vec4 darkLook[${MAX_DARK}];\nuniform vec4 darkNear;\n` + chunk.lights_pars_begin;
+// a lamp too far away to reach a spot is not worked out there: with nine of them that is most of the work, and nothing looks different
+{
+  const [near, far] = chunk.lights_fragment_begin.split('#if ( NUM_SUN_LIGHTS > 0 ) && defined( RE_Direct )'), call = 'RE_Direct( directLight,';
+  if (!far || near.split(call).length !== 3) throw new Error('three.js changed lights_fragment_begin: lamps need a look');
+  chunk.lights_fragment_begin = near.replaceAll(call, 'if ( directLight.visible ) ' + call) + '#if ( NUM_SUN_LIGHTS > 0 ) && defined( RE_Direct )' + far;
+}
 patch('lights_fragment_begin', '#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )', 'vec3 torchD = reflectedLight.directDiffuse, torchS = reflectedLight.directSpecular;\n');
 patch('lights_fragment_begin', '#if ( NUM_SUN_LIGHTS > 0 ) && defined( RE_Direct )', 'torchD = reflectedLight.directDiffuse - torchD; torchS = ( reflectedLight.directSpecular - torchS ) * 0.12;\nreflectedLight.directSpecular -= torchS * 7.333; // wet ground would throw the whole beam back into the camera\n');
 chunk.lights_fragment_end += `

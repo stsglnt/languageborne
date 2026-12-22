@@ -61,14 +61,14 @@ export class Departure {
     } else if (this.stage === 'shut') {
       car.door(k, 1 - smoothstep(t, 0, DOORS));
       if (t < DOORS + 0.4) return;
-      car.tunnel(this.trains.mouth);
+      car.tunnel(this.trains.mouth, this.trains.exit);
       audio.play('depart');
       this.set('away');
     } else if (this.stage === 'away') {
       const gone = (START * t * t) / 2;
-      this.trains.at(this.trains.home - gone);
-      player.sit([this.seatX - gone, this.z + SEAT.z], 0, SEAT.h);
-      player.model.root.visible = player.pos.x > this.trains.mouth + 0.3;
+      this.trains.at(this.trains.home + gone);
+      player.sit([this.seatX + gone, this.z + SEAT.z], 0, SEAT.h);
+      player.model.root.visible = player.pos.x < this.trains.exit - 0.3;
       if (t > SEEN) this.finish();
     }
   }

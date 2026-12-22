@@ -108,16 +108,10 @@ export async function boot(loading: Loading) {
   state.onChange = () => { dirty = true; updateClarity(); };
   const fired = new Set<string>();
 
-  /** waits until pictures come quickly, a dozen in a row (a device that never manages gets `cap` ms) */
+  /** waits until the engine has found how sharp a picture this device can draw quickly (or `cap` ms have gone by) */
   const smooth = (cap: number) => new Promise<void>(done => {
     const from = performance.now();
-    let last = from, run = 0;
-    const next = () => {
-      const now = performance.now();
-      run = now - last < 50 ? run + 1 : 0;
-      last = now;
-      if (run >= 12 || now - from > cap) done(); else requestAnimationFrame(next);
-    };
+    const next = () => { if (engine.steady || performance.now() - from > cap) done(); else requestAnimationFrame(next); };
     requestAnimationFrame(next);
   });
 
@@ -161,6 +155,7 @@ export async function boot(loading: Loading) {
     world.busy = true;
     await settled(20000);
     await engine.warm();
+    engine.steady = false;
     await smooth(3000);
     world.busy = false;
     fade.classList.remove('wait');
@@ -209,6 +204,8 @@ export async function boot(loading: Loading) {
   };
 
   let shotTimer = 0, stepT = 0;
+  /** the comic or the typed lines cover everything */
+  let reading = false;
   let arrival: Arrival | null = null;
   let departure: Departure | null = null;
   let vigil: Vigil | null = null;
@@ -283,7 +280,8 @@ export async function boot(loading: Loading) {
     occlusion.update(dt, player.pos, engine.rig.active);
     rain.update(t, engine.rig.focus);
     // a puzzle covers the whole screen: the picture behind it stays as it was, and the device is left to the puzzle
-    if (!puzzle.isOpen) engine.render(dt, t);
+    // (and so does the opening comic)
+    if (!puzzle.isOpen && !reading) engine.render(dt, t);
 
     // save changes at most once a second, and your position every 10 s
     saveTimer += dt;
@@ -294,10 +292,10 @@ export async function boot(loading: Loading) {
   // the first picture is drawn under the loading screen (every shader is compiled there), then the screen goes
   // a saved game starts only when everybody and everything is there and it runs smoothly; a new one has the comic to read meanwhile
   if (!newGame) { await settled(60000, k => loading.world(k)); world.busy = true; }
+  await engine.warm();
   frame();
-  if (!newGame) await engine.warm();
   engine.renderer.setAnimationLoop(frame);
-  if (!newGame) { await smooth(4000); world.busy = false; }
+  if (!newGame) { await smooth(6000); world.busy = false; }
   else void settled(60000).then(() => engine.warm());
   requestAnimationFrame(() => requestAnimationFrame(() => { loading.shown(); cover?.remove(); }));
   // sound comes last, after the world is up: nothing is fetched before this
@@ -328,6 +326,8 @@ export async function boot(loading: Loading) {
     const narrator = c.dialogues.get('narrator')!;
     const opening = intro.prologue.map(id => ({ pl: narrator.nodes[id]?.say ?? '', en: narrator.nodes[id]?.en ?? '' }));
     const read = intro.comic?.length ? comic(document.body, opening.map((l, k) => ({ ...l, image: intro.comic![k] }))) : prologue(document.body, opening);
+    reading = true;
+    void read.then(() => { reading = false; });
     const here = car && await Promise.all([Promise.race([car.ready, read.then(() => new Promise<boolean>(r => setTimeout(() => r(false), 6000)))]), read]).then(r => r[0]);
     await read;
     if (train && car && here) {

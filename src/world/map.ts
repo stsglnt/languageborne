@@ -89,8 +89,10 @@ export interface ServiceDef {
 export interface TimetableDef {
   /** the train (a prop by id) */
   prop: string;
-  /** x of the tunnel's mouth, west of the platform: it leaves and comes back through there */
+  /** x of the tunnel's mouth, west of the platform, where it comes in; and of the one in the east, where it leaves.
+   *  It always runs the same way */
   mouth: number;
+  exit: number;
   /** seconds between two trains, and how long one stands once its doors are shut: [least, most] */
   away: [number, number];
   stands: [number, number];

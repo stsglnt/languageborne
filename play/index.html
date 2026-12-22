@@ -7,44 +7,23 @@
   <title>Languageborne · Gra</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
-    /* The loading screen: the last train to Centralna, in the tunnel. All of it is here, so it moves before anything else
-       has arrived; only `transform` and `opacity` are animated, so it keeps moving while the world is being built. */
+    /* The loading screen: a turning ring over black. All of it is here, so it is there before anything else has arrived, and
+       only the ring's `transform` moves, so it keeps turning while the world is being built. */
     html, body { margin: 0; height: 100%; background: #070708; }
-    #boot { position: fixed; inset: 0; z-index: 12; overflow: hidden; background: #070708; color: #e8e2d4; font-family: 'Courier Prime', 'Courier New', monospace; transition: opacity .8s ease; --line: 0; }
+    #boot { position: fixed; inset: 0; z-index: 12; background: #070708; color: #e8e2d4; font-family: 'Courier Prime', 'Courier New', monospace; transition: opacity .8s ease; --line: 0; }
     #boot.out { opacity: 0; pointer-events: none; }
-    #boot .tunnel { position: absolute; left: 0; right: 0; top: 0; height: 74%; overflow: hidden; }
-    /* the wall goes by: ribs, a cable, a lamp every so often. Each strip moves by exactly one of its repeats */
-    #boot .wall, #boot .lamps, #boot .rail { position: absolute; left: 0; width: calc(100% + 960px); will-change: transform; }
-    #boot .wall { top: 0; bottom: 0; animation: by 1.5s linear infinite;
-      background: linear-gradient(#070708, transparent 40%, transparent 70%, #070708), repeating-linear-gradient(90deg, #17171b 0 14px, #0c0c0e 14px 20px, #101013 20px 240px); }
-    #boot .lamps { bottom: 285px; height: 260px; animation: by 1s linear infinite;
-      background: repeat-x 0 0 / 960px 260px radial-gradient(closest-side, rgba(255,206,130,.42), rgba(255,180,90,.1) 45%, transparent); }
-    #boot .rail { bottom: 0; height: 46px; animation: by .7s linear infinite;
-      background: linear-gradient(#3c3a38 0 3px, transparent 3px 9px, #232225 9px 11px, transparent 11px), repeating-linear-gradient(90deg, #1b1917 0 34px, #0b0b0c 34px 80px); }
-    @keyframes by { to { transform: translateX(-960px); } }
-    #boot .train { position: absolute; left: 50%; bottom: 34px; width: 1180px; margin-left: -590px; animation: sway 1.9s ease-in-out infinite alternate; }
-    #boot .train svg { display: block; width: 100%; height: auto; }
-    @keyframes sway { 0% { transform: translate(-3px, 0) } 40% { transform: translate(2px, 1.5px) } 60% { transform: translate(1px, -.5px) } 100% { transform: translate(4px, 1px) } }
-    /* tunnel lamps flash over the carriage as they pass, and one tube inside is failing */
-    #boot .flash { animation: flash 1s linear infinite; }
-    @keyframes flash { 0%, 100% { transform: translateX(1300px) } 99.9% { transform: translateX(-500px) } }
-    #boot .weak { animation: weak 4.3s linear infinite; }
-    @keyframes weak { 0%, 61%, 66%, 71%, 100% { opacity: 0 } 63%, 68% { opacity: .62 } }
-    #boot .foot { position: absolute; left: 50%; bottom: max(7%, env(safe-area-inset-bottom)); width: min(620px, 84vw); transform: translateX(-50%); }
+    .ring { width: 44px; height: 44px; box-sizing: border-box; border: 3px solid #34322e; border-top-color: #b0372c; border-radius: 50%; animation: turn 1s linear infinite; will-change: transform; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    #boot .ring { position: absolute; left: 50%; top: 50%; margin: -70px 0 0 -22px; }
+    #boot.stuck .ring { display: none; }
+    #boot .foot { position: absolute; left: 50%; top: 50%; width: min(420px, 84vw); transform: translateX(-50%); text-align: center; }
     #boot .say { margin: 0; font-size: 18px; min-height: 1.3em; }
     #boot .en { margin: 4px 0 20px; font-size: 14px; color: #8b867b; min-height: 1.3em; }
     /* the line to Centralna: it fills as things arrive */
     #boot .line { position: relative; height: 2px; background: #34322e; }
     #boot .line i { position: absolute; inset: 0; background: #b0372c; transform-origin: 0 50%; transform: scaleX(var(--line)); transition: transform .5s ease-out; }
-    #boot .line b { position: absolute; top: -4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; box-sizing: border-box; background: #070708; border: 2px solid #5a564e; }
-    #boot .line b:last-child { border-color: #e8e2d4; }
-    #boot .ends { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: #8b867b; }
     #boot .again { display: none; margin-top: 18px; padding: 8px 0; border: 0; border-bottom: 1px solid #b0372c; background: none; color: #e8e2d4; font: inherit; font-size: 18px; cursor: pointer; }
     #boot.stuck .again { display: inline-block; }
-    #boot.stuck .wall, #boot.stuck .lamps, #boot.stuck .rail, #boot.stuck .train, #boot.stuck .flash { animation-play-state: paused; }
-    @media (max-width: 700px), (max-height: 480px) { #boot .train { width: 820px; margin-left: -410px; bottom: 28px; } #boot .lamps { bottom: 190px; } #boot .rail { height: 38px; } }
-    @media (max-height: 480px) { #boot .tunnel { height: 66%; } #boot .en { margin-bottom: 12px; } }
-    @media (prefers-reduced-motion: reduce) { #boot .wall, #boot .lamps, #boot .rail, #boot .train, #boot .flash, #boot .weak { animation: none; } }
   </style>
 </head>
 <body class="game">
@@ -52,41 +31,11 @@
   <div id="hud"></div>
   <canvas class="grain" id="grain" aria-hidden="true"></canvas>
   <div id="boot" role="status">
-    <div class="tunnel" aria-hidden="true">
-      <div class="wall"></div><div class="lamps"></div><div class="rail"></div>
-      <div class="train">
-        <svg viewBox="0 0 1180 270">
-          <defs>
-            <linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3d5c"/><stop offset=".5" stop-color="#22314b"/><stop offset="1" stop-color="#121a29"/></linearGradient>
-            <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e3b4"/><stop offset="1" stop-color="#b98f52"/></linearGradient>
-            <linearGradient id="sweep"><stop offset="0" stop-color="#ffd89a" stop-opacity="0"/><stop offset=".5" stop-color="#ffd89a" stop-opacity=".2"/><stop offset="1" stop-color="#ffd89a" stop-opacity="0"/></linearGradient>
-            <clipPath id="body"><path d="M-10 22 Q-10 8 8 8 H1172 Q1190 8 1190 22 V222 H-10Z"/></clipPath>
-            <g id="seat"><rect width="128" height="84" rx="7" fill="url(#glass)"/><path d="M0 84 V66 Q0 60 7 60 H121 Q128 60 128 66 V84Z" fill="#5a3a26"/><path d="M0 16H128" stroke="#8a6a40" stroke-width="2"/></g>
-            <g id="door"><rect width="86" height="172" rx="4" fill="#1a2539"/><rect x="7" y="12" width="33" height="82" rx="5" fill="url(#glass)"/><rect x="46" y="12" width="33" height="82" rx="5" fill="url(#glass)"/><path d="M43 0V172" stroke="#0b1019" stroke-width="3"/></g>
-          </defs>
-          <g fill="#0a0a0c"><rect x="80" y="216" width="250" height="26" rx="4"/><rect x="850" y="216" width="250" height="26" rx="4"/><rect x="420" y="218" width="330" height="18" rx="3"/></g>
-          <g fill="#17171a" stroke="#37363a" stroke-width="3"><circle cx="130" cy="243" r="21"/><circle cx="278" cy="243" r="21"/><circle cx="902" cy="243" r="21"/><circle cx="1050" cy="243" r="21"/></g>
-          <g clip-path="url(#body)">
-            <rect x="-10" y="0" width="1200" height="230" fill="url(#side)"/>
-            <rect x="-10" y="8" width="1200" height="10" fill="#3d5173"/>
-            <rect x="-10" y="150" width="1200" height="20" fill="#c9cdd2"/>
-            <use href="#seat" x="22" y="50"/><use href="#door" x="178" y="42"/><use href="#seat" x="292" y="50"/><use href="#seat" x="440" y="50"/>
-            <use href="#seat" x="610" y="50"/><use href="#door" x="766" y="42"/><use href="#seat" x="880" y="50"/><use href="#seat" x="1028" y="50"/>
-            <!-- the detective, hat on, chin down -->
-            <g fill="#120e0c"><path d="M632 134 Q634 108 655 102 L668 98 Q690 101 698 113 Q705 122 706 134Z"/><path d="M657 74 Q655 98 668 102 Q682 102 684 90 L688 86 L684 82 L684 72Z"/><path d="M644 75 Q668 68 697 77 Q698 81 692 80 Q668 74 646 79 Q641 78 644 75Z"/><path d="M653 74 Q652 57 661 56 Q670 59 679 56 Q687 57 687 75Z"/></g>
-            <!-- someone asleep against the glass, further along -->
-            <g fill="#2a1d14" opacity=".85"><path d="M944 134 Q944 114 960 110 Q984 108 990 134Z"/><circle cx="970" cy="98" r="12"/></g>
-            <rect class="weak" x="440" y="50" width="128" height="84" fill="#0b0b0c" opacity="0"/>
-            <rect class="flash" x="0" y="0" width="460" height="230" fill="url(#sweep)"/>
-          </g>
-        </svg>
-      </div>
-    </div>
+    <div class="ring" aria-hidden="true"></div>
     <div class="foot">
       <p class="say">Ostatni pociąg jedzie do Centralnej…</p>
       <p class="en" lang="en">The last train is on its way to Centralna…</p>
-      <div class="line"><i></i><b style="left:0"></b><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b><b style="left:100%"></b></div>
-      <div class="ends"><span>tunel</span><span>Warszawa Centralna</span></div>
+      <div class="line"><i></i></div>
       <button class="again">Jeszcze raz</button>
     </div>
   </div>

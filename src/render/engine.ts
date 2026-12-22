@@ -36,6 +36,9 @@ export interface EnvDef {
   rain?: boolean;
 }
 
+/** a picture that takes longer than this (ms, the middle one of WATCH) is too slow: fewer pixels are drawn, down to LEAST per point; a device never seen before begins with FIRST */
+const SLOW = 19, AIM = 15, WATCH = 20, LEAST = 0.8, FIRST = 1.5, KEY = 'lb-sharpness';
+
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -50,6 +53,7 @@ export class Engine {
   private pool: THREE.PointLight[] = [];
   private anchors: LightAnchor[] = [];
   private poolTimer = 0;
+  private odd = false;
   private hemi: THREE.HemisphereLight;
   /** fog distances past the camera's focus, per map */
   private fogNear = -6;
@@ -60,11 +64,15 @@ export class Engine {
   constructor(host: HTMLElement, readonly quality: Quality) {
     const low = quality === 'low';
     this.renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.25 : 2));
+    this.sharpest = Math.min(devicePixelRatio, low ? 1.25 : 2);
+    // it starts a little above what this device managed last time, so it can get better again
+    let last = 0;
+    try { last = this.before = Number(localStorage.getItem(KEY)) || 0; } catch { /* ok */ }
+    this.renderer.setPixelRatio(last > 0 ? Math.min(this.sharpest, Math.max(LEAST, last * 1.1)) : Math.min(this.sharpest, FIRST));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = low ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = low ? THREE.BasicShadowMap : THREE.PCFShadowMap;
     host.appendChild(this.renderer.domElement);
 
     this.scene.background = skyGradient(['#07050d', '#130b22', '#3a1240', '#1a0b22']);
@@ -77,6 +85,7 @@ export class Engine {
     this.moon = new THREE.DirectionalLight(0xa8b8ff, 1.5);
     this.moon.position.set(-14, 26, 8);
     this.moon.castShadow = true;
+    this.moon.shadow.autoUpdate = false; // see render()
     this.moon.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
     Object.assign(this.moon.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 80 });
     this.moon.shadow.bias = -0.0006;
@@ -122,6 +131,51 @@ export class Engine {
     this.bloom.resolution.set(w * scale, h * scale);
     this.rig.resize(w, h);
     for (const p of [this.tiltH, this.tiltV]) p?.uniforms.resolution.value.set(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
+  }
+
+  private sharpest: number;
+  private times: number[] = [];
+  private last = 0;
+  /** what the last step down was meant to better: its ratio and time */
+  private tried: { ratio: number; ms: number } | null = null;
+  private settledFor = false;
+  private good = 0;
+  /** the sharpness it came to on the last visit */
+  private before = 0;
+  /** the picture is as sharp as the device manages: nothing about it changes just now */
+  steady = false;
+
+  private setRatio(r: number) { this.renderer.setPixelRatio(r); this.resize(); }
+
+  private found() {
+    if (this.steady) return;
+    this.steady = true;
+    try { localStorage.setItem(KEY, this.renderer.getPixelRatio().toFixed(2)); } catch { /* ok */ }
+  }
+
+  /** fewer pixels while pictures come too slowly; if that doesn't help (a browser held to 30 a second), back it goes */
+  private watch() {
+    const now = performance.now(), ms = now - this.last;
+    this.last = now;
+    if (this.settledFor || ms > 400) return;
+    // (far too slow shows after a few already)
+    const n = this.times.push(ms);
+    if (n < WATCH && !(n >= 6 && this.times.every(x => x > SLOW * 1.6))) return;
+    const mid = this.times.sort((a, b) => a - b)[n >> 1], ratio = this.renderer.getPixelRatio();
+    this.times = [];
+    if (this.tried && mid > this.tried.ms * 0.93) { this.settledFor = true; this.setRatio(this.tried.ratio); this.found(); return; }
+    this.tried = null;
+    if (mid <= SLOW || ratio <= LEAST) {
+      // quick twice in a row: this is it
+      if (++this.good >= 2) this.found();
+      return;
+    }
+    this.good = 0;
+    this.steady = false;
+    this.tried = { ratio, ms: mid };
+    // back to what it managed last time, or less if that is too much today
+    this.setRatio(ratio > this.before && this.before ? this.before : Math.max(LEAST, ratio * THREE.MathUtils.clamp(Math.sqrt(AIM / mid), 0.6, 0.9)));
+    this.last = 0;
   }
 
   /** the light and air of a map: underground halls, foggy streets, rainy outskirts */
@@ -170,21 +224,26 @@ export class Engine {
     const shaders = this.renderer.compileAsync(this.scene, this.rig.active);
     this.renderer.setRenderTarget(null);
     await Promise.race([shaders.catch(e => console.warn(e)), new Promise(r => setTimeout(r, 15000))]);
-    const seen = new Set<THREE.Texture>();
+    const all = new Set<THREE.Texture>();
     this.scene.traverse(o => {
       const m = (o as THREE.Mesh).material;
-      for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) {
-        if (!(v instanceof THREE.Texture) || !v.image || seen.has(v)) continue;
-        seen.add(v);
-        this.renderer.initTexture(v);
-      }
+      for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture && v.image) all.add(v);
     });
+    // a few at a time, so the loading screen keeps moving
+    let from = performance.now();
+    for (const t of all) {
+      this.renderer.initTexture(t);
+      if (performance.now() - from > 8) { await new Promise(r => setTimeout(r, 0)); from = performance.now(); }
+    }
   }
 
   /** call once per frame after the camera rig has been updated */
   render(dt: number, time: number) {
+    this.watch();
     this.updatePool(dt);
     const f = this.rig.focus;
+    // shadows are drawn for every other picture: nobody here moves fast enough to tell
+    this.moon.shadow.needsUpdate = this.odd = !this.odd;
     // the moon's shadow box follows the action
     this.moon.position.set(f.x - 14, 26, f.z + 8);
     this.moon.target.position.copy(f);
