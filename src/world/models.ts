@@ -1,4 +1,4 @@
-// Ready-made models for the maps (scripts/props; licences in public/models/LICENSE.txt): the bench and the carriage.
+// Ready-made models for the maps (scripts/props; licences in public/models/LICENSE.txt): the bench, the carriage, and smaller things.
 // A prop exists at once and its model appears when the file has arrived; files are fetched once and shared.
 import * as THREE from 'three';
 import { loader } from '../actors/people';
@@ -7,7 +7,8 @@ import { file, release } from '../platform/files';
 const urls = import.meta.glob('./models/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const models = new Map<string, Promise<THREE.Group>>();
 
-function model(name: 'bench' | 'train'): Promise<THREE.Group> {
+type Thing = 'crate' | 'lantern' | 'radio' | 'microphone' | 'desk' | 'fuses';
+function model(name: 'bench' | 'train' | Thing): Promise<THREE.Group> {
   let p = models.get(name);
   if (!p) {
     const url = urls[`./models/${name}.glb`];
@@ -31,6 +32,11 @@ function model(name: 'bench' | 'train'): Promise<THREE.Group> {
 /** a bench 1.8 m long, facing +z; `length` stretches it */
 export function bench(host: THREE.Group, length: number) {
   model('bench').then(m => { const b = m.clone(); b.scale.x = length / 1.8; host.add(b); }).catch(e => console.warn(e));
+}
+
+/** one of the smaller things, stretched by `scale` [x, y, z]; `then` may change the copy once it stands there */
+export function thing(host: THREE.Group, name: Thing, scale: [number, number, number] = [1, 1, 1], then?: (copy: THREE.Group) => void) {
+  model(name).then(m => { const c = new THREE.Group(); c.add(m.clone()); c.scale.set(...scale); then?.(c); host.add(c); }).catch(e => console.warn(e));
 }
 
 /** The metro carriage along x, its doors on +z, its floor at the platform's height. What the arrival moves is here. */

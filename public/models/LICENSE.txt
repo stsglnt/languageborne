@@ -43,3 +43,9 @@ The furniture:
   licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
   Changes: simplified, textures made smaller, posters faded, doors separated so they open, recoloured, a frame and wheels added.
 - The benches are adapted from "Modular Street Seating" by Stuart Attenborrow, Poly Haven (https://polyhaven.com/a/modular_street_seating), CC0.
+- From Poly Haven, all CC0 (https://polyhaven.com/license), simplified, textures made smaller:
+  the crates from "Wooden Crate 01" by James Ray Cock (https://polyhaven.com/a/wooden_crate_01),
+  the Old Town's lanterns from "Street Lamp 01" by Josh Dean (https://polyhaven.com/a/street_lamp_01),
+  Kasia's radio and Pani Ola's microphone from "Vintage Radio Transceiver" by Mateusz Sadek (https://polyhaven.com/a/vintage_radio_transceiver),
+  the desks from "Metal Office Desk" by Ulan Cabanilla (https://polyhaven.com/a/metal_office_desk),
+  the fuse box from "Power Box 01" by Rico Cilliers and Yann Kervran (https://polyhaven.com/a/power_box_01).

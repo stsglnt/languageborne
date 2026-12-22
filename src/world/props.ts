@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { LightAnchor } from '../render/engine';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
-import { bench, Carriage } from './models';
+import { bench, Carriage, thing } from './models';
 import { posterTexture } from './pictures';
 import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
@@ -276,6 +276,21 @@ const builders: Record<string, Builder> = {
     return {
       colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], 0.3, 0.3, 0)],
       anchors: [{ pos: local(def, 1.0, h - 0.6, 0), color: neonColor(def.glow, 'amber'), intensity: 7, distance: 9 }],
+      occluder: false,
+    };
+  },
+
+  /** an old-style lantern on an iron post, for the Old Town */
+  lantern(def, g) {
+    const color = neonColor(def.glow, 'amber'), glass = M.glow(color, 1.5);
+    glass.transparent = true; glass.opacity = 0.55;
+    thing(g, 'lantern', [1.08, 1.08, 1.08], c => c.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && /glass/.test((m.material as THREE.Material).name)) { m.material = glass; m.castShadow = false; } }));
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), M.glow(color, 3.2));
+    flame.scale.y = 1.4; flame.position.y = 3.55;
+    g.add(flame);
+    return {
+      colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], 0.3, 0.3, 0)],
+      anchors: [{ pos: local(def, 0, 3.3, 0), color, intensity: 7, distance: 9 }],
       occluder: false,
     };
   },
@@ -786,17 +801,15 @@ const builders: Record<string, Builder> = {
     // produce: crates with heaps of apples, potatoes, cabbages
     const r = rng(def.seed ?? 5);
     const colors = [0x9a2a24, 0x8a6a3a, 0x4a6a2a, 0xc08a2a, 0x6a2a4a];
-    const fruit = new THREE.SphereGeometry(0.06, 8, 6);
+    const fruit = new THREE.SphereGeometry(0.06, 8, 6), at = new THREE.Matrix4();
     for (let i = 0; i < Math.max(2, Math.floor(w / 0.6)); i++) {
       const x = -w / 2 + 0.35 + i * 0.6;
       g.add(box(0.5, 0.14, d * 0.7, M.woodDark, x, 0.91, -0.05));
       const mat = M.paint(colors[Math.floor(r() * colors.length)]);
-      for (let k = 0; k < 14; k++) {
-        const f = new THREE.Mesh(fruit, mat);
-        f.position.set(x + (r() - 0.5) * 0.38, 1.08 + r() * 0.06, -0.05 + (r() - 0.5) * d * 0.55);
-        f.castShadow = true;
-        g.add(f);
-      }
+      const heap = new THREE.InstancedMesh(fruit, mat, 14);
+      for (let k = 0; k < 14; k++) heap.setMatrixAt(k, at.makeTranslation(x + (r() - 0.5) * 0.38, 1.08 + r() * 0.06, -0.05 + (r() - 0.5) * d * 0.55));
+      heap.castShadow = true;
+      g.add(heap);
     }
     // a price card and the bulb
     const card = box(0.22, 0.14, 0.01, M.paint(0xe8e0cc), w / 2 - 0.3, 1.05, d / 2 + 0.01);
@@ -863,16 +876,57 @@ const builders: Record<string, Builder> = {
     };
   },
 
+  /** a wooden crate; size [width, depth, height] */
   crate(def, g) {
     const [w, d, h] = def.size ?? [0.9, 0.9, 0.8];
-    g.add(box(w - 0.04, h - 0.04, d - 0.04, M.woodDark, 0, 0.02, 0));
-    // slats on all four sides and a frame on top, so it reads as wood from above
-    for (let y = 0.08; y < h - 0.05; y += h / 3) {
-      g.add(box(w, h / 3 - 0.05, 0.03, M.wood, 0, y, d / 2), box(w, h / 3 - 0.05, 0.03, M.wood, 0, y, -d / 2));
-      g.add(box(0.03, h / 3 - 0.05, d, M.wood, w / 2, y, 0), box(0.03, h / 3 - 0.05, d, M.wood, -w / 2, y, 0));
+    // (the model is 0.71 × 0.4 × 0.34 m)
+    thing(g, 'crate', [w / 0.71, h / 0.34, d / 0.4]);
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: h < 1 }], anchors: [], occluder: false };
+  },
+
+  /** an old steel desk, its drawers toward +z; size [width, depth, height] */
+  desk(def, g) {
+    const [w, d, h] = def.size ?? [2, 0.93, 0.79];
+    thing(g, 'desk', [w / 2, h / 0.79, d / 0.93]);
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** a table microphone; `at` y is the table's height */
+  microphone(_def, g) {
+    thing(g, 'microphone', [1.25, 1.25, 1.25], c => c.position.set(-0.24, 0, -0.21));
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a painter's easel with a picture of the Market Square begun in two colours; the canvas faces +z */
+  easel(def, g) {
+    const leg = (x0: number, z0: number, x1: number, y1: number, z1: number) => {
+      const from = new THREE.Vector3(x0, 0, z0), to = new THREE.Vector3(x1, y1, z1), m = box(0.035, from.distanceTo(to), 0.025, M.wood);
+      m.position.copy(from).lerp(to, 0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize());
+      g.add(m);
+    };
+    leg(-0.36, 0.1, -0.05, 1.75, -0.1); leg(0.36, 0.1, 0.05, 1.75, -0.1); leg(0, -0.5, 0, 1.7, -0.12);
+    g.add(box(0.8, 0.035, 0.09, M.wood, 0, 0.74, 0.06), box(0.34, 0.03, 0.03, M.wood, 0, 1.38, -0.05));
+    const c = document.createElement('canvas');
+    c.width = 384; c.height = 288;
+    const x = c.getContext('2d')!, r = rng(def.seed ?? 5);
+    x.fillStyle = '#ded6c4'; x.fillRect(0, 0, 384, 288);
+    const wash = (col: string, a: number) => { x.fillStyle = col; x.globalAlpha = a; };
+    // the houses: some painted, the rest only drawn
+    for (let i = 0; i < 7; i++) {
+      const w = 48, left = 24 + i * w, top = 70 + r() * 28;
+      if (i < 4) for (let k = 0; k < 5; k++) { wash(i % 2 ? '#8c4a34' : '#b98a3c', 0.35); x.fillRect(left + r() * 4, top + r() * 4, w - 5 - r() * 4, 212 - top); }
+      x.globalAlpha = 0.75; x.strokeStyle = '#3c3228'; x.lineWidth = 1.6;
+      x.beginPath(); x.moveTo(left, 214); x.lineTo(left, top); x.lineTo(left + w / 2, top - 26); x.lineTo(left + w, top); x.lineTo(left + w, 214); x.stroke();
+      for (let f = 0; f < 4; f++) for (const q of [0.24, 0.6]) x.strokeRect(left + w * q, top + 14 + f * 27, 8, 14);
     }
-    g.add(box(w, 0.04, 0.1, M.wood, 0, h - 0.04, d / 2 - 0.05), box(w, 0.04, 0.1, M.wood, 0, h - 0.04, -d / 2 + 0.05));
-    return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
+    for (let k = 0; k < 60; k++) { wash('#8c4a34', 0.1); x.fillRect(r() * 340, 216 + r() * 50, 20 + r() * 40, 3 + r() * 4); }
+    x.globalAlpha = 1;
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    const edge = M.paint(0xd0c8b6), canvas = box(0.8, 0.6, 0.025, [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }), edge], 0, 0.78, 0.035);
+    canvas.rotation.x = -0.09;
+    g.add(canvas);
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], 0.8, 0.5, def.rot ?? 0), low: true }], anchors: [], occluder: false };
   },
 
   /** a row of narrow Old Town houses, each its own colour, with gables, pitched roofs and lit windows;
@@ -1071,15 +1125,14 @@ const builders: Record<string, Builder> = {
     return { colliders: [], anchors: [], occluder: false };
   },
 
-  /** a home-made radio with a small green screen; stands on something */
-  radio(def, g) {
-    g.add(box(0.8, 0.42, 0.34, M.wood, 0, 0, 0), box(0.74, 0.36, 0.02, M.woodDark, 0, 0.03, 0.17));
+  /** Kasia's radio: an old army transceiver with a microphone, a green light over its dial; stands on something */
+  radio(_def, g) {
+    thing(g, 'radio', [1.7, 1.7, 1.7]);
     const mat = M.glow(0x4ad080, 1.2);
-    const eye = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.18), mat);
-    eye.position.set(-0.17, 0.24, 0.185);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), mat);
+    eye.position.set(-0.17, 0.215, 0.215);
     g.add(eye);
-    for (const x of [0.1, 0.2, 0.3]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 12), M.metal); k.rotation.x = Math.PI / 2; k.position.set(x, 0.14, 0.19); g.add(k); }
-    return { colliders: [], anchors: [], occluder: false, update: t => mat.color.setRGB(0.3, 0.85, 0.5).multiplyScalar(0.9 + 0.3 * Math.sin(t * 11) * Math.sin(t * 3.7)) };
+    return { colliders: [], anchors: [], occluder: false, update: t => mat.color.setRGB(0.3, 0.85, 0.5).multiplyScalar(1.4 + 0.6 * Math.sin(t * 11) * Math.sin(t * 3.7)) };
   },
 
   /** shelves of books; size [width, depth, height]; faces +z */
@@ -1118,9 +1171,9 @@ const builders: Record<string, Builder> = {
 
   /** a fuse box on a post, its cover hanging open; faces +z */
   fusebox(def, g) {
-    g.add(box(0.12, 1.1, 0.12, M.darkMetal, 0, 0, 0), box(0.62, 0.7, 0.24, M.paint(0x5a6258), 0, 0.95, 0), box(0.52, 0.6, 0.02, M.paint(0x1c1e1c), 0, 1.0, 0.12));
-    const cover = box(0.6, 0.68, 0.03, M.paint(0x6a7268), 0.42, 0.96, 0.32); cover.rotation.y = 1.0; g.add(cover);
-    const lamps = [-0.15, 0, 0.15].map(x => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.glow(0x3a1410, 1)); m.position.set(x, 1.5, 0.14); g.add(m); return m; });
+    g.add(box(0.12, 1.1, 0.12, M.darkMetal, 0, 0, -0.04));
+    thing(g, 'fuses', [1.6, 1.6, 1.6], c => c.position.set(0, 1.3, 0));
+    const lamps = [-0.15, 0, 0.15].map(x => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.glow(0x3a1410, 1)); m.position.set(x, 1.715, 0); g.add(m); return m; });
     let lit = false;
     g.userData.mended = () => { lit = true; for (const m of lamps) (m.material as THREE.MeshBasicMaterial).color.setRGB(2.4, 1.7, 0.8); };
     const spark = lamps[1].material as THREE.MeshBasicMaterial;

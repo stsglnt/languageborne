@@ -28,7 +28,7 @@ props:
   # east: the tram stop where you get off
   - { kind: tracks, at: [16, 11], size: [16] }
   - { kind: stop, at: [18, 7.6], size: [3.4, 1.4, 2.5] }
-  - { kind: lamp, at: [13, 8.6], rot: 0, glow: amber }
+  - { kind: lantern, at: [13, 8.6], rot: 0, glow: amber }
 
   # the Market Square: painted houses on three sides, the Mermaid in the middle
   - { kind: townhouse, at: [-1, -12.5], size: [22, 6, 11], seed: 3 }
@@ -38,15 +38,15 @@ props:
   - { kind: stall, at: [5, 4], color: "#a8323a", seed: 5 }
   - { kind: stall, at: [-5.5, 5], color: "#2a6a5a", seed: 9 }
   - { kind: bench, at: [3.4, -4.6] }
-  - { kind: lamp, at: [6, -7.6], rot: 0, glow: amber }
-  - { kind: lamp, at: [-6, -7.6], rot: 0, glow: amber }
-  - { kind: lamp, at: [8, 7.6], rot: 180, glow: amber }
-  - { kind: lamp, at: [-8.5, 1.5], rot: 90, glow: amber }
+  - { kind: lantern, at: [6, -7.6], rot: 0, glow: amber }
+  - { kind: lantern, at: [-6, -7.6], rot: 0, glow: amber }
+  - { kind: lantern, at: [8, 7.6], rot: 180, glow: amber }
+  - { kind: lantern, at: [-8.5, 1.5], rot: 90, glow: amber }
   - { kind: neon, at: [-1, -9.45, 4.4], size: [5, 1.0], text: "KAWIARNIA", glow: magenta, seed: 21 }
   - { kind: chalk, at: [-8.4, -9.48, 0.8], size: [1.7, 0.9], mark: swan, lines: ["Gdybyś mógł", "mówić — mów."], seed: 41 }
 
   # Pani Irena's easel, facing the north row
-  - { kind: wall, at: [-2.6, 0.95], size: [0.8, 0.08, 1.5], color: "#d8d0c0", occlude: false }
+  - { kind: easel, at: [-2.6, 0.95] }
 
   # Pan Tadeusz's bookshop in the east row, and the boarded nook beside it
   - { kind: screen, at: [10.45, -3, 2.4], rot: -90, size: [2.2, 0.9], script: pl, lines: ["ANTYKWARIAT", "książki · mapy"] }
@@ -71,8 +71,8 @@ props:
   - { kind: crate, at: [-21.6, -13.6], size: [0.9, 0.9, 0.8], rot: 14 }
   - { kind: crate, at: [-23, 1.6], size: [1, 1, 1.1], rot: -10 }
   - { kind: crate, id: crate-archive, at: [-22.6, 3], breakable: { drop: 6 } }
-  - { kind: lamp, at: [-20, -14.8], rot: 0, glow: "#b0372c" }
-  - { kind: lamp, at: [-20, 2.8], rot: 180, glow: "#b0372c" }
+  - { kind: lantern, at: [-20, -14.8], rot: 0, glow: "#b0372c" }
+  - { kind: lantern, at: [-20, 2.8], rot: 180, glow: "#b0372c" }
 
   # far over the rooftops: the Palace, and its red light
   - { kind: spire, at: [-30, -78], size: [1.3] }
