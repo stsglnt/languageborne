@@ -143,7 +143,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     cond(`quest ${q.id}`, q.open);
     cond(`quest ${q.id}`, q.done);
     pl(`quest ${q.id}`, q.note);
-    for (const n of q.notes ?? []) { cond(`quest ${q.id} note`, n.when); pl(`quest ${q.id} note`, n.note); }
+    for (const n of q.notes ?? []) { cond(`quest ${q.id} note`, n.when); pl(`quest ${q.id} note`, n.note); if (n.pl) pl(`quest ${q.id} note`, n.pl); }
   }
   for (const f of c.recovery?.flags ?? []) flag('recovery', f);
   for (const v of [...(c.voices?.family ?? []), ...(c.voices?.hospital ?? []), ...(c.voices?.passers ?? []), ...(c.voices?.dog ?? [])]) pl('voices', v.pl);
@@ -165,7 +165,10 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const p of c.puzzles.values()) p.reward.forEach(e => e.give && given.add(e.give));
     for (const p of [...c.secret.pages, ...(c.key?.parts ?? []), ...(c.key ? [c.key.item] : [])]) if (!given.has(p)) err('secret', `"${p}" is never given (no pickup, drop or dialogue)`);
   }
-  if (c.key) { item('key', c.key.item); c.key.parts.forEach(p => item('key', p)); }
+  if (c.key) { item('key', c.key.item); c.key.parts.forEach(p => item('key', p)); c.key.known?.forEach(k => cond('key', k)); }
+  // names he learns later
+  for (const [where, d] of [...[...c.items.values()].map(i => [`item ${i.id}`, i] as const), ...(c.secret ? [['secret', c.secret] as const] : [])])
+    for (const n of d.names ?? []) { cond(where, n.when); pl(where, n.pl); if (n.note) pl(where, n.note); if (!n.en) err(where, `"${n.pl}" has no English`); }
   const byId = new Map(maps.map(m => [m.id, m]));
   if (!byId.has(c.startMap)) err('maps', `the start map "${c.startMap}" doesn't exist`);
   for (const m of maps) {
@@ -210,6 +213,16 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const cp of m.checkpoints ?? []) {
       inside(cp.at, `checkpoint ${cp.id}`);
       if (cp.seat) inside(cp.seat.at, `checkpoint ${cp.id} seat`);
+    }
+    if (m.service) {
+      const v = m.service;
+      [v.ordered, v.served, v.left].forEach(f => flag(`${where} service`, f));
+      if (!m.npcs?.some(n => n.id === v.by)) err(where, `service: nobody called "${v.by}" here`);
+      if (!m.props.some(p => p.id === v.meal)) err(where, `service: no prop with id "${v.meal}"`);
+      if (!m.exits?.some(e => e.id === v.door)) err(where, `service: no exit "${v.door}"`);
+      if (!narrator?.nodes[v.eat]) err(where, `service: no narrator node "${v.eat}"`);
+      v.path.forEach(p => inside(p, 'service path'));
+      Object.values(v.lines).forEach(l => pl(`${where} service`, l.pl));
     }
     if (m.intro) {
       for (const p of m.intro.prologue) if (!narrator?.nodes[p]) err(where, `intro: no narrator node "${p}"`);
@@ -263,11 +276,6 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       }
       cond(`${where} ${p.kind}${p.id ? ' ' + p.id : ''}`, p.requires);
       cond(`${where} ${p.kind}`, p.shown);
-      if (p.onSit) {
-        cond(`${where} ${p.kind}`, p.onSit.when);
-        if (!['bench', 'chair'].includes(p.kind)) err(where, `${p.kind}: \`onSit\` is for benches and chairs`);
-        if (!narrator?.nodes[p.onSit.node]) err(where, `${p.kind}: no narrator node "${p.onSit.node}"`);
-      }
       if (p.locked && !narrator?.nodes[p.locked]) err(where, `${p.kind} ${p.id ?? ''}: no narrator node "${p.locked}"`);
     }
   }

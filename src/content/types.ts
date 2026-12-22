@@ -82,20 +82,24 @@ export interface Dialogue {
   nodes: Record<string, DialogueNode>;
 }
 
-export interface ItemDef { id: string; pl: string; en: string; note?: string }
+/** what he calls a thing once he has learned more about it: the last entry whose condition holds replaces the plain name.
+ *  The plain name is only what anyone can see ("a small black cat"), never what he hasn't been told yet. */
+export interface KnownAs { when: Condition; pl: string; en: string; note?: string }
+export interface ItemDef { id: string; pl: string; en: string; note?: string; names?: KnownAs[] }
 /** a case in the notebook: shown once `open` holds, closed once `done` holds */
 export interface QuestDef {
   id: string; pl: string; en: string; note: string; open: Condition; done: Condition;
   /** the note as the case moves on: the last one whose condition holds replaces `note` (a detective's running theory) */
-  notes?: { when: Condition; note: string }[];
+  notes?: { when: Condition; note: string; /** a new title for the case, too */ pl?: string }[];
 }
 /** how clear the world's words are: `start` at the beginning, rising evenly with each of `flags` (systems/aphasia) */
 export interface RecoveryDef { start: number; flags: string[] }
 /** the story the player pieces together: pages (item ids, each read from the narrator node of the same id)
  *  in story order; `complete` is the narrator node read when the last one is found */
-export interface SecretDef { pl: string; en: string; pages: string[]; complete?: string }
-/** an item made of parts found around the world (put together in a dialogue) */
-export interface KeyDef { item: string; parts: string[] }
+export interface SecretDef { pl: string; en: string; names?: KnownAs[]; pages: string[]; complete?: string }
+/** an item made of parts found around the world (put together in a dialogue). `known`: he knows that the parts belong
+ *  together once any of these holds; until then they are only odd pieces, with no count */
+export interface KeyDef { item: string; parts: string[]; known?: Condition[] }
 export interface QuestData { items: ItemDef[]; flags: Record<string, string>; quests?: QuestDef[]; secret?: SecretDef; key?: KeyDef; recovery?: RecoveryDef }
 
 export interface EnemyType {

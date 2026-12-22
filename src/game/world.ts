@@ -18,6 +18,7 @@ import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life } from './life';
 import { Trains } from './trains';
+import { Waitress } from './waitress';
 import type { PuzzleWindow } from '../ui/puzzle/window';
 
 const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6;
@@ -49,6 +50,8 @@ export class World {
   private life: Life;
   /** the train that comes and goes, where there is one */
   readonly trains: Trains | null = null;
+  /** whoever brings the food, where some is served */
+  private waitress: Waitress | null = null;
   /** walking through an exit */
   onTravel: (map: string, x: number, z: number, facing: number) => void = () => {};
   /** no exits for a moment after arriving, so you don't bounce straight back */
@@ -78,6 +81,8 @@ export class World {
       this.map.collision.boxes.push({ minX: pos.x - 0.3 + Math.min(0, fx), maxX: pos.x + 0.3 + Math.max(0, fx), minZ: pos.z - 0.3 + Math.min(0, fz), maxZ: pos.z + 0.3 + Math.max(0, fz), low: true });
       this.npcs.push({ def: n, rig, pos });
     }
+    const v = def.service, cook = v && this.npcs.find(n => n.def.id === v.by), meal = v && this.map.named.get(v.meal), out = v && def.exits?.find(e => e.id === v.door);
+    if (v && cook && meal && out) this.waitress = new Waitress(v, cook, meal, this.map.benches, out.at, player, state, l => ui.hud.voice(cook.def.name, v.lines[l].pl, v.lines[l].en, true), () => void this.eat(v.eat));
     for (const s of def.enemies ?? []) {
       const e = makeEnemy(s, c.enemies, territoryOf(s, def.grounds));
       this.enemies.push(e);
@@ -175,7 +180,7 @@ export class World {
     audio.play('pickup');
     this.state.mark('taken', this.key(d.id));
     if (d.slowa) this.state.addSlowa(d.slowa);
-    if (d.item) this.state.give(d.item, itemLabel(this.c, d.item, i => this.state.count(i)));
+    if (d.item) this.state.give(d.item, itemLabel(this.c, d.item, i => this.state.count(i), k => this.state.check(k)));
     if (d.meet?.length) this.state.meet(d.meet);
     this.onSave();
     if (d.note && !this.busy) {
@@ -284,7 +289,7 @@ export class World {
     this.map.root.remove(s.glint);
     this.mend(s.def);
     this.state.set(p.flag);
-    this.state.apply(p.reward, i => itemLabel(this.c, i, x => this.state.count(x)));
+    this.state.apply(p.reward, i => itemLabel(this.c, i, x => this.state.count(x), k => this.state.check(k)));
     this.refreshGates();
     this.onSave();
     if (p.after) await this.narrate(p.after);
@@ -316,7 +321,7 @@ export class World {
   }
 
   private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | null {
-    const npc = this.nearest(this.npcs, n => n.pos, TALK_RANGE);
+    const npc = this.nearest(this.waitress?.away ? this.npcs.filter(n => n.def.id !== this.map.def.service!.by) : this.npcs, n => n.pos, TALK_RANGE);
     // whichever is nearer: the person, or the thing beside them
     const spot = this.spot(), far = (x: number, z: number) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z);
     if (spot && (!npc || far(...spot.def.at) < far(npc.pos.x, npc.pos.z))) return { kind: 'inspect', spot };
@@ -380,12 +385,7 @@ export class World {
       if (this.player.seated) { this.player.stand(); return; }
       const [x, z] = this.spotOn(t.bench);
       this.player.sit([x, z], ((t.bench.rot ?? 0) * Math.PI) / 180, 0.45);
-      const then = t.bench.onSit;
-      if (then && this.state.check(then.when)) {
-        this.busy = true;
-        try { await new Promise(r => setTimeout(r, 900)); await this.narrate(then.node); } finally { this.busy = false; }
-        this.onSave();
-      }
+      if (this.waitress?.servedAt(t.bench)) await this.eat(this.map.def.service!.eat);
       return;
     }
     if (t.kind === 'gate' && this.canOpen(t.gate)) {
@@ -445,6 +445,14 @@ export class World {
     }
   }
 
+  /** the plate stands before him: a few bites, then what it does to him */
+  private async eat(node: string) {
+    this.busy = true;
+    this.player.model.eating = true;
+    try { await new Promise(r => setTimeout(r, 5200)); await this.narrate(node); } finally { this.busy = false; this.player.model.eating = false; }
+    this.onSave();
+  }
+
   private name(id: string): string {
     if (id === 'ty') return 'Ty';
     if (id === 'narrator') return '';
@@ -500,7 +508,7 @@ export class World {
     const b = e.spawn.boss;
     if (e.boss) this.state.onEvent({ kind: 'boss', id: e.spawn.id });
     if (b?.flag) this.state.set(b.flag);
-    if (b?.drop) { this.state.give(b.drop, itemLabel(this.c, b.drop, i => this.state.count(i))); void this.revealSecret(); }
+    if (b?.drop) { this.state.give(b.drop, itemLabel(this.c, b.drop, i => this.state.count(i), k => this.state.check(k))); void this.revealSecret(); }
     if (b) { this.refreshGates(); this.onSave(); }
   }
 
@@ -535,6 +543,7 @@ export class World {
     for (const p of this.map.sometimes) p.root.visible = this.state.check(p.when);
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
+    this.waitress?.update(dt, this.busy);
     for (const n of this.npcs) n.rig.update(t, dt);
     this.trains?.update(dt, this.player.pos, this.busy || this.dead);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);

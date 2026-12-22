@@ -23,10 +23,12 @@ nodes:
   dark:
     say: "Wszystkie trzy części, no proszę! Tylko że bez światła nic nie złożę. Bezpieczniki wysiadły. Skrzynka stoi tu obok, a ja już nie mam do tego oczu."
     en: "All three parts, well, well! Only I can't put anything together without light. The fuses have gone. The box is right here, and I no longer have the eyes for it."
+    effects: [{ set: defilad.wieslaw-asked }]
     end: true
   ready:
     say: "O, wszystkie trzy części. Słucham pana."
     en: "Oh, all three parts. I'm listening."
+    effects: [{ set: defilad.wieslaw-asked }]
     next: q-formal
   q-formal:
     test: wieslaw-formal

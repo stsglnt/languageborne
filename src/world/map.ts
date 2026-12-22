@@ -59,10 +59,31 @@ export interface MapDef {
   intro?: IntroDef;
   /** a train that leaves now and then and comes back */
   timetable?: TimetableDef;
+  /** somebody who brings what you ordered to your table */
+  service?: ServiceDef;
   /** the street's own life: passers-by, dogs (some on a lead), cats, and voices now and then (from windows,
    *  or from behind a wall underground). Defaults: 3 people, 1 dog, 1 cat, voices on. */
   /** street life: passers-by, dogs on leads, cats (above ground) and rats (underground, where `sky` is none) */
   life?: { people?: number; dogs?: number; cats?: number; rats?: number; voices?: boolean };
+}
+
+export interface ServiceDef {
+  /** who serves (a person on this map), and the plate (a prop by id, `shown` once served) */
+  by: string;
+  meal: string;
+  /** flags: ordered and not brought yet; on the table; he walked out on it */
+  ordered: string;
+  served: string;
+  left: string;
+  /** seconds he sits before she sets off, and her way from behind the counter to the room: [x, z] each */
+  wait: number;
+  path: [number, number][];
+  /** the way out (an exit by id) */
+  door: string;
+  /** narrator node read while he eats */
+  eat: string;
+  /** what she says: putting it down; he got up; he is leaving; he is back */
+  lines: Record<'here' | 'up' | 'door' | 'back', { pl: string; en: string }>;
 }
 
 export interface TimetableDef {

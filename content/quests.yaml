@@ -4,7 +4,13 @@ items:
   - { id: klucz, pl: stary klucz, en: an old key, note: "Ciężki, stary klucz. Dyżurny nosił go przy pasie. Do czego?" }
   - { id: notes-marka, pl: notes Marka, en: Marek's notebook, note: "Notes dyżurnego. Ostatnie strony są po polsku, pisane drżącą ręką." }
   - { id: okulary, pl: okulary, en: glasses, note: "Okulary w drucianej oprawie. Jedno szkło pęknięte." }
-  - { id: kot, pl: Węgiel, en: Węgiel the cat, note: "Mały, czarny kot. Mruczy i nie chce chodzić sam." }
+  # `names`: what he calls a thing once he has learned more; the plain name is only what anyone can see
+  - id: kot
+    pl: czarny kot
+    en: a black cat
+    note: "Mały, czarny kot. Mruczy i nie chce chodzić sam."
+    names:
+      - { when: { flags: [srodmiescie.zosia-asked] }, pl: Węgiel, en: Węgiel the cat }
   - { id: legitymacja, pl: legitymacja Henryka, en: Henryk's ID card, note: "Henryk Nowak. Kontroler biletów. Zajezdnia Praga." }
   - { id: antena, pl: antena, en: the antenna, note: "Długa, metalowa, trochę zgięta. Dla Kasi." }
   - { id: szkic, pl: szkic pani Ireny, en: Pani Irena's sketch, note: "Węglem na szarym papierze: młody mężczyzna w okularach, za nim regały pełne książek. Podpis: „Witold, archiwista, 1989”." }
@@ -18,9 +24,22 @@ items:
   - { id: kartka-7, pl: kartka z dziennika, en: a diary page, note: "Strona siódma." }
   - { id: kartka-8, pl: kartka z dziennika, en: a diary page, note: "Ostatnia strona." }
   # the key to the transmitter on the Palace roof, in three parts, and whole
-  - { id: klucz-uchwyt, pl: uchwyt klucza, en: the key's bow, note: "Mosiężne kółko z wygrawerowaną literą „A”." }
-  - { id: klucz-trzon, pl: trzon klucza, en: the key's shaft, note: "Mosiężny pręt z gwintem na obu końcach." }
-  - { id: klucz-pioro, pl: pióro klucza, en: the key's bit, note: "Mała, ząbkowana płytka. Bardzo stara." }
+  # (odd pieces of brass until the locksmith names them)
+  - id: klucz-uchwyt
+    pl: mosiężne kółko
+    en: a brass ring
+    note: "Mosiężne kółko z wygrawerowaną literą „A”."
+    names: [{ when: { flags: [defilad.wieslaw-asked] }, pl: uchwyt klucza, en: the key's bow }]
+  - id: klucz-trzon
+    pl: mosiężny pręt
+    en: a brass rod
+    note: "Mosiężny pręt z gwintem na obu końcach."
+    names: [{ when: { flags: [defilad.wieslaw-asked] }, pl: trzon klucza, en: the key's shaft }]
+  - id: klucz-pioro
+    pl: ząbkowana płytka
+    en: a toothed plate
+    note: "Mała, ząbkowana płytka. Bardzo stara."
+    names: [{ when: { flags: [defilad.wieslaw-asked] }, pl: pióro klucza, en: the key's bit }]
   - { id: klucz-nadajnik, pl: mosiężny klucz, en: a brass key, note: "Złożony z trzech części. Na uchwycie litera „A”. Gdzieś są drzwi, które na niego czekają." }
 
 flags:
@@ -48,6 +67,7 @@ flags:
   srodmiescie.bridge-seen: "Tried the bridge gate"
   centralna.cleaner-done: "You counted with Pani Krysia"
   srodmiescie.vendor-met: "Pan Leszek poured you a coffee"
+  srodmiescie.halina-met: "Pani Halina asked you for the password"
   srodmiescie.code-known: "Pani Halina told you tonight's code"
   srodmiescie.bridge-open: "The terminal let you onto the bridge"
   centralna.ola-asked: "Pani Ola asked for help with the announcement"
@@ -71,10 +91,13 @@ flags:
   defilad.lis-done: "Dr Lis recognised you and gave back a page"
   defilad.wieslaw-asked: "Pan Wiesław can put the key together"
   defilad.key-made: "The key to the transmitter is whole"
+  palac.voice-known: "Dr Lis warned you about the voice on the roof, or you heard it yourself"
   palac.glos-restored: "You answered the Voice, and then the doctor: you woke up"
   palac.glos-down: "The Voice on the roof is silent"
   palac.false-end: "The Voice was only beaten: the flat tone, and the train again"
   # the milk bar (an Easter egg)
+  bar.ordered: "Naleśniki and kompot are paid for: sit down and Pani Jadzia brings them"
+  bar.left: "He walked out of the milk bar before his food came"
   bar.served: "Naleśniki and kompot wait on the table in the milk bar"
   bar.fed: "You ate in the milk bar"
   # people who knew him, and what surfaces later (docs/story-twist.md, 7b)
@@ -102,12 +125,15 @@ quests:
     done: { flags: [palac.glos-restored] }
     notes:
       - when: { flags: [centralna.boss-down] }
+        note: "Ludzie nie są źli. Oni zapomnieli słowa. Dlaczego? I kim jest L.?"
+      - when: { flags: [centralna.marek-restored] }
         note: "Ludzie nie są źli. Oni zapomnieli. Słowa wracają, kiedy ktoś im przypomni. Kim jest L.?"
       - when: { flags: [srodmiescie.bridge-open] }
         note: "Wszędzie ta sama godzina: czternasta trzydzieści siedem. Zegary stoją. Co się stało o 14:37? I kim jest L.?"
       - when: { flags: [praga.radio-on] }
         note: "Radio nadaje liczby: sto czterdzieści na dziewięćdziesiąt, siedemdziesiąt dwa. Szyfr? Wiadomość od L.?"
-      - when: { flags: [stare.archive-down] }
+      # (the record card is only found when Witold remembers)
+      - when: { flags: [stare.witold-restored] }
         note: "W archiwum ktoś założył mi kartę. Numer 4471. „Przyjęty 14:37. Lewa półkula.” Ktoś mnie śledzi. Od kiedy?"
       - when: { flags: [defilad.lis-done] }
         note: "L. to Lis. Agnieszka Lis. Ona mnie wezwała, to pewne. Ale ona nie wygląda na kogoś, kto prosi o pomoc. Wygląda, jakby na coś czekała."
@@ -128,6 +154,9 @@ quests:
       - when: { flags: [praga.wife-denied] }
         note: "Ten ktoś ma rodzinę. Żona piecze szarlotkę. Ja nie jestem żonaty. Skąd mam ten ślad na palcu?"
       - when: { flags: [stare.kuba-again] }
+        note: "Kuba szukał słownika dla taty, który zna dziesięć języków. Ja znam jeden, i to nie cały. Więc kto to jest?"
+      # (only the diary's first page says how many languages its author knew)
+      - when: { flags: [stare.kuba-again], items: [kartka-1] }
         note: "Kuba szukał słownika dla taty, który zna dziesięć języków. Autor dziennika też znał dziesięć. Czy to z nim mnie mylą?"
       - when: { flags: [defilad.hand-echo] }
         note: "Pamiętam rzeczy, które się nie zdarzyły. Nie mnie. Więc komu?"
@@ -136,7 +165,14 @@ quests:
   - id: wyjscie
     pl: Krata na schodach
     en: The grille on the stairs
-    note: "Wyjście na górę zamyka krata. Klucz ma dyżurny, Marek. Może jeszcze pamięta słowa."
+    note: "Wyjście na górę zamyka krata. Klucz ma dyżurny. Może on jeszcze pamięta słowa."
+    notes:
+      - when: { items: [notes-marka] }
+        note: "Klucz do kraty ma dyżurny. Mam jego notes. Na okładce jest imię: Marek. Może jeszcze pamięta słowa."
+      - when: { flags: [centralna.zenon-done] }
+        note: "Klucz do kraty ma dyżurny, Marek. Pan Zenon mówi: jego notes jest w pokoju dyżurnego. Trzeba mu go przeczytać."
+      - when: { flags: [centralna.zenon-done], items: [notes-marka] }
+        note: "Klucz do kraty ma dyżurny, Marek. Mam jego notes. Trzeba mu go przeczytać."
     open: { flags: [centralna.met-kiosk] }
     done: { flags: [centralna.boss-down] }
   - id: okulary
@@ -148,7 +184,14 @@ quests:
   - id: most
     pl: Most
     en: The bridge
-    note: "Terminal przy moście chce kodu. Pani Halina nad rzeką go zna."
+    note: "Terminal przy moście chce kodu. Ktoś w mieście musi go znać."
+    notes:
+      - when: { flags: [centralna.marek-restored] }
+        note: "Terminal przy moście chce kodu. Marek mówi, że mam szukać pani Haliny. Może ona go zna."
+      - when: { flags: [srodmiescie.halina-met] }
+        note: "Terminal przy moście chce kodu. Pani Halina nad rzeką pyta o hasło. Może ona zna kod."
+      - when: { flags: [srodmiescie.code-known] }
+        note: "Pani Halina zna kod na dzisiaj: dziesięć. Trzeba go wpisać w terminalu przy moście."
     open: { flags: [srodmiescie.bridge-seen] }
     done: { flags: [srodmiescie.bridge-open] }
   - id: komunikat
@@ -178,49 +221,68 @@ quests:
   - id: radio
     pl: Radio Praga
     en: Radio Praga
-    note: "Kasia chce nadawać po polsku na całe miasto. Pierwsze słowa w radiu powiem ja."
+    note: "Kasia chce nadawać po polsku na całe miasto. Czeka w garażu na antenę."
     open: { flags: [praga.depot-boss-down] }
     done: { flags: [praga.radio-on] }
     notes:
       - when: { flags: [praga.antenna-in] }
         note: "Antena działa, ale radio tylko szumi. Trzeba znaleźć falę."
       - when: { flags: [praga.wave-found] }
-        note: "Fala jest czysta. Kasia czeka. Pierwsze słowa w radiu powiem ja."
+        note: "Fala jest czysta. Trzeba powiedzieć Kasi."
   - id: stare-miasto
     pl: Stare Miasto
     en: The Old Town
-    note: "Tramwaj Kasi jedzie na Stare Miasto. Mówią, że tam jest archiwum. I że w Barbakanie ktoś pilnuje książek."
+    note: "Tramwaj z zajezdni jedzie na Stare Miasto. Kasia mówi, że tam jest archiwum, a za nim droga do Pałacu."
     open: { flags: [praga.radio-on] }
     done: { flags: [stare.marta-done] }
   - id: archiwista
     pl: Archiwista
     en: The archivist
-    note: "W Barbakanie stoi archiwista. Gdybym wiedział, kim był, mógłbym z nim porozmawiać. Pani Irena maluje na Rynku od zawsze."
+    note: "W Barbakanie stoi archiwista. Gdybym wiedział, kim był, mógłbym z nim porozmawiać. Marta mówi, że pani Irena z Rynku go znała."
     open: { flags: [stare.marta-done] }
     done: { flags: [stare.archive-down] }
   - id: klucz
-    pl: Klucz w trzech częściach
+    pl: Mosiężne kółko
     en: The key in three parts
-    note: "Ktoś rozłożył klucz na części i zostawił je u ludzi w mieście. Uchwyt, trzon i pióro. Na placu Defilad jest ślusarz."
+    note: "Bogdan dał mi mosiężne kółko z literą „A”. Jakiś pan zostawił je w tramwaju. Mówił, że ktoś wróci. Kto?"
+    notes:
+      - when: { flags: [praga.ryszard-part] }
+        pl: Dwa kawałki mosiądzu
+        note: "Kółko od Bogdana, pręt od pana Ryszarda. Ktoś zostawił je u ludzi, dawno temu. Chyba do siebie pasują."
+      - when: { items: [kartka-6] }
+        pl: Klucz w trzech częściach
+        note: "Autor dziennika rozłożył klucz do nadajnika na trzy części i zostawił je u ludzi. To kółko to chyba jedna z nich."
+      - when: { flags: [defilad.lis-done] }
+        pl: Klucz do nadajnika
+        note: "Do nadajnika prowadzą jedne drzwi i otwiera je jeden klucz. Pan Wiesław, ślusarz z placu Defilad, może coś o nim wie."
+      - when: { flags: [defilad.wieslaw-asked] }
+        pl: Klucz w trzech częściach
+        note: "Uchwyt, trzon i pióro. Pan Wiesław z placu Defilad złoży z nich cały klucz."
     open: { items: [klucz-uchwyt] }
     done: { flags: [defilad.key-made] }
   - id: palac
     pl: Pałac
     en: The Palace
-    note: "Na dachu Pałacu stoi nadajnik. Drzwi na trzydzieste piętro otwiera tylko cały klucz."
+    note: "Za archiwum jest plac Defilad, a na nim Pałac. Może tam ktoś wie, skąd przyszła cisza."
     open: { flags: [stare.archive-down] }
     done: { flags: [palac.glos-down] }
+    notes:
+      - when: { flags: [defilad.lis-done] }
+        note: "Na górze Pałacu jest nadajnik. Prowadzą tam tylko jedne drzwi i otwiera je tylko jeden klucz."
+      - when: { items: [klucz-nadajnik] }
+        note: "Mam cały klucz. Drzwi Pałacu czekają. Na górze jest nadajnik."
   - id: wolny-glos
     pl: Głos
     en: The Voice
-    note: "Na dachu coś mówi moim głosem. Mówią, że to Głos LEKSYKONU. Jeśli będę wiedział, kim jestem, może nie będę musiał z nim walczyć."
-    open: { flags: [defilad.key-made] }
+    note: "Na górze Pałacu coś mówi moim głosem. Może to LEKSYKON. Jeśli będę wiedział, kim jestem, może nie będę musiał z nim walczyć."
+    open: { flags: [palac.voice-known] }
     done: { flags: [palac.glos-restored] }
 
 # the story the player pieces together across the whole journey: eight pages, read in this order
 secret:
-  pl: Dziennik tłumacza
-  en: The translator's diary
+  pl: Czyjś dziennik
+  en: Somebody's diary
+  names: [{ when: { items: [kartka-1] }, pl: Dziennik tłumacza, en: The translator's diary }]
   pages: [kartka-1, kartka-2, kartka-3, kartka-4, kartka-5, kartka-6, kartka-7, kartka-8]
   complete: dziennik-caly
 
@@ -228,6 +290,8 @@ secret:
 key:
   item: klucz-nadajnik
   parts: [klucz-uchwyt, klucz-trzon, klucz-pioro]
+  # the diary says the key is in three parts, or the locksmith does
+  known: [{ items: [kartka-6] }, { flags: [defilad.wieslaw-asked] }, { items: [klucz-nadajnik] }]
 
 # how clear the city's words are: almost pure jargon on arrival, a little clearer with every one of these
 # (signs and people's lines settle into Polish as they're set; see src/systems/aphasia.ts and docs/story-twist.md)

@@ -44,8 +44,6 @@ export interface PropDef {
   opens?: string;
   /** seen only while this holds (a plate of food once it is ordered) */
   shown?: import('../content/types').Condition;
-  /** a bench or a chair: once he sits here and `when` holds, the narrator reads `node` */
-  onSit?: { when: import('../content/types').Condition; node: string };
   /** pl: this sign is always readable (chalk-like, his own words); default: drawn through the current clarity */
   script?: 'pl';
   /** chalk: draw the society's swan above the words */

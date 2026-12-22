@@ -25,6 +25,7 @@ nodes:
   ask-password:
     say: "Dobrze. A hasło?"
     en: "All right. And the password?"
+    effects: [{ set: srodmiescie.halina-met }]
     next: missing
   missing:
     by: ty
@@ -32,9 +33,8 @@ nodes:
     en: "The password is… Where is… Where is…"
     next: missing-where
   missing-where:
-    by: narrator
-    say: "Nie mam tego słowa. Było na plakacie, obok hotelu. Ktoś go podarł."
-    en: "I don't have that word. It was on the poster, by the hotel. Someone tore it up."
+    say: "Nie zna pan hasła. Było na plakacie, obok hotelu. Ktoś go podarł."
+    en: "You don't know the password. It was on the poster, by the hotel. Someone tore it up."
     end: true
   password:
     say: "Dobrze. Hasło: „Gdzie jest most?”"

@@ -76,4 +76,5 @@ nodes:
   again:
     say: "Pan Wiesław jest po drugiej stronie placu. I proszę uważać na górze. On mówi pana głosem."
     en: "Pan Wiesław is across the square. And be careful up there. It speaks with your voice."
+    effects: [{ set: palac.voice-known }]
     end: true

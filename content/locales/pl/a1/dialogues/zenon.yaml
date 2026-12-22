@@ -6,7 +6,8 @@ nodes:
   begin:
     branch:
       - { when: { flags: [centralna.zenon-done] }, next: again }
-      - { when: { items: [okulary] }, next: found }
+      - { when: { items: [okulary], flags: [centralna.zenon-asked] }, next: found }
+      - { when: { items: [okulary] }, next: found-first }
       - { when: { flags: [centralna.zenon-asked] }, next: remind }
       - { next: hello }
 
@@ -36,6 +37,18 @@ nodes:
     say: "Okulary… Na peronie, przy tunelu. Proszę."
     en: "My glasses… On the platform, by the tunnel. Please."
     end: true
+
+  # he picked the glasses up before he ever spoke to him
+  found-first:
+    say: "Przepraszam… Kto tam? Nic nie widzę. Zgubiłem okulary na peronie."
+    en: "Excuse me… Who's there? I can't see a thing. I lost my glasses on the platform."
+    next: found-first-me
+  found-first-me:
+    by: ty
+    say: "Okulary? Chwileczkę. Mam tu jakieś okulary."
+    en: "Glasses? Just a moment. I have some glasses here."
+    effects: [{ set: centralna.zenon-asked }]
+    next: q-give
 
   found:
     say: "Kto to? Ma pan coś dla mnie?"

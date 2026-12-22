@@ -32,9 +32,8 @@ nodes:
     effects: [{ set: centralna.ola-asked }]
     next: missing-where
   missing-where:
-    by: narrator
-    say: "Nie mam tych słów. Były na tablicy odjazdów, na peronie."
-    en: "I don't have those words. They were on the departures board, on the platform."
+    say: "Ja też nie. Te słowa były na tablicy odjazdów, na peronie."
+    en: "Neither do I. Those words were on the departures board, on the platform."
     end: true
   retry:
     say: "Wrócił pan! Spróbujmy jeszcze raz."

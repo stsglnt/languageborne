@@ -46,9 +46,18 @@ nodes:
     say: "Krata. Za nią ciemny magazyn. Zamknięte na kłódkę."
     en: "A grille. A dark storeroom behind it. Padlocked."
     end: true
+  # he only knows whose they are (and what the cat is called) once somebody has told him
   note-glasses:
-    say: "Okulary w drucianej oprawie. Ktoś ich szuka."
-    en: "Wire-rimmed glasses. Someone is looking for these."
+    branch:
+      - { when: { flags: [centralna.zenon-asked] }, next: note-glasses-zenon }
+      - { next: note-glasses-found }
+  note-glasses-found:
+    say: "Okulary w drucianej oprawie. Leżą tu same. Czyje są?"
+    en: "Wire-rimmed glasses. Lying here all alone. Whose are they?"
+    end: true
+  note-glasses-zenon:
+    say: "Okulary w drucianej oprawie. Na pewno pana Zenona."
+    en: "Wire-rimmed glasses. Pan Zenon's, for sure."
     end: true
   note-storeroom:
     say: "Na ścianie ktoś napisał kredą: „LEKSYKON nie zna słów, które mówimy na głos. Mów.”"
@@ -82,8 +91,16 @@ nodes:
     effects: [{ set: srodmiescie.tickets-echo }]
     end: true
   note-cat:
-    say: "Za skrzynkami coś mruczy. Mały, czarny kot. Na obroży: „Węgiel”."
-    en: "Behind the crates something purrs. A small black cat. On its collar: “Węgiel”."
+    branch:
+      - { when: { flags: [srodmiescie.zosia-asked] }, next: note-cat-wegiel }
+      - { next: note-cat-found }
+  note-cat-found:
+    say: "Za skrzynkami coś mruczy. Mały, czarny kot. Nie boi się mnie. Czyj on jest?"
+    en: "Behind the crates something purrs. A small black cat. It isn't afraid of me. Whose is it?"
+    end: true
+  note-cat-wegiel:
+    say: "Za skrzynkami coś mruczy. Mały i czarny. To musi być Węgiel. Zosia czeka."
+    en: "Behind the crates something purrs. Small and black. This must be Węgiel. Zosia is waiting."
     end: true
   # Praga (map 3, A2)
   praga-arrive:

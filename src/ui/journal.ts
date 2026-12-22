@@ -5,7 +5,7 @@ import type { SaveState } from '../systems/state';
 import type { Condition } from '../content/types';
 import { esc } from './format';
 import { slowaWord } from './hud';
-import { pagesHeld, secretComplete } from '../content/collect';
+import { itemName, keyKnown, knownAs, pagesHeld, secretComplete } from '../content/collect';
 
 export class Journal {
   private el: HTMLDivElement;
@@ -38,20 +38,24 @@ export class Journal {
     }).join('');
     }).join('');
     // cases: open ones first, closed ones struck through
-    const holds = (k: Condition) => (k.flags ?? []).every(f => s.flags.includes(f)) && (k.notFlags ?? []).every(f => !s.flags.includes(f)) && (k.items ?? []).every(i => (s.items[i] ?? 0) > 0);
+    const holds = (k: Condition = {}) => (k.flags ?? []).every(f => s.flags.includes(f)) && (k.notFlags ?? []).every(f => !s.flags.includes(f)) && (k.items ?? []).every(i => (s.items[i] ?? 0) > 0);
     const cases = this.c.quests.filter(q => holds(q.open) || holds(q.done)).map(q => ({ q, done: holds(q.done) })).sort((a, b) => Number(a.done) - Number(b.done));
-    const casesHtml = cases.length ? `<h3>Sprawy</h3>${cases.map(({ q, done }) => `<div class="case${done ? ' done' : ''}"><b>${esc(q.pl)}</b><p>${esc([...(q.notes ?? [])].reverse().find(n => holds(n.when))?.note ?? q.note)}</p></div>`).join('')}` : '';
+    const casesHtml = cases.length ? `<h3>Sprawy</h3>${cases.map(({ q, done }) => {
+      const now = (q.notes ?? []).filter(n => holds(n.when));
+      const title = now.filter(n => n.pl).at(-1)?.pl ?? q.pl;
+      return `<div class="case${done ? ' done' : ''}"><b>${esc(title)}</b><p>${esc(now.at(-1)?.note ?? q.note)}</p></div>`;
+    }).join('')}` : '';
     // the diary pages, in story order (gaps stay as gaps), and the key's parts
     const has = (i: string) => s.items[i] ?? 0;
     const narrator = this.c.dialogues.get('narrator');
     const sec = this.c.secret, key = this.c.key;
     const held = sec ? pagesHeld(this.c, has) : [];
-    const diaryHtml = sec && held.length ? `<h3>${esc(sec.pl)}<small>${held.length}/${sec.pages.length}</small></h3><div class="diary">${sec.pages.map((p, i) => {
+    const diaryHtml = sec && held.length ? `<h3>${esc(knownAs(sec, holds).pl)}<small>${held.length}/${sec.pages.length}</small></h3><div class="diary">${sec.pages.map((p, i) => {
       const n = narrator?.nodes[p];
       return has(p) && n ? `<div class="page"><span class="no">${i + 1}</span><p class="pl">${esc(n.say ?? '')}</p><p class="tr">${esc(n.en ?? '')}</p></div>` : `<div class="page missing"><span class="no">${i + 1}</span><p>· · ·</p></div>`;
     }).join('')}${secretComplete(this.c, has) && sec.complete && narrator?.nodes[sec.complete] ? `<div class="page whole"><p class="pl">${esc(narrator.nodes[sec.complete].say ?? '')}</p><p class="tr">${esc(narrator.nodes[sec.complete].en ?? '')}</p></div>` : ''}</div>` : '';
-    const keyHtml = key && (has(key.item) || key.parts.some(has)) ? `<h3>${esc(this.c.items.get(key.item)?.pl ?? key.item)}<small>${has(key.item) ? '✓' : `${key.parts.filter(has).length}/${key.parts.length}`}</small></h3><div class="keyparts">${key.parts.map(p => `<span class="${has(p) || has(key.item) ? 'got' : ''}">${esc(this.c.items.get(p)?.pl ?? p)}</span>`).join('')}</div>` : '';
-    const items = Object.entries(s.items).map(([id, n]) => `${esc(this.c.items.get(id)?.pl ?? id)}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
+    const keyHtml = key && keyKnown(this.c, holds) && (has(key.item) || key.parts.some(has)) ? `<h3>${esc(itemName(this.c, key.item, holds))}<small>${has(key.item) ? '✓' : `${key.parts.filter(has).length}/${key.parts.length}`}</small></h3><div class="keyparts">${key.parts.map(p => `<span class="${has(p) || has(key.item) ? 'got' : ''}">${has(p) || has(key.item) ? esc(itemName(this.c, p, holds)) : '· · ·'}</span>`).join('')}</div>` : '';
+    const items = Object.entries(s.items).map(([id, n]) => `${esc(itemName(this.c, id, holds))}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
     this.el.innerHTML = `<div class="journal-card">
       <button class="btn ghost close" data-close>zamknij</button>
       <h2>Notatnik</h2>

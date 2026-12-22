@@ -6,7 +6,8 @@ nodes:
   begin:
     branch:
       - { when: { flags: [srodmiescie.zosia-done] }, next: again }
-      - { when: { items: [kot] }, next: found }
+      - { when: { items: [kot], flags: [srodmiescie.zosia-asked] }, next: found }
+      - { when: { items: [kot] }, next: found-first }
       - { when: { flags: [srodmiescie.zosia-asked] }, next: waiting }
       - { next: hello }
   hello:
@@ -36,6 +37,17 @@ nodes:
     say: "Węgiel jest mały i czarny. Na podwórku za murem, tak? Proszę uważać na strażnika."
     en: "Węgiel is small and black. In the yard behind the wall, right? Watch out for the guard."
     end: true
+  # he found the cat before he ever spoke to her
+  found-first:
+    say: "Proszę pana! Mój kot uciekł. Ma na imię Węgiel. O! Pan ma kota!"
+    en: "Sir! My cat ran away. His name is Węgiel. Oh! You have a cat!"
+    next: found-first-me
+  found-first-me:
+    by: ty
+    say: "Był na podwórku, za skrzynkami. To twój kot?"
+    en: "He was in the yard, behind the crates. Is he your cat?"
+    effects: [{ set: srodmiescie.zosia-asked }]
+    next: found
   found:
     say: "Węgiel! To on? Niech pan pokaże."
     en: "Węgiel! Is it him? Let me see."

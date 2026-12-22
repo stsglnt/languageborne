@@ -19,6 +19,6 @@ nodes:
     effects: [{ set: praga.kuba-echo }]
     end: true
   tram-wait:
-    say: "Tramwaj stoi z otwartymi drzwiami. Motorniczego nie ma. Bez radia nikt nie wie, dokąd jechać."
-    en: "The tram stands with its doors open. No driver. Without the radio nobody knows where to go."
+    say: "Tramwaj stoi z otwartymi drzwiami. Motorniczego nie ma. Jest cicho i nikt nie wie, dokąd jechać."
+    en: "The tram stands with its doors open. No driver. It's quiet, and nobody knows where to go."
     end: true

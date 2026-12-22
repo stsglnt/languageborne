@@ -41,6 +41,13 @@ export class Traveler {
   private still = 0;
   private smokeT = 0;
   private cigarOut = 0;
+  /** he never lights one indoors */
+  maySmoke = true;
+  /** sitting at a plate: the fork goes between it and his mouth */
+  eating = false;
+  private eatK = 0;
+  private eatT = 0;
+  private fork = mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.17, 8), solid(0xa8aab0, 0.35), 0, 0, 0);
   pose: Pose = 'idle';
   /** 0..1 progress through the current attack */
   action = 0;
@@ -70,7 +77,8 @@ export class Traveler {
     this.cigar.add(cig, ember);
 
     this.cigar.visible = this.torch.model.visible = false;
-    this.root.add(this.torch.model, this.cigar);
+    this.fork.visible = false;
+    this.root.add(this.torch.model, this.cigar, this.fork);
     this.fx.add(this.torch.light);
     this.actor.wear('Head', hat('fedora', '#3b322b', '#17120f'), 0.078, 0.008);
     this.actor.tuckHair(FEDORA, 0.078, 0.008);
@@ -109,17 +117,37 @@ export class Traveler {
     this.torch.update(dt, held && this.root.visible && (striking || this.drawn > 0.8), 1 - lightAt(this.root.position.x, this.root.position.z));
     setNear(this.root.position.x, this.root.position.z, this.torch.glow);
 
+    this.eat(dt);
     this.smoke(dt, speed);
+  }
+
+  /** a bite every three seconds: down to the plate, up to the mouth, chew; the other hand rests on the table */
+  private eat(dt: number) {
+    const a = this.actor;
+    this.eatK = THREE.MathUtils.clamp(this.eatK + (this.eating && this.pose === 'sit' ? dt : -dt) * 2, 0, 1);
+    this.fork.visible = this.eatK > 0.5 && a.ready;
+    if (!this.eatK || !a.ready) { this.eatT = 0; return; }
+    this.eatT += dt;
+    const k = ease(this.eatK), c = this.eatT % 3, up = ease(c < 1.1 ? (c - 0.5) / 0.6 : 1 - (c - 1.7) / 0.7);
+    a.turn('Neck', SIDE, 0.22 * k * (1 - up * 0.6));
+    const mouth = this.mouth(), plate = V(0, 0.79, 0.52);
+    a.reach('L', V(0.2, 0.8, 0.36), V(0.8, -0.8, -0.2), k);
+    a.reach('R', V(-0.12, 0.9, 0.36).lerp(mouth.clone().add(V(-0.1, -0.1, 0.16)), up), V(-0.8, -0.8, 0), k);
+    a.grip('R', 0.7 * k);
+    // held in the fingers, its tip at the food or at the lips
+    const hand = a.at('R_Finger11').lerp(a.at('R_Finger21'), 0.5), dir = plate.lerp(mouth, up).sub(hand).normalize();
+    this.fork.position.copy(hand).addScaledVector(dir, 0.05);
+    this.fork.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
   }
 
   /** after standing still a while he lights a cigar: hand to the mouth every few seconds, then smoke */
   private smoke(dt: number, speed: number) {
     const a = this.actor, seated = this.pose === 'sit';
-    const quiet = (this.pose === 'idle' || seated) && speed < 0.05 && a.ready;
+    const quiet = this.maySmoke && (this.pose === 'idle' || seated) && speed < 0.05 && a.ready;
     this.still = quiet ? this.still + dt : 0;
     const lit = this.still > (seated ? SMOKE_AFTER_SEATED : SMOKE_AFTER);
     // keeps it a little while after moving off, then pockets it
-    this.cigarOut = lit ? 3 : Math.max(0, this.cigarOut - dt);
+    this.cigarOut = !this.maySmoke ? 0 : lit ? 3 : Math.max(0, this.cigarOut - dt);
     const holding = this.cigarOut > 0 && this.pose !== 'attack';
     this.cigar.visible = holding;
     if (!holding) this.smokeT = 0;

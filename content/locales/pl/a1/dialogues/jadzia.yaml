@@ -1,6 +1,7 @@
 # Pani Jadzia, the cook of the milk bar on the corner (an Easter egg: no case leads here). Pani Krysia's sister: she counts
 # pancakes the way Krysia counts buckets. Order naleśniki and kompot (the accusative: poproszę + kogo/co). The first
-# plate is on the house, later ones cost eight słowa; eating it (narrator, bar-je) puts you back on your feet.
+# plate is on the house, later ones cost eight słowa; sit down and she brings it (`service` on the map); eating it
+# (narrator, bar-je) puts you back on your feet.
 id: jadzia
 speaker: jadzia
 start: begin
@@ -8,6 +9,7 @@ nodes:
   begin:
     branch:
       - { when: { flags: [bar.served] }, next: waiting }
+      - { when: { flags: [bar.ordered] }, next: cooking }
       - { when: { flags: [bar.fed] }, next: again }
       - { next: hello }
 
@@ -42,14 +44,18 @@ nodes:
     en: "Do you know Krysia from the station? She's my sister. She counts buckets, I count pancakes."
     next: serve
   serve:
-    say: "Proszę bardzo. Stolik jest przy ścianie. Smacznego!"
-    en: "Here you are. The table is by the wall. Enjoy your meal!"
-    effects: [{ set: bar.served }, { learn: [nalesniki, kompot, smacznego] }]
+    say: "Proszę usiąść przy stoliku. Zaraz przyniosę. I smacznego!"
+    en: "Please sit down at a table. I'll bring it in a moment. And enjoy your meal!"
+    effects: [{ set: bar.ordered }, { learn: [nalesniki, kompot, smacznego] }]
     end: true
 
   waiting:
-    say: "Naleśniki stygną! Stolik jest przy ścianie. Proszę usiąść."
-    en: "The pancakes are getting cold! The table is by the wall. Please sit down."
+    say: "Naleśniki stygną! Są na stoliku. Proszę usiąść."
+    en: "The pancakes are getting cold! They're on the table. Please sit down."
+    end: true
+  cooking:
+    say: "Naleśniki już się robią. Proszę usiąść przy stoliku, ja przyniosę."
+    en: "The pancakes are on their way. Please sit down at a table, I'll bring them."
     end: true
 
   again:
@@ -60,14 +66,14 @@ nodes:
       - { pl: "Tak, ale nie mam słów.", en: "Yes, but I have no words.", next: broke }
       - { pl: "Nie, dziękuję.", en: "No, thank you.", next: bye }
   pay:
-    say: "Osiem słów. Proszę bardzo. Smacznego!"
-    en: "Eight words. Here you are. Enjoy your meal!"
-    effects: [{ slowa: -8 }, { set: bar.served }]
+    say: "Osiem słów. Proszę usiąść, zaraz przyniosę."
+    en: "Eight words. Please sit down, I'll bring it in a moment."
+    effects: [{ slowa: -8 }, { set: bar.ordered }]
     end: true
   broke:
     say: "Nie szkodzi. Głodny człowiek nie szuka słów. Proszę usiąść."
     en: "Never mind. A hungry man doesn't look for words. Please sit down."
-    effects: [{ set: bar.served }]
+    effects: [{ set: bar.ordered }]
     end: true
   bye:
     say: "Do widzenia. Bar jest otwarty całą noc."

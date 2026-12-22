@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { itemLabel, pagesHeld, secretComplete } from './collect';
+import { itemLabel, itemName, keyKnown, pagesHeld, secretComplete } from './collect';
 import { mergeDialogues } from './merge';
-import type { ItemDef } from './types';
+import type { Condition, ItemDef } from './types';
 
 const items = new Map<string, ItemDef>([
   ['p1', { id: 'p1', pl: 'kartka', en: 'page' }], ['p2', { id: 'p2', pl: 'kartka', en: 'page' }],
@@ -13,9 +13,19 @@ describe('collectibles', () => {
   it('labels pages and key parts with how many you will have', () => {
     const held: Record<string, number> = { p2: 1 };
     const has = (i: string) => held[i] ?? 0;
-    expect(itemLabel(c, 'p1', has)).toBe('kartka (2/2)');
-    expect(itemLabel(c, 'k1', has)).toBe('uchwyt (1/2)');
-    expect(itemLabel(c, 'x', has)).toBe('bilet');
+    expect(itemLabel(c, 'p1', has, () => true)).toBe('kartka (2/2)');
+    expect(itemLabel(c, 'k1', has, () => true)).toBe('uchwyt (1/2)');
+    expect(itemLabel(c, 'x', has, () => true)).toBe('bilet');
+  });
+  it('names a thing only by what he has learned', () => {
+    const cat: ItemDef = { id: 'kot', pl: 'czarny kot', en: 'a black cat', names: [{ when: { flags: ['asked'] }, pl: 'Węgiel', en: 'Węgiel' }] };
+    const k = { ...c, items: new Map([...items, ['kot', cat] as const]), key: { ...c.key, known: [{ flags: ['smith'] }, { items: ['p1'] }] } };
+    const knows = (...f: string[]) => (w?: Condition) => (w?.flags ?? []).every(x => f.includes(x)) && !w?.items;
+    expect(itemName(k, 'kot', knows())).toBe('czarny kot');
+    expect(itemName(k, 'kot', knows('asked'))).toBe('Węgiel');
+    expect(keyKnown(k, knows())).toBe(false);
+    expect(itemLabel(k, 'k1', () => 0, knows())).toBe('uchwyt');
+    expect(itemLabel(k, 'k1', () => 0, knows('smith'))).toBe('uchwyt (1/2)');
   });
   it('keeps pages in story order and knows when the secret is whole', () => {
     expect(pagesHeld(c, i => (i === 'p2' ? 1 : 0))).toEqual(['p2']);

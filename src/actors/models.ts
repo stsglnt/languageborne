@@ -40,6 +40,8 @@ export interface Rig {
   talk?(on: boolean, toward?: number): void;
   /** lean back on the wall or pillar behind them, or stand up straight again */
   lean?(on: boolean): void;
+  /** carry something in front of them with both hands; null: hands free again */
+  carry?(thing: THREE.Object3D | null): void;
   /** put the glasses on, or take them off */
   glasses?(on: boolean): void;
 }
@@ -136,6 +138,7 @@ export function person(look: Look, seat = 0, busy?: Busy): Rig {
     brush.visible = false;
     a.root.add(brush);
   }
+  let load: THREE.Object3D | null = null, loadK = 0;
   let leaning = busy === 'lean', leanK = leaning ? 1 : 0, workK = 1;
   // the old keep both feet on the ground
   const foot = !look.stoop && Math.random() < 0.6;
@@ -164,6 +167,12 @@ export function person(look: Look, seat = 0, busy?: Busy): Rig {
       if (!a.ready) return;
       a.root.updateWorldMatrix(true, false);
       if (leanK) { leanBack(a, THREE.MathUtils.smoothstep(leanK, 0, 1), foot); lookRound(dt); } else a.body.rotation.x = 0;
+      loadK = THREE.MathUtils.clamp(loadK + (load ? dt : -dt) * 3, 0, 1);
+      if (loadK) {
+        const chest = a.at('Spine2'), k = THREE.MathUtils.smoothstep(loadK, 0, 1);
+        for (const s of ['L', 'R'] as const) { const x = s === 'L' ? 1 : -1; a.reach(s, v(x * 0.15, chest.y - 0.2, chest.z + 0.3), v(x * 0.6, -1, -0.3), k); a.grip(s, 0.4 * k); }
+        load?.position.copy(a.at('L_Finger2')).lerp(a.at('R_Finger2'), 0.5).add(v(0, 0.02, 0.03));
+      }
       if (brush) {
         workK = THREE.MathUtils.clamp(workK + (talking ? -dt : dt) * 1.8, 0, 1);
         paintOn(a, brush, t, THREE.MathUtils.smoothstep(workK, 0, 1));
@@ -171,6 +180,11 @@ export function person(look: Look, seat = 0, busy?: Busy): Rig {
     },
     lean(on) { leaning = on; },
     talk(on, to = 0) { talking = on; toward = THREE.MathUtils.clamp(to, -TURN_HEAD, TURN_HEAD); },
+    carry(thing) {
+      if (load && load !== thing && load.parent === a.root) load.removeFromParent();
+      load = thing;
+      if (thing) { thing.rotation.set(0, Math.PI, 0); a.root.add(thing); }
+    },
     glasses(on) {
       wanted = on;
       a.whenReady(() => { if (wanted) specs ??= wearGlasses(a); if (specs) specs.visible = wanted; });

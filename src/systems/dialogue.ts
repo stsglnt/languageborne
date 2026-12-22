@@ -28,7 +28,7 @@ export function wordsIn(line: string, c: Content): string[] {
 export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState, c: Content, names: (id: string) => string, start = d.start): Promise<string[]> {
   const visited: string[] = [];
   let id: string | undefined = start;
-  const label = (item: string) => itemLabel(c, item, i => state.count(i));
+  const label = (item: string) => itemLabel(c, item, i => state.count(i), k => state.check(k));
   for (let steps = 0; id && steps < 200; steps++) {
     const n: Dialogue['nodes'][string] | undefined = d.nodes[id];
     if (!n) throw new Error(`dialogue ${d.id}: no node "${id}"`);

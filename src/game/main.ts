@@ -108,6 +108,8 @@ export async function boot(loading: Loading) {
     world?.dispose();
     const def = c.maps.get(id) ?? start;
     engine.setEnv(def.env);
+    // he only smokes under the open sky
+    player.model.maySmoke = def.env?.sky !== 'none';
     setDark(def.dark);
     rain.object.visible = !!def.env?.rain;
     audio.setRain(!!def.env?.rain);
