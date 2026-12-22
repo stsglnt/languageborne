@@ -17,6 +17,12 @@ env:
   exposure: 1.1
   rain: false
 
+# where the lamps don't reach (for the torch): the boarded alley, the walled corner by the METRO, the embankment's south end
+dark:
+  - { at: [-4, -10.1], size: [2.4, 5.8], level: 0.03, fade: 0.4 }
+  - { at: [6.7, 10.8], size: [4.6, 6.4], level: 0.05, fade: 0.4 }
+  - { at: [-18.2, 10.1], size: [8.4, 8.8], level: 0.06, fade: 1.4 }
+
 props:
   - { kind: slab, at: [0, 0], size: [26, 26, 2.4] }
   - { kind: road, at: [0, 2], size: [26, 7] }

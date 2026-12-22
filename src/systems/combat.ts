@@ -1,13 +1,12 @@
 // Enemies and hits. Every enemy attack is telegraphed: the enemy winds up (its eye or visor glows) while a red
-// shape grows on the ground where the strike will land. Step out of it or dodge through it (dodge frames
-// are invulnerable). Beaten enemies drop słowa and stay down until you rest at a checkpoint.
+// shape grows on the ground where the strike will land. Walk out of it in time. Beaten enemies drop słowa and stay down until you rest at a checkpoint.
 import * as THREE from 'three';
 import { guard, herald, type EnemyRig } from '../actors/models';
 import type { EnemyType } from '../content/types';
 import type { Collision } from '../world/collision';
 
 export const PLAYER_DAMAGE = 14;
-export const STAMINA = { attack: 18, dodge: 24, regen: 34, delay: 0.55 };
+export const STAMINA = { attack: 18, regen: 34, delay: 0.55 };
 
 type Phase = 'idle' | 'chase' | 'windup' | 'strike' | 'recover' | 'dead';
 

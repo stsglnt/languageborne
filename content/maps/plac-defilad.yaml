@@ -15,6 +15,11 @@ env:
   reflections: 0.35
   exposure: 1.1
 
+# where the lamps don't reach (for the torch): the square's two northern corners
+dark:
+  - { at: [-21.5, -11], size: [13, 16], level: 0.06, fade: 2 }
+  - { at: [21.5, -12], size: [13, 14], level: 0.06, fade: 2 }
+
 props:
   - { kind: slab, at: [0, 0], size: [52, 34, 2.4] }
   - { kind: floor, at: [0, 0], size: [52, 34], color: "#5e5c58", seed: 12 }

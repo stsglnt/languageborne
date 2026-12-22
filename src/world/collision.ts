@@ -52,7 +52,7 @@ export class Collision {
 
   /** move a circle by (dx, dz) and return where it ends up */
   move(x: number, z: number, dx: number, dz: number, r: number): [number, number] {
-    // small steps so fast dodges don't tunnel through thin walls
+    // small steps so a fast move doesn't tunnel through thin walls
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (r * 0.5)));
     for (let i = 0; i < steps; i++) {
       x += dx / steps;

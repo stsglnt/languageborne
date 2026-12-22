@@ -1,6 +1,6 @@
 // Keyboard, mouse and touch, turned into a few simple intentions the game reads every frame:
-// a movement stick (screen space), "walk to this point", dodge, attack and interact.
-//  - keyboard: WASD / arrows to move, Space or Shift to dodge, J or F to attack, E to talk
+// a movement stick (screen space), "walk to this point", torch, attack and interact.
+//  - keyboard: WASD / arrows to move, F to switch the torch, J to attack, E to talk
 //  - mouse:    left click on the ground walks there; right click attacks toward the cursor
 //  - touch:    a stick appears where the left thumb lands; buttons on the right; tap the ground to walk
 export interface Intents {
@@ -10,7 +10,7 @@ export interface Intents {
   walkTo: { x: number; y: number } | null;
   /** a screen point to attack toward (right click), or null */
   attackAt: { x: number; y: number } | null;
-  dodge: boolean;
+  torch: boolean;
   attack: boolean;
   interact: boolean;
   /** dev: toggles the third-person camera */
@@ -23,7 +23,7 @@ const KEYS: Record<string, [number, number]> = {
 };
 
 export class Input {
-  readonly intents: Intents = { stick: { x: 0, y: 0 }, walkTo: null, attackAt: null, dodge: false, attack: false, interact: false, camera: false };
+  readonly intents: Intents = { stick: { x: 0, y: 0 }, walkTo: null, attackAt: null, torch: false, attack: false, interact: false, camera: false };
   private held = new Set<string>();
   private touchStick: { id: number; x0: number; y0: number; x: number; y: number } | null = null;
   readonly touch = matchMedia('(pointer: coarse)').matches;
@@ -55,8 +55,8 @@ export class Input {
   private key(e: KeyboardEvent, down: boolean) {
     if ((e.target as HTMLElement)?.closest?.('input, textarea')) return;
     if (down && !e.repeat && this.enabled) {
-      if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.intents.dodge = true;
-      if (e.code === 'KeyJ' || e.code === 'KeyF') this.intents.attack = true;
+      if (e.code === 'KeyF') this.intents.torch = true;
+      if (e.code === 'KeyJ') this.intents.attack = true;
       if (e.code === 'KeyE' || e.code === 'Enter') this.intents.interact = true;
       if (e.code === 'KeyC') this.intents.camera = true;
     }
@@ -115,7 +115,7 @@ export class Input {
       pad.append(b);
     };
     btn('atk', '<small>cios</small>', () => { this.intents.attack = true; });
-    btn('dodge', '<small>unik</small>', () => { this.intents.dodge = true; });
+    btn('torch', '<small>latarka</small>', () => { this.intents.torch = true; });
     btn('talk', '<small>mów</small>', () => { this.intents.interact = true; });
     hud.append(pad);
   }
@@ -140,6 +140,6 @@ export class Input {
   /** clear one-shot intents once the frame has used them */
   consume() {
     const i = this.intents;
-    i.walkTo = null; i.attackAt = null; i.dodge = false; i.attack = false; i.interact = false; i.camera = false;
+    i.walkTo = null; i.attackAt = null; i.torch = false; i.attack = false; i.interact = false; i.camera = false;
   }
 }

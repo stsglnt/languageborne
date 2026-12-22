@@ -81,9 +81,9 @@ export class World {
       this.pickups.push({ def: p, root });
     }
 
-    player.canAct = what => {
+    player.canAct = () => {
       if (this.busy || this.dead) return false;
-      const ok = state.spend(what === 'dodge' ? STAMINA.dodge : STAMINA.attack);
+      const ok = state.spend(STAMINA.attack);
       if (ok) this.sinceSpend = 0;
       return ok;
     };
@@ -399,7 +399,7 @@ export class World {
       e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e), this.map.collision);
       if (e.windingUp) audio.play('windup', e.boss ? 1.6 : 1);
       const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z);
-      if (e.struck && !this.dead && e.hits(this.player.pos) && !this.player.invulnerable && !wall()) {
+      if (e.struck && !this.dead && e.hits(this.player.pos) && !wall()) {
         s.hp -= e.type.damage;
         audio.play('hurt');
         this.ui.hud.hit();

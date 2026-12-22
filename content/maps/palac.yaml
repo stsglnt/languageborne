@@ -15,6 +15,10 @@ env:
   reflections: 0.3
   exposure: 1.15
 
+# where the lamps don't reach (for the torch): the corner beside the lift
+dark:
+  - { at: [7.2, 8.6], size: [9.6, 6.8], level: 0.06, fade: 1 }
+
 props:
   - { kind: floor, at: [0, 0], size: [20, 20, 3], color: "#5a5560", seed: 8 }
   - { kind: railing, at: [0, -10], size: [20] }

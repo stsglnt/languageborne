@@ -2,6 +2,7 @@
 // trigger zones (camera moments now; doors, dialogue and boss arenas later). This turns one into a scene.
 import * as THREE from 'three';
 import type { Engine, EnvDef, LightAnchor } from '../render/engine';
+import type { DarkDef } from '../render/darkness';
 import type { Occlusion } from '../render/occlusion';
 import type { Condition } from '../content/types';
 import type { EnemySpawn } from '../systems/combat';
@@ -46,6 +47,8 @@ export interface MapDef {
   pickups?: PickupDef[];
   /** light and air: sky, fog, ambient light, rain */
   env?: EnvDef;
+  /** places the lamps don't reach, for the torch (at most MAX_DARK) */
+  dark?: DarkDef[];
   /** ways to other maps (stairs, doors); walking into one travels */
   exits?: ExitDef[];
   /** how a new game opens on this map: the prologue over black, then a prop (the train) pulls in and you step out */

@@ -1,5 +1,4 @@
-// Player movement and actions: walk (keys, stick or click-to-move), a dodge with invulnerable frames, and a
-// light attack. Stamina, damage and enemies come with the combat systems; the hooks are here.
+// Player movement and actions: walk (keys, stick or click-to-move), a strike with the torch, and switching it on and off. Stamina, damage and enemies come with the combat systems; the hooks are here.
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import { Traveler } from '../actors/traveler';
@@ -7,7 +6,6 @@ import type { Collision } from '../world/collision';
 
 export const WALK_SPEED = 3.6;
 const RADIUS = 0.34;
-const DODGE_TIME = 0.46, DODGE_DIST = 3.3, IFRAMES: [number, number] = [0.06, 0.34];
 const ATTACK_TIME = 0.62, ATTACK_LUNGE = 0.45;
 
 export class Player {
@@ -18,16 +16,14 @@ export class Player {
   private moveTarget: THREE.Vector3 | null = null;
   private actionT = 0;
   private actionDir = new THREE.Vector3();
-  /** true while dodge i-frames are active */
-  invulnerable = false;
   /** fired once at the moment the swing connects (combat hooks in here) */
   onStrike?: (at: THREE.Vector3, facing: number) => void;
   /** asked before an action starts; return false to refuse (e.g. not enough stamina) */
-  canAct: (what: 'dodge' | 'attack') => boolean = () => true;
+  canAct: () => boolean = () => true;
 
   constructor(public collision: Collision) {}
 
-  get busy() { return this.model.pose === 'dodge' || this.model.pose === 'attack'; }
+  get busy() { return this.model.pose === 'attack'; }
 
   /** where he sits (on a rest spot's seat) and where he steps to when he gets up */
   private seat: { x: number; z: number; facing: number; stand: [number, number] } | null = null;
@@ -61,31 +57,28 @@ export class Player {
 
   walkTo(p: THREE.Vector3 | null) { this.moveTarget = p ? p.clone().setY(0) : null; }
 
-  dodge(dir: THREE.Vector3) {
-    if (this.seat) { this.stand(); return false; }
-    if (this.busy || !this.canAct('dodge')) return false;
-    // dodge the way you're moving, or backward if standing still
-    this.actionDir.copy(dir.lengthSq() > 0.01 ? dir : new THREE.Vector3(-Math.sin(this.facing), 0, -Math.cos(this.facing))).setY(0).normalize();
-    if (dir.lengthSq() > 0.01) this.facing = Math.atan2(this.actionDir.x, this.actionDir.z);
-    this.start('dodge');
-    return true;
+  /** the torch on or off (he takes it out of his pocket, or puts it back) */
+  switchTorch() {
+    const t = this.model.torch;
+    t.on = !t.on;
+    audio.play('switch');
   }
 
   attack(toward?: THREE.Vector3) {
     if (this.seat) { this.stand(); return false; }
-    if (this.busy || !this.canAct('attack')) return false;
+    if (this.busy || !this.canAct()) return false;
     if (toward) {
       const d = toward.clone().sub(this.pos);
       if (d.lengthSq() > 0.01) this.facing = Math.atan2(d.x, d.z);
     }
     this.actionDir.set(Math.sin(this.facing), 0, Math.cos(this.facing));
-    this.start('attack');
+    this.start();
     return true;
   }
 
-  private start(p: 'dodge' | 'attack') {
-    this.model.pose = p;
-    audio.play(p === 'dodge' ? 'dodge' : 'swing');
+  private start() {
+    this.model.pose = 'attack';
+    audio.play('swing');
     this.model.action = 0;
     this.actionT = 0;
     this.moveTarget = null;
@@ -100,22 +93,17 @@ export class Player {
     }
     let dx = 0, dz = 0;
     const pose = this.model.pose;
-    if (pose === 'dodge' || pose === 'attack') {
-      const dur = pose === 'dodge' ? DODGE_TIME : ATTACK_TIME;
-      const before = this.actionT / dur;
+    if (pose === 'attack') {
+      const before = this.actionT / ATTACK_TIME;
       this.actionT += dt;
-      const p = Math.min(1, this.actionT / dur);
+      const p = Math.min(1, this.actionT / ATTACK_TIME);
       this.model.action = p;
-      // distance covered: fast start, soft finish (ease-out)
-      const ease = (x: number) => 1 - (1 - x) * (1 - x);
-      const dist = pose === 'dodge' ? DODGE_DIST : ATTACK_LUNGE * THREE.MathUtils.clamp((p - 0.25) / 0.35, 0, 1);
-      const step = pose === 'dodge' ? dist * (ease(p) - ease(Math.min(1, before))) : dist - ATTACK_LUNGE * THREE.MathUtils.clamp((before - 0.25) / 0.35, 0, 1);
+      // a short step into the blow
+      const lunge = (x: number) => ATTACK_LUNGE * THREE.MathUtils.clamp((x - 0.25) / 0.35, 0, 1);
+      const step = lunge(p) - lunge(before);
       dx = this.actionDir.x * step; dz = this.actionDir.z * step;
-      this.invulnerable = pose === 'dodge' && p >= IFRAMES[0] / dur && p <= IFRAMES[1] / dur;
-      if (pose === 'attack' && before < 0.42 && p >= 0.42) {
-        this.onStrike?.(this.pos.clone().addScaledVector(this.actionDir, 1.1), this.facing);
-      }
-      if (p >= 1) { this.model.pose = 'idle'; this.invulnerable = false; }
+      if (before < 0.42 && p >= 0.42) this.onStrike?.(this.pos.clone().addScaledVector(this.actionDir, 1.1), this.facing);
+      if (p >= 1) this.model.pose = 'idle';
       this.speed = Math.hypot(dx, dz) / Math.max(dt, 1e-4);
     } else {
       let want = move.clone();
@@ -140,7 +128,7 @@ export class Player {
     }
     const [nx, nz] = this.collision.move(this.pos.x, this.pos.z, dx, dz, RADIUS);
     const moved = Math.hypot(nx - this.pos.x, nz - this.pos.z);
-    if (pose !== 'dodge' && pose !== 'attack') {
+    if (pose !== 'attack') {
       this.speed = moved / Math.max(dt, 1e-4);
       // walked into a wall while clicking somewhere: give up on that target
       if (this.moveTarget && moved < 0.002) this.moveTarget = null;

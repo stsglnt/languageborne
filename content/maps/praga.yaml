@@ -17,6 +17,12 @@ env:
   exposure: 1.1
   rain: true
 
+# where the lamps don't reach (for the torch): behind the shrine's wall, the bazaar's back row, the depot behind the tram
+dark:
+  - { at: [-2, -14.8], size: [6, 3.4], level: 0.04, fade: 0.4 }
+  - { at: [4.3, 13.65], size: [16.6, 6.7], level: 0.06, fade: 1.2 }
+  - { at: [-20.6, 5.85], size: [10.8, 4.3], level: 0.06, fade: 0.8 }
+
 props:
   - { kind: slab, at: [0, 0], size: [50, 30, 2.4] }
   - { kind: road, at: [0, 2], size: [50, 7] }

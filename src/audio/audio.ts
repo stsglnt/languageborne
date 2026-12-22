@@ -5,7 +5,7 @@
 // Music: Kevin MacLeod (incompetech.com), CC BY 4.0. See public/audio/CREDITS.txt.
 
 export type Sfx =
-  | 'tick' | 'click' | 'good' | 'bad' | 'swing' | 'dodge' | 'hit' | 'break' | 'hurt' | 'death'
+  | 'tick' | 'click' | 'good' | 'bad' | 'swing' | 'switch' | 'hit' | 'break' | 'hurt' | 'death'
   | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type'
   // from somewhere just outside the city: a flat tone, a thump on a chest, the monitor's beep
   | 'flatline' | 'thump' | 'beep';
@@ -258,9 +258,9 @@ class GameAudio {
       case 'swing':
         this.sweep(t, 0.2, 700, 2600, 0.22 * level);
         break;
-      case 'dodge':
-        this.sweep(t, 0.3, 1400, 400, 0.18 * level);
-        this.noise(t + 0.22, 0.08, 'lowpass', 600, 1, 0.12 * level, 0.004);
+      case 'switch': // the torch's button: a dry double click
+        this.noise(t, 0.012, 'highpass', 3200, 0.8, 0.3 * level, 0.001);
+        this.noise(t + 0.045, 0.014, 'bandpass', 1900, 1.2, 0.22 * level, 0.001);
         break;
       case 'hit': // a blow that lands
         this.noise(t, 0.12, 'lowpass', 900, 1.5, 0.5 * level, 0.001);

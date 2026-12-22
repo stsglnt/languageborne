@@ -1,33 +1,37 @@
-// The player: a tired detective in a long open trench coat over a teal waistcoat, a fedora and a cane. The figure and
-// its walking, running, standing and sitting are motion-captured (see people.ts); the cane strike, the dodge and
-// the cigar are poses laid over them here.
+// The player: a tired detective in a long open trench coat over a teal waistcoat, a fedora, and a policeman's torch in
+// his pocket. The figure and its walking, running, standing and sitting are motion-captured (see people.ts); drawing and
+// holding the torch, the strike with it and the cigar are poses laid over them here.
 import * as THREE from 'three';
 import { Actor } from './people';
+import { lightAt, setNear } from '../render/darkness';
+import { Torch } from './torch';
 import { hat, mesh, solid } from './wear';
 
-export type Pose = 'idle' | 'walk' | 'dodge' | 'attack' | 'sit';
+export type Pose = 'idle' | 'walk' | 'attack' | 'sit';
 
 /** seconds standing still (or sitting) before he lights a cigar */
 export const SMOKE_AFTER = 7, SMOKE_AFTER_SEATED = 2;
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const DOWN = V(0, -1, 0), SIDE = V(1, 0, 0);
+const AHEAD = V(0, 0, 1), SIDE = V(1, 0, 0);
 const ease = (x: number) => { const k = THREE.MathUtils.clamp(x, 0, 1); return k * k * (3 - 2 * k); };
 
-/** the strike, keyed over 0..1: where the upper arm, forearm and cane point (x: his left, z: ahead), and the turn of the chest */
-const STRIKE: { t: number; upper: THREE.Vector3; fore: THREE.Vector3; cane: THREE.Vector3; twist: number }[] = [
-  { t: 0, upper: V(-0.45, -0.85, 0.1), fore: V(-0.2, -0.7, 0.6), cane: V(0, -0.9, 0.4), twist: 0 },
-  { t: 0.28, upper: V(-0.85, 0.3, -0.35), fore: V(-0.15, 0.9, -0.3), cane: V(0.25, 0.65, -0.7), twist: -0.7 },
-  { t: 0.42, upper: V(-0.55, 0, 0.85), fore: V(-0.15, 0, 1), cane: V(-0.35, 0.1, 0.95), twist: 0.15 },
-  { t: 0.56, upper: V(0.3, -0.35, 0.9), fore: V(0.75, -0.25, 0.6), cane: V(0.95, -0.2, 0.15), twist: 0.75 },
-  { t: 1, upper: V(-0.2, -0.9, 0.3), fore: V(0.05, -0.75, 0.65), cane: V(0, -0.9, 0.4), twist: 0 },
+/** the strike, keyed over 0..1: where the upper arm, forearm and torch point (x: his left, z: ahead), and the turn of the chest */
+const STRIKE: { t: number; upper: THREE.Vector3; fore: THREE.Vector3; torch: THREE.Vector3; twist: number }[] = [
+  { t: 0, upper: V(-0.45, -0.85, 0.1), fore: V(-0.2, -0.7, 0.6), torch: V(0, -0.2, 1), twist: 0 },
+  { t: 0.28, upper: V(-0.85, 0.3, -0.35), fore: V(-0.15, 0.9, -0.3), torch: V(0.25, 0.65, -0.7), twist: -0.7 },
+  { t: 0.42, upper: V(-0.55, 0, 0.85), fore: V(-0.15, 0, 1), torch: V(-0.35, 0.1, 0.95), twist: 0.15 },
+  { t: 0.56, upper: V(0.3, -0.35, 0.9), fore: V(0.75, -0.25, 0.6), torch: V(0.95, -0.2, 0.15), twist: 0.75 },
+  { t: 1, upper: V(-0.2, -0.9, 0.3), fore: V(0.05, -0.75, 0.65), torch: V(0, -0.2, 1), twist: 0 },
 ];
 
 export class Traveler {
   readonly root: THREE.Group;
   readonly actor = new Actor('traveler');
-  private cane = new THREE.Group();
-  private caneDir = V(0, -1, 0.2);
+  readonly torch = new Torch();
+  private torchDir = V(0, -0.6, 0.8);
+  /** 0 in the coat pocket … 1 held out ahead */
+  private drawn = 0;
   private cigar = new THREE.Group();
   private ember: THREE.MeshBasicMaterial;
   /** world-space smoke; add to the scene next to `root` */
@@ -39,9 +43,8 @@ export class Traveler {
   private cigarOut = 0;
   /** 0..1 how far down onto the seat (sitting eases in and out) */
   private sitK = 0;
-  private trailMat: THREE.MeshBasicMaterial;
   pose: Pose = 'idle';
-  /** 0..1 progress through the current dodge or attack */
+  /** 0..1 progress through the current attack */
   action = 0;
   /** height of the seat while sitting (the hips come down onto it) */
   seatH = 0.5;
@@ -67,32 +70,12 @@ export class Traveler {
     const ember = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), this.ember);
     ember.position.set(0, 0, 0.082);
     this.cigar.add(cig, ember);
-    this.cigar.visible = false;
 
-    // the cane: a black shaft hanging from the grip along -y, silver collar and ferrule, a crook handle
-    const black = solid(0x101014, 0.25, 0.6), silver = solid(0xb8b4aa, 0.25, 0.9);
-    this.cane.add(
-      mesh(new THREE.CylinderGeometry(0.011, 0.009, 0.9, 14), black, 0, -0.43, 0),
-      mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 14), silver, 0, -0.06, 0),
-      mesh(new THREE.CylinderGeometry(0.011, 0.009, 0.04, 12), silver, 0, -0.88, 0),
-    );
-    const crook = mesh(new THREE.TorusGeometry(0.045, 0.011, 12, 22, Math.PI), black, 0, 0.02, 0.045);
-    crook.rotation.y = Math.PI / 2;
-    this.cane.add(crook);
-    this.cane.visible = this.cigar.visible = false;
-    this.root.add(this.cane, this.cigar);
-    this.actor.whenReady(() => { this.cane.visible = true; });
+    this.cigar.visible = this.torch.model.visible = false;
+    this.root.add(this.torch.model, this.cigar);
+    this.fx.add(this.torch.light);
     this.actor.wear('Head', hat('fedora', '#211c1c', '#4a2620'), 0.078, 0.008);
 
-    // the strike's light trail: an arc shown during the swing
-    this.trailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x3ef0ff).multiplyScalar(1.8), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-    // flat on the ground plane the ring's angle -90° points along +z, the way he faces:
-    // centre the arc there so the slash sweeps across the front of him
-    const arc = Math.PI * 0.8;
-    const trail = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.3, 32, 1, -Math.PI / 2 - arc / 2, arc), this.trailMat);
-    trail.rotation.x = -Math.PI / 2;
-    trail.position.y = 1.2;
-    this.root.add(trail);
   }
 
   /** advance the animation; `speed` is ground speed in m/s */
@@ -100,24 +83,34 @@ export class Traveler {
     const a = this.actor;
     this.root.updateWorldMatrix(true, false);
     a.update(dt, this.pose === 'walk' ? speed : 0, this.pose === 'sit' ? 'sit' : 'none');
-    this.trailMat.opacity = Math.max(0, this.trailMat.opacity - dt * 5);
 
     // the seated clip was captured on a 45 cm chair: raise or lower the hips to this seat
     this.sitK = a.weight('sit');
     if (this.sitK > 0.01) a.shift(0, (this.seatH - 0.45) * this.sitK, 0);
-    if (this.pose === 'dodge') this.dodgePose(this.action);
 
-    a.grip('R', 0.75);
-    // the cane's tip rests on the ground beside him; on the move it trails back, clear of his feet
-    const hand = a.at('R_Hand'), move = THREE.MathUtils.smoothstep(speed, 0.2, 2.4) * (this.pose === 'walk' ? 1 : 0);
-    const drop = THREE.MathUtils.clamp((hand.y - 0.09) / 0.9, 0.2, 0.98);
-    const want = V(-0.12, -drop, Math.sqrt(1 - drop * drop)).lerp(V(-0.2, -0.78, -0.6), move);
-    if (this.pose === 'dodge') want.set(-0.35, -0.25, -0.9);
-    if (this.pose === 'attack') this.attackPose(this.action, want);
-    this.caneDir.lerp(want.normalize(), this.pose === 'attack' ? 1 : 1 - Math.exp(-dt * 14)).normalize();
-    this.cane.quaternion.setFromUnitVectors(DOWN, this.caneDir);
-    // the grip is in the palm, between the wrist and the knuckles
-    this.cane.position.copy(a.at('R_Hand')).lerp(a.at('R_Finger2'), 0.85);
+    // drawn while it's on, and for a strike; otherwise it's in the coat pocket
+    const striking = this.pose === 'attack', wanted = this.torch.on || striking;
+    this.drawn = THREE.MathUtils.clamp(this.drawn + (wanted ? dt * (striking ? 9 : 3.4) : -dt * 2.6), 0, 1);
+    const want = V(0, -0.4, 1).normalize();
+    if (this.drawn > 0) {
+      // first half: the hand goes to the pocket; second half: out and up in front of him, elbow by his side
+      const reach = ease(this.drawn * 2), out = ease(this.drawn * 2 - 1);
+      const hip = a.at('R_Thigh').add(V(-0.13, 0.02, 0.05));
+      const sway = Math.sin(performance.now() / 1000 * 1.7) * 0.012;
+      const ready = a.at('R_UpperArm').add(V(-0.05, -0.27 + sway, 0.31));
+      a.reach('R', hip.lerp(ready, out), V(-0.5, -1, -0.5), reach);
+      want.lerp(V(-0.1, -1, 0.25).normalize(), 1 - out).normalize();
+    }
+    a.grip('R', this.drawn > 0.3 ? 0.95 : 0.35);
+    if (striking) this.attackPose(this.action, want);
+    this.torchDir.lerp(want, striking ? 1 : 1 - Math.exp(-dt * 16)).normalize();
+    const t = this.torch.model, held = this.drawn > 0.45 && a.ready;
+    t.visible = held;
+    t.quaternion.setFromUnitVectors(AHEAD, this.torchDir);
+    // held in the palm, between the wrist and the knuckles
+    t.position.copy(a.at('R_Hand')).lerp(a.at('R_Finger2'), 0.85);
+    this.torch.update(dt, held && this.root.visible && (striking || this.drawn > 0.8), 1 - lightAt(this.root.position.x, this.root.position.z));
+    setNear(this.root.position.x, this.root.position.z, this.torch.glow);
 
     this.smoke(dt, speed);
   }
@@ -130,7 +123,7 @@ export class Traveler {
     const lit = this.still > (seated ? SMOKE_AFTER_SEATED : SMOKE_AFTER);
     // keeps it a little while after moving off, then pockets it
     this.cigarOut = lit ? 3 : Math.max(0, this.cigarOut - dt);
-    const holding = this.cigarOut > 0 && this.pose !== 'dodge' && this.pose !== 'attack';
+    const holding = this.cigarOut > 0 && this.pose !== 'attack';
     this.cigar.visible = holding;
     if (!holding) this.smokeT = 0;
     else {
@@ -185,25 +178,12 @@ export class Traveler {
     this.puffs.push({ m, v: fwd.multiplyScalar(push).add(new THREE.Vector3((Math.random() - 0.5) * 0.04, 0.12 + Math.random() * 0.05, (Math.random() - 0.5) * 0.04)), age: 0, life });
   }
 
-  /** low lunge: the front knee drives forward, the back leg trails, the arms stream behind */
-  private dodgePose(p: number) {
-    const a = this.actor, k = Math.sin(Math.min(1, p) * Math.PI) ** 0.7;
-    a.shift(0, -0.3 * k, 0);
-    a.turn('Spine', SIDE, 0.35 * k);
-    a.turn('Spine2', SIDE, 0.25 * k);
-    a.turn('Head', SIDE, -0.35 * k);
-    a.aim('L_Thigh', 'L_Calf', V(0.12, -0.4, 0.9), k); a.aim('L_Calf', 'L_Foot', V(0, -0.97, -0.2), k);
-    a.aim('R_Thigh', 'R_Calf', V(-0.12, -0.75, -0.65), k); a.aim('R_Calf', 'R_Foot', V(0, -0.45, -0.9), k);
-    a.aim('L_UpperArm', 'L_Forearm', V(0.45, -0.5, -0.7), k); a.aim('L_Forearm', 'L_Hand', V(0.2, -0.6, -0.6), k);
-    a.aim('R_UpperArm', 'R_Forearm', V(-0.45, -0.5, -0.7), k); a.aim('R_Forearm', 'R_Hand', V(-0.2, -0.6, -0.6), k);
-  }
-
-  /** wind-up (0–0.28), swing across the front (0.28–0.56), recover; `cane` is where the cane was going to point */
-  private attackPose(p: number, cane: THREE.Vector3) {
+  /** wind-up (0–0.28), swing across the front (0.28–0.56), recover; `torch` is where the torch was going to point */
+  private attackPose(p: number, torch: THREE.Vector3) {
     const a = this.actor;
     const i = Math.max(1, STRIKE.findIndex(k => k.t >= p)), from = STRIKE[i - 1], to = STRIKE[i];
     const f = ease((p - from.t) / (to.t - from.t)), w = Math.min(ease(p / 0.14), ease((1 - p) / 0.3));
-    const mix = (k: 'upper' | 'fore' | 'cane') => from[k].clone().normalize().lerp(to[k].clone().normalize(), f).normalize();
+    const mix = (k: 'upper' | 'fore' | 'torch') => from[k].clone().normalize().lerp(to[k].clone().normalize(), f).normalize();
     const twist = THREE.MathUtils.lerp(from.twist, to.twist, f) * w;
     // the hips lead, the chest follows, the eyes stay on the target
     const lunge = ease((p - 0.2) / 0.2) * w;
@@ -219,7 +199,6 @@ export class Traveler {
     a.aim('R_Forearm', 'R_Hand', mix('fore'), w);
     // the off arm balances behind
     a.aim('L_UpperArm', 'L_Forearm', V(0.6, -0.75, -0.25), lunge * 0.8);
-    cane.normalize().lerp(mix('cane'), w);
-    if (p > 0.3 && p < 0.56) this.trailMat.opacity = 0.6;
+    torch.normalize().lerp(mix('torch'), w).normalize();
   }
 }

@@ -8,6 +8,7 @@ import { Input } from '../input/input';
 import { connect } from '../platform/api';
 import { EventQueue, SaveSync } from '../platform/sync';
 import { detectQuality, Engine } from '../render/engine';
+import { lightAt, setDark } from '../render/darkness';
 import { Occlusion } from '../render/occlusion';
 import { Rain } from '../render/rain';
 import { clarityOf, setClarity } from '../systems/aphasia';
@@ -85,6 +86,7 @@ async function boot() {
     world?.dispose();
     const def = c.maps.get(id) ?? start;
     engine.setEnv(def.env);
+    setDark(def.dark);
     rain.object.visible = !!def.env?.rain;
     audio.setRain(!!def.env?.rain);
     const [cx, cz] = def.center ?? [0, 0];
@@ -118,7 +120,7 @@ async function boot() {
   if (!input.touch) {
     const help = document.createElement('div');
     help.className = 'help';
-    help.innerHTML = 'WASD, klik — idź<br>Spacja — unik<br>J, prawy klik — cios<br>E — mów<br>Tab — notatnik<br>M — dźwięk';
+    help.innerHTML = 'WASD, klik — idź<br>F — latarka<br>J, prawy klik — cios<br>E — mów<br>Tab — notatnik<br>M — dźwięk';
     hudEl.append(help);
     setTimeout(() => help.classList.add('fade'), 12000);
   }
@@ -167,7 +169,7 @@ async function boot() {
         const p = toGround(intents.walkTo);
         if (p) { player.walkTo(p); marker.position.set(p.x, 0.03, p.z); (marker.material as THREE.MeshBasicMaterial).opacity = 0.9; }
       }
-      if (intents.dodge) player.dodge(move);
+      if (intents.torch) player.switchTorch();
       if (intents.attack) player.attack(intents.attackAt ? toGround(intents.attackAt) ?? undefined : undefined);
       if (intents.interact) void world.interact();
       if (intents.camera) engine.rig.thirdPerson ? engine.rig.exitThirdPerson() : engine.rig.enterThirdPerson();
@@ -193,6 +195,7 @@ async function boot() {
     } else stepT = 0.3;
     audio.duck(dialogue.open || journal.open);
     world.update(dt, t);
+    // (in the dark it fades with every other lamp: see render/darkness)
     key.position.set(player.pos.x + 1.2, 2.6, player.pos.z + 1.4);
     engine.rig.update(dt, player.pos, player.facing);
     const mm = marker.material as THREE.MeshBasicMaterial;
@@ -205,7 +208,8 @@ async function boot() {
     }
 
     hud.update(dt, state.hp, state.stamina, state.s.slowa);
-    hud.setPrompt(input.touch || dialogue.open ? null : world.promptText());
+    const dark = !blocked && !player.model.torch.on && lightAt(player.pos.x, player.pos.z) < 0.5;
+    hud.setPrompt(input.touch || dialogue.open ? null : world.promptText() ?? (dark ? 'F · latarka' : null));
 
     // keep the tilt-shift's sharp band on the player
     const sp = player.pos.clone().setY(1).project(engine.rig.active);

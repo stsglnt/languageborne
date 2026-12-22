@@ -30,6 +30,11 @@ env:
   exposure: 1.05
   rain: false
 
+# where the lamps don't reach (for the torch): Pan Zenon's storeroom and the boarded-up duty room
+dark:
+  - { at: [-17.95, -3.55], size: [6.1, 9.9], level: 0.04, fade: 0.6 }
+  - { at: [-13.55, 11.3], size: [4.9, 5.4], level: 0.03, fade: 0.4 }
+
 props:
   # floor, tracks and the far walls
   - { kind: floor, at: [0, 3], size: [30, 20] }

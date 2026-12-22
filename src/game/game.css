@@ -23,7 +23,7 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 .padbtn small { font-size: 13px; color: var(--ink); }
 .padbtn.hit { background: rgba(232,226,212,.18); }
 .padbtn.atk { width: 84px; height: 84px; right: 0; bottom: 0; border-color: rgba(176,55,44,.8); }
-.padbtn.dodge { width: 64px; height: 64px; right: 98px; bottom: 6px; }
+.padbtn.torch { width: 64px; height: 64px; right: 98px; bottom: 6px; }
 .padbtn.talk { width: 58px; height: 58px; right: 20px; bottom: 100px; }
 .help { transition: opacity 1.5s; }
 .help.fade { opacity: 0; }

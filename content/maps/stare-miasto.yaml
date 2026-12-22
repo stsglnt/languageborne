@@ -16,6 +16,11 @@ env:
   reflections: 0.15
   exposure: 1.1
 
+# where the lamps don't reach (for the torch): the nook by the bookshop and the far end of the archive
+dark:
+  - { at: [13.85, 1.5], size: [6.1, 4.2], level: 0.03, fade: 0.4 }
+  - { at: [-21.6, 11.4], size: [8.8, 13.2], level: 0.05, fade: 1.4 }
+
 props:
   - { kind: slab, at: [0, 0], size: [48, 32, 2.4] }
   - { kind: floor, at: [0, 0], size: [48, 32], color: "#5e5248", seed: 4 }

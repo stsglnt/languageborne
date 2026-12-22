@@ -15,7 +15,7 @@ describe('collision', () => {
     expect(x).toBeLessThanOrEqual(-0.4 + 1e-6);
     expect(z).toBeCloseTo(1, 3);
   });
-  it('a fast dodge does not tunnel through', () => {
+  it('a fast move does not tunnel through', () => {
     const [x] = c.move(-1, 0, 6, 0, 0.4);
     expect(x).toBeLessThan(0);
   });

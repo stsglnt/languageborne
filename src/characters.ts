@@ -62,14 +62,19 @@ let beastSpeed = 0, beastSit = 0;
 let hold: number | null = null, crowd = 0;
 
 const ui = document.getElementById('ui')!;
-const poses: Pose[] = ['idle', 'walk', 'attack', 'dodge', 'sit'];
+const poses: Pose[] = ['idle', 'walk', 'attack', 'sit'];
+const lamp = document.createElement('button');
+lamp.textContent = 'latarka';
+lamp.onclick = () => lamp.classList.toggle('on', (traveler.torch.on = !traveler.torch.on));
 let pose: Pose = 'idle';
 for (const p of poses) {
   const b = document.createElement('button');
   b.textContent = p;
-  b.onclick = () => { pose = p; ui.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  b.onclick = () => { pose = p; ui.querySelectorAll('button').forEach(x => x !== lamp && x.classList.toggle('on', x === b)); };
   ui.append(b);
 }
+
+ui.append(lamp);
 
 document.addEventListener('visibilitychange', () => clock.getDelta());
 const clock = new THREE.Clock();
@@ -78,7 +83,7 @@ function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   t += dt;
   traveler.pose = pose;
-  if (pose === 'attack' || pose === 'dodge') traveler.action = hold ?? (t % 1.2) / 1.2;
+  if (pose === 'attack') traveler.action = hold ?? (t % 1.2) / 1.2;
   traveler.update(dt, pose === 'walk' ? 3.6 : 0);
   for (const r of rigs) { r.root.position.z += crowd * dt; r.update(t, dt); }
   for (const a of beasts) a.update(t, dt, pose === 'walk' && !beastSpeed ? 0.9 : beastSpeed, pose === 'sit' ? 1 : beastSit);
