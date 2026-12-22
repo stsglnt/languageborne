@@ -43,6 +43,10 @@ passers:
   - { pl: "Pan znowu tutaj? Dobranoc.", en: "You here again? Good night.", min: 0.35 }
   - { pl: "Wszystko będzie dobrze. Do jutra.", en: "Everything will be fine. See you tomorrow.", min: 0.5 }
   - { pl: "Dziś wygląda pan lepiej. Do jutra!", en: "You look better today. See you tomorrow!", min: 0.65 }
+# Remarks heard once in the whole game, now and then instead of a line above. `flag` (quests.yaml) remembers it was
+# said; `woman`: the same line when a woman says it.
+once:
+  - { flag: przechodzien.kapelusz, pl: "O, miałem kiedyś taki sam kapelusz jak pan!", woman: "O, miałam kiedyś taki sam kapelusz jak pan!", en: "Oh, I once had a hat just like yours!", min: 0.2 }
 dog:
   - { pl: "Spokojnie, on nie gryzie. Miłego wieczoru!", en: "Don't worry, he doesn't bite. Have a nice evening!" }
   - { pl: "Burek, chodź! Przepraszam, musimy iść.", en: "Burek, come! Sorry, we have to go." }

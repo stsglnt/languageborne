@@ -51,7 +51,7 @@ export class World {
     private state: GameState, private player: Player, private ui: { dialogue: DialogueBox; hud: Hud },
   ) {
     this.map = loadMap(def, engine, occlusion);
-    this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en));
+    this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en), state);
     for (const n of def.npcs ?? []) {
       const rig = n.kind === 'terminal' ? terminal() : person(n.look ?? { model: 'clerk' });
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);

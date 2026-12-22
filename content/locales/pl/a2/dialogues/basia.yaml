@@ -40,6 +40,21 @@ nodes:
     say: "Niech pan to weźmie. Jak pan mu przeczyta, kim był, może sobie przypomni."
     en: "Take it. If you read him who he was, maybe he'll remember."
     effects: [{ give: legitymacja }, { set: praga.basia-done }, { heal: true }, { slowa: 20 }, { learn: [kilo, jablko, pol-kilo, ziemniaki, zloty, na-bazarze, kontroler] }]
+    next: wife
+  # someone who knew him; he's sure it's a mistake (docs/story-twist.md, 7b)
+  wife:
+    say: "Pana żona też zawsze brała te jabłka. Kwaśne, na szarlotkę."
+    en: "Your wife always took these apples, too. The sour ones, for apple cake."
+    next: wife-me
+  wife-me:
+    by: ty
+    say: "Żona? To jakaś pomyłka. Nie jestem żonaty."
+    en: "My wife? There must be some mistake. I'm not married."
+    next: wife-ring
+  wife-ring:
+    say: "Nie? A ten ślad na palcu, jak po obrączce? No dobrze, nie pytam."
+    en: "No? And that mark on your finger, like from a ring? All right, I'm not asking."
+    effects: [{ set: praga.wife-denied }, { set: pomylka.open }]
     next: from-where
   from-where:
     say: "A pan nie jest stąd, prawda? Skąd pan przyjechał?"

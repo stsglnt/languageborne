@@ -93,6 +93,7 @@ triggers:
   # stepping off the bridge: the camera looks up at the giant
   - { id: arrive-shot, kind: camera, at: [18, 2], radius: 1.6, lookAt: [-15, 45, -70], hold: 4.5 }
   - { id: arrive-line, kind: narrate, at: [18, 2], radius: 1.6, node: praga-arrive }
+  - { id: echo-kuba, kind: narrate, at: [-9, 2.5], radius: 3, node: echo-kuba, when: { flags: [srodmiescie.kuba-denied, praga.kasia-asked], notFlags: [praga.kuba-echo] } }
   - { id: depot-line, kind: narrate, at: [-16.4, 2], radius: 1.3, node: depot-boss, when: { notFlags: [praga.depot-boss-down] } }
 
 pickups:

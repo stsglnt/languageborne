@@ -104,6 +104,7 @@ triggers:
   # halfway over the bridge: look across
   - { id: far-bank, kind: camera, at: [-31, 2], radius: 1.6, lookAt: [-80, 30, -20], hold: 4.5 }
   - { id: far-bank-line, kind: narrate, at: [-31, 2], radius: 1.6, node: far-bank }
+  - { id: echo-tickets, kind: narrate, at: [-35.5, 2], radius: 2.8, node: echo-tickets, when: { flags: [centralna.tickets-denied], notFlags: [srodmiescie.tickets-echo] } }
   - { id: bridge-end, kind: narrate, at: [-39.2, 2], radius: 1.5, node: bridge-end }
   # walking up to the screen: the camera drops behind you and looks up at the Palace
   - { id: reveal-palace, kind: camera, at: [5.6, -1.7], radius: 1.4, lookAt: [8, 16, -8.5], hold: 4 }

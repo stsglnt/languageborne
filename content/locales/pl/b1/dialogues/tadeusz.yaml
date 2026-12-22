@@ -6,6 +6,7 @@ start: begin
 nodes:
   begin:
     branch:
+      - { when: { flags: [stare.tadeusz-done], notFlags: [stare.kuba-again] }, next: son }
       - { when: { flags: [stare.tadeusz-done] }, next: again }
       - { next: hello }
   hello:
@@ -36,6 +37,30 @@ nodes:
     say: "Pan pisze tak samo. Niech pan ją weźmie, należy do pana. I jeszcze jedno: za deskami obok antykwariatu ktoś schował coś podobnego. Ja jestem za stary, żeby tam wchodzić."
     en: "You write the same way. Take it, it belongs to you. And one more thing: behind the boards next to the shop someone hid something similar. I'm too old to climb in there."
     effects: [{ give: kartka-6 }, { set: stare.tadeusz-done }, { slowa: 45 }, { learn: [przeczytalem, czytac, napisal, pisac, zapytal-czy, charakter-pisma, ksiazka, antykwariat] }]
+    next: son
+  # Kuba a second time: he's less sure now (docs/story-twist.md, 7b)
+  son:
+    say: "Niedawno był tu chłopak, Kuba. Zapytał, czy mam słownik niemiecki. Powiedział, że to prezent dla taty, który zna dziesięć języków. To pana syn, prawda?"
+    en: "There was a boy here not long ago, Kuba. He asked if I had a German dictionary. He said it was a present for his dad, who knows ten languages. He's your son, isn't he?"
+    next: son-which
+  son-which:
+    branch:
+      - { when: { flags: [srodmiescie.kuba-denied] }, next: son-me-again }
+      - { next: son-me }
+  son-me-again:
+    by: ty
+    say: "Znowu ten Kuba. Już ktoś mi o nim mówił. Ale to pomyłka. Nie mam syna. Chyba."
+    en: "That Kuba again. Someone's already told me about him. But it's a mistake. I don't have a son. I think."
+    next: son-word
+  son-me:
+    by: ty
+    say: "Kuba? Nie, pan mnie z kimś myli. Nie mam syna. Chyba."
+    en: "Kuba? No, you're confusing me with someone. I don't have a son. I think."
+    next: son-word
+  son-word:
+    say: "„Chyba”? Dziwne słowo w takim zdaniu."
+    en: "“I think”? An odd thing to say in a sentence like that."
+    effects: [{ set: stare.kuba-again }, { set: pomylka.open }]
     end: true
   wrong:
     say: "Hm. Niech pan jeszcze trochę poczyta i wróci. Ja nigdzie nie idę."

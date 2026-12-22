@@ -58,6 +58,19 @@ flags:
   palac.glos-restored: "You answered the Voice, and then the doctor: you woke up"
   palac.glos-down: "The Voice on the roof is silent"
   palac.false-end: "The Voice was only beaten: the flat tone, and the train again"
+  # people who knew him, and what surfaces later (docs/story-twist.md, 7b)
+  pomylka.open: "Someone took you for a man they know"
+  centralna.tickets-denied: "Pani Krysia saw you buy three tickets; you said it wasn't you"
+  srodmiescie.tickets-echo: "Three tickets: you remembered a train window"
+  srodmiescie.kuba-denied: "Pan Leszek has met your son; you said you have none"
+  praga.kuba-echo: "The name Kuba sounded familiar"
+  praga.wife-denied: "Pani Basia knows your wife; you said you aren't married"
+  stare.apples-echo: "The apple cake: you remembered someone singing"
+  stare.kuba-again: "Pan Tadeusz spoke of Kuba too; you were less sure"
+  defilad.hand-echo: "You remembered a small hand in yours"
+
+  # said once by a passer-by (voices.yaml, once)
+  przechodzien.kapelusz: "A passer-by once had a hat just like yours"
 
 quests:
   # the detective's own case, open from the first minute; its note is his running theory (the last `notes`
@@ -81,6 +94,26 @@ quests:
         note: "L. to Lis. Agnieszka Lis. Ona mnie wezwała, to pewne. Ale ona nie wygląda na kogoś, kto prosi o pomoc. Wygląda, jakby na coś czekała."
       - when: { flags: [palac.glos-restored] }
         note: "Sprawa zamknięta. Pacjent: Adam Wolski, sala trzecia. Wezwała mnie lekarka, a ja przyjechałem. Z daleka."
+  # the people who take him for someone else: his theory explains it away, a little less each time
+  - id: pomylka
+    pl: Pomyłka
+    en: A case of mistaken identity
+    note: "Ludzie mylą mnie z kimś. Ten ktoś mieszka w Warszawie i jest do mnie podobny. Kto to jest?"
+    open: { flags: [pomylka.open] }
+    done: { flags: [palac.glos-restored] }
+    notes:
+      - when: { flags: [srodmiescie.kuba-denied] }
+        note: "Ludzie mylą mnie z kimś. Ten ktoś ma syna, Kubę. Ja nie mam syna."
+      - when: { flags: [praga.kuba-echo] }
+        note: "Ten ktoś ma syna, Kubę. Znam to imię. Może kiedyś znałem tę rodzinę?"
+      - when: { flags: [praga.wife-denied] }
+        note: "Ten ktoś ma rodzinę. Żona piecze szarlotkę. Ja nie jestem żonaty. Skąd mam ten ślad na palcu?"
+      - when: { flags: [stare.kuba-again] }
+        note: "Kuba szukał słownika dla taty, który zna dziesięć języków. Autor dziennika też znał dziesięć. Czy to z nim mnie mylą?"
+      - when: { flags: [defilad.hand-echo] }
+        note: "Pamiętam rzeczy, które się nie zdarzyły. Nie mnie. Więc komu?"
+      - when: { flags: [palac.glos-restored] }
+        note: "Nikt się nie pomylił. Tylko ja."
   - id: wyjscie
     pl: Krata na schodach
     en: The grille on the stairs

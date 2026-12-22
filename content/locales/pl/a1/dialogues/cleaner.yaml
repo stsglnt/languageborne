@@ -6,6 +6,7 @@ start: begin
 nodes:
   begin:
     branch:
+      - { when: { flags: [centralna.cleaner-done], notFlags: [centralna.tickets-denied] }, next: tickets }
       - { when: { flags: [centralna.cleaner-done] }, next: again }
       - { next: hello }
 
@@ -44,6 +45,22 @@ nodes:
     say: "Dziękuję. Za to powiem panu coś. Pokój dyżurnego jest za deskami, obok schodów. Deski są stare. Jedno uderzenie i po deskach."
     en: "Thank you. For that I'll tell you something. The duty room is behind the boards, by the stairs. The boards are old. One blow and they're gone."
     effects: [{ set: centralna.cleaner-done }, { slowa: 25 }, { learn: [jeden, dwa, trzy, cztery, piec, siedem] }]
+    next: tickets
+
+  # someone who knew him; he's sure it's a mistake (docs/story-twist.md, 7b)
+  tickets:
+    say: "A pan był tu w niedzielę, prawda? Z rodziną. Trzy bilety."
+    en: "And you were here on Sunday, weren't you? With your family. Three tickets."
+    next: tickets-me
+  tickets-me:
+    by: ty
+    say: "Ja? Nie. Jestem tu pierwszy raz. I nie mam rodziny."
+    en: "Me? No. It's my first time here. And I don't have a family."
+    next: tickets-sure
+  tickets-sure:
+    say: "Nie? Dziwne. Ja mylę twarze, ale nie liczby. Trzy bilety."
+    en: "No? Strange. I mix up faces, but not numbers. Three tickets."
+    effects: [{ set: centralna.tickets-denied }, { set: pomylka.open }]
     end: true
 
   fail:

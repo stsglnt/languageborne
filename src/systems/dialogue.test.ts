@@ -150,8 +150,9 @@ describe('Pani Krysia and Pan Leszek', () => {
   it('counting with the cleaner pays and gives her tip', async () => {
     const g = new GameState(freshSave('t', 0, 0));
     const path = await runDialogue(c.dialogues.get('cleaner')!, scriptedUI({}), g, c, names);
-    expect(path.at(-1)).toBe('thanks');
+    expect(path.slice(-4)).toEqual(['thanks', 'tickets', 'tickets-me', 'tickets-sure']);
     expect(g.has('centralna.cleaner-done')).toBe(true);
+    expect(g.has('centralna.tickets-denied')).toBe(true);
     expect(g.s.slowa).toBe(25);
   });
 

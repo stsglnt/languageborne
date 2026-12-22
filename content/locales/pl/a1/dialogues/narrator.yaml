@@ -60,6 +60,12 @@ nodes:
     say: "Koniec mostu. Dalej jest Praga. Tam też ktoś jeszcze mówi po polsku. Szybciej i więcej."
     en: "The end of the bridge. Beyond it, Praga. Someone there still speaks Polish too. Faster, and more of it."
     end: true
+  # what surfaces later, on its own, from what people told him (docs/story-twist.md, 7b); each is heard once
+  echo-tickets:
+    say: "Trzy bilety. Jeden dla mnie. A dwa? Pamiętam okno w pociągu. Ktoś mały liczył krowy. Nie wiem kto."
+    en: "Three tickets. One for me. And the other two? I remember a train window. Someone small was counting cows. I don't know who."
+    effects: [{ set: srodmiescie.tickets-echo }]
+    end: true
   note-cat:
     say: "Za skrzynkami coś mruczy. Mały, czarny kot. Na obroży: „Węgiel”."
     en: "Behind the crates something purrs. A small black cat. On its collar: “Węgiel”."

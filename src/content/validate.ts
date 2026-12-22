@@ -134,6 +134,8 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
   for (const f of c.recovery?.flags ?? []) flag('recovery', f);
   for (const v of [...(c.voices?.family ?? []), ...(c.voices?.hospital ?? []), ...(c.voices?.passers ?? []), ...(c.voices?.dog ?? [])]) pl('voices', v.pl);
 
+  for (const l of c.voices?.once ?? []) { flag('voices', l.flag); pl('voices', l.pl); pl('voices', l.woman); }
+
   const narrator = c.dialogues.get('narrator');
   if (c.secret) {
     dup('secret pages', c.secret.pages);

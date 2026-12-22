@@ -61,6 +61,7 @@ props:
 triggers:
   - { id: arrive-shot, kind: camera, at: [21.5, 4], radius: 1.6, lookAt: [0, 55, -40], hold: 5 }
   - { id: arrive-line, kind: narrate, at: [21.5, 4], radius: 1.6, node: defilad-arrive }
+  - { id: echo-hand, kind: narrate, at: [0, -8.5], radius: 3, node: echo-hand, when: { flags: [stare.kuba-again], notFlags: [defilad.hand-echo] } }
 
 pickups:
   - { id: leaflets, at: [14.4, -2.6], slowa: 40, meet: [nie-ma-tego-zlego, cisza], note: defilad-note }

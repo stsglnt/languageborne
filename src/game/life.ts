@@ -12,8 +12,12 @@ import { PASSERS, WOMEN } from '../actors/people';
 import type { Content } from '../content';
 import type { VoiceLine } from '../content/types';
 import { clarity } from '../systems/aphasia';
+import type { GameState } from '../systems/state';
 import type { Collision } from '../world/collision';
 import type { MapDef } from '../world/map';
+
+/** how often a passer-by says a once-only remark, while there is one left */
+const ONCE_CHANCE = 0.25;
 
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
@@ -34,7 +38,7 @@ function randomLook(): Look {
 /** how a walker spends their time: strolling about; leaving the screen and coming back in (above ground); going
  *  from spot to spot and standing (underground); pacing the platform, waiting for a train (underground) */
 type Way = 'stroll' | 'leave' | 'commute' | 'pace';
-interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean }
+interface Walker { rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean }
 /** beyond this from the traveler a walker is out of the iso view (it shows about ±8 m up and down, a bit more across) */
 const OFF = 17;
 interface Pet { a: Animal; pos: THREE.Vector3; facing: number; lead?: THREE.Line; /** a dog: on its way to its owner's side, and how long it has stood */ going?: boolean; stood?: number; sitK: number }
@@ -51,7 +55,8 @@ export class Life {
   private posts: THREE.Vector3[] = [];
   private platform: { at: THREE.Vector3; face: number }[] = [];
 
-  constructor(private def: MapDef, private c: Content, private collision: Collision, private say: (from: string, pl: string, en: string) => void) {
+  constructor(private def: MapDef, private c: Content, private collision: Collision, private say: (from: string, pl: string, en: string) => void,
+    private state: Pick<GameState, 'has' | 'set'>) {
     const [cx, cz] = def.center ?? [0, 0];
     this.x0 = cx - def.size[0] / 2 + 1; this.x1 = cx + def.size[0] / 2 - 1;
     this.z0 = cz - def.size[1] / 2 + 1; this.z1 = cz + def.size[1] / 2 - 1;
@@ -63,10 +68,10 @@ export class Life {
     for (let i = 0; i < people; i++) {
       const start = this.free(this.anchor());
       if (!start) continue;
-      const rig = person(randomLook());
+      const look = randomLook(), rig = person(look);
       const way: Way = this.under ? (i % 3 === 1 && this.platform.length ? 'pace' : 'commute') : (i % 2 === 1 ? 'leave' : 'stroll');
       const speed = way === 'pace' ? 0.55 + Math.random() * 0.2 : way === 'commute' ? 1.25 + Math.random() * 0.3 : 0.9 + Math.random() * 0.5;
-      const w: Walker = { rig, pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, pause: Math.random() * 3, heard: [], way };
+      const w: Walker = { rig, woman: WOMEN.includes(look.model), pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, pause: Math.random() * 3, heard: [], way };
       if (way === 'pace') { const p = pick(this.platform); w.post = p.at.clone(); w.pos.copy(p.at); w.to.copy(p.at); w.facing = p.face; }
       this.root.add(rig.root);
       if (i < dogs) {
@@ -307,6 +312,13 @@ export class Life {
     w.rig.talk?.(true);
     w.face = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
     const v = this.c.voices, c = clarity();
+    const once = (v?.once ?? []).filter(l => c >= (l.min ?? 0) && !this.state.has(l.flag));
+    if (once.length && Math.random() < ONCE_CHANCE) {
+      const l = pick(once);
+      this.state.set(l.flag);
+      this.say('przechodzień', w.woman ? l.woman ?? l.pl : l.pl, l.en);
+      return;
+    }
     const pool = [...(v?.passers ?? []), ...(w.dog ? v?.dog ?? [] : [])].filter(l => c >= (l.min ?? 0));
     if (!pool.length) return;
     const fresh = pool.map((_, i) => i).filter(i => !w.heard.includes(i));

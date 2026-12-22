@@ -19,6 +19,11 @@ nodes:
     say: "Dalej jest droga na plac Defilad. Archiwista stoi mi na drodze."
     en: "Beyond is the road to Plac Defilad. The archivist is standing in my way."
     end: true
+  echo-apples:
+    say: "Z kawiarni pachnie szarlotką. Kwaśne jabłka, cynamon. Ktoś piekł taką w niedziele i śpiewał przy tym, trochę fałszywie. Znam tę melodię. Nie pamiętam tylko, kto śpiewał."
+    en: "The café smells of apple cake. Sour apples, cinnamon. Someone used to bake one like that on Sundays and sing while doing it, a little out of tune. I know the melody. I just can't remember who was singing."
+    effects: [{ set: stare.apples-echo }]
+    end: true
   note-stare:
     say: "W skrzynce stary przewodnik po Warszawie. Na marginesie ktoś napisał moim pismem: „Gdybyś tu wrócił, idź do Pałacu.”"
     en: "In the crate, an old guidebook to Warsaw. In the margin someone wrote: “If you ever come back here, go to the Palace.”"

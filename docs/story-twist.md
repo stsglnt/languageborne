@@ -191,6 +191,23 @@ It's a Shutter Island-style loop that hints there's more to find (the save keeps
 - **The opening is a comic** (`intro.comic` on Centralna, `src/ui/comic.ts`): four pages in `public/comic/`, the Polish
   lettered in the art (kept in the `prologue-*` narrator nodes too), the English beneath, a click per page.
 
+## 7b. The people who knew him
+
+People mention his real life as if he should know it. He denies it (they've mixed him up with someone), and a district
+later something surfaces on its own: a detail, never the answer. Each denial is a little weaker than the last.
+
+| Someone says | He says | Later, elsewhere |
+|---|---|---|
+| Centralna, Krysia: three tickets on Sunday, with the family | „Nie mam rodziny.” | the bridge: a train window, someone small counting cows |
+| Śródmieście, Leszek: „poznałem pana syna. Kuba, tak?” | „Pan mnie z kimś myli.” | Praga, before the depot: „Kuba… Skąd ja znam to imię?” |
+| Praga, Basia: his wife's sour apples; the mark of a ring | „Nie jestem żonaty.” | Stare Miasto, by the café: apple cake, someone singing out of tune |
+| Stare Miasto, Tadeusz: Kuba, a dictionary for his dad | „Nie mam syna. Chyba.” | Plac Defilad, before the doors: a small hand. „Nie mam syna. Prawda?” |
+
+- Encounters are in the people's dialogues; echoes are `echo-*` narrator nodes on map triggers, each heard once, and only
+  if the encounter happened. None of them count towards clarity.
+- The notebook's case **Pomyłka** holds his explanation: they mean another man who looks like him.
+- **Nothing says outright that it's his family before the roof.** The answer is the epilogue's last page: „Mam syna. Ma na imię Kuba.”
+
 ## 8. Implementation
 
 Code:
