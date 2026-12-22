@@ -17,6 +17,7 @@ import { Hud } from '../ui/hud';
 import { Journal } from '../ui/journal';
 import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
+import { comic } from '../ui/comic';
 import { beeps, flatline } from '../ui/monitor';
 import type { IntroDef } from '../world/map';
 import { Player } from './player';
@@ -229,7 +230,9 @@ async function boot() {
     const follow = (x: number) => player.place(Math.max(intro.door[0] + (x - endX), intro.door[0] - 7), intro.door[1], 0);
     if (train) { train.position.x = intro.from; follow(intro.from); engine.rig.focus.copy(player.pos); }
     const narrator = c.dialogues.get('narrator')!;
-    await prologue(document.body, intro.prologue.map(id => ({ pl: narrator.nodes[id]?.say ?? '', en: narrator.nodes[id]?.en ?? '' })));
+    const opening = intro.prologue.map(id => ({ pl: narrator.nodes[id]?.say ?? '', en: narrator.nodes[id]?.en ?? '' }));
+    if (intro.comic?.length) await comic(document.body, opening.map((l, k) => ({ ...l, image: intro.comic![k] })));
+    else await prologue(document.body, opening);
     if (train) {
       // slow down into the station: fast in the tunnel, creeping at the end
       const t0 = performance.now();

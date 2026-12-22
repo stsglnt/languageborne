@@ -31,8 +31,4 @@ describe('enemy strikes', () => {
     // wind-up 1.15, then two quick follow-ups (0.63 each) with 0.18 strikes between: three within 3 s
     expect(strikes('station-guard', new THREE.Vector3(0, 0, 1.5), 3)).toBe(3);
   });
-
-  it('a watcher drone never strikes', () => {
-    expect(strikes('drone', new THREE.Vector3(0, 0, 2), 5)).toBe(0);
-  });
 });

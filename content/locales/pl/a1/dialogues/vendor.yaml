@@ -66,6 +66,6 @@ nodes:
     en: "You don't have any? Too bad. Come back when you've earned something."
     end: true
   later:
-    say: "Do widzenia. Proszę uważać na drony."
-    en: "Goodbye. Watch out for the drones."
+    say: "Do widzenia. Proszę na siebie uważać. Od tamtego dnia tu jest dziwnie."
+    en: "Goodbye. Take care of yourself. It's been strange here since that day."
     end: true

@@ -9,8 +9,8 @@ nodes:
       - { when: { flags: [srodmiescie.code-known] }, next: again }
       - { next: hello }
   hello:
-    say: "Ciii. Tutaj wszyscy słuchają. Kto pana przysłał?"
-    en: "Shh. Everyone listens here. Who sent you?"
+    say: "Ciii. Od tamtego dnia tutaj wszyscy słuchają. Kto pana przysłał?"
+    en: "Shh. Since that day everyone listens here. Who sent you?"
     next: who
   who:
     choices:

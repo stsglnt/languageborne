@@ -108,8 +108,6 @@ exits:
   - { id: west, at: [-23.6, -6], radius: 0.9, to: plac-defilad, spawn: [23, 4], facing: -1.57, requires: { flags: [stare.archive-down] }, locked: west-locked }
 
 enemies:
-  - { id: drone-square, type: drone, at: [4, -6] }
-  - { id: drone-south, type: drone, at: [-6, 9] }
   - { id: guard-north, type: guard, at: [-7, -6], facing: 0 }
   - { id: heavy-stalls, type: guard-heavy, at: [6, 8.5], facing: 3.14 }
   - { id: heavy-wall, type: guard-heavy, at: [-14.3, -11], facing: 1.57 }

@@ -1,5 +1,5 @@
 // Procedural models for everyone who isn't the player: townsfolk (no markers or icons: you find people by
-// walking up to them), the drones and the Silent who wander the streets.
+// walking up to them) and the Silent who wander the streets.
 import * as THREE from 'three';
 import { buildHead } from './face';
 import { figure, hat } from './body';
@@ -121,37 +121,6 @@ export interface EnemyRig extends Rig {
   die(k: number): void;
   /** optional: talked down, not beaten: the rig goes quiet but stays */
   calm?(): void;
-}
-
-/** a patrol drone: a dark octahedron with a red eye and a spinning rotor ring; hovers */
-export function drone(): EnemyRig {
-  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-  const shell = std(0x2a2d3a, { metalness: 0.6, roughness: 0.35 });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a40).multiplyScalar(2) });
-  const core = mesh(new THREE.OctahedronGeometry(0.34, 0), shell);
-  core.scale.set(1, 0.7, 1);
-  const eye = mesh(new THREE.SphereGeometry(0.09, 8, 6), eyeMat, 0, 0, 0.27);
-  const ring = mesh(new THREE.TorusGeometry(0.5, 0.03, 4, 18), shell);
-  ring.rotation.x = Math.PI / 2;
-  const fins = [0, 1, 2, 3].map(i => { const f = mesh(new THREE.BoxGeometry(0.5, 0.02, 0.08), shell); f.rotation.y = (i * Math.PI) / 2; return f; });
-  head.add(eye);
-  body.add(core, head, ring, ...fins);
-  body.position.y = 1.6;
-  root.add(body);
-  const seed = Math.random() * 10;
-  let flashK = 0;
-  return {
-    root, body, head,
-    update(t, dt) {
-      body.position.y = 1.6 + Math.sin(t * 2.2 + seed) * 0.12;
-      ring.rotation.z += dt * 9;
-      fins.forEach((f, i) => { f.rotation.y = t * 9 + (i * Math.PI) / 2; });
-      shell.emissive.setRGB(flashK, flashK, flashK);
-    },
-    charge(k) { eyeMat.color.setRGB(1, 0.16, 0.25).multiplyScalar(2 + k * 4); eye.scale.setScalar(1 + k * 0.8); },
-    flash(k) { flashK = k; },
-    die(k) { body.position.y = 1.6 * (1 - k) + 0.25 * k; body.rotation.z = k * 1.2; eyeMat.color.setRGB(0.3, 0.05, 0.08).multiplyScalar(1 - k * 0.8); },
-  };
 }
 
 /** a corrupted station guard: bulky coat, a glowing red visor, a baton */

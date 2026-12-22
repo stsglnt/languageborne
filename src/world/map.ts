@@ -59,6 +59,9 @@ export interface MapDef {
 export interface IntroDef {
   /** narrator nodes typed over black, one after another */
   prologue: string[];
+  /** optional comic pages (image paths under public/), one per prologue node: shown instead of the typed lines,
+   *  the node's `say` is the Polish lettered in the art, its `en` goes beneath */
+  comic?: string[];
   /** the prop (by id) that arrives, sliding along x from `from` to where the map puts it, over `seconds` */
   prop: string;
   from: number;

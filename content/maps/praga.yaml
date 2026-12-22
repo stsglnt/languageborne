@@ -130,8 +130,6 @@ exits:
   - { id: tram, at: [-20.5, 3.75], radius: 0.8, to: stare-miasto, spawn: [20, 9], facing: -1.57, requires: { flags: [praga.radio-on] }, locked: tram-wait }
 
 enemies:
-  - { id: drone-street, type: drone, at: [9, -1.5] }
-  - { id: drone-west, type: drone, at: [-12, 5.5] }
   - { id: guard-market, type: guard, at: [11.5, 11], facing: 3.14 }
   - { id: heavy-street, type: guard-heavy, at: [-8, 4.6], facing: 1.57 }
   - { id: heavy-depot, type: guard-heavy, at: [-23, 5.6], facing: 1.57 }

@@ -9,8 +9,8 @@ nodes:
       - { next: hello }
 
   hello:
-    say: "Dzień dobry. Rzadko ktoś tu jeszcze mówi po polsku."
-    en: "Good morning. Hardly anyone here speaks Polish any more."
+    say: "Dzień dobry. Po tym, co się stało, rzadko ktoś tu jeszcze mówi po polsku."
+    en: "Good morning. After what happened, hardly anyone here speaks Polish any more."
     next: q-greet
   q-greet:
     test: greet-reply

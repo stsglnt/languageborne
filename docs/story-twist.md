@@ -171,8 +171,9 @@ It's a Shutter Island-style loop that hints there's more to find (the save keeps
 
 ## 7. The streets: who can hurt you, and who just lives there
 
-- **Only bosses fight.** The Silent (the old guards) and the drones just wander the streets and stop to stare
-  when you come close; they can't hurt you and can't be hurt. Losing a boss fight is a white flash, a flat tone
+- **Only bosses fight.** The Silent (the old guards: they hum and beep like the machines by a bed) just wander the
+  streets and stop to stare when you come close; there are no drones or machines, only people. They can't hurt you
+  and can't be hurt. Losing a boss fight is a white flash, a flat tone
   and a thump ("Zamilkłeś."), and the fight starts again from where it began. Nothing is dropped.
 - **Street life** (`src/game/life.ts`, `life:` on a map): passers-by who walk from one end to the other and like
   going past the traveler, some with a dog on a lead, and cats that cross, sit and bolt when you come near.
@@ -180,6 +181,15 @@ It's a Shutter Island-style loop that hints there's more to find (the save keeps
   wife, his son Kuba, the publisher on the phone) and, rarely, a ward near by ("Siostro, kroplówka na trójce się
   kończy."). They're never addressed to him, they come through the same clarity as everything else, and the
   telling ones (his name, "Kocham cię. Wracaj szybko.") need a high clarity to be heard at all.
+
+## 7a. The incident, and the keys
+
+- People mention **"what happened"** and never say what it was: „po tym, co się stało”, „od tamtego dnia”, „po wypadku”.
+  The detective hears a city-wide disaster; on a second run it's the stroke.
+- **Nobody says what a key opens.** A key is "for you"; when something unlocks, the only line is
+  „Gdzieś coś się otworzyło.” (*Somewhere, something opened.*) The player finds the door.
+- **The opening is a comic** (`intro.comic` on Centralna, `src/ui/comic.ts`): four pages in `public/comic/`, the Polish
+  lettered in the art (kept in the `prologue-*` narrator nodes too), the English beneath, a click per page.
 
 ## 8. Implementation
 

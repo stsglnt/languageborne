@@ -59,6 +59,6 @@ nodes:
     en: "Pardon? I don't follow. At the market you have to speak clearly!"
     end: true
   again:
-    say: "Jabłka dzisiaj są piękne. Henryk zawsze kupował u mnie pół kilo."
-    en: "The apples are lovely today. Henryk always bought half a kilo from me."
+    say: "Jabłka dzisiaj są piękne. Henryk zawsze kupował u mnie pół kilo. Przed wypadkiem."
+    en: "The apples are lovely today. Henryk always bought half a kilo from me. Before the accident."
     end: true

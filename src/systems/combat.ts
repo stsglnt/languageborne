@@ -2,7 +2,7 @@
 // shape grows on the ground where the strike will land. Step out of it or dodge through it (dodge frames
 // are invulnerable). Beaten enemies drop słowa and stay down until you rest at a checkpoint.
 import * as THREE from 'three';
-import { drone, guard, herald, type EnemyRig } from '../actors/models';
+import { guard, herald, type EnemyRig } from '../actors/models';
 import type { EnemyType } from '../content/types';
 import type { Collision } from '../world/collision';
 
@@ -38,19 +38,15 @@ export class Enemy {
   struck = false;
   /** set when it starts winding up this frame (the world plays the telegraph sound) */
   windingUp = false;
-  /** seconds left of chasing after being called by a watcher, however far the player is */
-  private alertT = 0;
   /** quick follow-up strikes left in this combo, and whether this wind-up is a quick one */
   private comboLeft = 0;
   private quick = false;
 
   constructor(readonly spawn: EnemySpawn, readonly type: EnemyType) {
-    this.rig = type.model === 'drone' ? drone() : type.model === 'boss-guard' ? guard(1.55, true) : type.model === 'herald' ? herald() : guard(1);
+    this.rig = type.model === 'boss-guard' ? guard(1.55, true) : type.model === 'herald' ? herald() : guard(1);
     this.hp = type.hp;
-    // the telegraph: a sector for guards (a swing), a disc for drones (a dive)
-    const geo = type.model === 'drone'
-      ? new THREE.CircleGeometry(1.15, 24)
-      : new THREE.RingGeometry(0.3, type.reach + 0.25, 24, 1, -Math.PI / 2 - 1.0, 2.0);
+    // the telegraph: a sector in front (a swing)
+    const geo = new THREE.RingGeometry(0.3, type.reach + 0.25, 24, 1, -Math.PI / 2 - 1.0, 2.0);
     // lying flat, the ring's -y becomes +z: the sector then points where the enemy faces
     geo.rotateX(-Math.PI / 2);
     this.decalMat = new THREE.MeshBasicMaterial({ color: 0xff2a40, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -68,11 +64,6 @@ export class Enemy {
   get harmless() { return !this.type.boss; }
   /** a boss that has noticed you (for the health bar) */
   get engaged() { return this.alive && this.phase !== 'idle'; }
-  /** a watcher that has the player in sight */
-  get spotting() { return !!this.type.watcher && this.phase === 'chase'; }
-
-  /** a watcher saw the player: come and look */
-  alert() { if (this.alive && !this.type.watcher && !this.harmless) { this.alertT = 6; if (this.phase === 'idle') this.phase = 'chase'; } }
   get object(): THREE.Object3D[] { return [this.rig.root, this.decal]; }
 
   reset() {
@@ -100,12 +91,11 @@ export class Enemy {
 
   /** where the strike lands, for the hit test */
   get strikePoint(): THREE.Vector3 {
-    return this.type.model === 'drone' ? this.target.clone() : this.pos.clone().add(new THREE.Vector3(Math.sin(this.facing), 0, Math.cos(this.facing)).multiplyScalar(this.type.reach * 0.6));
+    return this.pos.clone().add(new THREE.Vector3(Math.sin(this.facing), 0, Math.cos(this.facing)).multiplyScalar(this.type.reach * 0.6));
   }
 
   /** does a strike now hit something standing at p? */
   hits(p: THREE.Vector3): boolean {
-    if (this.type.model === 'drone') return p.distanceTo(this.target) < 1.2;
     const d = p.clone().sub(this.pos);
     const dist = Math.hypot(d.x, d.z);
     if (dist > this.type.reach + 0.45) return false;
@@ -118,12 +108,9 @@ export class Enemy {
     if (!this.alive || this.harmless) return false;
     this.hp -= dmg;
     this.flashT = 0.12;
-    const away = this.pos.clone().sub(from).setY(0).normalize().multiplyScalar(this.type.model === 'drone' ? 0.6 : 0.25);
+    const away = this.pos.clone().sub(from).setY(0).normalize().multiplyScalar(0.25);
     this.pos.add(away);
     if (this.phase === 'idle') this.phase = 'chase';
-    // drones are light: a hit interrupts their wind-up
-    if (this.type.watcher) this.rig.charge(0);
-    if (this.type.model === 'drone' && this.phase === 'windup') { this.phase = 'recover'; this.t = 0; this.decalMat.opacity = 0; this.rig.charge(0); }
     if (this.hp <= 0) { this.phase = 'dead'; this.deadT = 0; this.decalMat.opacity = 0; return true; }
     return false;
   }
@@ -165,25 +152,18 @@ export class Enemy {
         break;
       }
       case 'chase': {
-        this.alertT = Math.max(0, this.alertT - dt);
-        if (!playerAlive || (dist > T.notice * 1.8 && this.alertT <= 0)) { this.phase = 'idle'; this.rig.charge(0); break; }
+        if (!playerAlive || dist > T.notice * 1.8) { this.phase = 'idle'; this.rig.charge(0); break; }
         face(to, 8);
-        if (T.watcher) {
-          // keep its distance and stare: the eye burns while it has you
-          this.rig.charge(0.6 + 0.2 * Math.sin(time * 8));
-          if (dist > T.reach) { const d = to.normalize(); dx = d.x * T.speed * 0.8 * dt; dz = d.z * T.speed * 0.8 * dt; }
-          break;
-        }
         if (dist > T.reach * 0.9) { const d = to.normalize(); dx = d.x * T.speed * dt; dz = d.z * T.speed * dt; }
         else { this.phase = 'windup'; this.windingUp = true; this.t = 0; this.target.copy(player); this.comboLeft = T.combo ?? 0; this.quick = false; }
         break;
       }
       case 'windup': {
         const k = Math.min(1, this.t / (this.quick ? T.windup * 0.55 : T.windup));
-        // guards keep turning a little during the wind-up; drones lock onto where you stood
-        if (T.model !== 'drone') face(to, 2.5);
+        // keep turning a little during the wind-up
+        face(to, 2.5);
         this.rig.charge(k);
-        this.decal.position.copy(T.model === 'drone' ? this.target : this.pos).setY(0.04);
+        this.decal.position.copy(this.pos).setY(0.04);
         this.decal.rotation.y = this.facing;
         this.decalMat.opacity = 0.15 + 0.45 * k;
         if (k >= 1) { this.phase = 'strike'; this.t = 0; }
@@ -193,7 +173,6 @@ export class Enemy {
         if (this.t <= dt) {
           this.struck = true;
           this.decalMat.opacity = 0.9;
-          if (T.model === 'drone') { const d = this.target.clone().sub(this.pos).setY(0); const l = Math.min(d.length(), 2.6); if (l > 0.01) { d.normalize(); dx = d.x * l; dz = d.z * l; } }
         }
         this.rig.charge(Math.max(0, 1 - this.t / 0.12));
         if (this.t > 0.18) {

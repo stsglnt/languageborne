@@ -89,22 +89,22 @@ nodes:
     say: "Warszawa Centralna. Zegar na peronie stoi: czternasta trzydzieści siedem. Szukam kogoś, kto jeszcze mówi po polsku."
     en: "Warszawa Centralna. The platform clock has stopped: 14:37. I'm looking for someone who still speaks Polish."
     end: true
-  # the prologue, typed over black at the start of a new game
+  # the opening comic (content/maps/centralna.yaml, intro.comic): the Polish is lettered in the art, the English goes beneath
   prologue-1:
-    say: "Dostałem list. Bez znaczka, bez adresu."
-    en: "I got a letter. No stamp, no address."
+    say: "List przyszedł bez znaczka i bez adresu. Jakby ktoś wiedział, że i tak go przeczytam. „Przyjedź. Miasto zapomina słowa.” Podpis: jedna litera. L."
+    en: "The letter came with no stamp and no address. As if someone knew I'd read it anyway. “Come. The city is forgetting words.” Signed with one letter. L."
     end: true
   prologue-2:
-    say: "W środku cztery słowa: „Przyjedź. Miasto zapomina słowa.”"
-    en: "Inside, four words: “Come. The city is forgetting words.”"
+    say: "Nie pamiętam, jak wsiadłem do pociągu. Pamiętam tylko stukot kół. Równy. Jak serce."
+    en: "I don't remember getting on the train. Only the sound of the wheels. Steady. Like a heart."
     end: true
   prologue-3:
-    say: "Podpis: jedna litera. L."
-    en: "The signature: one letter. L."
+    say: "Warszawa. Tu zawsze pada. Deszcz, który niczego nie zmywa. Wszystkie zegary w tym mieście pokazują tę samą godzinę. 14:37. Ludzie mówią o tym cicho. „Po tym, co się stało.” Nikt nie mówi, co się stało."
+    en: "Warsaw. It always rains here. Rain that washes nothing away. Every clock in this city shows the same time. 14:37. People talk about it quietly. “After what happened.” Nobody says what happened."
     end: true
   prologue-4:
-    say: "Nie pamiętam, jak wsiadłem do pociągu. Pamiętam tylko, że umiem szukać słów."
-    en: "I don't remember getting on the train. I only remember that I know how to look for words."
+    say: "Jestem detektywem. Szukam słów, które ludzie gubią. Tym razem zgubiło je całe miasto. Ktoś mnie wezwał. Musiałem się dowiedzieć, kto. I dlaczego ja."
+    en: "I'm a detective. I find the words people lose. This time a whole city lost them. Someone called me here. I had to find out who. And why me."
     end: true
 
   # the translator's diary (see `secret` in quests.yaml): torn pages found across the city, A1 to B2

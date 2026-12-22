@@ -203,7 +203,7 @@ export class World {
     for (const g of this.map.gates) if (!g.open && this.state.check(g.requires)) {
       const passage = !g.root.userData.quiet;
       this.openGate(g);
-      if (passage) this.ui.hud.notice('Przejście otwarte', 'The way is open');
+      if (passage) this.ui.hud.notice('Gdzieś coś się otworzyło', 'Somewhere, something opened');
     }
   }
 
@@ -393,12 +393,6 @@ export class World {
 
     for (const n of this.npcs) n.rig.update(t, dt);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);
-    // watchers that see you call the guards around them
-    for (const d of this.enemies) {
-      if (!d.spotting) continue;
-      const r = d.type.calls ?? 10;
-      for (const e of this.enemies) if (e !== d && Math.hypot(e.pos.x - d.pos.x, e.pos.z - d.pos.z) < r) e.alert();
-    }
     for (const e of this.enemies) {
       e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e), this.map.collision);
       if (e.windingUp) audio.play('windup', e.boss ? 1.6 : 1);

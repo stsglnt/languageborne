@@ -9,8 +9,8 @@ nodes:
       - { when: { flags: [stare.irena-done] }, next: again }
       - { next: hello }
   hello:
-    say: "Dobry wieczór. Proszę stanąć z boku, zasłania mi pan światło. Maluję Rynek. Kiedyś był zniszczony, cały, do ziemi."
-    en: "Good evening. Please stand to the side, you're in my light. I'm painting the Market Square. It was destroyed once, all of it, to the ground."
+    say: "Dobry wieczór. Proszę stanąć z boku, zasłania mi pan światło. Maluję Rynek. Kiedyś był zniszczony, cały, do ziemi. Po tym, co się stało, znowu coś jest zniszczone. Tylko nikt nie widzi co."
+    en: "Good evening. Please stand to the side, you're in my light. I'm painting the Market Square. It was destroyed once, all of it, to the ground. After what happened, something's broken again. Only nobody can see what."
     next: q-rebuilt
   q-rebuilt:
     test: irena-rebuilt

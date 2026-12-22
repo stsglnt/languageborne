@@ -179,6 +179,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     }
     if (m.intro) {
       for (const p of m.intro.prologue) if (!narrator?.nodes[p]) err(where, `intro: no narrator node "${p}"`);
+      if (m.intro.comic && m.intro.comic.length !== m.intro.prologue.length) err(where, `intro: ${m.intro.comic.length} comic pages for ${m.intro.prologue.length} prologue lines`);
       if (m.intro.node && !narrator?.nodes[m.intro.node]) err(where, `intro: no narrator node "${m.intro.node}"`);
       if (!m.props.some(p => p.id === m.intro!.prop)) err(where, `intro: no prop with id "${m.intro.prop}"`);
       inside(m.intro.door, 'intro door');

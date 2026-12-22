@@ -25,8 +25,8 @@ nodes:
     end: true
   kartka-5:
     by: dziennik
-    say: "Dzień 15. Mówią, że to choroba. Albo kara. To nieprawda. Gdyby ktoś zapytał mnie, skąd przyszła cisza, musiałbym powiedzieć: z naszego laboratorium. Drony i strażników zaprojektowaliśmy sami."
-    en: "Day 15. They say it's an illness. Or a punishment. That isn't true. If anyone asked me where the silence came from, I'd have to say: from our laboratory. We designed the drones and the guards ourselves."
+    say: "Dzień 15. Mówią, że to choroba. Albo kara. To nieprawda. Gdyby ktoś zapytał mnie, skąd przyszła cisza, musiałbym powiedzieć: z naszego laboratorium. Tych, którzy stoją na ulicach i milczą, też zrobiliśmy my."
+    en: "Day 15. They say it's an illness. Or a punishment. That isn't true. If anyone asked me where the silence came from, I'd have to say: from our laboratory. The ones who stand silent in the streets, we made them too."
     end: true
   kartka-6:
     by: dziennik

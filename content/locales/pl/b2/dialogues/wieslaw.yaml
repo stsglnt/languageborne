@@ -48,11 +48,11 @@ nodes:
     pass: done
     fail: done
   done:
-    say: "Gotowe. Klucz do nadajnika. Na uchwycie jest litera „A”. Tak samo jak na pana teczce, prawda? Drzwi do Pałacu są na północy placu. Powodzenia, panie A."
-    en: "Done. The key to the transmitter. There's a letter “A” on the bow. Same as on your briefcase, isn't it? The Palace doors are at the north of the square. Good luck, Mr A."
+    say: "Gotowe. Proszę, pański klucz. Na uchwycie jest litera „A”. Tak samo jak na pana teczce, prawda? Do czego pasuje? Pan będzie wiedział. Powodzenia, panie A."
+    en: "Done. Here, your key. There's a letter “A” on the bow. Same as on your briefcase, isn't it? What does it fit? You'll know. Good luck, Mr A."
     effects: [{ take: klucz-uchwyt }, { take: klucz-trzon }, { take: klucz-pioro }, { give: klucz-nadajnik }, { set: defilad.key-made }, { slowa: 70 }, { learn: [czy-moglby-pan, zlozyc, rozlozony, czesc-klucza, pasowac, uprzejmie-prosze] }]
     end: true
   again:
-    say: "Klucz działa, ręczę za to. Drzwi są na północy placu."
-    en: "The key works, I guarantee it. The doors are at the north of the square."
+    say: "Klucz działa, ręczę za to. Gdzie go użyć, to już pan wie."
+    en: "The key works, I guarantee it. Where to use it, you already know."
     end: true

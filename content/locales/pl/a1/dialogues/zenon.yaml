@@ -15,16 +15,16 @@ nodes:
     en: "Excuse me… Who's there? I can't see a thing. I've lost my glasses."
     next: hello-2
   hello-2:
-    say: "Byłem na peronie, tam, przy tunelu. Potem przyszły drony i uciekłem."
-    en: "I was on the platform, over there by the tunnel. Then the drones came and I ran."
+    say: "Byłem na peronie, tam, przy tunelu. Potem coś się stało i uciekłem. Nie wiem, co."
+    en: "I was on the platform, over there by the tunnel. Then something happened and I ran. I don't know what."
     next: ask
   ask:
     choices:
       - { pl: "Poszukam.", en: "I'll look for them.", next: promise }
       - { pl: "Nie teraz.", en: "Not now.", next: later }
   promise:
-    say: "Dziękuję. Mam klucz do magazynu. Jest tam coś, czego LEKSYKON nie znalazł."
-    en: "Thank you. I have the key to the storeroom. There's something in there LEKSYKON didn't find."
+    say: "Dziękuję. Mam pewien klucz. Coś na pana czeka."
+    en: "Thank you. I have a certain key. Something is waiting for you."
     effects: [{ set: centralna.zenon-asked }]
     end: true
   later:
@@ -60,13 +60,13 @@ nodes:
     pass: open
     fail: open-soft
   open:
-    say: "Tak, tam zawsze coś ginie. Magazyn jest otwarty. Za drzwiami na końcu peronu."
-    en: "Yes, things always go missing there. The storeroom is open. Through the door at the end of the platform."
+    say: "Tak, tam zawsze coś ginie. Dziękuję. Gdzieś coś się otworzyło."
+    en: "Yes, things always go missing there. Thank you. Somewhere, something opened."
     effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
     next: again
   open-soft:
-    say: "Nieważne. Magazyn jest otwarty. Za drzwiami na końcu peronu."
-    en: "Never mind. The storeroom is open. Through the door at the end of the platform."
+    say: "Nieważne. Dziękuję. Gdzieś coś się otworzyło."
+    en: "Never mind. Thank you. Somewhere, something opened."
     effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
     next: again
 

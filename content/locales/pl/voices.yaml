@@ -35,6 +35,11 @@ passers:
   - { pl: "Dobranoc!", en: "Good night!" }
   - { pl: "Pada, idę do domu. Na razie!", en: "It's raining, I'm going home. Bye for now!" }
   - { pl: "Słucham? Nie rozumiem. Przepraszam.", en: "Pardon? I don't understand. Sorry." }
+  - { pl: "Po tym, co się stało, nie wychodzę po zmroku. Dobranoc.", en: "After what happened, I don't go out after dark. Good night." }
+  - { pl: "Od tamtego dnia wszyscy gdzieś się spieszą. Ja też.", en: "Since that day everyone's in a hurry. Me too." }
+  - { pl: "Pan też to pamięta? Nie, lepiej nie mówić. Do widzenia.", en: "You remember it too? No, better not to talk about it. Goodbye." }
+  - { pl: "Po wypadku nic nie jest takie samo. Na razie!", en: "After the accident nothing's the same. Bye for now!", min: 0.3 }
+  - { pl: "Wszystkie zegary stoją od tamtej chwili. Dziwne, prawda?", en: "All the clocks have stopped since that moment. Strange, isn't it?", min: 0.3 }
   - { pl: "Pan znowu tutaj? Dobranoc.", en: "You here again? Good night.", min: 0.35 }
   - { pl: "Wszystko będzie dobrze. Do jutra.", en: "Everything will be fine. See you tomorrow.", min: 0.5 }
   - { pl: "Dziś wygląda pan lepiej. Do jutra!", en: "You look better today. See you tomorrow!", min: 0.65 }

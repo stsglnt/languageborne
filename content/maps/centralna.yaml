@@ -10,9 +10,10 @@ size: [35, 26]
 center: [-2.5, 0]
 spawn: { at: [-3.5, -4.9], facing: 0 }
 
-# a new game: the prologue, then the last train pulls in from the tunnel and you step out of its door
+# a new game: the opening comic (four pages), then the last train pulls in from the tunnel and you step out of its door
 intro:
   prologue: [prologue-1, prologue-2, prologue-3, prologue-4]
+  comic: [/comic/1.jpg, /comic/2.jpg, /comic/3.jpg, /comic/4.jpg]
   prop: train
   from: -40
   seconds: 7
@@ -153,7 +154,6 @@ npcs:
     dialogue: ola
 
 enemies:
-  - { id: drone-platform, type: drone, at: [-9, -5] }
   - { id: guard-platform, type: guard, at: [11, -5.2], facing: -1.57 }
   - { id: dyzurny, type: station-guard, at: [7.4, 11.2], facing: -2.4, boss: { flag: centralna.boss-down, drop: klucz, peace: { requires: { items: [notes-marka] }, dialogue: marek, name: Marek, restored: centralna.marek-restored } } }
 

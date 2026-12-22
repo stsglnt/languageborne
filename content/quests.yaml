@@ -1,7 +1,7 @@
 # Items, flags and cases (the notebook's "Sprawy"). Ids are stable.
 items:
   - { id: bilet, pl: bilet, en: a ticket, note: "Na tramwaj i na metro." }
-  - { id: klucz, pl: klucz do kraty, en: the key to the grille, note: "Ciężki, stary klucz. Dyżurny nosił go przy pasie." }
+  - { id: klucz, pl: stary klucz, en: an old key, note: "Ciężki, stary klucz. Dyżurny nosił go przy pasie. Do czego?" }
   - { id: notes-marka, pl: notes Marka, en: Marek's notebook, note: "Notes dyżurnego. Ostatnie strony są po polsku, pisane drżącą ręką." }
   - { id: okulary, pl: okulary, en: glasses, note: "Okulary w drucianej oprawie. Jedno szkło pęknięte." }
   - { id: kot, pl: Węgiel, en: Węgiel the cat, note: "Mały, czarny kot. Mruczy i nie chce chodzić sam." }
@@ -21,7 +21,7 @@ items:
   - { id: klucz-uchwyt, pl: uchwyt klucza, en: the key's bow, note: "Mosiężne kółko z wygrawerowaną literą „A”." }
   - { id: klucz-trzon, pl: trzon klucza, en: the key's shaft, note: "Mosiężny pręt z gwintem na obu końcach." }
   - { id: klucz-pioro, pl: pióro klucza, en: the key's bit, note: "Mała, ząbkowana płytka. Bardzo stara." }
-  - { id: klucz-nadajnik, pl: klucz do nadajnika, en: the key to the transmitter, note: "Złożony z trzech części. Pasuje do drzwi na trzydziestym piętrze." }
+  - { id: klucz-nadajnik, pl: mosiężny klucz, en: a brass key, note: "Złożony z trzech części. Na uchwycie litera „A”. Gdzieś są drzwi, które na niego czekają." }
 
 flags:
   centralna.met-kiosk: "Spoke with the kiosk keeper in the ticket hall"

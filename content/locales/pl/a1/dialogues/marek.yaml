@@ -40,8 +40,8 @@ nodes:
     pass: restored
     fail: lost
   restored:
-    say: "Dobry wieczór. Nazywam się Marek. Pamiętam. Proszę, to klucz do kraty. Na górze niech pan szuka pani Haliny."
-    en: "Good evening. My name is Marek. I remember. Here, the key to the grille. Upstairs, look for Pani Halina."
+    say: "Dobry wieczór. Nazywam się Marek. Pamiętam. Proszę, to dla pana. Na górze niech pan szuka pani Haliny."
+    en: "Good evening. My name is Marek. I remember. Here, this is for you. Upstairs, look for Pani Halina."
     effects: [{ set: centralna.marek-restored }, { set: centralna.boss-down }, { give: klucz }, { slowa: 60 }]
     end: true
   lost:

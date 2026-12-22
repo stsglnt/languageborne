@@ -87,9 +87,6 @@ exits:
   - { id: palace, at: [0, -16.2], radius: 1.0, to: palac, spawn: [0, 7.4], facing: 3.14, requires: { items: [klucz-nadajnik] }, locked: palace-locked }
 
 enemies:
-  - { id: drone-n, type: drone, at: [-6, -4] }
-  - { id: drone-e, type: drone, at: [8, -6] }
-  - { id: drone-w, type: drone, at: [-16, -9] }
   - { id: guard-square, type: guard, at: [0, 5], facing: 0 }
   - { id: heavy-w, type: guard-heavy, at: [-12, 2], facing: 1.57 }
   - { id: heavy-e, type: guard-heavy, at: [12, 4], facing: -1.57 }

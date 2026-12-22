@@ -101,7 +101,7 @@ export interface QuestData { items: ItemDef[]; flags: Record<string, string>; qu
 export interface EnemyType {
   id: string;
   name: string;
-  model: 'drone' | 'guard' | 'boss-guard' | 'herald';
+  model: 'guard' | 'boss-guard' | 'herald';
   /** extra quick strikes after the first, each with a shorter wind-up (bosses) */
   combo?: number;
   hp: number;
@@ -117,9 +117,6 @@ export interface EnemyType {
   slowa: number;
   /** a boss: defeating it can set a flag and drop an item */
   boss?: boolean;
-  /** never attacks: follows the player at `reach` metres and alerts others within `calls` metres */
-  watcher?: boolean;
-  calls?: number;
 }
 
 /** a line heard from a window: `min` is the clarity it needs to be heard at all */

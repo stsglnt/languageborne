@@ -68,6 +68,6 @@ nodes:
     en: "All right. I'll be here. So will the microphone."
     end: true
   again:
-    say: "Dzisiaj jest piątek, jest dziesiąta, a pociąg do Krakowa stoi. Ale mówimy po polsku."
-    en: "Today is Friday, it's ten o'clock, and the train to Kraków isn't moving. But we're speaking Polish."
+    say: "Dzisiaj jest piątek, jest dziesiąta, a pociąg do Krakowa stoi. Stoi od tamtego dnia. Ale mówimy po polsku."
+    en: "Today is Friday, it's ten o'clock, and the train to Kraków isn't moving. It hasn't moved since that day. But we're speaking Polish."
     end: true
