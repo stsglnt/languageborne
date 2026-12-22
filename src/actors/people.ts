@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { file, release } from '../platform/files';
 
 const urls = import.meta.glob('./people/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const urlOf = (id: string) => urls[`./people/${id}.glb`];
@@ -15,16 +16,23 @@ export const WOMEN = ['kiosk', 'krysia', 'ola', 'lis', 'kasia', 'basia', 'halina
 export const PASSERS = ['clerk', 'sweater', 'argyle', 'hoodie', 'bogdan', 'tadeusz', 'leszek', 'brown', 'knit', 'marta', 'ola', 'lis'];
 
 export const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-interface Model { scene: THREE.Group; clips: Map<string, THREE.AnimationClip>; hip: number }
-let clipsP: Promise<THREE.AnimationClip[]> | null = null;
+interface Model { scene: THREE.Group; clips: Map<string, THREE.AnimationClip>; hip: number; more: Promise<void> }
+/** a GLB from its bytes (the loading screen may already have them on the way) */
+const parse = (url: string) => file(url).then(b => loader.parseAsync(b, '')).finally(() => release(url));
+/** the motion comes in two files: his standing, walking and running; and everything else (the women's, sitting, talking) */
+const motion = new Map<string, Promise<THREE.AnimationClip[]>>();
+function clipsOf(name: 'clips' | 'clips-more') {
+  let p = motion.get(name);
+  if (!p) { p = parse(urlOf(name)).then(g => g.animations); p.catch(() => motion.delete(name)); motion.set(name, p); }
+  return p;
+}
 const models = new Map<string, Promise<Model>>();
 
 function model(id: string): Promise<Model> {
   let p = models.get(id);
   if (!p) {
     if (!urlOf(id)) return Promise.reject(new Error(`no character model "${id}"`));
-    clipsP ??= loader.loadAsync(urlOf('clips')).then(g => g.animations);
-    p = Promise.all([loader.loadAsync(urlOf(id)), clipsP]).then(([g, clips]) => {
+    p = Promise.all([parse(urlOf(id)), clipsOf('clips')]).then(async ([g, first]) => {
       const hip = g.scene.getObjectByName('Root')!.position.y;
       g.scene.traverse(o => {
         const m = o as THREE.SkinnedMesh;
@@ -38,13 +46,18 @@ function model(id: string): Promise<Model> {
         soften(mat);
       });
       // the hips' path is stored in hip heights: scale it to this body
-      const own = clips.map(c => {
+      const own = new Map<string, THREE.AnimationClip>();
+      const add = (clips: THREE.AnimationClip[]) => clips.forEach(c => {
         const k = c.clone();
         const t = k.tracks.find(t => t.name === 'Root.position');
         if (t) t.values = t.values.map(v => v * hip);
-        return [c.name, k] as const;
+        own.set(c.name, k);
       });
-      return { scene: g.scene as THREE.Group, clips: new Map(own), hip };
+      add(first);
+      const more = clipsOf('clips-more').then(add);
+      // women stand and walk with clips from the second file; men can start without it
+      if (WOMEN.includes(id)) await more; else more.catch(e => console.warn(e));
+      return { scene: g.scene as THREE.Group, clips: own, hip, more };
     });
     // a failed download may be tried again
     p.catch(() => models.delete(id));
@@ -55,6 +68,11 @@ function model(id: string): Promise<Model> {
 
 /** fetch models ahead of time; resolves when they are ready (or have failed: the game goes on without them) */
 export const preload = (ids: string[]) => Promise.all(ids.map(id => model(id).catch(e => console.warn(e)))).then(() => {});
+
+/** only download them (at low priority), so they are at hand when their district is entered */
+export function prefetch(ids: string[]) {
+  for (const id of ids) if (urlOf(id) && !models.has(id)) void fetch(urlOf(id), { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {});
+}
 
 /** how much of their own colour people give off */
 export const FILL = 0.16;
@@ -145,15 +163,21 @@ export class Actor {
     this.hip = m.hip;
     this.mixer = new THREE.AnimationMixer(s);
     const g = this.female ? 'f' : 'm';
-    for (const [slot, name] of Object.entries({ idle: `${g}.idle`, walk: `${g}.walk`, stride: 'm.stride', run: 'm.run', sit: 'm.sit', talk: `${g}.talk` })) {
-      const a = this.mixer.clipAction(m.clips.get(name)!);
+    const slots = { idle: `${g}.idle`, walk: `${g}.walk`, stride: 'm.stride', run: 'm.run', sit: 'm.sit', talk: `${g}.talk` };
+    const add = () => { for (const [slot, name] of Object.entries(slots)) {
+      const clip = m.clips.get(name);
+      if (!clip || this.acts.has(slot)) continue;
+      const a = this.mixer.clipAction(clip);
       a.play();
       a.setEffectiveWeight(slot === 'idle' ? 1 : 0);
       this.weights.set(slot, slot === 'idle' ? 1 : 0);
       // nobody breathes in step
       a.time = Math.random() * a.getClip().duration;
       this.acts.set(slot, a);
-    }
+    } };
+    add();
+    // sitting and talking may arrive a little later
+    m.more.then(add, () => {});
     this.body.add(s);
     this.ready = true;
     this.queue.forEach(f => f());
@@ -166,6 +190,8 @@ export class Actor {
    */
   update(dt: number, speed: number, act: 'none' | 'sit' | 'talk' = 'none') {
     if (!this.ready) return;
+    // not here yet: stand meanwhile
+    if (act !== 'none' && !this.acts.has(act)) act = 'none';
     for (const [b, [q, p]] of this.clean) { b.quaternion.copy(q); b.position.copy(p); }
     this.clean.clear();
 

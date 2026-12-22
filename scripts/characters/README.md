@@ -15,4 +15,5 @@ writes which triangles are coat, shirt, trousers and shoes; `textures.py` paints
 `{"size":1536,"head":1024,"nsize":1024,"beard":1,"regions":"regions.json","paint":{"coat":"#645639","trousers":"#4a3324","shoes":"#3a2014"}}`);
 `node build.mjs … traveler.glb detective` drops the badge and lengthens the coat.
 
-`clips.glb` holds the motion-captured walks, idles, sitting and talking: `node clips.mjs <folder of clip fbx> clips.glb`.
+The motion-captured walks, idles, sitting and talking: `node clips.mjs <folder of clip fbx> all.glb`, then `node split.mjs all.glb <folder>`
+makes `clips.glb` (what the traveler needs before the first picture) and `clips-more.glb` (the rest, loaded right after).

@@ -5,3 +5,7 @@
 # Music and its credits: not hashed, but they only change with a release
 /audio/*
   Cache-Control: public, max-age=604800
+
+# The opening comic, likewise
+/comic/*
+  Cache-Control: public, max-age=604800

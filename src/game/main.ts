@@ -1,5 +1,4 @@
 // Game entry (/play/). Connects (unless playing as a guest), loads the save, builds the world and runs the loop.
-import '../ui/theme.css';
 import './game.css';
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
@@ -21,14 +20,18 @@ import { prologue } from '../ui/prologue';
 import { comic } from '../ui/comic';
 import { beeps, flatline } from '../ui/monitor';
 import type { IntroDef } from '../world/map';
-import { preload } from '../actors/people';
+import { prefetch, preload } from '../actors/people';
+import type { Loading } from './boot';
 import { Player } from './player';
 import { World } from './world';
 
 const params = new URLSearchParams(location.search);
 const guest = params.has('guest');
 
-async function boot() {
+/** builds the game and shows its first picture; `loading` is the screen that is up meanwhile (boot.ts) */
+export async function boot(loading: Loading) {
+  // the traveler is built while the save and the fonts are on their way
+  const here = preload(['traveler']);
   startGrain(document.getElementById('grain') as HTMLCanvasElement);
   const c = content();
   const api = guest ? null : await connect();
@@ -37,7 +40,11 @@ async function boot() {
   const start = c.maps.get(c.startMap)!;
   const fresh = () => freshSave(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
   const blank = fresh();
+  // the server sleeps when nobody plays. There is no giving up on it: starting from an older copy would overwrite the newer one
+  const asleep = api && !params.has('new') ? setTimeout(() => loading.say('Budzę serwer z twoim zapisem. To może potrwać minutę…', 'Waking the server that keeps your save. This can take a minute…'), 4000) : 0;
   let loaded = params.has('new') ? blank : migrate(await saves.load(), blank);
+  clearTimeout(asleep);
+  loading.saved();
   /** nothing saved yet: the game opens with the arrival */
   const newGame = loaded === blank;
   // saves from before a map existed (or after one was renamed) start over at the station, keeping what was learned
@@ -50,13 +57,17 @@ async function boot() {
   updateClarity();
 
   // signs are drawn into canvases: their font must be ready first
-  await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("400 26px 'Courier Prime'"), document.fonts.load("500 30px 'Cormorant Garamond'")]).catch(() => {});
+  // a new game opens with the comic: its first page is part of the wait (but not for ever)
+  const first = newGame ? start.intro?.comic?.[0] : undefined;
+  const cover = first ? Object.assign(new Image(), { src: first }) : null;
+  const page = cover && Promise.race([cover.decode().catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+  await loading.fonts;
 
-  // the people of the first map start loading now; the game waits only for the traveler
-  const ids = (c.maps.get(loaded.map)?.npcs ?? []).flatMap(n => (n.look ? [n.look.model] : []));
-  const here = preload(['traveler']);
-  void preload([...new Set(ids)]);
+  // the people of the first map: the game waits only for the traveler
+  const peopleOf = (id: string) => [...new Set((c.maps.get(id)?.npcs ?? []).flatMap(n => (n.look ? [n.look.model] : [])))];
   await here;
+  // everyone else waits until the first picture has all it needs, so they don't slow it down
+  void (page ?? Promise.resolve()).then(() => preload(peopleOf(loaded.map)));
 
   const engine = new Engine(document.getElementById('stage')!, detectQuality());
   const occlusion = new Occlusion();
@@ -107,7 +118,12 @@ async function boot() {
     player.walkTo(null);
     audio.play('travel');
     fade.classList.add('on');
+    // the next district's people are fetched while the screen goes dark; a slow connection isn't waited for much longer
+    const people = preload(peopleOf(to));
     await new Promise(r => setTimeout(r, 650));
+    fade.classList.add('wait');
+    await Promise.race([people, new Promise(r => setTimeout(r, 5000))]);
+    fade.classList.remove('wait');
     enter(to, x, z, facing);
     save();
     await new Promise(r => setTimeout(r, 150));
@@ -223,8 +239,11 @@ async function boot() {
     saveTimer += dt;
     if ((dirty && saveTimer > 1) || saveTimer > 10) { dirty = false; saveTimer = 0; save(); }
   };
+  await page;
+  // the first picture is drawn under the loading screen (every shader is compiled there), then the screen goes
+  frame();
   engine.renderer.setAnimationLoop(frame);
-  document.getElementById('boot')!.remove();
+  requestAnimationFrame(() => requestAnimationFrame(() => { loading.shown(); cover?.remove(); }));
   // sound comes last, after the world is up: nothing is fetched before this
   audio.attach();
   save();
@@ -310,6 +329,7 @@ async function boot() {
 
   // for screenshots and debugging in the browser console
   (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get world() { return world; } };
+  // once things are quiet, the people of the districts next door are fetched ahead
+  setTimeout(() => prefetch([...new Set((world.map.def.exits ?? []).flatMap(e => peopleOf(e.to)))]), 12000);
 }
 
-void boot();
