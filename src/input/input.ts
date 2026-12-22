@@ -1,11 +1,13 @@
 // Keyboard, mouse and touch, turned into a few simple intentions the game reads every frame:
 // a movement stick (screen space), "walk to this point", torch, attack and interact.
-//  - keyboard: WASD / arrows to move, F to switch the torch, J to attack, E to talk
+//  - keyboard: WASD / arrows to move, Space (held) to run, F to switch the torch, R to attack, E to talk
 //  - mouse:    left click on the ground walks there; right click attacks toward the cursor
-//  - touch:    a stick appears where the left thumb lands; buttons on the right; tap the ground to walk
+//  - touch:    a stick appears where the left thumb lands (pushed all the way: run); buttons on the right; tap the ground to walk
 export interface Intents {
   /** screen-space stick: x right, y up, length 0..1 */
   stick: { x: number; y: number };
+  /** run instead of walking */
+  run: boolean;
   /** a screen point (client px) that was clicked or tapped to walk to, consumed by the game */
   walkTo: { x: number; y: number } | null;
   /** a screen point to attack toward (right click), or null */
@@ -23,7 +25,7 @@ const KEYS: Record<string, [number, number]> = {
 };
 
 export class Input {
-  readonly intents: Intents = { stick: { x: 0, y: 0 }, walkTo: null, attackAt: null, torch: false, attack: false, interact: false, camera: false };
+  readonly intents: Intents = { stick: { x: 0, y: 0 }, run: false, walkTo: null, attackAt: null, torch: false, attack: false, interact: false, camera: false };
   private held = new Set<string>();
   private touchStick: { id: number; x0: number; y0: number; x: number; y: number } | null = null;
   readonly touch = matchMedia('(pointer: coarse)').matches;
@@ -56,7 +58,7 @@ export class Input {
     if ((e.target as HTMLElement)?.closest?.('input, textarea')) return;
     if (down && !e.repeat && this.enabled) {
       if (e.code === 'KeyF') this.intents.torch = true;
-      if (e.code === 'KeyJ') this.intents.attack = true;
+      if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey) this.intents.attack = true;
       if (e.code === 'KeyE' || e.code === 'Enter') this.intents.interact = true;
       if (e.code === 'KeyC') this.intents.camera = true;
     }
@@ -122,16 +124,18 @@ export class Input {
 
   /** read the stick for this frame (keys and touch combined) */
   poll(): Intents {
-    let x = 0, y = 0;
+    let x = 0, y = 0, run = this.held.has('Space');
     for (const k of this.held) { const v = KEYS[k]; if (v) { x += v[0]; y += v[1]; } }
     const s = this.touchStick;
     if (s) {
       const dx = (s.x - s.x0) / 56, dy = -(s.y - s.y0) / 56;
       const m = Math.hypot(dx, dy);
+      if (m > 0.95) run = true;
       if (m > 0.15) { x += dx / Math.max(1, m); y += dy / Math.max(1, m); }
     }
     const m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; }
+    this.intents.run = run;
     this.intents.stick.x = this.enabled ? x : 0;
     this.intents.stick.y = this.enabled ? y : 0;
     return this.intents;

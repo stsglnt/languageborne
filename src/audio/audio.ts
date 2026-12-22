@@ -10,25 +10,29 @@ export type Sfx =
   // from somewhere just outside the city: a flat tone, a thump on a chest, the monitor's beep
   | 'flatline' | 'thump' | 'beep';
 
-interface Track { src: string; intro?: string }
+/** `head`, `tail`: next to silent seconds at either end of the recording, which are skipped */
+interface Track { src: string; intro?: string; head: number; tail: number }
 
 const TRACKS: Track[] = [
-  { src: '/audio/docks.m4a', intro: '/audio/docks-intro.m4a' },
-  { src: '/audio/just-as-soon.m4a' },
-  { src: '/audio/anamalie.m4a' },
+  { src: '/audio/docks.m4a', intro: '/audio/docks-intro.m4a', head: 11, tail: 5 },
+  { src: '/audio/just-as-soon.m4a', head: 0, tail: 15 },
+  { src: '/audio/anamalie.m4a', head: 0, tail: 4 },
 ];
 const MUSIC_LEVEL = 0.42, SFX_LEVEL = 0.8, RAIN_LEVEL = 0.16;
-/** silence between tracks, seconds: noir leaves room for the rain */
-const GAP: [number, number] = [18, 40];
-const PREF_KEY = 'lb-sound';
+/** the next track comes in this long before the last one ends, so the music never stops; it is fetched well ahead */
+const CROSSFADE = 5, FETCH_AHEAD = 40;
+const PREF_KEY = 'lb-sound', VOL_KEY = 'lb-volume';
+/** where the sliders start; at this point the levels above are what you hear */
+const NORMAL = 0.7;
 
 class Voice {
   readonly el: HTMLAudioElement;
   readonly gain: GainNode;
-  constructor(private ctx: AudioContext, src: string, out: AudioNode) {
+  constructor(private ctx: AudioContext, src: string, out: AudioNode, from = 0) {
     this.el = new Audio();
     this.el.preload = 'auto';
     this.el.src = src;
+    if (from) this.el.currentTime = from;
     this.gain = ctx.createGain();
     this.gain.gain.value = 0;
     ctx.createMediaElementSource(this.el).connect(this.gain).connect(out);
@@ -62,7 +66,11 @@ class GameAudio {
   private voice: Voice | null = null;
   private trackIx = 0;
   private musicStarted = false;
-  private gapTimer = 0;
+  private next: Voice | null = null;
+  private musicVol!: GainNode;
+  private sfxVol!: GainNode;
+  /** the player's own sliders, 0..1 */
+  readonly volume = { music: NORMAL, sfx: NORMAL };
   private wantRain = false;
   private ducked = false;
   muted: boolean;
@@ -73,6 +81,10 @@ class GameAudio {
     let pref: string | null = null;
     try { pref = localStorage.getItem(PREF_KEY); } catch { /* private mode */ }
     this.muted = pref === 'off';
+    try {
+      const v = JSON.parse(localStorage.getItem(VOL_KEY) ?? '{}');
+      for (const k of ['music', 'sfx'] as const) if (typeof v?.[k] === 'number') this.volume[k] = Math.min(1, Math.max(0, v[k]));
+    } catch { /* private mode, or not ours */ }
   }
 
   /** call once the game is up: sound starts on the first click/key (or at once if the browser already allows it) */
@@ -82,8 +94,12 @@ class GameAudio {
     this.master = ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 1;
     this.master.connect(ctx.destination);
-    this.musicBus = ctx.createGain(); this.musicBus.gain.value = MUSIC_LEVEL; this.musicBus.connect(this.master);
-    this.sfxBus = ctx.createGain(); this.sfxBus.gain.value = SFX_LEVEL; this.sfxBus.connect(this.master);
+    this.musicBus = ctx.createGain(); this.musicBus.gain.value = MUSIC_LEVEL;
+    this.sfxBus = ctx.createGain(); this.sfxBus.gain.value = SFX_LEVEL;
+    this.musicVol = ctx.createGain(); this.musicVol.gain.value = this.volume.music / NORMAL;
+    this.sfxVol = ctx.createGain(); this.sfxVol.gain.value = this.volume.sfx / NORMAL;
+    this.musicBus.connect(this.musicVol).connect(this.master);
+    this.sfxBus.connect(this.sfxVol).connect(this.master);
     // two seconds of white noise, reused by every noisy effect and the rain
     this.noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
@@ -100,6 +116,7 @@ class GameAudio {
       else { void ctx.resume(); if (!this.muted && this.voice && this.voice.el.currentTime > 0 && !this.voice.el.ended) void this.voice.el.play().catch(() => {}); }
     });
     this.onRunning();
+    setInterval(() => this.tend(), 500);
   }
 
   private onRunning() {
@@ -109,6 +126,14 @@ class GameAudio {
   }
 
   get running() { return this.ctx?.state === 'running'; }
+
+  /** music, or everything else (effects and the rain); moving a slider also ends the mute */
+  setVolume(kind: 'music' | 'sfx', v: number) {
+    this.volume[kind] = Math.min(1, Math.max(0, v));
+    try { localStorage.setItem(VOL_KEY, JSON.stringify(this.volume)); } catch { /* ok */ }
+    if (this.ctx) (kind === 'music' ? this.musicVol : this.sfxVol).gain.setTargetAtTime(this.volume[kind] / NORMAL, this.ctx.currentTime, 0.03);
+    if (this.muted) this.setMuted(false);
+  }
 
   toggleMute() { this.setMuted(!this.muted); }
   setMuted(m: boolean) {
@@ -158,25 +183,22 @@ class GameAudio {
     if (!ctx || this.muted) { this.musicStarted = false; return; }
     this.trackIx = ix % TRACKS.length;
     const t = TRACKS[this.trackIx];
-    if (first && t.intro) {
-      // play the short opening at once, and fetch the whole piece behind it
-      const intro = new Voice(ctx, t.intro, this.musicBus);
-      this.voice = intro;
-      intro.el.play().then(() => intro.fade(1, 2.5)).catch(() => {});
-      const full = new Voice(ctx, t.src, this.musicBus);
-      full.el.onended = () => this.trackEnded(full);
-      let fullOk = false;
-      intro.el.onended = () => { if (this.voice === intro) { if (fullOk) this.handOver(intro, full, true); else this.trackEnded(intro); } };
-      fullOk = await full.ready();
-      if (fullOk && this.voice === intro && !intro.el.ended) this.handOver(intro, full, false);
-      return;
-    }
-    const v = new Voice(ctx, t.src, this.musicBus);
-    this.voice = v;
-    v.el.onended = () => this.trackEnded(v);
-    if (!(await v.ready())) { this.trackEnded(v); return; }
-    if (this.voice !== v || this.muted) return;
-    v.el.play().then(() => v.fade(1, 3)).catch(() => {});
+    if (!first || !t.intro) { this.take(new Voice(ctx, t.src, this.musicBus, t.head), 3); return; }
+    // play the short opening at once, and fetch the whole piece behind it
+    const intro = new Voice(ctx, t.intro, this.musicBus, t.head);
+    this.voice = intro;
+    intro.el.play().then(() => intro.fade(1, 2.5)).catch(() => {});
+    const full = new Voice(ctx, t.src, this.musicBus);
+    full.el.onended = () => this.trackEnded(full);
+    let fullOk = false, rounds = 0;
+    intro.el.onended = () => {
+      if (this.voice !== intro) return;
+      // a slow connection: the opening plays again meanwhile (but not for ever: some browsers never say they are ready)
+      if (!fullOk && ++rounds < 4) { intro.el.currentTime = t.head; void intro.el.play().catch(() => {}); }
+      else this.handOver(intro, full, true);
+    };
+    fullOk = await full.ready();
+    if (fullOk && this.voice === intro && !intro.el.ended) this.handOver(intro, full, false);
   }
 
   /** the full piece takes over from the clip at the same point in the music */
@@ -188,17 +210,57 @@ class GameAudio {
       intro.fade(0, 0.6);
       setTimeout(() => intro.stop(), 800);
     };
-    if (this.muted) { intro.stop(); return; }
-    full.el.play().then(go).catch(() => intro.stop());
+    if (this.muted) { intro.stop(); full.fade(1, 0.1); return; }
+    full.el.play().then(go).catch(() => { intro.stop(); if (this.voice === full) this.trackEnded(full); });
   }
 
-  private trackEnded(v: Voice) {
-    if (this.voice !== v) return;
-    v.stop();
-    this.voice = null;
-    clearTimeout(this.gapTimer);
-    this.gapTimer = window.setTimeout(() => void this.startTrack(this.trackIx + 1), (GAP[0] + Math.random() * (GAP[1] - GAP[0])) * 1000);
+  /** `v` becomes the music; the track before it (if still sounding) fades out underneath */
+  private take(v: Voice, secs: number) {
+    const old = this.voice;
+    this.voice = v;
+    v.el.onended = () => this.trackEnded(v);
+    v.el.play().then(() => {
+      v.fade(1, secs);
+      if (old) { old.fade(0, CROSSFADE); setTimeout(() => old.stop(), CROSSFADE * 1000 + 200); }
+    }).catch(() => {
+      if (this.voice !== v || this.muted || document.hidden) return;
+      // this one can't be played: keep the one before it, from its beginning if it is over
+      v.stop();
+      this.voice = old;
+      if (old) { old.fade(1, 1); if (old.el.ended) void old.el.play().catch(() => {}); }
+      else setTimeout(() => { if (!this.voice) void this.startTrack(this.trackIx + 1); }, 3000);
+    });
   }
+
+  /** twice a second: fetches the next track ahead of time, brings it in before this one ends, and picks up music that
+   *  the browser stopped */
+  private tend() {
+    const v = this.voice, ctx = this.ctx;
+    if (!v || !ctx || this.muted || document.hidden || ctx.state !== 'running') return;
+    const el = v.el;
+    if (el.paused && !el.ended && el.readyState >= 3) { void el.play().then(() => v.fade(1, 1)).catch(() => {}); return; }
+    const t = TRACKS[this.trackIx];
+    if (!Number.isFinite(el.duration) || !el.src.endsWith(t.src)) return; // (the opening clip hands over by itself)
+    const left = el.duration - t.tail - el.currentTime;
+    if (left < FETCH_AHEAD && !this.next) this.next = this.nextVoice(ctx);
+    // not fetched yet: wait for it as long as there is still music
+    if (left < CROSSFADE && this.next && this.next.el.readyState >= 3) this.playNext();
+  }
+
+  private nextVoice(ctx: AudioContext) {
+    const t = TRACKS[(this.trackIx + 1) % TRACKS.length];
+    return new Voice(ctx, t.src, this.musicBus, t.head);
+  }
+
+  private playNext() {
+    const v = this.next ?? this.nextVoice(this.ctx!);
+    this.next = null;
+    this.trackIx = (this.trackIx + 1) % TRACKS.length;
+    this.take(v, 2.5);
+  }
+
+  /** a track ran out before the next one was brought in: go on at once */
+  private trackEnded(v: Voice) { if (this.voice === v) this.playNext(); }
 
   // ---------- rain ----------
   setRain(on: boolean) { this.wantRain = on; this.syncRain(); }
@@ -220,7 +282,7 @@ class GameAudio {
       this.rainGain.gain.value = 0;
       src.connect(hp).connect(lp).connect(this.rainGain);
       rumble.connect(rlp).connect(rg).connect(this.rainGain);
-      this.rainGain.connect(this.master);
+      this.rainGain.connect(this.sfxVol);
       src.start(); rumble.start(0, 1);
     }
     const g = this.rainGain.gain, now = ctx.currentTime;

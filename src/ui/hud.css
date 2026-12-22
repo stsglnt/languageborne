@@ -15,6 +15,13 @@
 .journal-btn { pointer-events: auto; font-family: var(--type); font-size: 15px; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; text-shadow: 0 1px 2px #000; }
 .journal-btn:hover { color: var(--ink); }
 .hud-btns { display: flex; gap: 18px; align-items: flex-start; }
+.sound { position: relative; }
+.sound-card { position: absolute; right: 0; top: 34px; z-index: 5; width: 216px; padding: 14px 16px 10px; pointer-events: auto; background: rgba(8,8,9,.9); border: 1px solid rgba(232,226,212,.25); font-family: var(--type); font-size: 15px; color: var(--ink); }
+.sound-card label { display: block; margin-bottom: 10px; }
+.sound-card small { font-size: 13px; color: var(--muted); }
+.sound-card input { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--red); cursor: pointer; touch-action: none; }
+.sound-card .mute { min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.sound-card .mute:hover { color: #fff; }
 .journal-btn.off { text-decoration: line-through; opacity: .6; }
 
 .notices { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); display: grid; gap: 4px; justify-items: center; pointer-events: none; }
@@ -24,7 +31,7 @@
 @keyframes lbIn { from { opacity: 0; transform: translateY(6px); } }
 
 .prompt { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); font-family: var(--type); font-size: 15px;
-  color: var(--ink); text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  color: var(--ink); text-shadow: 0 1px 3px #000; white-space: pre; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .prompt.on { opacity: .85; }
 
 .hitflash { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 180px 30px rgba(120, 10, 10, .6); }

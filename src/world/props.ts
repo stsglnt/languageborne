@@ -637,7 +637,7 @@ const builders: Record<string, Builder> = {
     g.add(arm, lamp);
     g.userData.arm = arm;
     g.userData.lamp = lamp;
-    return { colliders: [rotatedBox(def.at[0], def.at[1], w + 0.3, 0.5, def.rot ?? 0)], anchors: [], occluder: false };
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w + 0.3, 0.5, def.rot ?? 0), low: true }], anchors: [], occluder: false };
   },
 
   /** a folding steel grille across a doorway or the foot of the stairs; size [width, height]; spans x.

@@ -121,36 +121,39 @@ export function hat(kind: HatKind, color: string, band = '#6a2a22'): THREE.Group
   const felt = solid(color, 0.75);
   felt.side = THREE.DoubleSide;
   if (kind === 'fedora') {
-    // brim curled up at the sides and down at front and back, a crown pinched at the front with a centre dent
-    const brimGeo = lathe([[0.125, 0.0], [0.18, -0.003], [0.23, 0.0], [0.252, 0.01], [0.254, 0.017], [0.248, 0.019], [0.22, 0.007], [0.17, 0.006], [0.125, 0.012]], 40);
+    // fitted to the skull (about 21 cm wide, 23 deep with the hair): the opening goes down over the hair to just above the
+    // brows and ears, the crown clears the head by two fingers, and the brim is a hand's breadth, not a sombrero's
+    const LONG = 1.08, h = new THREE.Group();
+    const brimGeo = lathe([[0.108, 0], [0.13, -0.002], [0.15, -0.001], [0.166, 0.001], [0.171, 0.004], [0.166, 0.006], [0.15, 0.004], [0.13, 0.003], [0.108, 0.005]], 56);
     const p = brimGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z);
-      const edge = THREE.MathUtils.smoothstep(r, 0.15, 0.255);
-      // sides up, front and back down (snap brim)
-      p.setY(i, p.getY(i) + edge * (0.018 * Math.sin(a) ** 2 - (Math.cos(a) > 0 ? 0.03 : -0.008) * Math.cos(a) ** 2));
-      p.setZ(i, z * 1.08);
+      const edge = THREE.MathUtils.smoothstep(r, 0.112, 0.175);
+      // snap brim: down over the eyes, a little up at the sides and the back
+      p.setY(i, p.getY(i) + edge * (0.012 * Math.sin(a) ** 2 + (Math.cos(a) > 0 ? -0.018 : 0.014) * Math.cos(a) ** 2));
+      p.setZ(i, z * LONG);
     }
     brimGeo.computeVertexNormals();
-    g.add(mesh(brimGeo, felt, 0, 0.07, 0));
-    const crownGeo = lathe([[0.128, 0], [0.135, 0.06], [0.13, 0.12], [0.11, 0.155], [0.06, 0.165], [0.0, 0.15]], 32);
+    h.add(mesh(brimGeo, felt));
+    const crownGeo = lathe([[0.112, 0], [0.1125, 0.03], [0.111, 0.055], [0.109, 0.08], [0.105, 0.1], [0.098, 0.115], [0.087, 0.125], [0.072, 0.13], [0.055, 0.131], [0.04, 0.131], [0.025, 0.131], [0.012, 0.131], [0, 0.131]], 56);
     const q = crownGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < q.count; i++) {
-      const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(x, z);
-      const up = THREE.MathUtils.smoothstep(y, 0.05, 0.16);
-      // pinch: the front narrows near the top; a teardrop dent along the crown
-      const front = Math.max(0, Math.cos(a));
-      q.setX(i, x * (1 - 0.32 * up * front ** 2));
-      q.setY(i, y - 0.035 * Math.exp(-(x * x) / 0.002) * up * (z < 0.08 ? 1 : 0.4));
-      q.setZ(i, z * 1.12);
+      const x = q.getX(i), y = q.getY(i), z = q.getZ(i), front = Math.max(0, z / 0.112);
+      const up = THREE.MathUtils.smoothstep(y, 0.045, 0.131);
+      // pinched at the front, a soft crease along the top, and the crown falls away toward the back
+      q.setX(i, x * (1 - 0.3 * up * front));
+      q.setY(i, y - up * (0.017 * Math.exp(-(x * x) / 0.0009) + 0.012 * THREE.MathUtils.smoothstep(-z, -0.03, 0.09)));
+      q.setZ(i, z * LONG);
     }
     crownGeo.computeVertexNormals();
-    g.add(mesh(crownGeo, felt, 0, 0.07, 0));
-    const b = mesh(lathe([[0.137, 0], [0.139, 0.035]], 32), solid(band, 0.5), 0, 0.075, 0);
-    b.scale.z = 1.12;
-    g.add(b);
-    const bow = mesh(new THREE.BoxGeometry(0.012, 0.03, 0.04), solid(band, 0.5), -0.138, 0.092, -0.01);
-    g.add(bow);
+    h.add(mesh(crownGeo, felt));
+    const b = mesh(lathe([[0.1135, 0.003], [0.114, 0.029]], 56), solid(band, 0.5));
+    b.scale.z = LONG;
+    h.add(b, mesh(new THREE.BoxGeometry(0.006, 0.024, 0.032), solid(band, 0.85), -0.115, 0.016, -0.008));
+    // worn level with the brows, tipped a touch back so the eyes show
+    h.position.y = 0.04;
+    h.rotation.x = -0.07;
+    g.add(h);
   } else if (kind === 'cap') {
     // a flat cap: a soft crown pulled forward over a short peak
     const geo = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.5);
@@ -196,7 +199,7 @@ export function hat(kind: HatKind, color: string, band = '#6a2a22'): THREE.Group
   } else if (kind === 'hood') {
     g.add(mesh(new THREE.SphereGeometry(0.165, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.65), cloth(color, 0.9, true), 0, 0, -0.025));
   }
-  if (kind !== 'kerchief') g.scale.setScalar(kind === 'fedora' ? 0.86 : 0.9);
+  if (kind !== 'kerchief' && kind !== 'fedora') g.scale.setScalar(0.9);
   const fitted = new THREE.Group();
   fitted.add(g);
   return fitted;

@@ -13,16 +13,19 @@ import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
 import { loadMap, type Breakable, type CheckpointDef, type Gate, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
+import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life } from './life';
 
-const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1;
+const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3;
 
 interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3 }
 interface Pickup { def: PickupDef; root: THREE.Group }
 interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; life: number }
 
 const PICKUP_RANGE = 0.9;
+
+const HIT_PROMPT = 'R / prawy klik · uderz';
 
 export class World {
   readonly map: LoadedMap;
@@ -219,13 +222,20 @@ export class World {
     return best;
   }
 
+  /** the place on a bench nearest to him: not over its ends */
+  private benchSpot(b: PropDef): [number, number] {
+    const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? 1.8) / 2 - 0.4);
+    const along = THREE.MathUtils.clamp((this.player.pos.x - b.at[0]) * c - (this.player.pos.z - b.at[1]) * s, -half, half);
+    return [b.at[0] + along * c, b.at[1] - along * s];
+  }
+
   /** a boss that will listen instead of fight right now */
   private peaceful(e: Enemy) {
     const p = e.spawn.boss?.peace;
     return !!p && !e.spared && e.alive && this.state.check(p.requires);
   }
 
-  private target(): { kind: 'npc'; npc: Npc } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'passer' } | null {
+  private target(): { kind: 'npc'; npc: Npc } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | null {
     const npc = this.nearest(this.npcs, n => n.pos, TALK_RANGE);
     if (npc) return { kind: 'npc', npc };
     if (this.life.near(this.player.pos, TALK_RANGE)) return { kind: 'passer' };
@@ -233,17 +243,27 @@ export class World {
     if (enemy) return { kind: 'enemy', enemy };
     const cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE);
     if (cp) return { kind: 'rest', cp };
+    const bench = this.nearest(this.map.benches, b => this.benchSpot(b), BENCH_RANGE);
+    if (bench) return { kind: 'bench', bench };
     const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => [g.def.at[0], g.def.at[1]] as [number, number], GATE_RANGE);
     if (gate) return { kind: 'gate', gate };
     return null;
+  }
+
+  /** something in reach of a blow: a hostile that has noticed him, or (`things`) a crate or planks that would break */
+  private strikeable(things: boolean) {
+    const { x, z } = this.player.pos;
+    if (!things) return this.enemies.some(e => e.alive && !e.harmless && !e.spared && e.engaged && !this.peaceful(e) && Math.hypot(e.pos.x - x, e.pos.z - z) < 5 && !this.map.collision.lineBlocked(x, z, e.pos.x, e.pos.z, true));
+    return this.map.breakables.some(b => b.hp > 0 && b.colliders.some(c => Math.hypot(Math.max(c.minX - x, 0, x - c.maxX), Math.max(c.minZ - z, 0, z - c.maxZ)) < 1.5));
   }
 
   /** the quiet prompt at the bottom (desktop); touch players have the Mów button */
   promptText(): string | null {
     if (this.busy || this.dead) return null;
     const t = this.target();
-    if (!t) return null;
-    return t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : 'E · sprawdź';
+    const hit = this.strikeable(false) || (!t && this.strikeable(true)) ? HIT_PROMPT : null;
+    if (!t) return hit;
+    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : 'E · sprawdź');
   }
 
   async interact() {
@@ -254,6 +274,13 @@ export class World {
       // a quick word in passing: no dialogue box, they answer and walk on
       const w = this.life.near(this.player.pos, TALK_RANGE);
       if (w) { this.player.facing = Math.atan2(w.pos.x - this.player.pos.x, w.pos.z - this.player.pos.z); this.life.greet(w, this.player.pos); }
+      return;
+    }
+    if (t.kind === 'bench') {
+      // just a seat: resting (which saves, heals and brings the Silent back) is for the checkpoints
+      if (this.player.seated) { this.player.stand(); return; }
+      const [x, z] = this.benchSpot(t.bench);
+      this.player.sit([x, z], ((t.bench.rot ?? 0) * Math.PI) / 180, 0.49);
       return;
     }
     this.busy = true;
@@ -336,7 +363,7 @@ export class World {
       if (!e.alive || e.harmless) continue;
       const r = e.type.model === 'boss-guard' ? 1.7 : e.type.model === 'herald' ? 2.4 : 1.25;
       if (Math.hypot(e.pos.x - at.x, e.pos.z - at.z) > r) continue;
-      if (this.map.collision.lineBlocked(this.player.pos.x, this.player.pos.z, e.pos.x, e.pos.z)) continue;
+      if (this.map.collision.lineBlocked(this.player.pos.x, this.player.pos.z, e.pos.x, e.pos.z, true)) continue;
       audio.play('hit');
       if (e.hurt(PLAYER_DAMAGE, this.player.pos)) this.defeated(e);
     }
@@ -398,7 +425,7 @@ export class World {
     for (const e of this.enemies) {
       e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e), this.map.collision);
       if (e.windingUp) audio.play('windup', e.boss ? 1.6 : 1);
-      const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z);
+      const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z, true);
       if (e.struck && !this.dead && e.hits(this.player.pos) && !wall()) {
         s.hp -= e.type.damage;
         audio.play('hurt');

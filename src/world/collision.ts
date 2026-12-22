@@ -1,7 +1,8 @@
 // Ground-plane collision: the world is boxes (x/z), actors are circles. Movement is resolved one axis at a
 // time, so you slide along walls instead of sticking to them.
 
-export interface Box { minX: number; maxX: number; minZ: number; maxZ: number }
+/** `low`: waist high (a boom barrier): it stops you walking, but a blow goes over it */
+export interface Box { minX: number; maxX: number; minZ: number; maxZ: number; low?: boolean }
 
 function overlaps(b: Box, x: number, z: number, r: number): boolean {
   const cx = Math.max(b.minX, Math.min(x, b.maxX));
@@ -30,10 +31,12 @@ export class Collision {
   /** walkable area; actors are kept inside it */
   bounds: Box = { minX: -1e9, maxX: 1e9, minZ: -1e9, maxZ: 1e9 };
 
-  /** does a wall or prop stand between two points? (slab test of the segment against each box) */
-  lineBlocked(x1: number, z1: number, x2: number, z2: number): boolean {
+  /** does a wall or prop stand between two points? (slab test of the segment against each box)
+   *  With `over`, low things don't count: that is what a blow asks. */
+  lineBlocked(x1: number, z1: number, x2: number, z2: number, over = false): boolean {
     const dx = x2 - x1, dz = z2 - z1;
     return this.boxes.some(b => {
+      if (over && b.low) return false;
       let t0 = 0, t1 = 1;
       for (const [p, d, lo, hi] of [[x1, dx, b.minX, b.maxX], [z1, dz, b.minZ, b.maxZ]]) {
         if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return false; continue; }

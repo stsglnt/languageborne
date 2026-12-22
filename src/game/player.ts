@@ -4,7 +4,7 @@ import { audio } from '../audio/audio';
 import { Traveler } from '../actors/traveler';
 import type { Collision } from '../world/collision';
 
-export const WALK_SPEED = 3.6;
+export const WALK_SPEED = 1.75, RUN_SPEED = 3.7;
 const RADIUS = 0.34;
 const ATTACK_TIME = 0.62, ATTACK_LUNGE = 0.45;
 
@@ -13,6 +13,8 @@ export class Player {
   readonly pos = new THREE.Vector3();
   facing = 0;
   speed = 0;
+  /** the pace he is at, easing between a walk and a run */
+  private pace = WALK_SPEED;
   private moveTarget: THREE.Vector3 | null = null;
   private actionT = 0;
   private actionDir = new THREE.Vector3();
@@ -35,6 +37,8 @@ export class Player {
     this.seat = { x: at[0], z: at[1], facing, stand: [at[0] + fx * 0.65, at[1] + fz * 0.65] };
     this.place(at[0], at[1], facing);
     this.model.seatH = h;
+    // both hands free: the torch goes off and back into his pocket
+    if (this.model.torch.on) this.switchTorch();
     this.model.pose = 'sit';
   }
 
@@ -84,8 +88,9 @@ export class Player {
     this.moveTarget = null;
   }
 
-  /** `move` is the wanted direction on the ground, length 0..1 */
-  update(dt: number, move: THREE.Vector3) {
+  /** `move` is the wanted direction on the ground, length 0..1; he walks unless told to `run` */
+  update(dt: number, move: THREE.Vector3, run = false) {
+    this.pace += ((run ? RUN_SPEED : WALK_SPEED) - this.pace) * (1 - Math.exp(-dt * 8));
     // seated: stay put until you move (any direction or a click somewhere gets him up)
     if (this.seat) {
       if (move.lengthSq() > 0.0004 || this.moveTarget) { const to = this.moveTarget; this.stand(); this.moveTarget = to; }
@@ -117,8 +122,8 @@ export class Player {
       const mag = Math.min(1, want.length());
       if (mag > 0.02) {
         const dir = want.normalize();
-        dx = dir.x * WALK_SPEED * mag * dt;
-        dz = dir.z * WALK_SPEED * mag * dt;
+        dx = dir.x * this.pace * mag * dt;
+        dz = dir.z * this.pace * mag * dt;
         const goal = Math.atan2(dir.x, dir.z);
         let diff = goal - this.facing;
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));

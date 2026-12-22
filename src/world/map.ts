@@ -132,6 +132,8 @@ export interface LoadedMap {
   anchors: LightAnchor[];
   gates: Gate[];
   breakables: Breakable[];
+  /** benches: anyone may sit on one */
+  benches: PropDef[];
   /** props that have an id, for scenes that move them (the intro train) */
   named: Map<string, THREE.Object3D>;
   update: (t: number, dt: number) => void;
@@ -148,6 +150,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   const updates: ((t: number, dt: number) => void)[] = [];
   const gates: Gate[] = [];
   const breakables: Breakable[] = [];
+  const benches = def.props.filter(p => p.kind === 'bench');
   const named = new Map<string, THREE.Object3D>();
   for (const p of def.props) {
     const built = buildProp(p);
@@ -163,7 +166,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   engine.scene.add(root);
   engine.addAnchors(anchors);
   return {
-    def, root, collision, anchors, gates, breakables, named,
+    def, root, collision, anchors, gates, breakables, benches, named,
     update: (t, dt) => { for (const u of updates) u(t, dt); },
     dispose: () => {
       engine.scene.remove(root);

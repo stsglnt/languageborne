@@ -38,4 +38,11 @@ describe('line of sight', () => {
     expect(c.lineBlocked(-1, 0, -0.5, 0)).toBe(false);
     expect(c.lineBlocked(0, -3, 0, 3)).toBe(true);
   });
+  it('lets a blow over a low barrier, but nobody through it', () => {
+    const c = new Collision();
+    c.boxes.push({ minX: -0.2, maxX: 0.2, minZ: -2, maxZ: 2, low: true });
+    expect(c.lineBlocked(-1, 0, 1, 0)).toBe(true);
+    expect(c.lineBlocked(-1, 0, 1, 0, true)).toBe(false);
+    expect(c.move(-1, 0, 2, 0, 0.4)[0]).toBeLessThan(0);
+  });
 });

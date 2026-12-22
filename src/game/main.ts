@@ -15,6 +15,7 @@ import { freshSave, GameState, migrate, type SaveState } from '../systems/state'
 import { DialogueBox } from '../ui/dialogue';
 import { Hud } from '../ui/hud';
 import { Journal } from '../ui/journal';
+import { keyHelp } from '../ui/keys';
 import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
 import { comic } from '../ui/comic';
@@ -136,21 +137,19 @@ export async function boot(loading: Loading) {
 
   const input = new Input(engine.renderer.domElement, hudEl);
   if (!input.touch) {
-    const help = document.createElement('div');
-    help.className = 'help';
-    help.innerHTML = 'WASD, klik — idź<br>F — latarka<br>J, prawy klik — cios<br>E — mów<br>Tab — notatnik<br>M — dźwięk';
-    hudEl.append(help);
-    setTimeout(() => help.classList.add('fade'), 12000);
+    keyHelp(hudEl);
   }
   hud.onJournal = () => { audio.play('page'); journal.toggle(snapshot()); };
   hud.onSound = () => audio.toggleMute();
+  hud.onVolume = (kind, v) => audio.setVolume(kind, v);
+  hud.setVolumes(audio.volume);
   hud.setSound(!audio.muted);
   audio.onMute = m => hud.setSound(!m);
   addEventListener('keydown', e => {
     if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement)) audio.toggleMute();
     if (dialogue.open) return;
     if (e.code === 'Tab') { e.preventDefault(); audio.play('page'); journal.toggle(snapshot()); }
-    if (e.code === 'Escape') journal.close();
+    if (e.code === 'Escape') { journal.close(); hud.closeSound(); }
   });
 
   // a key light that follows the traveler, so he reads against the dark street
@@ -205,11 +204,11 @@ export async function boot(loading: Loading) {
     }
     if (shotTimer > 0 && (shotTimer -= dt) <= 0) engine.rig.exitThirdPerson();
 
-    if (!world.dead) player.update(dt, blocked ? new THREE.Vector3() : move);
+    if (!world.dead) player.update(dt, blocked ? new THREE.Vector3() : move, intents.run);
     // footsteps on the wet street, quicker the faster he walks
     if (player.model.pose === 'walk' && player.speed > 0.4 && player.model.root.visible) {
       stepT -= dt * player.speed;
-      if (stepT <= 0) { stepT = 1.25; audio.play('step'); }
+      if (stepT <= 0) { stepT = player.speed > 2.6 ? 1.25 : 0.78; audio.play('step'); }
     } else stepT = 0.3;
     audio.duck(dialogue.open || journal.open);
     world.update(dt, t);
