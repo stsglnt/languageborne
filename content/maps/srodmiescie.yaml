@@ -49,7 +49,6 @@ props:
   - { kind: lamp, at: [0, -1.9], rot: 0 }
   - { kind: lamp, at: [11, -1.9], rot: 180 }
   - { kind: lamp, at: [6, 6], rot: 180, glow: cyan }
-  - { kind: bench, at: [-10, -2.9] }
   # the east yard behind a low wall, one of the Silent wandering in it
   - { kind: wall, at: [8, -2.6], size: [0.4, 5.9, 1.3], occlude: false }
   - { kind: wall, at: [8, 5.6], size: [0.4, 3.8, 1.3], occlude: false }
@@ -157,7 +156,7 @@ npcs:
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 
 checkpoints:
-  - { id: przystanek, at: [-10, -1.2], name: Przystanek, seat: { at: [-10, -2.95], facing: 0, h: 0.54 } }
+  - { id: przystanek, at: [-10, -1.2], name: Przystanek, seat: { at: [-10, -2.95], facing: 0, h: 0.45 } }
 
 exits:
   - { id: down, at: [1.0, 9.6], radius: 0.9, to: centralna, spawn: [7.4, 8], facing: -1.57 }

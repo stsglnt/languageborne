@@ -91,7 +91,7 @@ npcs:
     dialogue: wieslaw
 
 checkpoints:
-  - { id: centrum, at: [20, 10.9], name: Centrum, seat: { at: [20, 9.15], facing: 0, h: 0.54 } }
+  - { id: centrum, at: [20, 10.9], name: Centrum, seat: { at: [20, 9.15], facing: 0, h: 0.45 } }
 
 # the steps before the Palace doors: too early without the key
 grounds:

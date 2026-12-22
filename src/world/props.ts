@@ -395,7 +395,11 @@ const builders: Record<string, Builder> = {
     g.add(box(w, h, 0.06, glass, 0, 0, -d / 2));
     g.add(box(0.08, h, d, M.darkMetal, -w / 2, 0, 0), box(0.08, h, d, M.darkMetal, w / 2, 0, 0));
     g.add(box(w + 0.4, 0.12, d + 0.5, M.darkMetal, 0, h, 0.1));
-    g.add(box(w * 0.7, 0.08, 0.45, M.wood, 0, 0.5, -d / 2 + 0.3));
+    // the same bench as everywhere in the city, its back to the glass
+    const seat = new THREE.Group();
+    seat.position.z = -d / 2 + 0.4;
+    bench(seat, 1.8);
+    g.add(seat);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, 0.34), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'PRZYSTANEK'), 0x3ef0ff, { border: true }), toneMapped: false }));
     sign.position.set(0, h + 0.32, d / 2 + 0.35);
     g.add(sign);

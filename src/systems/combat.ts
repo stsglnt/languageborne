@@ -265,8 +265,8 @@ export class Enemy {
     this.t += dt;
     switch (this.phase) {
       case 'idle': {
-        // a slow patrol around home (the harmless ones wander wider, and stop to stare when you come close)
-        const span = this.harmless ? 9 : 4;
+        // a slow patrol around home (the harmless ones stop to stare when you come close, and those with nothing to guard wander wider)
+        const span = this.harmless && !this.territory ? 9 : 4;
         this.wander -= dt;
         if (this.wander <= 0) { this.wander = 2 + Math.random() * 3; this.target.set(this.spawn.at[0] + (Math.random() - 0.5) * span, 0, this.spawn.at[1] + (Math.random() - 0.5) * span); this.confine(this.target); }
         const back = this.trail.at(-1);

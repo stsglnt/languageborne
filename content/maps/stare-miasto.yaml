@@ -117,7 +117,7 @@ npcs:
     dialogue: marta
 
 checkpoints:
-  - { id: przystanek-stare, at: [18, 9], name: Przystanek, seat: { at: [18, 7.25], facing: 0, h: 0.54 } }
+  - { id: przystanek-stare, at: [18, 9], name: Przystanek, seat: { at: [18, 7.25], facing: 0, h: 0.45 } }
   - { id: syrenka, at: [3.4, -3.3], name: Syrenka, seat: { at: [3.4, -4.65], facing: 0, h: 0.45 } }
 
 # under the Barbakan's north wall: too early until Marta trusts you
