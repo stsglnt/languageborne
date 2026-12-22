@@ -27,14 +27,19 @@ async function init() {
     if (me?.is_owner) $('adminlink').hidden = false;
   } else {
     if (apiMode && SIGN_IN) signin.hidden = false;
+    // both always there: Continue greys out until this browser has a save
     guest.hidden = false;
-    guest.textContent = hasLocal ? 'Kontynuuj' : 'Graj';
-    fresh.hidden = !hasLocal;
+    guest.textContent = 'Kontynuuj';
+    (guest as HTMLButtonElement).disabled = !hasLocal;
+    fresh.hidden = false;
+    fresh.classList.toggle('primary', !hasLocal);
+    fresh.classList.toggle('ghost', hasLocal);
+    if (!hasLocal) { sure = true; fresh.focus(); }
   }
 }
 
 play.onclick = () => goPlay();
-// starting over asks once more: the second press wipes this browser's save and starts from the train
+// starting over asks once more (if there's a save): the second press wipes it and starts from the train
 let sure = false;
 fresh.onclick = () => {
   if (!sure) { sure = true; fresh.textContent = 'Na pewno? Wszystko od nowa'; return; }

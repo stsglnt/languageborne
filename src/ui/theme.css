@@ -44,7 +44,8 @@ button { font: inherit; }
 .btn:hover, .btn:focus-visible { border-bottom-color: var(--red); outline: none; }
 .btn.primary::after { content: '→'; color: var(--red); }
 .btn.ghost { border-bottom-color: transparent; color: var(--muted); }
-.btn:disabled { opacity: .5; cursor: default; }
+.btn:disabled { opacity: .35; cursor: default; border-bottom-color: transparent; }
+.btn:disabled::after { content: none; }
 
 .chip { font-family: var(--type); font-size: 16px; color: var(--muted); }
 .muted { color: var(--muted); }
