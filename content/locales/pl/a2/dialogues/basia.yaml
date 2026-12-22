@@ -33,41 +33,41 @@ nodes:
     pass: gossip
     fail: gossip
   gossip:
-    say: "Dwanaście złotych. Ale pan nie ma złotych, prawda? Nikt już nie ma. Niech pan bierze za darmo. A wie pan co? Wczoraj znalazłam coś przy bramie zajezdni. Portfel Henryka. Jego legitymacja. Pracował tam trzydzieści lat."
-    en: "Twelve złoty. But you don't have any złoty, do you? Nobody does any more. Take it for free. And you know what? Yesterday I found something by the depot gate. Henryk's wallet. His ID card. He worked there for thirty years."
+    say: "Dwanaście złotych. Ale pan nie ma złotych, prawda? Nikt już nie ma. Niech pan bierze za darmo."
+    en: "Twelve złoty. But you don't have any złoty, do you? Nobody does any more. Take it for free."
+    next: theory
+  theory:
+    say: "To pan chodzi po mieście i pyta, co się stało? Moja sąsiadka mówi, że to maszyna, tam, w Pałacu. A ja myślę, że ludzie po prostu przestali ze sobą rozmawiać."
+    en: "So you're the one going round the city asking what happened? My neighbour says it's a machine, over in the Palace. But I think people simply stopped talking to each other."
+    next: wallet
+  wallet:
+    say: "A wie pan co? Wczoraj znalazłam portfel przy bramie zajezdni. W środku jest legitymacja Henryka, kontrolera. Pracował tam trzydzieści lat."
+    en: "And you know what? Yesterday I found a wallet by the depot gate. Inside is the ID card of Henryk, the inspector. He worked there for thirty years."
     next: give
   give:
-    say: "Niech pan to weźmie. Jak pan mu przeczyta, kim był, może sobie przypomni."
-    en: "Take it. If you read him who he was, maybe he'll remember."
+    say: "Niech pan to weźmie. Jak człowiek zobaczy swoje zdjęcie, to może sobie przypomni, kim był?"
+    en: "Take it. If a man sees his own photo, maybe he'll remember who he was?"
     effects: [{ give: legitymacja }, { set: praga.basia-done }, { heal: true }, { slowa: 20 }, { learn: [kilo, jablko, pol-kilo, ziemniaki, zloty, na-bazarze, kontroler] }]
-    next: wife
+    next: got-card
+  got-card:
+    by: narrator
+    say: "Daje mi legitymację. Ze zdjęcia patrzy na mnie uśmiechnięty mężczyzna w czapce."
+    en: "She hands me the ID card. A smiling man in a cap looks at me from the photo."
+    next: apples
   # someone who knew him; he's sure it's a mistake (docs/story-twist.md, 7b)
-  wife:
-    say: "Pana żona też zawsze brała te jabłka. Kwaśne, na szarlotkę."
-    en: "Your wife always took these apples, too. The sour ones, for apple cake."
-    next: wife-me
-  wife-me:
+  apples:
+    say: "A jabłka dla pana kwaśne, jak zawsze? Na szarlotkę?"
+    en: "And sour apples for you, as always? For apple cake?"
+    next: apples-me
+  apples-me:
     by: ty
-    say: "Żona? To jakaś pomyłka. Nie jestem żonaty."
-    en: "My wife? There must be some mistake. I'm not married."
-    next: wife-ring
-  wife-ring:
-    say: "Nie? A ten ślad na palcu, jak po obrączce? No dobrze, nie pytam."
-    en: "No? And that mark on your finger, like from a ring? All right, I'm not asking."
+    say: "Jak zawsze? Jestem tu pierwszy raz."
+    en: "As always? It's my first time here."
+    next: apples-sorry
+  apples-sorry:
+    say: "Tak? To przepraszam. Ktoś zawsze brał u mnie kwaśne. Widocznie ktoś podobny."
+    en: "Really? Sorry, then. Someone always bought the sour ones from me. Someone who looks like you, I suppose."
     effects: [{ set: praga.wife-denied }, { set: pomylka.open }]
-    next: from-where
-  from-where:
-    say: "A pan nie jest stąd, prawda? Skąd pan przyjechał?"
-    en: "And you're not from here, are you? Where have you come from?"
-    next: from-me
-  from-me:
-    by: ty
-    say: "Z Warszawy. Chyba. Mieszkam na… Nie pamiętam ulicy."
-    en: "From Warsaw. I think. I live on… I don't remember the street."
-    next: from-neighbour
-  from-neighbour:
-    say: "Jak mój sąsiad. On też zapomniał, jak się nazywa jego ulica. Tutaj wszyscy coś zapominają. Ale pan wraca, to widać."
-    en: "Like my neighbour. He forgot what his street is called, too. Everybody here forgets something. But you're coming back, anyone can see it."
     end: true
   confused:
     say: "Słucham? Nie rozumiem. Na bazarze trzeba mówić jasno!"

@@ -14,8 +14,8 @@ nodes:
     en: "Day 10. Yesterday people from the ministry came. They said one language is enough. That it'll be easier, cheaper, calmer. They asked whether the machine can do it. I said it can."
     end: true
   echo-kuba:
-    say: "Kuba… Skąd ja znam to imię? Chyba kiedyś znałem kogoś, kto tak się nazywał. Dobrze znałem. Bardzo dobrze."
-    en: "Kuba… Where do I know that name from? I think I once knew someone called that. Knew him well. Very well."
+    say: "Ktoś woła z okna: „Kuba!” Skąd ja znam to imię? Chyba kiedyś znałem kogoś, kto tak się nazywał. Dobrze znałem."
+    en: "Someone calls from a window: “Kuba!” Where do I know that name from? I think I once knew someone called that. Knew him well."
     effects: [{ set: praga.kuba-echo }]
     end: true
   tram-wait:

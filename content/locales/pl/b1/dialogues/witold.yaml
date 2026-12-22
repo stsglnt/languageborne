@@ -40,9 +40,14 @@ nodes:
     pass: give
     fail: lost
   give:
-    say: "Dziękuję. Lata temu był tu mężczyzna w okularach, tłumacz z Pałacu. Dał mi to na przechowanie i powiedział: „Jeśli wrócę i nie będę pamiętał, niech mi pan to odda.” Proszę. Gdzieś coś się otworzyło. Ja zostanę z książkami."
-    en: "Thank you. Years ago a man in glasses came here, a translator from the Palace. He gave me this to keep and said: “If I come back and don't remember, give it back to me.” Here. Somewhere, something opened. I'll stay with the books."
+    say: "Dziękuję. Lata temu był tu mężczyzna w okularach, tłumacz z Pałacu. Dał mi to na przechowanie i powiedział: „Jeśli wrócę i nie będę pamiętał, niech mi pan to odda.” Proszę. Ja zostanę z książkami."
+    en: "Thank you. Years ago a man in glasses came here, a translator from the Palace. He gave me this to keep and said: “If I come back and don't remember, give it back to me.” Here. I'll stay with the books."
     effects: [{ set: stare.witold-restored }, { set: stare.archive-down }, { give: klucz-pioro }, { slowa: 110 }, { learn: [archiwista, gdyby, pamiec, by] }]
+    next: got-part
+  got-part:
+    by: narrator
+    say: "Witold daje mi małą, ząbkowaną płytkę. Pilnował jej lepiej niż własnego imienia."
+    en: "Witold hands me a small toothed plate. He looked after it better than his own name."
     next: card
   card:
     by: narrator

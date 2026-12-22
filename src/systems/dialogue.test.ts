@@ -53,6 +53,17 @@ describe('kiosk keeper dialogue', () => {
   });
 });
 
+describe('what is said and what is only thought', () => {
+  it('nobody announces that something opened: the game tells it apart from the talk', () => {
+    for (const d of c.dialogues.values()) for (const [id, n] of Object.entries(d.nodes)) expect(n.say ?? '', `${d.id}:${id}`).not.toMatch(/coś się otworzyło/);
+  });
+  it('being handed something is his own thought', () => {
+    const talk = c.dialogues.get('kiosk-keeper')!.nodes;
+    expect(talk.gift.next).toBe('got-ticket');
+    expect(talk['got-ticket'].by).toBe('narrator');
+  });
+});
+
 describe('words in a line', () => {
   it('finds vocabulary, including multi-word phrases', () => {
     expect(wordsIn('Dzień dobry. Gdzie jest peron?', c)).toEqual(expect.arrayContaining(['dzien-dobry', 'gdzie', 'peron']));
@@ -153,7 +164,7 @@ describe('Marek, the duty officer', () => {
   it('reading him his notebook brings him back and he gives the key', async () => {
     const g = new GameState(freshSave('t', 0, 0));
     const path = await runDialogue(d, scriptedUI({}), g, c, names);
-    expect(path.at(-1)).toBe('restored');
+    expect(path.slice(-3)).toEqual(['restored', 'got-key', 'rumour']);
     expect(g.has('centralna.marek-restored')).toBe(true);
     expect(g.has('centralna.boss-down')).toBe(true);
     expect(g.count('klucz')).toBe(1);
@@ -174,7 +185,7 @@ describe('Pani Krysia and Pan Leszek', () => {
   it('counting with the cleaner pays and gives her tip', async () => {
     const g = new GameState(freshSave('t', 0, 0));
     const path = await runDialogue(c.dialogues.get('cleaner')!, scriptedUI({}), g, c, names);
-    expect(path.slice(-4)).toEqual(['thanks', 'tickets', 'tickets-me', 'tickets-sure']);
+    expect(path.slice(-5)).toEqual(['thanks', 'room', 'tickets', 'tickets-me', 'tickets-sure']);
     expect(g.has('centralna.cleaner-done')).toBe(true);
     expect(g.has('centralna.tickets-denied')).toBe(true);
     expect(g.s.slowa).toBe(25);

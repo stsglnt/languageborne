@@ -10,8 +10,8 @@ nodes:
       - { when: { flags: [praga.ryszard-done] }, next: again }
       - { next: hello }
   hello:
-    say: "Dobry wieczór. Pan nie jest stąd. Kto pana przysłał?"
-    en: "Good evening. You're not from here. Who sent you?"
+    say: "Dobry wieczór. Słyszałem, że ktoś chodzi po mieście i pyta o słowa. To pan? Kto panu o mnie mówił?"
+    en: "Good evening. I've heard someone is going round the city asking about the words. Is that you? Who told you about me?"
     choices:
       - { pl: "Pan Bogdan, kierowca tramwaju.", en: "Pan Bogdan, the tram driver.", next: known, when: { flags: [srodmiescie.bogdan-told] } }
       - { pl: "Pani Halina.", en: "Pani Halina.", next: known, when: { flags: [srodmiescie.code-known] } }
@@ -51,8 +51,8 @@ nodes:
     pass: plan
     fail: wrong
   plan:
-    say: "Pamięta pan. To dobrze. Mamy plan. W garażu obok mieszka Kasia. Buduje radio. Chce nadawać po polsku na całe miasto. Ale czegoś jej brakuje."
-    en: "You remember. Good. We have a plan. Kasia lives in the garage next door. She's building a radio. She wants to broadcast in Polish to the whole city. But she's missing something."
+    say: "Pamięta pan. To dobrze. Dlaczego zapomnieli? Nie wiem. Ale myślę, że słowa nie zniknęły. One gdzieś czekają. Moja sąsiadka Kasia chce je zawołać przez radio. Buduje je w garażu obok. Chyba brakuje jej anteny."
+    en: "You remember. Good. Why did they forget? I don't know. But I think the words haven't disappeared. They're waiting somewhere. My neighbour Kasia wants to call them back by radio. She's building one in the garage next door. I think she's missing an antenna."
     next: q-must
   q-must:
     test: ryszard-must
@@ -63,20 +63,25 @@ nodes:
     en: "Not “wants”. “Must”. Without an antenna the radio is silent."
     next: done
   done:
-    say: "Antena jest w zajezdni, a w zajezdni jest Henryk. Był kontrolerem. Dobry człowiek. Teraz słucha tylko ciszy. Niech pan idzie do Kasi, do garażu."
-    en: "The antenna is at the depot, and at the depot is Henryk. He was an inspector. A good man. Now he listens only to the silence. Go to Kasia, in the garage."
+    say: "Jakaś antena była kiedyś w zajezdni. Ale tam jest teraz Henryk. Był kontrolerem, dobry człowiek. Dzisiaj słucha tylko ciszy. Kasia może wiedzieć więcej."
+    en: "There used to be an antenna at the depot. But Henryk is there now. He was an inspector, a good man. Today he listens only to the silence. Kasia may know more."
     effects: [{ set: praga.ryszard-done }, { slowa: 30 }, { learn: [bylem, wczoraj, zapomnieli, nauczyciel, musze, kapliczka, na-podworku] }]
     next: part
   part:
-    say: "Jeszcze jedno. Dwadzieścia lat temu był tu pan w okularach. Dał mi ten kawałek metalu i powiedział: „Kiedy wrócę, nie będę pamiętał. Niech pan mi to odda.” Myślę, że to był pan."
-    en: "One more thing. Twenty years ago a man in glasses was here. He gave me this piece of metal and said: “When I come back, I won't remember. Please give it back to me.” I think it was you."
+    say: "Jeszcze jedno. Dwadzieścia lat temu był tu pan w okularach. Dał mi ten kawałek metalu i powiedział: „Kiedy wrócę, nie będę pamiętał.” Nie wrócił. Może to panu pomoże."
+    en: "One more thing. Twenty years ago a man in glasses was here. He gave me this piece of metal and said: “When I come back, I won't remember.” He never came back. Maybe it will help you."
     effects: [{ give: klucz-trzon }, { set: praga.ryszard-part }]
+    next: got-part
+  got-part:
+    by: narrator
+    say: "Pan Ryszard daje mi mosiężny pręt. Dobrze leży w dłoni. Jakbym już go kiedyś trzymał."
+    en: "Pan Ryszard hands me a brass rod. It sits well in my hand. As if I'd held it before."
     end: true
   wrong:
     say: "Hm. Jeszcze pan nie pamięta. Niech pan wróci, jak pan sobie przypomni."
     en: "Hm. You don't remember yet. Come back when it comes back to you."
     end: true
   again:
-    say: "Kasia jest w garażu. Henryk w zajezdni. A ja tutaj, przy kapliczce. Pilnuję świeczek."
-    en: "Kasia is in the garage. Henryk at the depot. And I'm here, by the shrine. I keep the candles going."
+    say: "W nocy słyszę radio Kasi, tam, w garażu. A ja siedzę tutaj i pilnuję świeczek. Kiedy zgasną, znowu zapomnimy."
+    en: "At night I hear Kasia's radio, over in the garage. And I sit here and keep the candles going. When they go out, we'll forget again."
     end: true

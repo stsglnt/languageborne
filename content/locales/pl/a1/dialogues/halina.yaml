@@ -9,8 +9,8 @@ nodes:
       - { when: { flags: [srodmiescie.code-known] }, next: again }
       - { next: hello }
   hello:
-    say: "Ciii. Od tamtego dnia tutaj wszyscy słuchają. Kto pana przysłał?"
-    en: "Shh. Since that day everyone listens here. Who sent you?"
+    say: "Ciii. Od tamtego dnia tutaj wszyscy słuchają. To pan pyta ludzi o słowa? Kto panu o mnie mówił?"
+    en: "Shh. Since that day everyone listens here. Are you the one asking people about the words? Who told you about me?"
     next: who
   who:
     choices:
@@ -33,8 +33,8 @@ nodes:
     en: "The password is… Where is… Where is…"
     next: missing-where
   missing-where:
-    say: "Nie zna pan hasła. Było na plakacie, obok hotelu. Ktoś go podarł."
-    en: "You don't know the password. It was on the poster, by the hotel. Someone tore it up."
+    say: "Nie zna pan hasła. Było na plakacie, chyba tam, obok hotelu. Ktoś go podarł."
+    en: "You don't know the password. It was on a poster, over by the hotel, I think. Someone tore it up."
     end: true
   password:
     say: "Dobrze. Hasło: „Gdzie jest most?”"
@@ -42,24 +42,15 @@ nodes:
     next: q-password
   q-password:
     test: bridge-where
-    pass: from-where
+    pass: theory
     fail: stranger
-  from-where:
-    say: "Dobrze. Jeszcze jedno. Skąd pan jest?"
-    en: "Good. One more thing. Where are you from?"
-    next: from-me
-  from-me:
-    by: ty
-    say: "Z… z Centralnej?"
-    en: "From… from Centralna?"
-    next: from-laugh
-  from-laugh:
-    say: "Z dworca? Nikt nie jest z dworca. No dobrze, nieważne."
-    en: "From the station? Nobody is from a station. Oh well, never mind."
+  theory:
+    say: "Dobrze. Panu powiem. Ja myślę, że ktoś nas słucha i zabiera słowa. Najpierw te głośne. Dlatego mówię cicho."
+    en: "Good. I'll tell you, then. I think someone listens to us and takes the words. The loud ones first. That's why I speak quietly."
     next: code
   code:
-    say: "Tak. Jest pan jednym z nas. Terminal na moście chce kodu. Dzisiaj kod to trzy i siedem. Razem."
-    en: "Yes. You're one of us. The terminal on the bridge wants a code. Tonight the code is three and seven. Together."
+    say: "Terminal na moście chce kodu. Dzisiaj kod to trzy i siedem. Razem."
+    en: "The terminal on the bridge wants a code. Tonight the code is three and seven. Together."
     next: q-code
   q-code:
     test: bridge-code
@@ -80,6 +71,6 @@ nodes:
     en: "I don't know you. Please go."
     end: true
   again:
-    say: "Kod to dziesięć. Na moście niech pan uważa."
-    en: "The code is ten. Be careful on the bridge."
+    say: "Kod to dziesięć. Na moście niech pan uważa. Po drugiej stronie ludzie podobno pamiętają więcej."
+    en: "The code is ten. Be careful on the bridge. They say people on the other side remember more."
     end: true

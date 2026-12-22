@@ -76,8 +76,8 @@ nodes:
     en: "Then another voice comes out of the loudspeakers. Not hers. Quiet and calm: “Doctor, to room three, please.” Pani Ola looks at the microphone. She doesn't understand."
     next: thanks
   thanks:
-    say: "Dziękuję panu. Pociąg nie odjedzie, ja wiem. Ale ludzie słyszą. To ważne."
-    en: "Thank you. The train won't leave, I know. But people hear it. That matters."
+    say: "Dziękuję panu. Pociąg nie odjedzie, ja wiem. Ale ludzie słyszą. Może słowa znikają, bo nikt ich nie mówi?"
+    en: "Thank you. The train won't leave, I know. But people hear it. Maybe words disappear because nobody says them?"
     end: true
   lost:
     say: "Nie… to nie tak brzmiało. Spróbujmy później."

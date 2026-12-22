@@ -64,9 +64,18 @@ nodes:
     pass: give
     fail: wrong
   give:
-    say: "Po wszystkim sprzątałam pana biuro. W szufladzie znalazłam kartkę. Trzymałam ją dla pana przez dwadzieścia lat, nie wiem po co. Teraz wiem. Proszę. Na górę, do nadajnika, prowadzą tylko jedne drzwi i otwiera je tylko jeden klucz. Pan Wiesław, ślusarz, ma warsztat po drugiej stronie placu."
-    en: "Afterwards I cleaned your office. In a drawer I found a page. I kept it for you for twenty years, I didn't know why. Now I do. Here. Only one door leads up to the transmitter, and only one key opens it. Pan Wiesław, the locksmith, has a workshop across the square."
+    say: "Po wszystkim sprzątałam pana biuro. W szufladzie znalazłam kartkę. Trzymałam ją dla pana przez dwadzieścia lat, nie wiem po co. Teraz wiem. Proszę."
+    en: "Afterwards I cleaned your office. In a drawer I found a page. I kept it for you for twenty years, I didn't know why. Now I do. Here."
     effects: [{ give: kartka-7 }, { set: defilad.lis-done }, { slowa: 70 }, { learn: [na-koncu-jezyka, zostal-zbudowany, zostaly-zabrane, zabrany, pan-doktor, nadajnik, slusarz] }]
+    next: got-page
+  got-page:
+    by: narrator
+    say: "Kładzie mi kartkę na dłoni i przez chwilę nie puszcza mojej ręki."
+    en: "She lays the page in my palm and for a moment does not let go of my hand."
+    next: way-up
+  way-up:
+    say: "Na górę, do nadajnika, prowadzą tylko jedne drzwi i otwiera je tylko jeden klucz. Po drugiej stronie placu ma warsztat pan Wiesław, ślusarz. Podobno raz w życiu widział taki klucz."
+    en: "Only one door leads up to the transmitter, and only one key opens it. Pan Wiesław, a locksmith, has a workshop across the square. They say he once saw a key like that."
     end: true
   wrong:
     say: "Nie… Niech pan się weźmie w garść, panie doktorze. Proszę odpocząć i wrócić."

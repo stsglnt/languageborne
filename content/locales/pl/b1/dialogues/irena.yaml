@@ -37,9 +37,18 @@ nodes:
     pass: sketch
     fail: wrong
   sketch:
-    say: "Proszę. Rynek, Syrenka, kamienice. A to… to Witold. Archiwista z Barbakanu. Znałam go, kiedy był młody. Teraz stoi tam w ciemności, z czerwonymi oczami. Niech pan weźmie ten szkic. Gdyby pan mu go pokazał, może by sobie przypomniał, kim był."
-    en: "Here. The square, the Mermaid, the houses. And this… this is Witold. The archivist from the Barbakan. I knew him when he was young. Now he stands there in the dark with red eyes. Take this sketch. If you showed it to him, he might remember who he was."
+    say: "Proszę. Rynek, Syrenka, kamienice. A to… to Witold. Archiwista z Barbakanu. Znałam go, kiedy był młody. Teraz stoi tam w ciemności, z czerwonymi oczami. Gdyby ktoś pokazał mu ten szkic, może by sobie przypomniał, kim był."
+    en: "Here. The square, the Mermaid, the houses. And this… this is Witold. The archivist from the Barbakan. I knew him when he was young. Now he stands there in the dark with red eyes. If someone showed him this sketch, he might remember who he was."
     effects: [{ give: szkic }, { set: stare.irena-done }, { slowa: 45 }, { learn: [gdybym, chcialbym, obraz, malarka, farby, rynek, kamienica, odbudowac, wojna] }]
+    next: got-sketch
+  got-sketch:
+    by: narrator
+    say: "Wyjmuje szkic z teczki i podaje mi go, nie patrząc na niego. Jakby się z kimś żegnała."
+    en: "She takes the sketch out of the folder and hands it to me without looking at it. As if she were saying goodbye to someone."
+    next: theory
+  theory:
+    say: "Pan próbuje się dowiedzieć, co się stało, prawda? Moim zdaniem nikt nam niczego nie zabrał. Świat po prostu wyblakł, jak stara farba. A co wyblakło, można namalować od nowa."
+    en: "You're trying to find out what happened, aren't you? In my opinion nobody took anything from us. The world simply faded, like old paint. And what has faded can be painted again."
     end: true
   wrong:
     say: "Hm. Chyba jest pan zmęczony. Proszę usiąść, odpocząć i wrócić."

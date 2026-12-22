@@ -59,6 +59,15 @@ nodes:
     say: "Gotowe. Proszę, pański klucz. Na uchwycie jest litera „A”. Tak samo jak na pana teczce, prawda? Do czego pasuje? Pan będzie wiedział. Powodzenia, panie A."
     en: "Done. Here, your key. There's a letter “A” on the bow. Same as on your briefcase, isn't it? What does it fit? You'll know. Good luck, Mr A."
     effects: [{ take: klucz-uchwyt }, { take: klucz-trzon }, { take: klucz-pioro }, { give: klucz-nadajnik }, { set: defilad.key-made }, { slowa: 70 }, { learn: [czy-moglby-pan, zlozyc, rozlozony, czesc-klucza, pasowac, uprzejmie-prosze] }]
+    next: got-key
+  got-key:
+    by: narrator
+    say: "Oddaje mi klucz, już cały. Jest cięższy niż trzy części osobno."
+    en: "He gives me the key, whole now. It is heavier than the three parts on their own."
+    next: theory
+  theory:
+    say: "A co do pańskiego śledztwa: moim zdaniem zamek jest cały. Słowa nadal są w środku. To tylko klucz się zgubił."
+    en: "And as for your investigation: in my opinion the lock is intact. The words are still inside. It's only the key that got lost."
     end: true
   again:
     say: "Klucz działa, ręczę za to. Gdzie go użyć, to już pan wie."

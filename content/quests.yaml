@@ -106,11 +106,10 @@ flags:
   pomylka.open: "Someone took you for a man they know"
   centralna.tickets-denied: "Pani Krysia saw you buy three tickets; you said it wasn't you"
   srodmiescie.tickets-echo: "Three tickets: you remembered a train window"
-  srodmiescie.kuba-denied: "Pan Leszek has met your son; you said you have none"
   praga.kuba-echo: "The name Kuba sounded familiar"
-  praga.wife-denied: "Pani Basia knows your wife; you said you aren't married"
+  praga.wife-denied: "Pani Basia says you always buy the sour apples; you said it was your first time"
   stare.apples-echo: "The apple cake: you remembered someone singing"
-  stare.kuba-again: "Pan Tadeusz spoke of Kuba too; you were less sure"
+  stare.kuba-again: "Pan Tadeusz saw a boy with your eyes; you said you have no son, you think"
   defilad.hand-echo: "You remembered a small hand in yours"
 
   # said once by a passer-by (voices.yaml, once)
@@ -149,17 +148,15 @@ quests:
     open: { flags: [pomylka.open] }
     done: { flags: [palac.glos-restored] }
     notes:
-      - when: { flags: [srodmiescie.kuba-denied] }
-        note: "Ludzie mylą mnie z kimś. Ten ktoś ma syna, Kubę. Ja nie mam syna."
       - when: { flags: [praga.kuba-echo] }
-        note: "Ten ktoś ma syna, Kubę. Znam to imię. Może kiedyś znałem tę rodzinę?"
+        note: "Znam imię Kuba i nie wiem skąd. Może to też czyjeś wspomnienie, nie moje?"
       - when: { flags: [praga.wife-denied] }
-        note: "Ten ktoś ma rodzinę. Żona piecze szarlotkę. Ja nie jestem żonaty. Skąd mam ten ślad na palcu?"
+        note: "Ten ktoś zawsze kupuje na bazarze kwaśne jabłka na szarlotkę. Ja byłem tam pierwszy raz. Chyba."
       - when: { flags: [stare.kuba-again] }
-        note: "Kuba szukał słownika dla taty, który zna dziesięć języków. Ja znam jeden, i to nie cały. Więc kto to jest?"
+        note: "Jakiś chłopak szukał niemieckiego słownika dla taty. Podobno miał moje oczy. Nie mam syna. Więc kto to był?"
       # (only the diary's first page says how many languages its author knew)
       - when: { flags: [stare.kuba-again], items: [kartka-1] }
-        note: "Kuba szukał słownika dla taty, który zna dziesięć języków. Autor dziennika też znał dziesięć. Czy to z nim mnie mylą?"
+        note: "Jakiś chłopak szukał niemieckiego słownika dla taty. Autor dziennika znał dziesięć języków. Czy to z nim mnie mylą?"
       - when: { flags: [defilad.hand-echo] }
         note: "Pamiętam rzeczy, które się nie zdarzyły. Nie mnie. Więc komu?"
       - when: { flags: [palac.glos-restored] }
@@ -189,7 +186,7 @@ quests:
     note: "Terminal przy moście chce kodu. Ktoś w mieście musi go znać."
     notes:
       - when: { flags: [centralna.marek-restored] }
-        note: "Terminal przy moście chce kodu. Marek mówi, że mam szukać pani Haliny. Może ona go zna."
+        note: "Terminal przy moście chce kodu. Marek słyszał o pani Halinie, gdzieś nad rzeką. Może ona go zna."
       - when: { flags: [srodmiescie.halina-met] }
         note: "Terminal przy moście chce kodu. Pani Halina nad rzeką pyta o hasło. Może ona zna kod."
       - when: { flags: [srodmiescie.code-known] }
@@ -211,13 +208,13 @@ quests:
   - id: praga
     pl: Praga
     en: Praga
-    note: "Za mostem jest Praga. Na podwórku przy kapliczce mieszka pan Ryszard. Przysłał mnie Bogdan."
+    note: "Za mostem jest Praga. Bogdan słyszał o nauczycielu, panu Ryszardzie. Mieszka chyba przy kapliczce i podobno pamięta tamten dzień."
     open: { flags: [srodmiescie.bogdan-told] }
     done: { flags: [praga.ryszard-done] }
   - id: antena
     pl: Antena
     en: The antenna
-    note: "Kasia musi mieć antenę. Antena jest w zajezdni, a w zajezdni jest Henryk. Pani Basia z bazaru coś o nim wie."
+    note: "Kasia musi mieć antenę. Antena jest w zajezdni, a w zajezdni jest Henryk. Na bazarze ktoś go chyba znał."
     open: { flags: [praga.kasia-asked] }
     done: { flags: [praga.depot-boss-down] }
   - id: radio
@@ -234,19 +231,19 @@ quests:
   - id: stare-miasto
     pl: Stare Miasto
     en: The Old Town
-    note: "Tramwaj z zajezdni jedzie na Stare Miasto. Kasia mówi, że tam jest archiwum, a za nim droga do Pałacu."
+    note: "Tramwaj z zajezdni jedzie na Stare Miasto. Podobno jest tam archiwum. Może ktoś zapisał, co się stało."
     open: { flags: [praga.radio-on] }
     done: { flags: [stare.marta-done] }
   - id: archiwista
     pl: Archiwista
     en: The archivist
-    note: "W Barbakanie stoi archiwista. Gdybym wiedział, kim był, mógłbym z nim porozmawiać. Marta mówi, że pani Irena z Rynku go znała."
+    note: "W Barbakanie stoi archiwista. Gdybym wiedział, kim był, mógłbym z nim porozmawiać. Marta słyszała, że pani Irena z Rynku go znała."
     open: { flags: [stare.marta-done] }
     done: { flags: [stare.archive-down] }
   - id: klucz
     pl: Mosiężne kółko
     en: The key in three parts
-    note: "Bogdan dał mi mosiężne kółko z literą „A”. Jakiś pan zostawił je w tramwaju. Mówił, że ktoś wróci. Kto?"
+    note: "Bogdan dał mi mosiężne kółko z literą „A”. Jakiś pan zostawił je w tramwaju. Mówił, że ktoś o to zapyta. Kto?"
     notes:
       - when: { flags: [praga.ryszard-part] }
         pl: Dwa kawałki mosiądzu

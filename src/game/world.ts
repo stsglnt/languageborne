@@ -21,7 +21,7 @@ import { Trains } from './trains';
 import { Waitress } from './waitress';
 import type { PuzzleWindow } from '../ui/puzzle/window';
 
-const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6, PET_RANGE = 1.7;
+const TALK_RANGE = 1.9, REST_RANGE = 1.6, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6, PET_RANGE = 1.7;
 
 interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3; glasses?: boolean }
 interface Pickup { def: PickupDef; root: THREE.Group }
@@ -235,11 +235,14 @@ export class World {
   /** open for good: by itself once its condition holds, or because someone opened it by hand (`opens`) */
   private unlocked(g: Gate) { return g.def.opens ? this.state.has(g.def.opens) : this.state.check(g.requires); }
 
+  /** something that happened by itself, told once nobody is talking: it is no part of what they say */
+  private happened: [pl: string, en: string] | null = null;
+
   private refreshGates() {
     for (const g of this.map.gates) if (!g.open && this.unlocked(g)) {
       const passage = !g.root.userData.quiet && !g.def.opens;
       this.openGate(g);
-      if (passage) this.ui.hud.notice('Gdzieś coś się otworzyło', 'Somewhere, something opened');
+      if (passage) this.happened = ['Gdzieś coś się otworzyło.', 'Somewhere, something opened.'];
     }
   }
 
@@ -277,6 +280,9 @@ export class World {
 
   /** the thing itself changes once its puzzle is solved: the locker opens, the lamps light */
   private mend(i: InspectDef) { for (const id of [i.puzzle, i.powers]) if (id) (this.map.named.get(id)?.userData.mended as (() => void) | undefined)?.(); }
+
+  /** a bench to rest on: he has to be at the seat itself, not just near what stands beside it */
+  private restSpot() { return this.nearest(this.map.def.checkpoints ?? [], c => c.seat?.at ?? c.at, REST_RANGE); }
 
   /** something to look at closely within reach */
   private spot() { return this.nearest(this.spots.filter(s => this.state.check(s.def.when)), s => s.def.at, INSPECT_RANGE); }
@@ -329,7 +335,7 @@ export class World {
     if (spot && (!npc || far(...spot.def.at) < far(npc.pos.x, npc.pos.z))) return { kind: 'inspect', spot };
     // beside someone who sits: the free place, if he stands nearer to it than to them (once he sits there, they can talk)
     if (npc?.def.seat && !this.player.seated) {
-      const near = far(npc.pos.x, npc.pos.z), cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE), bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
+      const near = far(npc.pos.x, npc.pos.z), cp = this.restSpot(), bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
       if (cp?.seat && far(...cp.seat.at) < near) return { kind: 'rest', cp };
       if (!cp && bench && far(...this.spotOn(bench)) < near) return { kind: 'bench', bench };
     }
@@ -342,7 +348,7 @@ export class World {
     if (door !== null) return { kind: 'train', door };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
     if (enemy) return { kind: 'enemy', enemy };
-    const cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE);
+    const cp = this.restSpot();
     if (cp) return { kind: 'rest', cp };
     const bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
     if (bench) return { kind: 'bench', bench };
@@ -573,6 +579,7 @@ export class World {
     const s = this.state;
     this.sinceSpend += dt;
     this.refreshGates();
+    if (this.happened && !this.ui.dialogue.open) { this.ui.hud.event(...this.happened); this.happened = null; }
     this.refreshGlasses();
     for (const p of this.map.sometimes) p.root.visible = this.state.check(p.when);
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);

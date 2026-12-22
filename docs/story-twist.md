@@ -109,13 +109,9 @@ Each one has an innocent reading. They get more frequent and more explicit with 
 | Plac Defilad | Dr Lis asks him orientation questions as small talk: „Jaki mamy dzień? A rok?” | eccentric | she is his neurologist |
 | The cigar | he smokes when idle; at the end: „I żadnych cygar.” | noir prop | a risk factor |
 
-**Where are you from?** It's a recurring beat, one per district, and the traveler's own answer drifts:
+**Where are you from?** Asked only twice, at the start and near the end, so that it stays subtle:
 
 - Centralna, the kiosk keeper (exists already): the test passes, then his own voice adds: „Z Krakowa. …Nie. Z Gdańska?”
-- Śródmieście, Pani Halina: „Z… z Centralnej?” She laughs: „Z dworca? Nikt nie jest z dworca.”
-- Praga, Pani Basia: „Z Warszawy. Chyba. Mieszkam na… nie pamiętam ulicy.”
-- Stare Miasto, Marta, who studied history: „Z Mokotowa. Ulica… Puławska? Mam tam okno na Pałac.”
-  She: „Z Mokotowa nie widać Pałacu tak dobrze.” (He *sees* the Palace from his hospital bed.)
 - Plac Defilad, Dr Lis: he finally answers right, and she goes quiet: „Tak. Dobrze. Bardzo dobrze, panie Adamie.”
   (She is the first to use his first name, and that's the hook into the roof.)
 
@@ -191,22 +187,27 @@ It's a Shutter Island-style loop that hints there's more to find (the save keeps
 
 - People mention **"what happened"** and never say what it was: „po tym, co się stało”, „od tamtego dnia”, „po wypadku”.
   The detective hears a city-wide disaster; on a second run it's the stroke.
-- **Nobody says what a key opens.** A key is "for you"; when something unlocks, the only line is
-  „Gdzieś coś się otworzyło.” (*Somewhere, something opened.*) The player finds the door.
+- **Nobody says what a key opens.** A key is "for you"; when something unlocks by itself, a
+  sign across the screen (`Hud.event`) says „Gdzieś coś się otworzyło.” (*Somewhere, something opened.*), never a person.
+- **Being handed something is a thought**: a `by: narrator` node after the giving („Daje mi bilet.”). Thoughts stand in a
+  caption box in the corner; what he says aloud (`by: ty`) looks like anybody's talk.
+- **People take him for the one investigating** the lost words, and each has a theory: the water, the rain, the radio, a
+  machine, a punishment, nobody reading, „zawsze tak było”. They don't send him to anyone („idź do…”); they pass on what
+  they've heard („podobno”, „chyba”, „moja sąsiadka mówi…”).
 - **The opening is a comic** (`intro.comic` on Centralna, `src/ui/comic.ts`): four pages in `public/comic/`, the Polish
   lettered in the art (kept in the `prologue-*` narrator nodes too), the English beneath, a click per page.
 
 ## 7b. The people who knew him
 
-People mention his real life as if he should know it. He denies it (they've mixed him up with someone), and a district
+A few people (one per district at most, and only Tadeusz speaks of a son) mention his real life as if he should know it. He denies it (they've mixed him up with someone), and a district
 later something surfaces on its own: a detail, never the answer. Each denial is a little weaker than the last.
 
 | Someone says | He says | Later, elsewhere |
 |---|---|---|
-| Centralna, Krysia: three tickets on Sunday, with the family | „Nie mam rodziny.” | the bridge: a train window, someone small counting cows |
-| Śródmieście, Leszek: „poznałem pana syna. Kuba, tak?” | „Pan mnie z kimś myli.” | Praga, before the depot: „Kuba… Skąd ja znam to imię?” |
-| Praga, Basia: his wife's sour apples; the mark of a ring | „Nie jestem żonaty.” | Stare Miasto, by the café: apple cake, someone singing out of tune |
-| Stare Miasto, Tadeusz: Kuba, a dictionary for his dad | „Nie mam syna. Chyba.” | Plac Defilad, before the doors: a small hand. „Nie mam syna. Prawda?” |
+| Centralna, Krysia: three tickets on Sunday | „Jestem tu pierwszy raz.” | the bridge: a train window, someone small counting cows |
+| (nobody: a name called from a window) | | Praga, before the depot: „Kuba!” „Skąd ja znam to imię?” |
+| Praga, Basia: sour apples, as always? | „Jestem tu pierwszy raz.” | Stare Miasto, by the café: apple cake, someone singing out of tune |
+| Stare Miasto, Tadeusz: a boy with his eyes, a dictionary for his dad | „Nie mam syna. Chyba.” | Plac Defilad, before the doors: a small hand. „Nie mam syna. Prawda?” |
 
 - Encounters are in the people's dialogues; echoes are `echo-*` narrator nodes on map triggers, each heard once, and only
   if the encounter happened. None of them count towards clarity.

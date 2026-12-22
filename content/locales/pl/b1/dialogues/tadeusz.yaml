@@ -48,28 +48,28 @@ nodes:
     pass: give
     fail: wrong
   give:
-    say: "Pan pisze tak samo. Niech pan ją weźmie, należy do pana. I jeszcze jedno: za deskami obok antykwariatu ktoś schował coś podobnego. Ja jestem za stary, żeby tam wchodzić."
-    en: "You write the same way. Take it, it belongs to you. And one more thing: behind the boards next to the shop someone hid something similar. I'm too old to climb in there."
+    say: "Pan pisze tak samo. Niech pan ją weźmie. I jeszcze jedno: za deskami obok antykwariatu ktoś chyba coś schował. Słyszałem go w nocy. Ja jestem za stary, żeby tam wchodzić."
+    en: "You write the same way. Take it. And one more thing: I think someone hid something behind the boards next to the shop. I heard them at night. I'm too old to climb in there."
     effects: [{ give: kartka-6 }, { set: stare.tadeusz-done }, { slowa: 45 }, { learn: [przeczytalem, czytac, napisal, pisac, zapytal-czy, charakter-pisma, ksiazka, antykwariat] }]
+    next: got-page
+  got-page:
+    by: narrator
+    say: "Podaje mi kartkę ostrożnie, jakby mogła się obudzić."
+    en: "He hands me the page carefully, as if it might wake up."
+    next: theory
+  theory:
+    say: "Wie pan, co ja o tym wszystkim myślę? Ludzie najpierw przestali czytać, a dopiero potem zapomnieli. Ale mój sąsiad przysięga, że dodali nam coś do wody."
+    en: "Do you know what I think about all this? First people stopped reading, and only then did they forget. But my neighbour swears they put something in our water."
     next: son
-  # Kuba a second time: he's less sure now (docs/story-twist.md, 7b)
+  # the one time someone speaks of a son: he denies it, not quite sure (docs/story-twist.md, 7b)
   son:
-    say: "Niedawno był tu chłopak, Kuba. Zapytał, czy mam słownik niemiecki. Powiedział, że to prezent dla taty, który zna dziesięć języków. To pana syn, prawda?"
-    en: "There was a boy here not long ago, Kuba. He asked if I had a German dictionary. He said it was a present for his dad, who knows ten languages. He's your son, isn't he?"
-    next: son-which
-  son-which:
-    branch:
-      - { when: { flags: [srodmiescie.kuba-denied] }, next: son-me-again }
-      - { next: son-me }
-  son-me-again:
-    by: ty
-    say: "Znowu ten Kuba. Już ktoś mi o nim mówił. Ale to pomyłka. Nie mam syna. Chyba."
-    en: "That Kuba again. Someone's already told me about him. But it's a mistake. I don't have a son. I think."
-    next: son-word
+    say: "Niedawno był tu jakiś chłopak. Pytał o słownik niemiecki, na prezent dla taty. Miał pana oczy."
+    en: "There was a boy here not long ago. He asked about a German dictionary, as a present for his dad. He had your eyes."
+    next: son-me
   son-me:
     by: ty
-    say: "Kuba? Nie, pan mnie z kimś myli. Nie mam syna. Chyba."
-    en: "Kuba? No, you're confusing me with someone. I don't have a son. I think."
+    say: "Moje oczy? Nie, to pomyłka. Nie mam syna. Chyba."
+    en: "My eyes? No, that's a mistake. I don't have a son. I think."
     next: son-word
   son-word:
     say: "„Chyba”? Dziwne słowo w takim zdaniu."

@@ -9,8 +9,8 @@ nodes:
       - { when: { flags: [stare.marta-done] }, next: again }
       - { next: hello }
   hello:
-    say: "Cześć! Jestem Marta. Studiowałam historię, zanim wszyscy zapomnieli słowa. Mówisz po polsku? Super. To powiedz mi: co myślisz o LEKSYKONIE?"
-    en: "Hi! I'm Marta. I studied history before everyone forgot the words. You speak Polish? Great. So tell me: what do you think about LEKSYKON?"
+    say: "Cześć! Jestem Marta. Studiowałam historię, zanim wszyscy zapomnieli słowa. To ty badasz tę sprawę? Super. Ludzie mówią, że w Pałacu stoi maszyna i że to ona zabrała nam język. Co myślisz o LEKSYKONIE?"
+    en: "Hi! I'm Marta. I studied history before everyone forgot the words. You're the one looking into it? Great. People say there's a machine in the Palace, and that it took our language. What do you think about LEKSYKON?"
     next: words
   # words for an opinion: the letter wheel on the old wall (puzzles.yaml, kolo)
   words:
@@ -36,21 +36,8 @@ nodes:
     next: q-agree
   q-agree:
     test: marta-agree
-    pass: from-where
+    pass: plan
     fail: wrong
-  from-where:
-    say: "A właściwie skąd jesteś? Nie mówisz jak ktoś ze Starówki."
-    en: "Where are you from, actually? You don't talk like someone from the Old Town."
-    next: from-me
-  from-me:
-    by: ty
-    say: "Z Mokotowa. Ulica… Puławska? Z okna widzę Pałac. Bardzo blisko."
-    en: "From Mokotów. The street… Puławska? I can see the Palace from my window. Very close."
-    next: from-doubt
-  from-doubt:
-    say: "Z Mokotowa? Stamtąd Pałacu nie widać tak blisko. Chyba że leżysz bardzo wysoko. Dobra, nieważne."
-    en: "From Mokotów? You can't see the Palace that close from there. Unless you're lying somewhere very high up. Okay, never mind."
-    next: plan
   plan:
     say: "Barbakan to stara brama w murach. W środku jest archiwum, a w nim książki z całego miasta. Pilnuje go archiwista. Wszyscy się go boją. A ty co o nim myślisz?"
     en: "The Barbakan is an old gate in the walls. Inside is the archive, with books from all over the city. The archivist guards it. Everyone's afraid of him. And what do you think of him?"
@@ -60,15 +47,24 @@ nodes:
     pass: open
     fail: wrong
   open:
-    say: "Wiedziałam, że się zgadzamy! Znam pewien kod. Proszę… gdzieś coś się otworzyło. Ale najpierw porozmawiaj z panią Ireną na Rynku. Ona go znała. Za archiwum jest droga na plac Defilad."
-    en: "I knew we agreed! I know a certain code. There… somewhere, something opened. But talk to Pani Irena on the square first. She knew him. Past the archive is the way to Plac Defilad."
+    say: "Wiedziałam, że się zgadzamy! Daj rękę, coś ci zapiszę."
+    en: "I knew we agreed! Give me your hand, I'll write something down for you."
     effects: [{ set: stare.marta-done }, { slowa: 40 }, { learn: [moim-zdaniem, za-malo, zgadzam-sie, uwazam-ze, archiwum, brama, wydaje-mi-sie] }]
+    next: got-code
+  got-code:
+    by: narrator
+    say: "Marta pisze mi na dłoni cztery cyfry. Kod. Nie pytam, skąd go zna."
+    en: "Marta writes four digits on my palm. A code. I don't ask how she knows it."
+    next: rumour
+  rumour:
+    say: "Aha, na Rynku, przy Syrence, maluje pani Irena. Podobno znała archiwistę, zanim to wszystko się stało. A za archiwum jest już plac Defilad."
+    en: "Oh, and Pani Irena paints on the square, by the Mermaid. They say she knew the archivist before all this happened. And past the archive is Plac Defilad."
     end: true
   wrong:
     say: "Hmm, nie do końca cię rozumiem. Pomyśl i wróć, poczekam."
     en: "Hmm, I don't quite get you. Think about it and come back, I'll wait."
     end: true
   again:
-    say: "Gdzieś coś się otworzyło. Moim zdaniem archiwista nie jest zły, tylko zapomniał. Pani Irena jest na Rynku, przy Syrence."
-    en: "Somewhere, something opened. In my opinion the archivist isn't evil, he's just forgotten. Pani Irena is on the square, by the Mermaid."
+    say: "Mój profesor uważał, że miasta już kiedyś tak milkły, tylko nikt tego nie zapisał. A archiwista? Moim zdaniem nie jest zły, tylko zapomniał. Malarka z Rynku chyba myśli tak samo."
+    en: "My professor believed that cities had fallen silent like this before, only nobody wrote it down. And the archivist? In my opinion he isn't evil, he's just forgotten. I think the painter on the square feels the same."
     end: true

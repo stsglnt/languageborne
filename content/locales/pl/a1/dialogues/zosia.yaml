@@ -78,6 +78,6 @@ nodes:
     en: "Nobody has time…"
     end: true
   again:
-    say: "Węgiel śpi. Jest mały, czarny i bardzo zmęczony."
-    en: "Węgiel is asleep. He's small, black and very tired."
+    say: "Węgiel śpi. Wie pan co? Koty nic nie zapomniały. One zawsze mówiły tylko „miau”."
+    en: "Węgiel is asleep. You know what? Cats haven't forgotten anything. They only ever said “miaow”."
     end: true

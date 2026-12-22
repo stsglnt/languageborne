@@ -42,24 +42,28 @@ nodes:
     fail: fail
 
   thanks:
-    say: "Dziękuję. Za to powiem panu coś. Pokój dyżurnego jest za deskami, obok schodów. Deski są stare. Jedno uderzenie i po deskach."
-    en: "Thank you. For that I'll tell you something. The duty room is behind the boards, by the stairs. The boards are old. One blow and they're gone."
+    say: "Dziękuję! Pan pyta, co się stało? Ja myślę, że coś jest w wodzie. Ktoś coś tam dodał. Dlatego piję tylko kompot."
+    en: "Thank you! You're asking what happened? I believe there's something in the water. Somebody put something in it. That's why I only drink compote."
     effects: [{ set: centralna.cleaner-done }, { slowa: 25 }, { learn: [jeden, dwa, trzy, cztery, piec, siedem] }]
+    next: room
+  room:
+    say: "Za deskami, obok kiosku, jest stary pokój. Kiedyś siedział tam dyżurny. Może coś tam zostało? A deski są już słabe."
+    en: "Behind the boards, by the kiosk, is an old room. The duty officer used to sit there. Maybe something was left behind? And those boards are weak by now."
     next: tickets
 
   # someone who knew him; he's sure it's a mistake (docs/story-twist.md, 7b)
   tickets:
-    say: "A pan był tu w niedzielę, prawda? Z rodziną. Trzy bilety."
-    en: "And you were here on Sunday, weren't you? With your family. Three tickets."
+    say: "Pan i trzy bilety. W niedzielę, tak? Ja pamiętam liczby."
+    en: "You, and three tickets. On Sunday, was it? I remember numbers."
     next: tickets-me
   tickets-me:
     by: ty
-    say: "Ja? Nie. Jestem tu pierwszy raz. I nie mam rodziny."
-    en: "Me? No. It's my first time here. And I don't have a family."
+    say: "Trzy bilety? Nie. Jestem tu pierwszy raz."
+    en: "Three tickets? No. It's my first time here."
     next: tickets-sure
   tickets-sure:
-    say: "Nie? Dziwne. Ja mylę twarze, ale nie liczby. Trzy bilety."
-    en: "No? Strange. I mix up faces, but not numbers. Three tickets."
+    say: "Tak? Dziwne. Twarze czasem mylę. Liczby nigdy."
+    en: "Really? Strange. I do mix up faces sometimes. Never numbers."
     effects: [{ set: centralna.tickets-denied }, { set: pomylka.open }]
     end: true
 
@@ -69,6 +73,6 @@ nodes:
     end: true
 
   again:
-    say: "Osiem, dziewięć, dziesięć… Dobry wieczór! Ja dalej liczę. I myję. Tutaj musi być czysto. Wszystko musi być czyste."
-    en: "Eight, nine, ten… Good evening! I'm still counting. And mopping. It has to be clean here. Everything has to be clean."
+    say: "Osiem, dziewięć, dziesięć… Dobry wieczór! Ja dalej liczę. I myję. Tutaj wszystko musi być czyste. Może wtedy słowa wrócą?"
+    en: "Eight, nine, ten… Good evening! I'm still counting. And mopping. Everything has to be clean here. Maybe then the words will come back?"
     end: true

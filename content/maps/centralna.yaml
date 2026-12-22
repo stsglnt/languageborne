@@ -83,9 +83,9 @@ props:
   - { kind: tilewall, at: [-11, 2], size: [8, 0.4, 2.8], glow: "#7a2a24" }
   - { kind: tilewall, at: [6, 2], size: [18, 0.4, 2.8], glow: "#7a2a24" }
 
-  # ticket hall: the kiosk (a checkpoint), lights, a ticket gate to the east
+  # ticket hall: the kiosk, lights, a ticket gate to the east
   - { kind: kiosk, at: [-8, 5.4], text: "KIOSK", glow: amber }
-  # a bench beside the kiosk: where you sit when you rest
+  # a bench beside the kiosk: the checkpoint, where you rest
   - { kind: bench, at: [-10.6, 7.4], rot: 90, size: [1.8] }
   # Pani Krysia's bucket and mop
   - { kind: bucket, at: [-2.3, 7.4] }

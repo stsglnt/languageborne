@@ -14,12 +14,12 @@ nodes:
       - { when: { flags: [praga.ryszard-done] }, next: hello }
       - { next: closed }
   closed:
-    say: "Kim pan jest? Nie znam pana. Proszę iść do pana Ryszarda, przy kapliczce."
-    en: "Who are you? I don't know you. Go and see Pan Ryszard, by the shrine."
+    say: "Kim pan jest? Nie znam pana, a teraz nikomu nie ufam. Może pan Ryszard pana zna? On zwykle siedzi przy kapliczce."
+    en: "Who are you? I don't know you, and I don't trust anyone these days. Maybe Pan Ryszard knows you? He usually sits by the shrine."
     end: true
   hello:
-    say: "Pan Ryszard cię przysłał? Super. Mówmy sobie na ty, dobrze? Jestem Kasia."
-    en: "Pan Ryszard sent you? Great. Let's use first names, OK? I'm Kasia."
+    say: "To ty pytasz wszystkich o słowa? Pan Ryszard mi mówił. Super. Mówmy sobie na ty, dobrze? Jestem Kasia."
+    en: "You're the one asking everybody about the words? Pan Ryszard told me. Great. Let's use first names, OK? I'm Kasia."
     next: q-ty
   q-ty:
     test: kasia-ty
@@ -30,8 +30,8 @@ nodes:
     en: "No “sir”! First names: “Can I see?” Of course you can."
     next: plan
   plan:
-    say: "Patrz. To jest radio. Jutro będę nadawać po polsku. Na całą Warszawę. Tylko że nie mam anteny."
-    en: "Look. This is the radio. Tomorrow I'll be broadcasting in Polish. To all of Warsaw. Only I don't have an antenna."
+    say: "Patrz. To jest radio. Wiesz, co myślę? Ktoś nadaje ciszę. Więc ja będę nadawać słowa, po polsku, na całą Warszawę. Tylko że nie mam anteny."
+    en: "Look. This is the radio. You know what I think? Someone is broadcasting silence. So I'll broadcast words, in Polish, to all of Warsaw. Only I don't have an antenna."
     next: q-nie-mam
   q-nie-mam:
     test: kasia-nie-mam
@@ -42,13 +42,13 @@ nodes:
     en: "Biletu. “I don't have a ticket.” After “nie mam” always the genitive, remember."
     next: ask
   ask:
-    say: "Ha, Henryk by się ucieszył. Antena jest w zajezdni, na zachodzie, za bramą. Ale Henryk jej pilnuje. Możesz z nim walczyć… albo porozmawiać. Pani Basia z bazaru coś o nim wie."
-    en: "Ha, Henryk would love that. The antenna is at the depot, to the west, behind the gate. But Henryk guards it. You can fight him… or talk to him. Pani Basia at the market knows something about him."
+    say: "Ha, Henryk by się ucieszył. To kontroler z zajezdni, tam, na zachodzie, za bramą. Jest tam antena, ale on jej pilnuje. Możesz z nim walczyć… albo porozmawiać. Na bazarze chyba ktoś go dobrze znał."
+    en: "Ha, Henryk would love that. He's the inspector at the depot, over to the west, behind the gate. There's an antenna there, but he guards it. You can fight him… or talk to him. I think someone at the market knew him well."
     effects: [{ set: praga.kasia-asked }, { learn: [radio, antena, bede, nadawac, nie-mam, moge, w-garazu] }]
     end: true
   waiting:
-    say: "I co? Masz antenę? Nie? Zajezdnia jest na zachodzie, za bramą. Pani Basia z bazaru coś wie."
-    en: "Well? Got the antenna? No? The depot's to the west, behind the gate. Pani Basia at the market knows something."
+    say: "I co? Masz antenę? Nie? Zajezdnia jest na zachodzie, za bramą. A na bazarze chyba ktoś znał Henryka."
+    en: "Well? Got the antenna? No? The depot's to the west, behind the gate. And I think someone at the market knew Henryk."
     end: true
   install:
     say: "Masz ją! Dawaj. Podłączam… Gotowe. Słyszysz? Tylko szumi."
@@ -88,8 +88,8 @@ nodes:
     en: "Do you hear that? People are answering. But he hears it too. The giant across the river… turned his head."
     next: tram
   tram:
-    say: "Słuchaj, w zajezdni stoi tramwaj. Kiedy radio gra, tramwaje znowu jeżdżą. Pojedź nim na Stare Miasto. Tam jest archiwum, a za nim droga do Pałacu."
-    en: "Listen, there's a tram standing in the depot. When the radio plays, the trams run again. Take it to the Old Town. There's an archive there, and past it the road to the Palace."
+    say: "Słuchaj, w zajezdni stoi tramwaj. Kiedy radio gra, tramwaje znowu jeżdżą, aż na Stare Miasto. Podobno jest tam archiwum. Jeśli ktoś zapisał, co się stało, to chyba właśnie tam."
+    en: "Listen, there's a tram standing in the depot. When the radio plays, the trams run again, all the way to the Old Town. They say there's an archive there. If anyone wrote down what happened, it's probably there."
     end: true
   again:
     say: "Radio gra! Jutro też będziemy nadawać. I pojutrze. A olbrzym… patrzy na nas. Tramwaj w zajezdni jedzie na Stare Miasto."

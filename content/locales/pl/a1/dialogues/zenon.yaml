@@ -24,8 +24,8 @@ nodes:
       - { pl: "Poszukam.", en: "I'll look for them.", next: promise }
       - { pl: "Nie teraz.", en: "Not now.", next: later }
   promise:
-    say: "Dziękuję. Mam pewien klucz. Coś na pana czeka."
-    en: "Thank you. I have a certain key. Something is waiting for you."
+    say: "Dziękuję. Pan dużo pyta, ja to słyszę. Może znajdzie pan i okulary, i odpowiedź."
+    en: "Thank you. You ask a lot of questions, I can hear that. Maybe you'll find both: the glasses and an answer."
     effects: [{ set: centralna.zenon-asked }]
     end: true
   later:
@@ -73,17 +73,26 @@ nodes:
     pass: open
     fail: open-soft
   open:
-    say: "Tak, tam zawsze coś ginie. Dziękuję. Gdzieś coś się otworzyło."
-    en: "Yes, things always go missing there. Thank you. Somewhere, something opened."
+    say: "Tak, tam zawsze coś ginie. Dziękuję! Ja też mam coś dla pana."
+    en: "Yes, things always go missing there. Thank you! I have something for you, too."
     effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
-    next: again
+    next: remote
   open-soft:
-    say: "Nieważne. Dziękuję. Gdzieś coś się otworzyło."
-    en: "Never mind. Thank you. Somewhere, something opened."
+    say: "Nieważne. Dziękuję! Ja też mam coś dla pana."
+    en: "Never mind. Thank you! I have something for you, too."
     effects: [{ set: centralna.zenon-done }, { slowa: 20 }]
+    next: remote
+  remote:
+    by: narrator
+    say: "Pan Zenon naciska coś w kieszeni. Klik. Uśmiecha się i nic nie mówi."
+    en: "Pan Zenon presses something in his pocket. Click. He smiles and says nothing."
+    next: theory
+  theory:
+    say: "Pan pyta, co się stało. A ja myślę, że zawsze tak było. Tylko nikt nie słuchał."
+    en: "You ask what happened. But I think it was always like this. Only nobody was listening."
     next: again
 
   again:
-    say: "Dyżurny to Marek, mój kolega. Jego notes jest w pokoju dyżurnego, za deskami. Niech pan mu go przeczyta. Może sobie przypomni."
-    en: "The duty officer is Marek, my colleague. His notebook is in the duty room, behind the boards. Read it to him. Maybe he'll remember."
+    say: "Dyżurny to Marek. Dawniej ciągle pisał w notesie. Notes chyba jest w jego pokoju, za deskami. Może Marek pozna swoje słowa, jak ktoś mu je przeczyta?"
+    en: "The duty officer is Marek. He was always writing in a notebook. I think it's still in his room, behind the boards. Maybe he'd know his own words if someone read them to him?"
     end: true

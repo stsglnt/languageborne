@@ -1,5 +1,5 @@
-# Pani Jadzia, the cook of the milk bar on the corner (an Easter egg: no case leads here). Pani Krysia's sister: she counts
-# pancakes the way Krysia counts buckets. Order naleśniki and kompot (the accusative: poproszę + kogo/co). The first
+# Pani Jadzia, the cook of the milk bar on the corner (an Easter egg: no case leads here).
+# Order naleśniki and kompot (the accusative: poproszę + kogo/co). The first
 # plate is on the house, later ones cost eight słowa; sit down and she brings it (`service` on the map); eating it
 # (narrator, bar-je) puts you back on your feet.
 id: jadzia
@@ -38,10 +38,10 @@ nodes:
   free:
     say: "Osiem słów. Ale pierwszy raz jest za darmo. Dawno nikt tak ładnie nie zamawiał."
     en: "Eight words. But the first time is free. It's been a long time since anyone ordered so nicely."
-    next: sister
-  sister:
-    say: "Zna pan Krysię z dworca? To moja siostra. Ona liczy wiadra, ja liczę naleśniki."
-    en: "Do you know Krysia from the station? She's my sister. She counts buckets, I count pancakes."
+    next: theory
+  theory:
+    say: "Pan pyta o słowa? Moja teoria jest prosta. Ludzie nie jedzą, i dlatego zapominają."
+    en: "You're asking about the words? My theory is simple. People don't eat, and that's why they forget."
     next: serve
   serve:
     say: "Proszę usiąść przy stoliku. Zaraz przyniosę. I smacznego!"

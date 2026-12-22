@@ -18,6 +18,8 @@ export class Hud {
   private deathEl: HTMLElement;
   private voiceEl: HTMLElement;
   private voiceT = 0;
+  private eventEl: HTMLElement;
+  private eventT = 0;
   private lag = 1;
 
   constructor(host: HTMLElement) {
@@ -36,6 +38,7 @@ export class Hud {
     this.slowa = this.root.querySelector('.slowa')!;
     this.notices = el(host, 'notices');
     this.voiceEl = el(host, 'voice');
+    this.eventEl = el(host, 'event');
     this.prompt = el(host, 'prompt');
     this.flashEl = el(host, 'hitflash');
     this.deathEl = el(host, 'death');
@@ -76,6 +79,14 @@ export class Hud {
     this.notices.append(n);
     setTimeout(() => n.classList.add('out'), 2600);
     setTimeout(() => n.remove(), 3200);
+  }
+
+  /** something happened by itself, somewhere: set apart from both notices and talk, and longer on the screen */
+  event(pl: string, en: string) {
+    this.eventEl.innerHTML = `<span lang="pl">${esc(pl)}</span><em lang="en">${esc(en)}</em>`;
+    this.eventEl.classList.add('on');
+    clearTimeout(this.eventT);
+    this.eventT = window.setTimeout(() => this.eventEl.classList.remove('on'), 5000);
   }
 
   /** someone's voice from a window (or behind a wall), not to him: as much of it as he can make out */

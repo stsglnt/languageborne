@@ -43,6 +43,11 @@ nodes:
     say: "Nie ma pan biletu? Ha! Pierwszy raz od roku się śmieję. Pamiętam. Nazywam się Henryk Nowak. Proszę, to antena. Niech Kasia nadaje. Ja będę słuchał."
     en: "You don't have a ticket? Ha! First time I've laughed in a year. I remember. My name is Henryk Nowak. Here, the antenna. Let Kasia broadcast. I'll be listening."
     effects: [{ set: praga.henryk-restored }, { set: praga.depot-boss-down }, { give: antena }, { slowa: 80 }, { learn: [byl, kontroler, pracowalem, w-zajezdni, kolega] }]
+    next: got-antenna
+  got-antenna:
+    by: narrator
+    say: "Oddaje mi antenę. Długo jej pilnował, a teraz po prostu mi ją daje."
+    en: "He gives me the antenna. He guarded it for so long, and now he simply hands it to me."
     end: true
   lost:
     script: garbled

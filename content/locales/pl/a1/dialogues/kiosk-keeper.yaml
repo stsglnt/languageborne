@@ -9,8 +9,8 @@ nodes:
       - { next: hello }
 
   hello:
-    say: "Dzień dobry. Po tym, co się stało, rzadko ktoś tu jeszcze mówi po polsku."
-    en: "Good morning. After what happened, hardly anyone here speaks Polish any more."
+    say: "Dzień dobry. O, ktoś nowy! Ludzie tu już prawie nie mówią. Zapominają słowa. Codziennie jedno mniej."
+    en: "Good morning. Oh, someone new! People here hardly speak any more. They forget their words. One fewer every day."
     next: q-greet
   q-greet:
     test: greet-reply
@@ -32,13 +32,22 @@ nodes:
     en: "I'm from… from Kraków. No. From Gdańsk?"
     next: from-shrug
   from-shrug:
-    say: "Nie wie pan? Nic nie szkodzi. Tutaj nikt już nie wie."
-    en: "You don't know? Never mind. Nobody here knows any more."
+    say: "Nie wie pan? Nic nie szkodzi. Tutaj ludzie zapominają większe rzeczy."
+    en: "You don't know? Never mind. People here forget bigger things."
+    next: case
+  case:
+    say: "Pan bada tę sprawę, prawda? Widać po kapeluszu. Ja nie wiem, co się stało. Jedni mówią: to woda. Inni: to radio."
+    en: "You're looking into it, aren't you? The hat gives you away. I don't know what happened. Some say it's the water. Others say it's the radio."
     next: gift
   gift:
-    say: "Rozumiem. Proszę, to dla pana: bilet."
-    en: "I see. Here, this is for you: a ticket."
+    say: "Proszę, to dla pana. Może ludzie na górze wiedzą więcej."
+    en: "Here, this is for you. Maybe the people upstairs know more."
     effects: [{ give: bilet }, { slowa: 15 }, { set: centralna.met-kiosk }, { learn: [bilet, prosze] }]
+    next: got-ticket
+  got-ticket:
+    by: narrator
+    say: "Daje mi bilet. Nie chce pieniędzy."
+    en: "She hands me a ticket. She doesn't want any money."
     next: q-thanks
   q-thanks:
     test: greet-thank-you
@@ -46,12 +55,12 @@ nodes:
     fail: bye-soft
 
   bye:
-    say: "Proszę bardzo. Z biletem przejdzie pan przez bramkę. Ale schody na górę zamyka krata, a klucz ma dyżurny. On już nie jest sobą."
-    en: "You're welcome. With the ticket you'll get through the gate. But a grille closes the stairs up, and the duty officer has the key. He isn't himself any more."
+    say: "Proszę bardzo. Z biletem przejdzie pan przez bramkę. Ale na schodach jest krata. Klucz? Chyba widziałam go u dyżurnego. Tylko że on już nie jest sobą."
+    en: "You're welcome. With the ticket you'll get through the gate. But there's a grille across the stairs. The key? I think I saw the duty officer with it. Only he isn't himself any more."
     end: true
   bye-soft:
-    say: "Mówi się „dziękuję”. Nic nie szkodzi. Z biletem przejdzie pan przez bramkę. Klucz do kraty ma dyżurny."
-    en: "One says “dziękuję” (thank you). Never mind. With the ticket you'll get through the gate. The duty officer has the key to the grille."
+    say: "Mówi się „dziękuję”. Nic nie szkodzi. Z biletem przejdzie pan przez bramkę. A klucz do kraty chyba widziałam u dyżurnego."
+    en: "One says “dziękuję” (thank you). Never mind. With the ticket you'll get through the gate. And the key to the grille: I think I saw the duty officer with it."
     end: true
 
   fail:
@@ -60,6 +69,6 @@ nodes:
     end: true
 
   again:
-    say: "Dobry wieczór. Może pan tu odpocząć, jeśli pan chce."
-    en: "Good evening. You can rest here, if you like."
+    say: "Wie pan, dziś zapomniałam słowa „gazeta”. Ja, w kiosku! Ławka jest obok, może pan tam odpocząć."
+    en: "You know, today I forgot the word “newspaper”. Me, in a kiosk! The bench is just there, you can rest on it."
     end: true

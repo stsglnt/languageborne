@@ -118,3 +118,10 @@
 .voice small { display: block; font-family: var(--type); font-size: 12px; color: var(--faint, #777); letter-spacing: .08em; margin-bottom: 4px; }
 .voice span { font-family: var(--speech); font-style: italic; font-size: clamp(19px, 1.9vw, 24px); color: var(--ink); opacity: .78; text-shadow: 0 1px 3px #000; }
 .voice em { display: block; font-family: var(--type); font-style: normal; font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* something happened by itself: a sign across the upper third, between two thin lines */
+.event { position: fixed; top: 24%; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(620px, 88vw); padding: 12px 34px 11px; text-align: center; pointer-events: none; z-index: 4;
+  border: solid rgba(232,226,212,.45); border-width: 1px 0; background: linear-gradient(90deg, transparent, rgba(0,0,0,.72) 18% 82%, transparent); opacity: 0; transition: opacity .8s; }
+.event.on { opacity: 1; }
+.event span { display: block; font-family: var(--sign); font-weight: 500; font-size: clamp(17px, 1.7vw, 22px); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+.event em { display: block; margin-top: 4px; font-family: var(--type); font-style: normal; font-size: 13px; color: var(--muted); }

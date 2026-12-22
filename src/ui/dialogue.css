@@ -16,8 +16,17 @@
 .dlg .gloss { font-family: var(--type); font-size: 14px; color: var(--muted); margin-top: 6px; font-style: italic; }
 .dlg .gloss::before { content: '~ '; }
 
-/* the traveler's own voice (narration, notes) is typed */
-.dlg .pl.own { font-family: var(--type); font-size: clamp(18px, 1.7vw, 22px); line-height: 1.45; max-width: 720px; margin: 0 auto; }
+/* his inner monologue: a cream caption box in the corner, like the ones in the opening comic, away from where people talk */
+.dlg.thought {
+  left: max(28px, env(safe-area-inset-left)); right: auto; bottom: max(40px, env(safe-area-inset-bottom)); width: min(480px, calc(100vw - 56px));
+  box-sizing: border-box; padding: 11px 18px 8px; text-align: left; background: #f0e8cd; border: 2px solid #14120f; outline: 1px solid rgba(240,232,205,.8); box-shadow: 6px 6px 0 rgba(0,0,0,.5);
+}
+.thought .dlg-who { color: #7d7358; font-size: 12px; margin-bottom: 2px; }
+.thought .pl { font-style: italic; font-weight: 600; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.25; color: #1b1814; text-shadow: none; }
+.thought .en { font-size: 14px; color: #665e4a; margin-top: 5px; }
+.thought .dlg-foot { margin-top: 2px; }
+.thought .dlg-foot button, .thought .dlg-next { color: #7d7358; }
+.thought .dlg-foot button:hover, .thought .dlg-foot button.on { color: #1b1814; }
 .dlg .en { display: none; font-family: var(--type); color: var(--muted); font-size: 15px; margin-top: 8px; }
 .dlg .en.shown { display: block; }
 .dlg .hint[hidden] { display: none; }
@@ -88,6 +97,7 @@
 
 @media (max-width: 640px) {
   .dlg { padding-top: 60px; }
+  .dlg.thought { left: 12px; width: calc(100vw - 24px); padding-top: 14px; }
   .slip .dlg-card { padding: 16px 18px; }
   .opt { font-size: 20px; }
 }

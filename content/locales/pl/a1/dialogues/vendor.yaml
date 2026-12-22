@@ -6,7 +6,6 @@ start: begin
 nodes:
   begin:
     branch:
-      - { when: { flags: [srodmiescie.vendor-met], notFlags: [srodmiescie.kuba-denied] }, next: son }
       - { when: { flags: [srodmiescie.vendor-met] }, next: again }
       - { next: hello }
 
@@ -39,21 +38,14 @@ nodes:
     say: "Gorzka, gorąca. Wracają mi siły."
     en: "Bitter, hot. My strength comes back."
     effects: [{ set: srodmiescie.vendor-met }, { heal: true }, { slowa: 10 }, { learn: [poprosze, kawa, ile-kosztuje, szesc] }]
-    next: son
-  # someone who knew him; he's sure it's a mistake (docs/story-twist.md, 7b)
-  son:
-    say: "A wie pan, poznałem pana syna. Kuba, tak? Dobry chłopak."
-    en: "You know, I've met your son. Kuba, right? He's a good lad."
-    next: son-me
-  son-me:
-    by: ty
-    say: "Syna? Dziwne. Pan mnie z kimś myli. Ja nie mam syna."
-    en: "My son? Strange. You're confusing me with someone. I don't have a son."
-    next: son-sorry
-  son-sorry:
-    say: "Nie? To przepraszam. Ale oczy ma takie same."
-    en: "No? Sorry, then. But he has the same eyes."
-    effects: [{ set: srodmiescie.kuba-denied }, { set: pomylka.open }]
+    next: theory
+  theory:
+    say: "Pan bada tę sprawę, tak? Ja myślę, że to deszcz. Pada i pada, i zmywa słowa."
+    en: "You're looking into all this, right? I think it's the rain. It falls and falls, and washes the words away."
+    next: rumour
+  rumour:
+    say: "A moja sąsiadka mówi, że to kara. Za co? Tego już nie pamięta. Może ludzie nad rzeką wiedzą więcej."
+    en: "My neighbour, though, says it's a punishment. What for? She can't remember any more. Maybe the people by the river know more."
     next: bye
   bye:
     say: "Smacznego. Ja tu jestem całą noc."

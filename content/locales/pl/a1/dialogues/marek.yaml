@@ -40,9 +40,18 @@ nodes:
     pass: restored
     fail: lost
   restored:
-    say: "Dobry wieczór. Nazywam się Marek. Pamiętam. Proszę, to dla pana. Na górze niech pan szuka pani Haliny."
-    en: "Good evening. My name is Marek. I remember. Here, this is for you. Upstairs, look for Pani Halina."
+    say: "Dobry wieczór. Nazywam się Marek. Pamiętam! Proszę, to dla pana."
+    en: "Good evening. My name is Marek. I remember! Here, this is for you."
     effects: [{ set: centralna.marek-restored }, { set: centralna.boss-down }, { give: klucz }, { slowa: 60 }]
+    next: got-key
+  got-key:
+    by: narrator
+    say: "Marek daje mi klucz. Stary i ciężki. Nie mówi, do czego."
+    en: "Marek hands me a key. Old and heavy. He doesn't say what it's for."
+    next: rumour
+  rumour:
+    say: "Co się stało? Nie wiem. Ale ludzie na górze może wiedzą więcej. Słyszałem o pani Halinie. Mieszka gdzieś nad rzeką i ma swoją teorię."
+    en: "What happened? I don't know. But the people upstairs may know more. I've heard of a Pani Halina. She lives somewhere by the river and has a theory of her own."
     end: true
   lost:
     script: garbled
