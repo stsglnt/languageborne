@@ -161,21 +161,24 @@ export function hat(kind: HatKind, color: string, band = '#6a2a22'): THREE.Group
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       // full at the back, sloping down onto the peak in front
-      p.setXYZ(i, x * 0.13, y * (0.135 - 0.035 * Math.max(0, z)), z * 0.152);
+      p.setXYZ(i, x * 0.13, y * (0.128 - 0.03 * Math.max(0, z)), z * 0.152);
     }
     geo.computeVertexNormals();
     g.add(mesh(geo, felt, 0, 0.045, 0.004));
     const peak = mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.01, 32, 1, false, -Math.PI / 2, Math.PI), felt, 0, 0.05, 0.1);
     peak.rotation.x = 0.22;
     peak.scale.z = 0.85;
-    g.add(peak, mesh(new THREE.SphereGeometry(0.011, 14, 10), felt, 0, 0.178, 0));
+    g.add(peak, mesh(new THREE.SphereGeometry(0.011, 14, 10), felt, 0, 0.172, 0));
+    // tipped back a little: the peak shades the eyes, it doesn't cover them (or the glasses)
+    g.rotation.x = -0.2;
+    g.position.y = 0.008;
   } else if (kind === 'beret') {
-    const b = mesh(new THREE.SphereGeometry(0.16, 22, 12), felt, 0.025, 0.085, -0.01);
-    b.scale.set(1, 0.3, 1);
+    const b = mesh(new THREE.SphereGeometry(0.16, 22, 12), felt, 0.02, 0.1, -0.006);
+    b.scale.set(1.02, 0.43, 1.04); // (deep enough for the hair under it)
     b.rotation.z = 0.18;
     g.add(b);
     g.add(mesh(new THREE.TorusGeometry(0.118, 0.012, 6, 24), felt, 0.005, 0.06, 0).rotateX(Math.PI / 2 - 0.05));
-    g.add(mesh(new THREE.CylinderGeometry(0.004, 0.006, 0.02, 6), felt, 0.03, 0.135, 0));
+    g.add(mesh(new THREE.CylinderGeometry(0.004, 0.006, 0.02, 6), felt, 0.035, 0.172, 0));
   } else if (kind === 'kerchief') {
     // a headscarf drawn tight over the hair, from the hairline back and down behind the ears, tied at the nape
     const geo = new THREE.SphereGeometry(1, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.62);
