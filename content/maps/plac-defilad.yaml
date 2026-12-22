@@ -28,7 +28,7 @@ props:
   - { kind: spire, at: [0, -40], size: [2.0] }
   - { kind: wall, at: [-10, -16], size: [16, 1.5, 9], color: "#b8ae98" }
   - { kind: wall, at: [10, -16], size: [16, 1.5, 9], color: "#b8ae98" }
-  - { kind: doors, id: palace-doors, at: [0, -15.9], size: [4, 5.5], requires: { items: [klucz-nadajnik] }, locked: palace-locked }
+  - { kind: doors, id: palace-doors, at: [0, -15.9], size: [4, 5.5], requires: { items: [klucz-nadajnik] }, opens: defilad.doors-open, locked: palace-locked }
   - { kind: pillar, at: [-14, -13.6] }
   - { kind: pillar, at: [-10, -13.6] }
   - { kind: pillar, at: [-6, -13.6] }
@@ -88,9 +88,13 @@ npcs:
 checkpoints:
   - { id: centrum, at: [20, 10.9], name: Centrum, seat: { at: [20, 9.15], facing: 0, h: 0.54 } }
 
+# the steps before the Palace doors: too early without the key
+grounds:
+  - { id: palace-steps, at: [0, -13.5], size: [12, 5], allowed: { items: [klucz-nadajnik] }, warn: too-early }
+
 exits:
   - { id: east, at: [25.3, 4], radius: 0.9, to: stare-miasto, spawn: [-22, -6], facing: 1.57 }
-  - { id: palace, at: [0, -16.2], radius: 1.0, to: palac, spawn: [0, 7.4], facing: 3.14, requires: { items: [klucz-nadajnik] }, locked: palace-locked }
+  - { id: palace, at: [0, -16.2], radius: 1.0, to: palac, spawn: [0, 7.4], facing: 3.14, requires: { flags: [defilad.doors-open] } }
 
 enemies:
   - { id: guard-square, type: guard, at: [0, 5], facing: 0 }

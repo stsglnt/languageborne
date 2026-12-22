@@ -4,8 +4,23 @@ speaker: narrator
 start: gate-locked
 nodes:
   gate-locked:
-    say: "Bramka biletowa jest zamknięta. Bez biletu nie przejdę."
-    en: "The ticket gate is shut. Without a ticket I won't get through."
+    say: "Szlaban jest zamknięty. Tu trzeba mieć bilet."
+    en: "The barrier is down. You need a ticket here."
+    choices:
+      - { pl: "Idę po bilet.", en: "I'll go and get a ticket.", next: gate-left }
+      - { pl: "Podnoszę szlaban sam.", en: "I'll lift the barrier myself.", next: gate-forced }
+  gate-left:
+    say: "Kiosk jest obok. Może tam ktoś ma bilet."
+    en: "The kiosk is close by. Maybe someone there has a ticket."
+    end: true
+  gate-forced:
+    say: "Szlaban idzie w górę. Coś głośno trzaska. Przy schodach ktoś odwraca głowę."
+    en: "The barrier goes up. Something cracks, loud. By the stairs someone turns his head."
+    effects: [{ set: centralna.gate-open }]
+    end: true
+  too-early:
+    say: "Za wcześnie. Nie powinno mnie tu być. Oni już to wiedzą."
+    en: "Too early. I shouldn't be here. They already know."
     end: true
   rested:
     say: "Siadam na chwilę. Neon brzęczy. Gdzieś coś piszczy, równo, jak zegar. Oddech wraca."

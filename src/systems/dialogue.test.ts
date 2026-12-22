@@ -122,6 +122,27 @@ describe('the bridge: Pani Halina and the terminal', () => {
   });
 });
 
+describe('the ticket barrier', () => {
+  const d = c.dialogues.get('narrator')!;
+  const pick = async (n: number) => {
+    const g = new GameState(freshSave('t', 0, 0));
+    await runDialogue(d, { ...scriptedUI({}), async choose() { return n; } }, g, c, id => id, 'gate-locked');
+    return g;
+  };
+  it('stays shut when you go for a ticket, opens when you force it', async () => {
+    expect((await pick(0)).has('centralna.gate-open')).toBe(false);
+    expect((await pick(1)).has('centralna.gate-open')).toBe(true);
+  });
+  it('Marek listens only to someone with a ticket and his notebook', () => {
+    const peace = c.maps.get('centralna')!.enemies!.find(e => e.id === 'dyzurny')!.boss!.peace!;
+    const g = new GameState(freshSave('t', 0, 0));
+    g.give('notes-marka');
+    expect(g.check(peace.requires)).toBe(false);
+    g.give('bilet');
+    expect(g.check(peace.requires)).toBe(true);
+  });
+});
+
 describe('Marek, the duty officer', () => {
   const d = c.dialogues.get('marek')!;
   const names = (id: string) => id;

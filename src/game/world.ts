@@ -12,7 +12,8 @@ import { runDialogue } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
-import { loadMap, type Breakable, type CheckpointDef, type Gate, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
+import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
+import { Collision } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life } from './life';
@@ -68,15 +69,15 @@ export class World {
     }
     for (const s of def.enemies ?? []) {
       const e = makeEnemy(s, c.enemies);
-      if (s.boss?.peace && state.has(s.boss.peace.restored)) e.spare();
-      else if (s.boss?.flag && state.has(s.boss.flag)) e.phase = 'dead';
       this.enemies.push(e);
       this.map.root.add(...e.object);
+      if (s.boss?.peace && state.has(s.boss.peace.restored)) e.spare(true);
+      else if (s.boss?.flag && state.has(s.boss.flag)) e.phase = 'dead';
     }
     this.echo = makeEcho();
     this.map.root.add(this.echo);
     this.map.root.add(this.life.root);
-    for (const g of this.map.gates) if (state.check(g.requires)) this.openGate(g, true);
+    for (const g of this.map.gates) if (this.unlocked(g)) this.openGate(g, true);
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
       if (state.marked('taken', this.key(p.id))) continue;
@@ -204,9 +205,12 @@ export class World {
     lift();
   }
 
+  /** open for good: by itself once its condition holds, or because someone opened it by hand (`opens`) */
+  private unlocked(g: Gate) { return g.def.opens ? this.state.has(g.def.opens) : this.state.check(g.requires); }
+
   private refreshGates() {
-    for (const g of this.map.gates) if (!g.open && this.state.check(g.requires)) {
-      const passage = !g.root.userData.quiet;
+    for (const g of this.map.gates) if (!g.open && this.unlocked(g)) {
+      const passage = !g.root.userData.quiet && !g.def.opens;
       this.openGate(g);
       if (passage) this.ui.hud.notice('Gdzieś coś się otworzyło', 'Somewhere, something opened');
     }
@@ -224,8 +228,8 @@ export class World {
     return best;
   }
 
-  /** the place on a bench nearest to him: not over its ends */
-  private benchSpot(b: PropDef): [number, number] {
+  /** the place along a bench (or a gate) nearest to him: not over its ends */
+  private spotOn(b: PropDef): [number, number] {
     const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? 1.8) / 2 - 0.4);
     const along = THREE.MathUtils.clamp((this.player.pos.x - b.at[0]) * c - (this.player.pos.z - b.at[1]) * s, -half, half);
     return [b.at[0] + along * c, b.at[1] - along * s];
@@ -234,7 +238,20 @@ export class World {
   /** a boss that will listen instead of fight right now */
   private peaceful(e: Enemy) {
     const p = e.spawn.boss?.peace;
-    return !!p && !e.spared && e.alive && this.state.check(p.requires);
+    return !!p && !e.spared && e.alive && !e.provoked && this.state.check(p.requires);
+  }
+
+  /** a gate that is still shut stands between them: he is on the side where he may be, so nobody comes for him */
+  private behindGate(e: Enemy) {
+    this.shut.boxes = this.map.gates.filter(g => !g.open && !g.root.userData.quiet).flatMap(g => g.colliders);
+    return this.shut.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z);
+  }
+  private shut = new Collision();
+
+  /** somewhere he shouldn't be yet */
+  private trespass(): GroundDef | undefined {
+    const { x, z } = this.player.pos;
+    return this.map.def.grounds?.find(g => inGround(g, x, z) && !this.state.check(g.allowed));
   }
 
   private target(): { kind: 'npc'; npc: Npc } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | null {
@@ -245,9 +262,9 @@ export class World {
     if (enemy) return { kind: 'enemy', enemy };
     const cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE);
     if (cp) return { kind: 'rest', cp };
-    const bench = this.nearest(this.map.benches, b => this.benchSpot(b), BENCH_RANGE);
+    const bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
     if (bench) return { kind: 'bench', bench };
-    const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => [g.def.at[0], g.def.at[1]] as [number, number], GATE_RANGE);
+    const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => this.spotOn(g.def), GATE_RANGE);
     if (gate) return { kind: 'gate', gate };
     return null;
   }
@@ -265,8 +282,10 @@ export class World {
     const t = this.target();
     const hit = this.strikeable(false) || (!t && this.strikeable(true)) ? HIT_PROMPT : null;
     if (!t) return hit;
-    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : 'E · sprawdź');
+    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
   }
+
+  private canOpen(g: Gate) { return !!g.def.opens && this.state.check(g.requires); }
 
   async interact() {
     if (this.busy || this.dead) return;
@@ -281,8 +300,18 @@ export class World {
     if (t.kind === 'bench') {
       // just a seat: resting (which saves, heals and brings the Silent back) is for the checkpoints
       if (this.player.seated) { this.player.stand(); return; }
-      const [x, z] = this.benchSpot(t.bench);
+      const [x, z] = this.spotOn(t.bench);
       this.player.sit([x, z], ((t.bench.rot ?? 0) * Math.PI) / 180, 0.45);
+      return;
+    }
+    if (t.kind === 'gate' && this.canOpen(t.gate)) {
+      this.player.walkTo(null);
+      this.player.facing = Math.atan2(t.gate.def.at[0] - this.player.pos.x, t.gate.def.at[1] - this.player.pos.z);
+      this.state.set(t.gate.def.opens!);
+      this.refreshGates();
+      // let it be seen opening before an exit right behind it takes him
+      this.arriveT = Math.max(this.arriveT, 1.4);
+      this.onSave();
       return;
     }
     this.busy = true;
@@ -306,8 +335,10 @@ export class World {
         e.facing = Math.atan2(this.player.pos.x - e.pos.x, this.player.pos.z - e.pos.z);
         this.player.facing = Math.atan2(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z);
         const d = this.c.dialogues.get(p.dialogue);
-        if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id));
-        if (this.state.has(p.restored)) { e.spare(); this.state.onEvent({ kind: 'boss', id: e.spawn.id }); }
+        e.talk(true);
+        try { if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id)); }
+        finally { e.talk(false); }
+        // (once he remembers he turns back into himself while still speaking: see update)
         this.refreshGates();
         this.onSave();
       } else if (t.kind === 'rest') {
@@ -317,6 +348,9 @@ export class World {
         await this.narrate('rested');
       } else {
         await this.narrate(t.gate.def.locked!);
+        // (without the right to, he may still have forced it)
+        this.refreshGates();
+        this.onSave();
       }
     } finally {
       this.busy = false;
@@ -329,7 +363,8 @@ export class World {
     if (id === 'dziennik') return 'Kartka z dziennika';
     if (id === 'lekarka') return 'Głos lekarki';
     const e = this.enemies.find(x => x.spawn.id === id);
-    if (e) return e.spared && e.spawn.boss?.peace ? e.spawn.boss.peace.name : e.type.name;
+    const peace = e?.spawn.boss?.peace;
+    if (e) return peace && this.state.has(peace.restored) ? peace.name : e.type.name;
     return this.npcs.find(n => n.def.id === id)?.def.name ?? id;
   }
 
@@ -383,6 +418,8 @@ export class World {
 
   /** where you stood when the boss you're fighting first noticed you: a lost fight starts again from there */
   private arenaEntry: { x: number; z: number } | null = null;
+  /** the last place he was allowed to be on this visit: knocked down in a forbidden one, he wakes there */
+  private lawful: { x: number; z: number } | null = null;
 
   private async die() {
     this.dead = true;
@@ -393,7 +430,7 @@ export class World {
     this.player.model.root.position.y = 0.25;
     await this.ui.hud.death();
     // the fight starts over from where it began (or, failing that, at the last checkpoint)
-    const entry = this.arenaEntry;
+    const entry = this.arenaEntry ?? (this.trespass() ? this.lawful : null);
     this.arenaEntry = null;
     const cp = entry ? null : this.state.s.checkpoint;
     this.player.model.root.rotation.z = 0;
@@ -424,8 +461,20 @@ export class World {
 
     for (const n of this.npcs) n.rig.update(t, dt);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);
+    // stepping where he shouldn't be yet: whoever stands guard there attacks, and keeps after him until they lose him
+    const ground = this.trespass();
+    if (!ground && !this.dead) this.lawful = { x: this.player.pos.x, z: this.player.pos.z };
+    if (ground?.warn && !this.busy && !this.dead && !this.told.has(ground.id)) {
+      this.told.add(ground.id);
+      this.busy = true;
+      this.player.walkTo(null);
+      void this.narrate(ground.warn).finally(() => { this.busy = false; });
+    }
     if (!this.paused) for (const e of this.enemies) {
-      e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e), this.map.collision);
+      if (!e.boss) e.hostile = (!!ground && inGround(ground, ...e.spawn.at)) || (e.hostile && e.engaged);
+      const back = e.spawn.boss?.peace;
+      if (back && !e.spared && s.has(back.restored)) { e.spare(); e.talk(this.busy); audio.play('rest'); this.state.onEvent({ kind: 'boss', id: e.spawn.id }); }
+      e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e) && !this.behindGate(e), this.map.collision);
       if (e.windingUp) audio.play('windup', e.boss ? 1.6 : 1);
       const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z, true);
       if (e.struck && !this.dead && e.hits(this.player.pos) && !wall()) {
@@ -491,6 +540,10 @@ export class World {
     }
     this.map.update(t, dt);
   }
+}
+
+function inGround(g: GroundDef, x: number, z: number) {
+  return Math.abs(x - g.at[0]) <= g.size[0] / 2 && Math.abs(z - g.at[1]) <= g.size[1] / 2;
 }
 
 /** a small wrapped parcel with a warm glow under it: something someone hid */

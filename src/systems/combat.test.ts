@@ -27,6 +27,28 @@ describe('enemy strikes', () => {
     expect(e.alive).toBe(true);
   });
 
+  it('a guard whose ground you walk into strikes, and can be beaten', () => {
+    const e = makeEnemy({ id: 'x', type: 'guard', at: [0, 0] }, c.enemies), col = new Collision(), at = new THREE.Vector3(0, 0, 1.2);
+    e.hostile = true;
+    let n = 0;
+    for (let t = 0; t < 3; t += 1 / 60) { e.update(1 / 60, t, at, true, col); if (e.struck) n++; }
+    expect(n).toBeGreaterThan(0);
+    expect(e.hurt(999, at)).toBe(true);
+    e.reset();
+    expect(e.harmless).toBe(true);
+  });
+
+  it('hitting a boss provokes it until it loses you; a pause does not calm it', () => {
+    const e = makeEnemy({ id: 'x', type: 'station-guard', at: [0, 0] }, c.enemies), col = new Collision(), at = new THREE.Vector3(0, 0, 2);
+    e.hurt(1, at);
+    expect(e.provoked).toBe(true);
+    e.update(1 / 60, 0, at, false, col);
+    expect(e.provoked).toBe(true);
+    e.update(1 / 60, 0, at, true, col);
+    e.update(1 / 60, 0, new THREE.Vector3(0, 0, 60), true, col);
+    expect(e.provoked).toBe(false);
+  });
+
   it('the station boss chains up to three swings in a row', () => {
     // wind-up 1.15, then two quick follow-ups (0.63 each) with 0.18 strikes between: three within 3 s
     expect(strikes('station-guard', new THREE.Vector3(0, 0, 1.5), 3)).toBe(3);

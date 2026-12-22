@@ -35,6 +35,9 @@ export interface PropDef {
   breakable?: { hits?: number; drop?: number };
   /** a gate: stays shut until this holds (see Gate in map.ts) */
   requires?: import('../content/types').Condition;
+  /** a gate you open by hand: once `requires` holds, trying it sets this flag, and the flag is what opens it (without
+   *  `opens` a gate opens by itself as soon as `requires` holds) */
+  opens?: string;
   /** pl: this sign is always readable (chalk-like, his own words); default: drawn through the current clarity */
   script?: 'pl';
   /** chalk: draw the society's swan above the words */

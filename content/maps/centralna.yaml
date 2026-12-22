@@ -98,12 +98,13 @@ props:
   - { kind: tube, at: [8, 6] }
   - { kind: tube, at: [10.5, 11], seed: 19 }
   - { kind: tilewall, at: [4, 4.75], size: [0.4, 5.5, 1.2], occlude: false, glow: "#7a2a24" }
-  - { kind: gate, id: ticket-gate, at: [4, 9.25], rot: 90, size: [3.5], requires: { items: [bilet] }, locked: gate-locked }
+  # opened by hand: with a ticket, or forced without one (then the duty officer attacks, notebook or not)
+  - { kind: gate, id: ticket-gate, at: [4, 9.25], rot: 90, size: [3.5], requires: { items: [bilet] }, opens: centralna.gate-open, locked: gate-locked }
   - { kind: tilewall, at: [4, 12], size: [0.4, 2, 1.2], occlude: false, glow: "#7a2a24" }
 
   # the way up to the street, behind a grille; the duty officer carries its key
   - { kind: stairs, at: [11.6, 8], size: [5, 3, 3] }
-  - { kind: grille, id: stairs-grille, at: [8.95, 8], rot: 90, size: [3.2, 2.8], requires: { items: [klucz] }, locked: stairs-locked }
+  - { kind: grille, id: stairs-grille, at: [8.95, 8], rot: 90, size: [3.2, 2.8], requires: { items: [klucz] }, opens: centralna.stairs-open, locked: stairs-locked }
 
   # the duty room: boarded up, west of the hall
   - { kind: tilewall, at: [-14.3, 8.5], size: [1.4, 0.4, 3] }
@@ -161,10 +162,11 @@ npcs:
 
 enemies:
   - { id: guard-platform, type: guard, at: [11, -5.2], facing: -1.57 }
-  - { id: dyzurny, type: station-guard, at: [7.4, 11.2], facing: -2.4, boss: { flag: centralna.boss-down, drop: klucz, peace: { requires: { items: [notes-marka] }, dialogue: marek, name: Marek, restored: centralna.marek-restored } } }
+  # too early without his notebook, and not allowed at all without a ticket: he attacks. With both, you can read to him
+  - { id: dyzurny, type: station-guard, at: [7.4, 11.2], facing: -2.4, boss: { flag: centralna.boss-down, drop: klucz, peace: { requires: { items: [bilet, notes-marka] }, dialogue: marek, name: Marek, restored: centralna.marek-restored, human: { model: officer } } } }
 
 exits:
-  - { id: up, at: [8.6, 8], radius: 0.9, to: srodmiescie, spawn: [2, 7.3], facing: 3.14, requires: { items: [klucz] } }
+  - { id: up, at: [8.6, 8], radius: 0.9, to: srodmiescie, spawn: [2, 7.3], facing: 3.14, requires: { flags: [centralna.stairs-open] } }
 
 triggers:
   # through the ticket gate: the duty officer by the stairs (until he is beaten)

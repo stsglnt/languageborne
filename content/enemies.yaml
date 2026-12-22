@@ -1,6 +1,7 @@
 # Enemy types. Distances in metres, times in seconds. `slowa` is what one drops when beaten.
 # Only bosses fight. Everyone else (the Silent: grey shapes in coats that hum and beep like the machines by a bed)
-# just walks the streets and stares; they can't hurt you and can't be hurt (src/systems/combat.ts, `harmless`).
+# just walks the streets and stares; they can't hurt you and can't be hurt (src/systems/combat.ts, `harmless`), unless
+# you step where you shouldn't be yet (`grounds` on a map): then those who stand guard there attack.
 - { id: guard, name: "Milczący", model: guard, hp: 60, damage: 22, speed: 2.2, notice: 6, reach: 1.9, windup: 0.95, recover: 1.1, slowa: 15 }
 # The station's duty officer, who has lost his words. Swings up to three times in a row, faster each follow-up.
 - { id: station-guard, name: "Dyżurny Centralnej", model: boss-guard, boss: true, combo: 2, hp: 240, damage: 28, speed: 2.1, notice: 7, reach: 2.6, windup: 1.15, recover: 1.5, slowa: 120 }

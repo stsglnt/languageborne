@@ -118,6 +118,12 @@ export function guard(scale = 1, station = false): EnemyRig {
       const v = speed(dt);
       a.root.updateWorldMatrix(true, false);
       a.update(dt, deadK > 0 ? 0 : v);
+      // (when one of the Silent only stares, chargeK is a faint glow in the eyes, not a raised arm)
+      if (a.ready && !station) {
+        const k = Math.max(0, chargeK - 0.3) * 1.4 * (1 - deadK);
+        a.aim('R_UpperArm', 'R_Forearm', UPPER, k);
+        a.aim('R_Forearm', 'R_Hand', FORE, k);
+      }
       if (station && a.ready) {
         const k = Math.min(1, chargeK * 1.4) * (1 - deadK);
         a.turn('Spine1', Actor.Y, -0.4 * k);

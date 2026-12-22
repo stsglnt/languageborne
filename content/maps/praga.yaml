@@ -80,7 +80,7 @@ props:
   - { kind: crate, id: crate-market-2, at: [11.4, 12.6], size: [0.7, 0.7, 0.6], rot: 25, breakable: { drop: 2 } }
 
   # west: the tram depot behind a gate across the road
-  - { kind: gate, id: depot-gate, at: [-15, 2], rot: 90, size: [7.6], requires: { flags: [praga.kasia-asked] }, locked: depot-locked }
+  - { kind: gate, id: depot-gate, at: [-15, 2], rot: 90, size: [7.6], requires: { flags: [praga.kasia-asked] }, opens: praga.depot-open, locked: depot-locked }
   - { kind: wall, at: [-15, -3.9], size: [0.4, 4.2, 3], color: "#4a4440" }
   - { kind: wall, at: [-15, 6.6], size: [0.4, 1.6, 1.4], color: "#4a4440", occlude: false }
   - { kind: wall, at: [-20, -5.8], size: [10, 0.4, 3.2], occlude: false, color: "#4a4440" }
@@ -140,4 +140,4 @@ enemies:
   - { id: guard-market, type: guard, at: [11.5, 11], facing: 3.14 }
   - { id: heavy-street, type: guard-heavy, at: [-8, 4.6], facing: 1.57 }
   - { id: heavy-depot, type: guard-heavy, at: [-23, 5.6], facing: 1.57 }
-  - { id: kontroler, type: kontroler, at: [-19, -3], facing: 1.57, boss: { flag: praga.depot-boss-down, drop: antena, peace: { requires: { items: [legitymacja] }, dialogue: henryk, name: Henryk, restored: praga.henryk-restored } } }
+  - { id: kontroler, type: kontroler, at: [-19, -3], facing: 1.57, boss: { flag: praga.depot-boss-down, drop: antena, peace: { requires: { items: [legitymacja] }, dialogue: henryk, name: Henryk, restored: praga.henryk-restored, human: { model: sweater, hat: cap, hatColor: "#1c2436" } } } }

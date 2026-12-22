@@ -49,6 +49,8 @@ export interface MapDef {
   env?: EnvDef;
   /** places the lamps don't reach, for the torch (at most MAX_DARK) */
   dark?: DarkDef[];
+  /** where you may not be yet */
+  grounds?: GroundDef[];
   /** ways to other maps (stairs, doors); walking into one travels */
   exits?: ExitDef[];
   /** how a new game opens on this map: the prologue over black, then a prop (the train) pulls in and you step out */
@@ -74,6 +76,17 @@ export interface IntroDef {
   step: [number, number];
   /** narrator node read once you're out */
   node?: string;
+}
+
+/** a place (a rectangle on the ground) you have no business in until `allowed` holds: the Silent who stand in it attack
+ *  instead of staring. (Bosses have a rule of their own: `boss.peace.requires`.) */
+export interface GroundDef {
+  id: string;
+  at: [number, number];
+  size: [number, number];
+  allowed: Condition;
+  /** narrator node read the first time you step in on a visit */
+  warn?: string;
 }
 
 export interface ExitDef {

@@ -212,7 +212,17 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     const breakables = m.props.filter(p => p.breakable);
     breakables.forEach(p => { if (!p.id) err(where, `breakable ${p.kind} at [${p.at}] needs an id (to stay broken in the save)`); });
     dup(`${where} breakables`, breakables.flatMap(p => p.id ? [p.id] : []));
+    dup(`${where} grounds`, (m.grounds ?? []).map(g => g.id));
+    for (const g of m.grounds ?? []) {
+      inside(g.at, `ground ${g.id}`);
+      cond(`${where} ground ${g.id}`, g.allowed);
+      if (g.warn && !narrator?.nodes[g.warn]) err(where, `ground ${g.id}: no narrator node "${g.warn}"`);
+    }
     for (const p of m.props) {
+      if (p.opens) {
+        flag(`${where} ${p.kind} ${p.id ?? ''}`, p.opens);
+        if (!p.requires || !p.locked) err(where, `${p.kind} ${p.id ?? ''}: \`opens\` needs \`requires\` and \`locked\``);
+      }
       cond(`${where} ${p.kind}${p.id ? ' ' + p.id : ''}`, p.requires);
       if (p.locked && !narrator?.nodes[p.locked]) err(where, `${p.kind} ${p.id ?? ''}: no narrator node "${p.locked}"`);
     }

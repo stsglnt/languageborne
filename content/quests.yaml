@@ -25,6 +25,11 @@ items:
 
 flags:
   centralna.met-kiosk: "Spoke with the kiosk keeper in the ticket hall"
+  centralna.gate-open: "You opened the ticket gate: with the ticket, or by force"
+  centralna.stairs-open: "You unlocked the grille on the stairs"
+  praga.depot-open: "You raised the depot barrier"
+  stare.barbakan-open: "You opened the Barbakan gate"
+  defilad.doors-open: "You unlocked the Palace doors"
   centralna.boss-down: "The duty officer of Centralna is past: beaten or restored"
   centralna.marek-restored: "You read Marek his own notebook and he remembered"
   centralna.zenon-asked: "Pan Zenon asked you to find his glasses"

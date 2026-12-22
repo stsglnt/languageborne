@@ -1,12 +1,15 @@
 // Enemies and hits. Every enemy attack is telegraphed: the enemy winds up (its eye or visor glows) while a red
 // shape grows on the ground where the strike will land. Walk out of it in time. Beaten enemies drop słowa and stay down until you rest at a checkpoint.
 import * as THREE from 'three';
-import { guard, herald, type EnemyRig } from '../actors/models';
+import { guard, herald, person, type EnemyRig, type Look, type Rig } from '../actors/models';
 import type { EnemyType } from '../content/types';
 import type { Collision } from '../world/collision';
 
 export const PLAYER_DAMAGE = 14;
 export const STAMINA = { attack: 18, regen: 34, delay: 0.55 };
+
+/** a boss is this much bigger than the person inside it, and turning back takes this many seconds */
+const BOSS_SCALE = 1.55, TURN = 2.6;
 
 /** seconds an enemy that lost sight of you goes on looking where it last saw you */
 const SEARCH = 3.5;
@@ -18,9 +21,22 @@ export interface EnemySpawn {
   boss?: {
     flag?: string; drop?: string;
     /** a way past without a fight: while `requires` holds it won't attack and you can talk to it (`dialogue`);
-     *  once `restored` is set it stands down for good and goes by `name` */
-    peace?: { requires: import('../content/types').Condition; dialogue: string; name: string; restored: string };
+     *  once `restored` is set it stands down for good, goes by `name` and turns back into the person it was (`human`) */
+    peace?: { requires: import('../content/types').Condition; dialogue: string; name: string; restored: string; human?: Look };
   };
+}
+
+let glowTex: THREE.CanvasTexture | null = null;
+/** a soft round pool of light */
+function glowMap() {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!, f = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  f.addColorStop(0, '#fff'); f.addColorStop(0.35, '#777'); f.addColorStop(1, '#000');
+  g.fillStyle = f;
+  g.fillRect(0, 0, 128, 128);
+  return (glowTex = new THREE.CanvasTexture(c));
 }
 
 export class Enemy {
@@ -50,7 +66,7 @@ export class Enemy {
   private trail: THREE.Vector3[] = [];
 
   constructor(readonly spawn: EnemySpawn, readonly type: EnemyType) {
-    this.rig = type.model === 'boss-guard' ? guard(1.55, true) : type.model === 'herald' ? herald() : guard(1);
+    this.rig = type.model === 'boss-guard' ? guard(BOSS_SCALE, true) : type.model === 'herald' ? herald() : guard(1);
     this.hp = type.hp;
     // the telegraph: a sector in front (a swing)
     const geo = new THREE.RingGeometry(0.3, type.reach + 0.25, 24, 1, -Math.PI / 2 - 1.0, 2.0);
@@ -65,10 +81,57 @@ export class Enemy {
   /** stood down for good (a boss you talked back to itself): no fighting, still standing */
   spared = false;
   get alive() { return this.phase !== 'dead' && !this.spared; }
-  spare() { this.spared = true; this.phase = 'idle'; this.rig.charge(0); this.rig.calm?.(); this.decalMat.opacity = 0; }
+  /** the person it turns back into, and how far along that is (0..1) */
+  private human: Rig | null = null;
+  private turned = 0;
+  private halo: THREE.Mesh | null = null;
+  /** remembered who it is: stand down, and (if the map says who that was) become them: at once, or before your eyes */
+  spare(instant = false) {
+    if (this.spared) return;
+    this.spared = true;
+    this.phase = 'idle';
+    this.provoked = false;
+    this.rig.charge(0);
+    this.rig.calm?.();
+    this.decalMat.opacity = 0;
+    const look = this.spawn.boss?.peace?.human;
+    if (!look) return;
+    this.human = person(look);
+    this.human.root.visible = false;
+    this.halo = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), new THREE.MeshBasicMaterial({ color: 0xffc070, map: glowMap(), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    this.halo.rotation.x = -Math.PI / 2;
+    this.halo.position.set(this.pos.x, 0.05, this.pos.z);
+    this.rig.root.parent?.add(this.human.root, this.halo);
+    if (instant) this.turned = 1;
+    this.turn(0);
+  }
+  /** the big shape shrinks to a person's size, whitens, and in the light the person takes its place */
+  private turn(dt: number) {
+    if (!this.human || !this.halo) return;
+    this.turned = Math.min(1, this.turned + dt / TURN);
+    const k = this.turned, shrink = THREE.MathUtils.smoothstep(k, 0, 0.6), glow = Math.sin(Math.PI * Math.min(1, k));
+    this.rig.root.scale.setScalar(1 - (1 - 1 / BOSS_SCALE) * shrink);
+    this.rig.flash(0.4 * THREE.MathUtils.smoothstep(k, 0.3, 0.6));
+    this.rig.root.visible = k < 0.6;
+    this.human.root.visible = k >= 0.6;
+    this.human.root.position.copy(this.pos);
+    this.human.root.rotation.y = this.facing;
+    (this.halo.material as THREE.MeshBasicMaterial).opacity = 0.9 * glow;
+    this.halo.scale.setScalar(0.5 + 0.7 * k);
+    this.halo.visible = k < 1;
+  }
+  /** in a conversation it stands still and looks at you */
+  held = false;
+  talk(on: boolean) { this.held = on; this.human?.talk?.(on); }
+
   get boss() { return !!this.type.boss; }
-  /** only bosses fight: everyone else in coats just walks the streets, stops and stares, and can't be hurt */
-  get harmless() { return !this.type.boss; }
+  /** you hit it although it would have left you alone: it fights until it loses you */
+  provoked = false;
+  /** you are somewhere it doesn't let you be (`grounds` on a map): the world sets this */
+  hostile = false;
+  /** bosses fight. Everyone else in a coat just walks the streets, stops and stares, and can't be hurt, unless you are
+   *  where you shouldn't be yet */
+  get harmless() { return !this.type.boss && !this.hostile; }
   /** a boss that has noticed you (for the health bar) */
   get engaged() { return this.alive && this.phase !== 'idle'; }
   get object(): THREE.Object3D[] { return [this.rig.root, this.decal]; }
@@ -76,6 +139,7 @@ export class Enemy {
   reset() {
     this.hp = this.type.hp;
     this.phase = 'idle';
+    this.provoked = this.hostile = false;
     this.t = 0;
     this.deadT = 0;
     this.unseen = 0;
@@ -116,6 +180,7 @@ export class Enemy {
   hurt(dmg: number, from: THREE.Vector3): boolean {
     if (!this.alive || this.harmless) return false;
     this.hp -= dmg;
+    if (this.boss) this.provoked = true;
     this.flashT = 0.12;
     const away = this.pos.clone().sub(from).setY(0).normalize().multiplyScalar(0.25);
     this.pos.add(away);
@@ -133,7 +198,14 @@ export class Enemy {
     this.rig.update(time, dt);
     this.flashT = Math.max(0, this.flashT - dt);
     this.rig.flash(this.flashT > 0 ? 0.8 : 0);
-    if (this.spared) { this.decalMat.opacity = 0; return; }
+    if (this.spared) {
+      this.decalMat.opacity = 0;
+      this.rig.root.rotation.y = this.facing;
+      this.turn(dt);
+      this.human?.update(time, dt);
+      return;
+    }
+    if (this.held) { this.sync(); return; }
     if (this.phase === 'dead') {
       this.deadT += dt;
       this.rig.die(Math.min(1, this.deadT / 0.6));
@@ -174,6 +246,8 @@ export class Enemy {
         break;
       }
       case 'chase': {
+        // it lost you: whatever you did to it is forgotten (a conversation or a menu only pauses it)
+        if (playerAlive && (dist > T.notice * 1.8 || this.unseen > SEARCH)) this.provoked = false;
         if (!playerAlive || dist > T.notice * 1.8 || this.unseen > SEARCH) { this.phase = 'idle'; this.wander = 0; this.rig.charge(0); break; }
         const last = this.trail.at(-1);
         if (!last || Math.hypot(last.x - this.pos.x, last.z - this.pos.z) > 0.6) this.trail.push(this.pos.clone());

@@ -69,7 +69,7 @@ export async function boot(loading: Loading) {
   await loading.fonts;
 
   // the people of the first map: the game waits only for the traveler
-  const peopleOf = (id: string) => [...new Set((c.maps.get(id)?.npcs ?? []).flatMap(n => (n.look ? [n.look.model] : [])))];
+  const peopleOf = (id: string) => [...new Set([...(c.maps.get(id)?.npcs ?? []).map(n => n.look), ...(c.maps.get(id)?.enemies ?? []).map(e => e.boss?.peace?.human)].flatMap(l => (l ? [l.model] : [])))];
   await here;
   // everyone else waits until the first picture has all it needs, so they don't slow it down
   void (page ?? Promise.resolve()).then(() => preload(peopleOf(loaded.map)));
