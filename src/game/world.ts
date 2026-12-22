@@ -53,7 +53,7 @@ export class World {
     this.map = loadMap(def, engine, occlusion);
     this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en));
     for (const n of def.npcs ?? []) {
-      const rig = n.kind === 'terminal' ? terminal() : person(n.look);
+      const rig = n.kind === 'terminal' ? terminal() : person(n.look ?? { model: 'clerk' });
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);
       rig.root.position.copy(pos);
       rig.root.rotation.y = n.facing ?? 0;
@@ -265,7 +265,9 @@ export class World {
         n.rig.root.rotation.y = Math.atan2(this.player.pos.x - n.pos.x, this.player.pos.z - n.pos.z);
         this.player.facing = Math.atan2(n.pos.x - this.player.pos.x, n.pos.z - this.player.pos.z);
         const d = this.c.dialogues.get(n.def.dialogue);
-        if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id));
+        n.rig.talk?.(true);
+        try { if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id)); }
+        finally { n.rig.talk?.(false); }
         this.refreshGates();
         this.onSave();
         this.busy = false;

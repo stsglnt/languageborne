@@ -3,13 +3,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Traveler, type Pose } from './actors/traveler';
 import { person, guard, type Look } from './actors/models';
-import mapA from '../content/maps/centralna.yaml';
-import mapB from '../content/maps/srodmiescie.yaml';
+import { PASSERS } from './actors/people';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.prepend(renderer.domElement);
 
@@ -26,6 +25,8 @@ key.position.set(3, 5, 4);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -8, right: 8, top: 4, bottom: -2 });
+key.shadow.bias = -0.0005;
+key.shadow.normalBias = 0.03;
 scene.add(key);
 const rim = new THREE.DirectionalLight(0x7aa8ff, 1.4);
 rim.position.set(-3, 3, -4);
@@ -37,8 +38,10 @@ scene.add(floor);
 
 const traveler = new Traveler();
 scene.add(traveler.root, traveler.fx);
-type Npc = { look?: Look; kind?: string };
-const looks = [...((mapA as { npcs?: Npc[] }).npcs ?? []), ...((mapB as { npcs?: Npc[] }).npcs ?? [])].filter(n => n.kind !== 'terminal').map(n => n.look ?? {});
+type Npc = { look?: Look };
+const maps = Object.values(import.meta.glob('../content/maps/*.yaml', { eager: true, import: 'default' })) as { npcs?: Npc[] }[];
+const looks = maps.flatMap(m => m.npcs ?? []).flatMap(n => (n.look ? [n.look] : []));
+for (const model of PASSERS) if (!looks.some(l => l.model === model)) looks.push({ model });
 // townsfolk either side of the traveler, alternating left and right
 const rigs = looks.map((l, i) => {
   const r = person(l);
@@ -46,7 +49,12 @@ const rigs = looks.map((l, i) => {
   scene.add(r.root);
   return r;
 });
-const g = guard(); g.root.position.set(0, 0, -2.5); scene.add(g.root);
+const silent = guard(), boss = guard(1.55, true);
+silent.root.position.set(-1.2, 0, -2.5); boss.root.position.set(1.2, 0, -2.8);
+scene.add(silent.root, boss.root);
+// for screenshots and debugging in the browser console
+(window as unknown as { __c: unknown }).__c = { camera, controls, traveler, rigs, boss, scene, set pose(p: Pose) { pose = p; }, set hold(k: number | null) { hold = k; }, set crowd(v: number) { crowd = v; } };
+let hold: number | null = null, crowd = 0;
 
 const ui = document.getElementById('ui')!;
 const poses: Pose[] = ['idle', 'walk', 'attack', 'dodge', 'sit'];
@@ -58,16 +66,18 @@ for (const p of poses) {
   ui.append(b);
 }
 
+document.addEventListener('visibilitychange', () => clock.getDelta());
 const clock = new THREE.Clock();
 let t = 0;
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   t += dt;
   traveler.pose = pose;
-  if (pose === 'attack' || pose === 'dodge') traveler.action = (t % 1.2) / 1.2;
-  traveler.update(dt, pose === 'walk' ? 2.4 : 0);
-  for (const r of rigs) r.update(t, dt);
-  g.update(t, dt);
+  if (pose === 'attack' || pose === 'dodge') traveler.action = hold ?? (t % 1.2) / 1.2;
+  traveler.update(dt, pose === 'walk' ? 3.6 : 0);
+  for (const r of rigs) { r.root.position.z += crowd * dt; r.update(t, dt); }
+  silent.update(t, dt); boss.update(t, dt);
+  boss.charge(pose === 'attack' ? hold ?? (t % 1.2) / 1.2 : 0);
   const w = innerWidth, h = innerHeight;
   if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) { renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   controls.update();

@@ -1,0 +1,23 @@
+# model|Rocketbox avatar|texture options (see textures.py); the traveler is built separately, see README.md
+kiosk|Business_Female_02|{}
+krysia|Chef_Female_01|{"dim":0.62,"cap":"#8a3a40"}
+zenon|Male_Adult_05|{"sat":0.55,"dim":0.72}
+ola|Female_Adult_09|{}
+lis|Business_Female_04|{"dim":1.1}
+wieslaw|Gardener_Male_01|{"swap":[[40,62,0.6,"#2a2420"]]}
+ryszard|Male_Adult_03|{}
+kasia|Female_Adult_04|{}
+basia|Female_Adult_14|{}
+leszek|Delivery_Male_01|{"sat":0.7}
+halina|Business_Female_03|{"hair":"#c9c4bc"}
+zosia|Female_Child_01|{"sat":0.42,"dim":0.8}
+bogdan|Male_Adult_07|{}
+tadeusz|Business_Male_04|{}
+marta|Female_Adult_15|{}
+clerk|Business_Male_01|{}
+sweater|Male_Adult_02|{}
+argyle|Male_Adult_13|{"sat":0.6}
+hoodie|Male_Adult_18|{"sat":0.6,"dim":0.8}
+brown|Female_Adult_07|{}
+knit|Female_Adult_11|{}
+officer|Police_Male_03|{"prefix":"m172"}

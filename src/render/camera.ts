@@ -37,7 +37,7 @@ export class CameraRig {
   /** world point the iso view centres on (follows the player smoothly) */
   readonly focus = new THREE.Vector3();
   /** half the visible height of the iso view, in metres */
-  halfHeight = 10;
+  halfHeight = 7.6;
   /** 0 = isometric, 1 = third person */
   blend = 0;
   private goal = 0;
@@ -59,7 +59,7 @@ export class CameraRig {
   resize(w: number, h: number) {
     this.aspect = w / h;
     // keep at least ~11 m across on narrow (portrait) screens
-    this.halfHeight = Math.max(10, 6.4 / this.aspect);
+    this.halfHeight = Math.max(7.6, 5.6 / this.aspect);
     const hh = this.halfHeight, hw = hh * this.aspect;
     Object.assign(this.iso, { left: -hw, right: hw, top: hh, bottom: -hh });
     this.iso.updateProjectionMatrix();

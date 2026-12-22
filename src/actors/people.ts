@@ -1,0 +1,282 @@
+// The people: sculpted, textured, motion-captured. Models and clips are Microsoft Rocketbox avatars (MIT licence),
+// made small by scripts/characters. Every model shares one skeleton (Root, Pelvis, Spine… Head, L_/R_ limbs and
+// fingers) in one rest pose, so any clip fits anyone and poses can be laid over the clips by naming a bone.
+// An Actor exists at once and appears when its file has arrived; files are fetched once and shared.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+
+const urls = import.meta.glob('./people/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+const urlOf = (id: string) => urls[`./people/${id}.glb`];
+
+export const WOMEN = ['kiosk', 'krysia', 'ola', 'lis', 'kasia', 'basia', 'halina', 'zosia', 'marta', 'brown', 'knit'];
+/** who walks the streets without a name */
+export const PASSERS = ['clerk', 'sweater', 'argyle', 'hoodie', 'bogdan', 'tadeusz', 'leszek', 'brown', 'knit', 'marta', 'ola', 'lis'];
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+interface Model { scene: THREE.Group; clips: Map<string, THREE.AnimationClip>; hip: number }
+let clipsP: Promise<THREE.AnimationClip[]> | null = null;
+const models = new Map<string, Promise<Model>>();
+
+function model(id: string): Promise<Model> {
+  let p = models.get(id);
+  if (!p) {
+    if (!urlOf(id)) return Promise.reject(new Error(`no character model "${id}"`));
+    clipsP ??= loader.loadAsync(urlOf('clips')).then(g => g.animations);
+    p = Promise.all([loader.loadAsync(urlOf(id)), clipsP]).then(([g, clips]) => {
+      const hip = g.scene.getObjectByName('Root')!.position.y;
+      g.scene.traverse(o => {
+        const m = o as THREE.SkinnedMesh;
+        if (!m.isSkinnedMesh) return;
+        m.castShadow = m.receiveShadow = true;
+        const mat = m.material as THREE.MeshStandardMaterial;
+        for (const t of [mat.map, mat.normalMap]) if (t) t.anisotropy = 4;
+        // a little light of their own, so faces and clothes still read in the dark streets
+        mat.emissiveMap = mat.map;
+        mat.emissive.setScalar(FILL);
+        soften(mat);
+      });
+      // the hips' path is stored in hip heights: scale it to this body
+      const own = clips.map(c => {
+        const k = c.clone();
+        const t = k.tracks.find(t => t.name === 'Root.position');
+        if (t) t.values = t.values.map(v => v * hip);
+        return [c.name, k] as const;
+      });
+      return { scene: g.scene as THREE.Group, clips: new Map(own), hip };
+    });
+    // a failed download may be tried again
+    p.catch(() => models.delete(id));
+    models.set(id, p);
+  }
+  return p;
+}
+
+/** fetch models ahead of time; resolves when they are ready (or have failed: the game goes on without them) */
+export const preload = (ids: string[]) => Promise.all(ids.map(id => model(id).catch(e => console.warn(e)))).then(() => {});
+
+/** how much of their own colour people give off */
+const FILL = 0.16;
+
+/** a soft shoulder on how bright a person gets: beside a kiosk lamp faces and shirts stay readable instead of burning
+ *  out and blooming */
+function soften(m: THREE.MeshStandardMaterial) {
+  m.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+      float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+      if (lit > 0.4) outgoingLight *= (0.4 + 0.32 * (1.0 - exp(-(lit - 0.4) / 0.6))) / lit;
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'person';
+}
+
+/** ground speed each walking clip was captured at (m/s), and where in the cycle the left foot is furthest forward */
+const GAIT: Record<string, { speed: number; lead: number }> = {
+  'm.walk': { speed: 1.01, lead: 0.67 }, 'f.walk': { speed: 1.21, lead: 0.25 },
+  'm.stride': { speed: 1.5, lead: 0.72 }, 'm.run': { speed: 3.07, lead: 0.25 },
+};
+
+export interface ActorOptions {
+  /** multiplies the clothes and skin: darkens someone into a shadow, or tells two people in one model apart */
+  tint?: THREE.ColorRepresentation;
+  /** own copies of the materials, so this one can glow */
+  ownMaterials?: boolean;
+  /** 1 = as sculpted */
+  height?: number;
+  /** a bent back, radians */
+  stoop?: number;
+}
+
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
+
+export class Actor {
+  readonly root = new THREE.Group();
+  /** the figure itself, inside `root`: lean it, lift it, lay it down */
+  readonly body = new THREE.Group();
+  ready = false;
+  readonly female: boolean;
+  materials: THREE.MeshStandardMaterial[] = [];
+  /** height of the hips when standing */
+  hip = 0.9;
+  private bones = new Map<string, THREE.Bone>();
+  private mixer!: THREE.AnimationMixer;
+  private acts = new Map<string, THREE.AnimationAction>();
+  private weights = new Map<string, number>();
+  private cycle = Math.random();
+  private restP = new Map<string, THREE.Vector3>();
+  private restQ = new Map<string, THREE.Quaternion>();
+  /** what the clips set on the bones that a pose then changed: put back before the clips run again */
+  private clean = new Map<THREE.Bone, [THREE.Quaternion, THREE.Vector3]>();
+  private queue: (() => void)[] = [];
+
+  constructor(readonly id: string, private o: ActorOptions = {}) {
+    this.female = WOMEN.includes(id);
+    this.root.add(this.body);
+    this.body.scale.setScalar(o.height ?? 1);
+    model(id).then(m => this.build(m)).catch(e => console.warn(e));
+  }
+
+  /** run now, or as soon as the model is here */
+  whenReady(fn: () => void) { if (this.ready) fn(); else this.queue.push(fn); }
+
+  private build(m: Model) {
+    const s = clone(m.scene) as THREE.Group;
+    const own = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+    s.updateMatrixWorld(true);
+    s.traverse(o => {
+      if ((o as THREE.Bone).isBone) {
+        this.bones.set(o.name, o as THREE.Bone);
+        this.restP.set(o.name, o.getWorldPosition(new THREE.Vector3()));
+        this.restQ.set(o.name, o.getWorldQuaternion(new THREE.Quaternion()));
+      }
+      const k = o as THREE.SkinnedMesh;
+      if (!k.isSkinnedMesh) return;
+      // limbs leave the rest pose's box: cull by a sphere round the whole person instead
+      k.frustumCulled = false;
+      if (this.o.tint || this.o.ownMaterials) {
+        const from = k.material as THREE.MeshStandardMaterial;
+        if (!own.has(from)) { const c = from.clone(); if (this.o.tint) c.color.multiply(new THREE.Color(this.o.tint)); if (this.o.ownMaterials) { c.emissiveMap = null; c.emissive.setScalar(0); } soften(c); own.set(from, c); }
+        k.material = own.get(from)!;
+      }
+      this.materials.push(k.material as THREE.MeshStandardMaterial);
+    });
+    this.hip = m.hip;
+    this.mixer = new THREE.AnimationMixer(s);
+    const g = this.female ? 'f' : 'm';
+    for (const [slot, name] of Object.entries({ idle: `${g}.idle`, walk: `${g}.walk`, stride: 'm.stride', run: 'm.run', sit: 'm.sit', talk: `${g}.talk` })) {
+      const a = this.mixer.clipAction(m.clips.get(name)!);
+      a.play();
+      a.setEffectiveWeight(slot === 'idle' ? 1 : 0);
+      this.weights.set(slot, slot === 'idle' ? 1 : 0);
+      // nobody breathes in step
+      a.time = Math.random() * a.getClip().duration;
+      this.acts.set(slot, a);
+    }
+    this.body.add(s);
+    this.ready = true;
+    this.queue.forEach(f => f());
+    this.queue = [];
+  }
+
+  /**
+   * advance the clips: standing, walking and running are blended by ground speed (feet keep pace with the ground),
+   * and `sit`/`talk` take over smoothly
+   */
+  update(dt: number, speed: number, act: 'none' | 'sit' | 'talk' = 'none') {
+    if (!this.ready) return;
+    for (const [b, [q, p]] of this.clean) { b.quaternion.copy(q); b.position.copy(p); }
+    this.clean.clear();
+
+    const v = speed / (this.o.height ?? 1) / (this.hip / 0.9);
+    const move = act === 'none' ? THREE.MathUtils.smoothstep(v, 0.05, 0.5) : 0;
+    const fast = this.female ? THREE.MathUtils.smoothstep(v, 1.9, 2.8) : THREE.MathUtils.smoothstep(v, 1.8, 2.8);
+    const brisk = this.female ? 0 : THREE.MathUtils.smoothstep(v, 1.0, 1.5) * (1 - fast);
+    const want: Record<string, number> = {
+      idle: act === 'none' ? 1 - move : 0, talk: act === 'talk' ? 1 : 0, sit: act === 'sit' ? 1 : 0,
+      run: move * fast, stride: move * brisk, walk: move * (1 - fast - brisk),
+    };
+    const k = 1 - Math.exp(-dt * 9);
+    let len = 0, sum = 0;
+    for (const [slot, a] of this.acts) {
+      const w = this.weights.get(slot)! + (want[slot] - this.weights.get(slot)!) * k;
+      this.weights.set(slot, w);
+      a.setEffectiveWeight(w < 0.002 ? 0 : w);
+      const gait = GAIT[a.getClip().name];
+      if (gait) { len += w * gait.speed * a.getClip().duration; sum += w; }
+    }
+    // all gaits share one cycle, so blending from a walk into a run never crosses the legs
+    if (sum > 0.001) this.cycle = (this.cycle + dt * Math.max(v, 0.3) / (len / sum)) % 1;
+    for (const a of this.acts.values()) {
+      const gait = GAIT[a.getClip().name];
+      if (gait) { a.timeScale = 0; a.time = ((this.cycle + gait.lead) % 1) * a.getClip().duration; }
+    }
+    this.mixer.update(dt);
+    if (this.o.stoop) { this.turn('Spine1', X, this.o.stoop * 1.3); this.turn('Neck', X, -this.o.stoop * 0.7); }
+  }
+
+  weight(slot: string) { return this.weights.get(slot) ?? 0; }
+
+  private touch(b: THREE.Bone) { if (!this.clean.has(b)) this.clean.set(b, [b.quaternion.clone(), b.position.clone()]); }
+
+  /** a joint's place in the figure's own space (x: his left, z: forward) */
+  at(bone: string, out = new THREE.Vector3()): THREE.Vector3 {
+    const b = this.bones.get(bone);
+    if (!b) return out.set(0, 1, 0);
+    return this.root.worldToLocal(b.getWorldPosition(out));
+  }
+
+  /** point a limb (`bone` → `child`) along `dir` in the figure's own space, by weight `w` */
+  aim(bone: string, child: string, dir: THREE.Vector3, w: number) {
+    const b = this.bones.get(bone), c = this.bones.get(child);
+    if (!b || !c || w <= 0) return;
+    this.touch(b);
+    b.updateWorldMatrix(true, false);
+    b.getWorldQuaternion(q1);
+    v1.copy(c.position).normalize().applyQuaternion(q1);
+    v2.copy(dir).normalize().applyQuaternion(this.root.getWorldQuaternion(q3));
+    q2.setFromUnitVectors(v1, v2).multiply(q1);
+    b.parent!.getWorldQuaternion(q3).invert();
+    b.quaternion.slerp(q3.multiply(q2), Math.min(1, w));
+  }
+
+  /** turn a joint about an axis of the figure's own space */
+  turn(bone: string, axis: THREE.Vector3, angle: number) {
+    const b = this.bones.get(bone);
+    if (!b || !angle) return;
+    this.touch(b);
+    this.root.getWorldQuaternion(q3);
+    v1.copy(axis).applyQuaternion(q3);
+    q2.setFromAxisAngle(v1, angle);
+    b.getWorldQuaternion(q1).premultiply(q2);
+    b.parent!.getWorldQuaternion(q3).invert();
+    b.quaternion.copy(q3.multiply(q1));
+  }
+
+  /** reach the hand to a point in the figure's own space, the elbow kept toward `pole` */
+  reach(side: 'L' | 'R', target: THREE.Vector3, pole: THREE.Vector3, w: number) {
+    if (!this.ready || w <= 0) return;
+    const s = this.at(`${side}_UpperArm`), e = this.at(`${side}_Forearm`), h = this.at(`${side}_Hand`);
+    const a = s.distanceTo(e), b = e.distanceTo(h), d = target.clone().sub(s), l = Math.min(d.length(), (a + b) * 0.999);
+    d.normalize();
+    const x = (a * a - b * b + l * l) / (2 * l), y = Math.sqrt(Math.max(0, a * a - x * x));
+    const up = pole.clone().addScaledVector(d, -pole.dot(d)).normalize();
+    const elbow = s.clone().addScaledVector(d, x).addScaledVector(up, y);
+    this.aim(`${side}_UpperArm`, `${side}_Forearm`, elbow.clone().sub(s), w);
+    this.aim(`${side}_Forearm`, `${side}_Hand`, s.clone().addScaledVector(d, l).sub(this.at(`${side}_Forearm`)), w);
+  }
+
+  /** move the hips by some metres (crouch, lunge, sit lower) */
+  shift(x: number, y: number, z: number) {
+    const b = this.bones.get('Root');
+    if (!b) return;
+    this.touch(b);
+    b.position.x += x; b.position.y += y; b.position.z += z;
+  }
+
+  /** close a hand round something */
+  grip(side: 'L' | 'R', k: number) {
+    for (const n of ['1', '11', '12', '2', '21', '22', '3', '31', '32', '4', '41', '42']) {
+      const b = this.bones.get(`${side}_Finger${n}`);
+      if (!b) continue;
+      this.touch(b);
+      b.quaternion.multiply(q1.setFromAxisAngle(v1.set(0, 0, 1), k));
+    }
+  }
+
+  /** put something on: `up` metres above the joint and `fwd` ahead of it, upright as the person stands in the rest pose */
+  wear(bone: string, thing: THREE.Object3D, up = 0, fwd = 0) {
+    this.whenReady(() => {
+      const b = this.bones.get(bone)!;
+      const inv = this.restQ.get(bone)!.clone().invert();
+      thing.position.set(0, up, fwd).applyQuaternion(inv);
+      thing.quaternion.premultiply(inv);
+      b.add(thing);
+    });
+  }
+
+  /** how tall the head is compared with a grown man's (hats are made for him) */
+  get headScale() { return THREE.MathUtils.clamp((this.restP.get('Head')?.y ?? 1.587) / 1.587, 0.86, 1); }
+  static readonly Y = Y;
+}

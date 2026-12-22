@@ -70,13 +70,13 @@ npcs:
     name: Dr Agnieszka Lis
     at: [11.6, -4.2]
     facing: -2.2
-    look: { coat: "#4a4a52", hair: "#3a2a22", long: true, scarf: "#6a8aa8", glasses: true, trousers: "#22222a", age: 0.55, stubble: 0, height: 0.95, build: 0.9 }
+    look: { model: lis, scarf: "#46586a", glasses: true }
     dialogue: lis
   - id: wieslaw
     name: Pan Wiesław
     at: [-16.2, 7.6]
     facing: 0.4
-    look: { coat: "#3a3a3a", hair: "#7a746a", hat: cap, hatColor: "#2a2a2a", apron: "#5a4030", shirt: "#8a8270", age: 0.7, stubble: 0.6, beard: true, build: 1.15 }
+    look: { model: wieslaw, hat: cap, hatColor: "#2a2a2a", height: 1.02 }
     dialogue: wieslaw
 
 checkpoints:

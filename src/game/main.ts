@@ -20,6 +20,7 @@ import { prologue } from '../ui/prologue';
 import { comic } from '../ui/comic';
 import { beeps, flatline } from '../ui/monitor';
 import type { IntroDef } from '../world/map';
+import { preload } from '../actors/people';
 import { Player } from './player';
 import { World } from './world';
 
@@ -49,6 +50,12 @@ async function boot() {
 
   // signs are drawn into canvases: their font must be ready first
   await Promise.all([document.fonts.load("600 64px 'Oswald'"), document.fonts.load("400 26px 'Courier Prime'"), document.fonts.load("500 30px 'Cormorant Garamond'")]).catch(() => {});
+
+  // the people of the first map start loading now; the game waits only for the traveler
+  const ids = (c.maps.get(loaded.map)?.npcs ?? []).flatMap(n => (n.look ? [n.look.model] : []));
+  const here = preload(['traveler']);
+  void preload([...new Set(ids)]);
+  await here;
 
   const engine = new Engine(document.getElementById('stage')!, detectQuality());
   const occlusion = new Occlusion();
@@ -127,7 +134,7 @@ async function boot() {
   });
 
   // a key light that follows the traveler, so he reads against the dark street
-  const key = new THREE.PointLight(0xffd0a0, 14, 6, 1.6);
+  const key = new THREE.PointLight(0xffd8b4, 5.5, 6, 1.6);
   engine.scene.add(key);
   // a ring on the ground where you clicked
   const marker = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 24), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0, depthWrite: false }));

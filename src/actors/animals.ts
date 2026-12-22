@@ -1,7 +1,7 @@
 // Small low-poly animals for the streets: a dog (often on a lead), a cat, and underground a rat. Each has four legs on pivots that
 // swing with `stride`, a tail and a head that turns; `sit` folds the back legs (cats sit a lot).
 import * as THREE from 'three';
-import { cloth, mesh, pivot } from './body';
+import { cloth, mesh, pivot } from './wear';
 
 export interface Animal {
   root: THREE.Group;

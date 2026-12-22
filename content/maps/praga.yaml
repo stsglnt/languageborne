@@ -106,19 +106,19 @@ npcs:
     name: Pan Ryszard
     at: [-7.9, -10.2]
     facing: 0.9
-    look: { coat: "#3a3a2e", hair: "#c8c4bc", hat: fedora, hatColor: "#2a2a26", vest: "#5a2a2a", tie: "#2a1a1a", glasses: true, stoop: 0.08, age: 0.85, stubble: 0.3 }
+    look: { model: ryszard, hat: fedora, hatColor: "#2a2a26", glasses: true, stoop: 0.08 }
     dialogue: ryszard
   - id: kasia
     name: Kasia
     at: [16.5, -9.4]
     facing: 0.3
-    look: { coat: "#3e4a32", hair: "#1e1a1a", long: false, trousers: "#2a2a34", shirt: "#c8b8a0", shoes: "#1a1a1a", build: 0.88, age: 0.12, stubble: 0, height: 0.96 }
+    look: { model: kasia }
     dialogue: kasia
   - id: basia
     name: Pani Basia
     at: [6.9, 7.3]
     facing: -2.6
-    look: { coat: "#6a4a6a", hair: "#5a4a3a", hat: kerchief, hatColor: "#8a2a2a", apron: "#d8c8a8", skirt: "#3a2a2a", long: false, age: 0.6, stubble: 0, height: 0.95 }
+    look: { model: basia, hat: kerchief, hatColor: "#8a2a2a" }
     dialogue: basia
 
 checkpoints:

@@ -84,19 +84,19 @@ npcs:
     name: Pani Irena
     at: [-2.6, 1.8]
     facing: 3.14
-    look: { coat: "#5a3a4a", hair: "#d8d0c8", hat: beret, hatColor: "#8a2a2a", scarf: "#c8a050", skirt: "#2a2a3a", long: true, age: 0.8, stubble: 0, height: 0.94, stoop: 0.05 }
+    look: { model: kiosk, tint: "#8f94b8", hat: beret, hatColor: "#8a2a2a", scarf: "#8a6e38", stoop: 0.05, height: 0.97 }
     dialogue: irena
   - id: tadeusz
     name: Pan Tadeusz
     at: [9.6, -3.4]
     facing: -1.57
-    look: { coat: "#3a3028", hair: "#9a948a", vest: "#4a3a2a", tie: "#5a1a1a", glasses: true, trousers: "#2a2622", age: 0.75, stubble: 0.5, build: 1.1 }
+    look: { model: tadeusz, glasses: true }
     dialogue: tadeusz
   - id: marta
     name: Marta
     at: [-14.6, -2.5]
     facing: -1.2
-    look: { coat: "#2a4a6a", hair: "#8a4a2a", long: true, scarf: "#d8c060", trousers: "#1e1e28", shoes: "#2a1a1a", age: 0.15, stubble: 0, height: 0.95, build: 0.9 }
+    look: { model: marta, scarf: "#8f7a3c" }
     dialogue: marta
 
 checkpoints:

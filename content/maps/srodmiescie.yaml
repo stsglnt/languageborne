@@ -119,25 +119,25 @@ npcs:
     name: Pan Leszek
     at: [-1.5, -3.7]
     facing: 0.5
-    look: { coat: "#5a4a3a", hair: "#3a2a22", hat: cap, long: false, trousers: "#2e3a44", shirt: "#b8a888", age: 0.5, stubble: 0.8 }
+    look: { model: leszek }
     dialogue: vendor
   - id: halina
     name: Pani Halina
     at: [-19.8, -5.4]
     facing: 1.2
-    look: { coat: "#4a3b3a", hair: "#d8d2c8", hat: scarf, skirt: "#2a2430", stoop: 0.1, age: 0.85, stubble: 0 }
+    look: { model: halina, scarf: "#6a2430", stoop: 0.1, height: 0.96 }
     dialogue: halina
   - id: zosia
     name: Zosia
     at: [-7.2, -3.4]
     facing: 0.4
-    look: { coat: "#c8a040", hair: "#6a4a2a", skirt: "#7a2a3a", long: false, height: 0.66, build: 0.85, age: 0.0, stubble: 0, shoes: "#7a2a2a" }
+    look: { model: zosia, scarf: "#8f6a28" }
     dialogue: zosia
   - id: bogdan
     name: Pan Bogdan
     at: [-13.4, -1.6]
     facing: 1.1
-    look: { coat: "#2a3a5a", hair: "#4a3a2a", hat: cap, hatColor: "#1a2230", vest: "#3a3a3a", trousers: "#22262e", age: 0.55, stubble: 0.6 }
+    look: { model: bogdan, hat: cap, hatColor: "#1a2230" }
     dialogue: bogdan
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 

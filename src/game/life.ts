@@ -8,33 +8,34 @@
 import * as THREE from 'three';
 import { cat, dog, rat, type Animal } from '../actors/animals';
 import { person, type Look, type Rig } from '../actors/models';
+import { PASSERS, WOMEN } from '../actors/people';
 import type { Content } from '../content';
 import type { VoiceLine } from '../content/types';
 import { clarity } from '../systems/aphasia';
 import type { Collision } from '../world/collision';
 import type { MapDef } from '../world/map';
 
-const COATS = ['#3a3f48', '#4a3a32', '#2e3a34', '#5a4a3a', '#3a3046', '#6a6058', '#24282e', '#5a2e2e'];
-const HATS: Look['hat'][] = ['none', 'none', 'cap', 'beret', 'scarf', 'hood', 'fedora', 'kerchief'];
-const HAIR = ['#2a2020', '#4a3020', '#8a7a68', '#1a1414', '#b0a090', '#6a4028'];
-const SKIN = ['#c49478', '#d8b090', '#a87858', '#e0bfa0', '#8a5a40'];
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
+/** passers-by draw from a shuffled deck of models, so the same face doesn't come round twice at once */
+let deck: string[] = [];
 function randomLook(): Look {
-  const skirt = Math.random() < 0.4;
+  if (!deck.length) deck = [...PASSERS].sort(() => Math.random() - 0.5);
+  const model = deck.pop()!, woman = WOMEN.includes(model);
   return {
-    coat: pick(COATS), hat: pick(HATS), hair: pick(HAIR), skin: pick(SKIN), long: Math.random() < 0.7,
-    skirt: skirt ? pick(['#3a2a2a', '#2a2a3a', '#4a3a2a']) : undefined, age: Math.random(),
-    stoop: Math.random() < 0.2 ? 0.12 : 0, height: 0.94 + Math.random() * 0.1, glasses: Math.random() < 0.25,
-    scarf: Math.random() < 0.3 ? pick(['#8a2a3a', '#2a4a6a', '#c8a050']) : undefined,
+    model, height: 0.97 + Math.random() * 0.06, stoop: Math.random() < 0.15 ? 0.1 : 0, glasses: Math.random() < 0.2,
+    // the hoodie and the woollen cap are part of their models
+    hat: model === 'hoodie' || model === 'leszek' ? 'none' : pick<Look['hat']>(woman ? ['none', 'none', 'none', 'beret'] : ['none', 'none', 'cap', 'fedora']),
+    hatColor: pick(['#2a2622', '#24282e', '#3a2a22', '#4a2a2e']),
+    scarf: Math.random() < 0.35 ? pick(['#7a2a36', '#2a4a6a', '#a8884a', '#4a5a4a']) : undefined,
   };
 }
 
 /** how a walker spends their time: strolling about; leaving the screen and coming back in (above ground); going
  *  from spot to spot and standing (underground); pacing the platform, waiting for a train (underground) */
 type Way = 'stroll' | 'leave' | 'commute' | 'pace';
-interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; phase: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean }
-/** beyond this from the traveler a walker is out of the iso view (it shows ±10 m up and down, a bit more across) */
+interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean }
+/** beyond this from the traveler a walker is out of the iso view (it shows about ±8 m up and down, a bit more across) */
 const OFF = 17;
 interface Pet { a: Animal; pos: THREE.Vector3; facing: number; phase: number; lead?: THREE.Line }
 interface Cat extends Pet { to: THREE.Vector3; rest: number; sitK: number }
@@ -65,7 +66,7 @@ export class Life {
       const rig = person(randomLook());
       const way: Way = this.under ? (i % 3 === 1 && this.platform.length ? 'pace' : 'commute') : (i % 2 === 1 ? 'leave' : 'stroll');
       const speed = way === 'pace' ? 0.55 + Math.random() * 0.2 : way === 'commute' ? 1.25 + Math.random() * 0.3 : 0.9 + Math.random() * 0.5;
-      const w: Walker = { rig, pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, phase: Math.random() * 6, pause: Math.random() * 3, heard: [], way };
+      const w: Walker = { rig, pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, pause: Math.random() * 3, heard: [], way };
       if (way === 'pace') { const p = pick(this.platform); w.post = p.at.clone(); w.pos.copy(p.at); w.to.copy(p.at); w.facing = p.face; }
       this.root.add(rig.root);
       if (i < dogs) {
@@ -221,8 +222,7 @@ export class Life {
   private walk(w: Walker, dt: number, t: number, player: THREE.Vector3) {
     w.rig.update(t, dt);
     const d = w.to.clone().sub(w.pos).setY(0);
-    let moving = 0;
-    if (w.pause > 0) { w.pause -= dt; if (w.face !== undefined) w.facing += Math.atan2(Math.sin(w.face - w.facing), Math.cos(w.face - w.facing)) * Math.min(1, dt * 8); if (w.pause <= 0) w.face = undefined; }
+    if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.rig.talk?.(false); if (w.face !== undefined) w.facing += Math.atan2(Math.sin(w.face - w.facing), Math.cos(w.face - w.facing)) * Math.min(1, dt * 8); if (w.pause <= 0) w.face = undefined; }
     else if (d.length() < 0.3) this.arrive(w, player);
     else {
       d.normalize();
@@ -230,12 +230,9 @@ export class Life {
       if (Math.hypot(nx - w.pos.x, nz - w.pos.z) < w.speed * dt * 0.3) w.to.copy(w.pos); // stuck: choose again
       w.pos.set(nx, 0, nz);
       w.facing = this.turn(w.facing, d, Math.min(1, dt * 6));
-      moving = 1;
     }
-    w.phase += dt * (2.2 + w.speed * 1.55) * moving;
     w.rig.root.position.copy(w.pos);
     w.rig.root.rotation.y = w.facing;
-    w.rig.stride?.(w.phase, moving);
     if (w.dog) {
       // the dog trots a little ahead and to the side, sniffing about, on its lead
       const p = w.dog;
@@ -304,6 +301,7 @@ export class Life {
   greet(w: Walker, player: THREE.Vector3) {
     w.to.copy(w.pos);
     w.pause = 2.6;
+    w.rig.talk?.(true);
     w.face = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
     const v = this.c.voices, c = clarity();
     const pool = [...(v?.passers ?? []), ...(w.dog ? v?.dog ?? [] : [])].filter(l => c >= (l.min ?? 0));
