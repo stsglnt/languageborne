@@ -112,6 +112,9 @@ export interface ActorOptions {
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
 
+/** heads with the hair pressed under a hat, by model */
+const tucked = new Map<string, THREE.BufferGeometry>();
+
 export class Actor {
   readonly root = new THREE.Group();
   /** the figure itself, inside `root`: lean it, lift it, lay it down */
@@ -126,6 +129,7 @@ export class Actor {
   private acts = new Map<string, THREE.AnimationAction>();
   private weights = new Map<string, number>();
   private cycle = Math.random();
+  private headRest = new THREE.Matrix4();
   private restP = new Map<string, THREE.Vector3>();
   private restQ = new Map<string, THREE.Quaternion>();
   /** what the clips set on the bones that a pose then changed: put back before the clips run again */
@@ -149,6 +153,7 @@ export class Actor {
     s.traverse(o => {
       if ((o as THREE.Bone).isBone) {
         this.bones.set(o.name, o as THREE.Bone);
+        if (o.name === 'Head') this.headRest.copy(o.matrixWorld);
         this.restP.set(o.name, o.getWorldPosition(new THREE.Vector3()));
         this.restQ.set(o.name, o.getWorldQuaternion(new THREE.Quaternion()));
       }
@@ -324,6 +329,35 @@ export class Actor {
       thing.quaternion.premultiply(inv);
       b.add(thing);
     });
+  }
+
+  /** press the hair down so it stays inside a hat put on with `wear('Head', …, up, fwd)`: an opening `rx` × `rz` (half width
+   *  and length) `base` above the hat's origin, narrowing upward, with `room` above it; `size` scales the hat */
+  tuckHair(hat: { rx: number; rz: number; base: number; room: number }, up: number, fwd: number, size = 1) {
+    this.whenReady(() => this.body.traverse(o => {
+      const m = o as THREE.SkinnedMesh;
+      if (!m.isSkinnedMesh || !['head', 'opacity'].includes((m.material as THREE.Material).name)) return;
+      const key = `${m.geometry.uuid}:${size}`;
+      let g = tucked.get(key);
+      if (!g) {
+        g = m.geometry.clone();
+        // from the file's numbers to the head's place in the rest pose, and back
+        const head = this.bones.get('Head')!, there = this.headRest.clone().multiply(m.skeleton.boneInverses[m.skeleton.bones.indexOf(head)]).multiply(m.bindMatrix), back = there.clone().invert();
+        const from = m.geometry.attributes.position, to = new Float32Array(from.count * 3), c = this.restP.get('Head')!, p = new THREE.Vector3();
+        for (let i = 0; i < from.count; i++) {
+          p.fromBufferAttribute(from, i).applyMatrix4(there);
+          const h = (p.y - c.y - up) / size - hat.base, x = (p.x - c.x) / size, z = (p.z - c.z - fwd) / size;
+          if (h > -0.012) {
+            const room = 0.93 - 0.17 * THREE.MathUtils.clamp(h / 0.093, 0, 1), out = Math.hypot(x / hat.rx, z / hat.rz), k = out > room ? THREE.MathUtils.lerp(1, room / out, THREE.MathUtils.smoothstep(h, -0.012, 0.004)) : 1;
+            p.set(c.x + x * k * size, c.y + up + (hat.base + Math.min(h, hat.room)) * size, c.z + fwd + z * k * size);
+          }
+          p.applyMatrix4(back).toArray(to, i * 3);
+        }
+        g.setAttribute('position', new THREE.BufferAttribute(to, 3));
+        tucked.set(key, g);
+      }
+      m.geometry = g;
+    }));
   }
 
   /** how tall the head is compared with a grown man's (hats are made for him) */

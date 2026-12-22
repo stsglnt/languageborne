@@ -8,19 +8,17 @@ import * as THREE from 'three';
 let weave: THREE.Texture | null = null;
 function weaveTex(): THREE.Texture {
   if (weave) return weave;
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d')!;
-  const img = g.createImageData(64, 64);
+  const data = new Uint8Array(64 * 64 * 4);
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
     // a diagonal twill plus noise
-    const v = 128 + 50 * Math.sin((x + y) * 1.6) + (Math.random() - 0.5) * 60;
     const i = (y * 64 + x) * 4;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = 255;
+    data.fill(128 + 50 * Math.sin((x + y) * 1.6) + (Math.random() - 0.5) * 60, i, i + 3);
+    data[i + 3] = 255;
   }
-  g.putImageData(img, 0, 0);
-  weave = new THREE.CanvasTexture(c);
+  weave = new THREE.DataTexture(data, 64, 64);
+  weave.magFilter = THREE.LinearFilter;
+  weave.minFilter = THREE.LinearMipmapLinearFilter;
+  weave.generateMipmaps = weave.needsUpdate = true;
   weave.wrapS = weave.wrapT = THREE.RepeatWrapping;
   weave.repeat.set(6, 6);
   return weave;
@@ -116,44 +114,83 @@ export type HatKind = 'none' | 'fedora' | 'cap' | 'beret' | 'scarf' | 'hood' | '
 /** a lathe from a 2-D (radius, height) profile */
 const lathe = (pts: [number, number][], segs = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), segs);
 
+/** a surface over a grid of `rows` × `cols` points going once round the head (column 0 and the last one meet at the back) */
+function round(rows: number, cols: number, at: (v: number, a: number) => [number, number, number]): THREE.BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [], w = cols + 1;
+  for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
+    pos.push(...at(i / rows, (j / cols) * Math.PI * 2 - Math.PI));
+    uv.push((j / cols) * 3, i / rows);
+  }
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const k = i * w + j; idx.push(k, k + 1, k + w + 1, k, k + w + 1, k + w); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // no seam at the back
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  for (let i = 0; i <= rows; i++) {
+    const l = i * w, r = l + cols, v = new THREE.Vector3(n.getX(l) + n.getX(r), n.getY(l) + n.getY(r), n.getZ(l) + n.getZ(r)).normalize();
+    n.setXYZ(l, v.x, v.y, v.z); n.setXYZ(r, v.x, v.y, v.z);
+  }
+  return g;
+}
+
+/** a fedora's opening (half its width and length), how far above the hat's origin it sits, and how high there is room inside, under the crease */
+export const FEDORA = { rx: 0.107, rz: 0.12, base: 0.04, room: 0.066 };
+
+/** a felt fedora: a crown that narrows upward, creased along the top like a drop and pinched at the front, a broad ribbon
+ *  with a flat bow, and a brim snapped down over the eyes and up at the back */
+function fedora(color: string, band: string): THREE.Group {
+  const { smoothstep, lerp } = THREE.MathUtils, h = new THREE.Group(), felt = cloth(color, 0.92, true), silk = solid(band, 0.55);
+  // the opening goes over the hair, just above the brows and ears
+  const { rx: RX, rz: RZ } = FEDORA, WALL = 0.56, SHOULDER = 0.74;
+  /** the crown's outline: how far out and how high at `v` (0 at the brim … 1 in the middle of the top) */
+  const crown = (v: number, a: number, puff = 0): [number, number, number] => {
+    const front = Math.cos(a), high = 0.108 + 0.007 * front;
+    let r: number, y: number;
+    if (v < WALL) { const k = v / WALL; r = 1 - 0.17 * k ** 1.25; y = high * 0.86 * k; }
+    else if (v < SHOULDER) { const k = ((v - WALL) / (SHOULDER - WALL)) * (Math.PI / 2); r = 0.83 - 0.15 * (1 - Math.cos(k)); y = high * (0.86 + 0.14 * Math.sin(k)); }
+    else { r = 0.68 * (1 - (v - SHOULDER) / (1 - SHOULDER)); y = high; }
+    // two thumbs' worth of pinch either side of the front
+    const pinch = Math.exp(-(((Math.abs(a) - 0.72) / 0.3) ** 2)) * smoothstep(y, 0.035, 0.095) * smoothstep(r, 0.2, 0.7);
+    r *= 1 - 0.15 * pinch;
+    const x = Math.sin(a) * (RX * r + puff), z = front * (RZ * r + puff);
+    // the crease: narrow at the front, wide and round at the back
+    const along = z / (RZ * 0.83), wide = lerp(0.052, 0.02, smoothstep(along, -0.7, 0.9));
+    y -= 0.032 * Math.exp(-((x / wide) ** 2)) * smoothstep(v, WALL + 0.06, SHOULDER + 0.06) * smoothstep(along, -0.95, -0.35);
+    return [x, y, z];
+  };
+  h.add(mesh(round(26, 72, crown), felt));
+  const wall = (y: number) => WALL * (y / 0.093);
+  h.add(mesh(round(3, 72, (v, a) => crown(wall(0.001 + v * 0.03), a, 0.0014)), silk));
+  // a flat bow on his left: two loops and the knot over them
+  const bow = new THREE.Group();
+  for (const s of [-1, 1]) { const loop = mesh(new THREE.BoxGeometry(0.004, 0.024, 0.024), silk, 0, 0, s * 0.013); loop.rotation.y = s * 0.12; bow.add(loop); }
+  bow.add(mesh(new THREE.BoxGeometry(0.0065, 0.027, 0.009), silk));
+  bow.position.set(RX * 0.985, 0.0165, -0.004);
+  bow.rotation.z = 0.1;
+  h.add(bow);
+  // the brim, felt on both sides with a turned edge
+  const brim = (r: number, a: number, lift: number): [number, number, number] => {
+    const f = Math.cos(a), out = 0.057 + 0.006 * f * f, k = r ** 1.5;
+    const snap = f > 0 ? -0.017 * smoothstep(f, 0.1, 0.95) : 0.02 * smoothstep(-f, 0.1, 0.95), side = 0.01 * Math.sin(a) ** 2;
+    return [Math.sin(a) * (RX * 0.99 + out * r), lift + k * (snap + side), f * (RZ * 0.99 + out * r)];
+  };
+  // round the rim: out along the top, back along the underside
+  h.add(mesh(round(18, 72, (v, a) => (v < 0.5 ? brim(1 - v * 2, a, 0.0016 - 0.0016 * (1 - v * 2) ** 12) : brim(v * 2 - 1, a, -0.0016 + 0.0016 * (v * 2 - 1) ** 12))), felt));
+  // worn low in front and a touch to one side
+  h.position.y = FEDORA.base;
+  h.rotation.set(-0.075, 0, 0.04);
+  return h;
+}
+
 export function hat(kind: HatKind, color: string, band = '#6a2a22'): THREE.Group {
   const g = new THREE.Group();
   const felt = solid(color, 0.75);
   felt.side = THREE.DoubleSide;
   if (kind === 'fedora') {
-    // fitted to the skull (about 21 cm wide, 23 deep with the hair): the opening goes down over the hair to just above the
-    // brows and ears, the crown clears the head by two fingers, and the brim is a hand's breadth, not a sombrero's
-    const LONG = 1.08, h = new THREE.Group();
-    const brimGeo = lathe([[0.108, 0], [0.13, -0.002], [0.15, -0.001], [0.166, 0.001], [0.171, 0.004], [0.166, 0.006], [0.15, 0.004], [0.13, 0.003], [0.108, 0.005]], 56);
-    const p = brimGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z);
-      const edge = THREE.MathUtils.smoothstep(r, 0.112, 0.175);
-      // snap brim: down over the eyes, a little up at the sides and the back
-      p.setY(i, p.getY(i) + edge * (0.012 * Math.sin(a) ** 2 + (Math.cos(a) > 0 ? -0.018 : 0.014) * Math.cos(a) ** 2));
-      p.setZ(i, z * LONG);
-    }
-    brimGeo.computeVertexNormals();
-    h.add(mesh(brimGeo, felt));
-    const crownGeo = lathe([[0.112, 0], [0.1125, 0.03], [0.111, 0.055], [0.109, 0.08], [0.105, 0.1], [0.098, 0.115], [0.087, 0.125], [0.072, 0.13], [0.055, 0.131], [0.04, 0.131], [0.025, 0.131], [0.012, 0.131], [0, 0.131]], 56);
-    const q = crownGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < q.count; i++) {
-      const x = q.getX(i), y = q.getY(i), z = q.getZ(i), front = Math.max(0, z / 0.112);
-      const up = THREE.MathUtils.smoothstep(y, 0.045, 0.131);
-      // pinched at the front, a soft crease along the top, and the crown falls away toward the back
-      q.setX(i, x * (1 - 0.3 * up * front));
-      q.setY(i, y - up * (0.017 * Math.exp(-(x * x) / 0.0009) + 0.012 * THREE.MathUtils.smoothstep(-z, -0.03, 0.09)));
-      q.setZ(i, z * LONG);
-    }
-    crownGeo.computeVertexNormals();
-    h.add(mesh(crownGeo, felt));
-    const b = mesh(lathe([[0.1135, 0.003], [0.114, 0.029]], 56), solid(band, 0.5));
-    b.scale.z = LONG;
-    h.add(b, mesh(new THREE.BoxGeometry(0.006, 0.024, 0.032), solid(band, 0.85), -0.115, 0.016, -0.008));
-    // worn level with the brows, tipped a touch back so the eyes show
-    h.position.y = 0.04;
-    h.rotation.x = -0.07;
-    g.add(h);
+    g.add(fedora(color, band));
   } else if (kind === 'cap') {
     // a flat cap: a soft crown pulled forward over a short peak
     const geo = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.5);

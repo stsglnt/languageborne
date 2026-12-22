@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Actor } from './people';
 import { lightAt, setNear } from '../render/darkness';
 import { Torch } from './torch';
-import { hat, mesh, solid } from './wear';
+import { FEDORA, hat, mesh, solid } from './wear';
 
 export type Pose = 'idle' | 'walk' | 'attack' | 'sit';
 
@@ -72,7 +72,8 @@ export class Traveler {
     this.cigar.visible = this.torch.model.visible = false;
     this.root.add(this.torch.model, this.cigar);
     this.fx.add(this.torch.light);
-    this.actor.wear('Head', hat('fedora', '#211c1c', '#4a2620'), 0.078, 0.008);
+    this.actor.wear('Head', hat('fedora', '#3b322b', '#17120f'), 0.078, 0.008);
+    this.actor.tuckHair(FEDORA, 0.078, 0.008);
 
   }
 

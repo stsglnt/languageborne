@@ -3,7 +3,7 @@
 // hats, scarves and glasses on top (wear.ts).
 import * as THREE from 'three';
 import { Actor, type ActorOptions } from './people';
-import { glasses, hat, mesh as put, scarf, solid, type HatKind } from './wear';
+import { FEDORA, glasses, hat, mesh as put, scarf, solid, type HatKind } from './wear';
 
 const std = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...extra });
@@ -71,6 +71,7 @@ function dress(a: Actor, look: Look) {
       const h = hat(look.hat, look.hatColor ?? '#2a2622');
       h.scale.setScalar(k * (a.female ? 1.04 : 1));
       a.wear('Head', h, 0.08 * k, a.female ? 0 : 0.012);
+      if (look.hat === 'fedora') a.tuckHair(FEDORA, 0.08 * k, a.female ? 0 : 0.012, h.scale.x);
     }
     if (look.scarf) { const s = scarf(look.scarf); s.scale.setScalar(a.female ? 0.88 : 1); a.wear('Neck', s, 0.01, 0.01); }
   });
@@ -200,7 +201,7 @@ export function guard(scale = 1, station = false): EnemyRig {
   for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.013, 14, 10), glow); e.position.x = s * 0.032; eyes.add(e); }
   a.wear('Head', eyes, 0.1, 0.108);
   const baton = new THREE.Group();
-  if (!station) a.wear('Head', hat('fedora', '#0c0b10', '#0c0b10'), 0.078, 0.008);
+  if (!station) { a.wear('Head', hat('fedora', '#0c0b10', '#0c0b10'), 0.078, 0.008); a.tuckHair(FEDORA, 0.078, 0.008); }
   else {
     baton.add(put(new THREE.CylinderGeometry(0.017, 0.02, 0.62, 16), solid(0x111116, 0.3, 0.6), 0, -0.26, 0), put(new THREE.SphereGeometry(0.03, 16, 12), glow, 0, -0.58, 0));
     baton.visible = false;
