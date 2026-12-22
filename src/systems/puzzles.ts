@@ -1,5 +1,5 @@
 // The rules of the puzzles you inspect (docs/puzzles.md), as plain functions with no screen: what a move does, when
-// it is solved, how it is scrambled so that it can always be solved, and the way out for "solve it for me".
+// it is solved, how it is scrambled so that it can always be solved.
 import type { Condition, Effect } from '../content/types';
 
 interface PuzzleBase {
@@ -8,7 +8,7 @@ interface PuzzleBase {
   title: string; en: string;
   /** a line written on the thing itself: the clue */
   clue?: string; clueEn?: string;
-  /** a nudge, then a clear pointer; after both he may give up */
+  /** a nudge, then a clearer pointer; never the answer itself */
   hints: { pl: string; en: string }[];
   /** set when solved */
   flag: string;
@@ -71,7 +71,7 @@ export const whole = (s: Piece[]) => s.every((p, i) => p.piece === i && p.turn =
 
 // ---------- candles ----------
 export const touch = (c: number[], at: number) => c.map((x, i) => (Math.abs(i - at) <= 1 ? 1 - x : x));
-/** the fewest touches that light them all, or null */
+/** the fewest touches that light them all, or null (the tests ask it whether a start can be solved) */
 export function candleWay(c: number[]): number[] | null {
   let best: number[] | null = null;
   for (let m = 0; m < 1 << c.length; m++) {

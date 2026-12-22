@@ -17,6 +17,7 @@ import { Collision, freeSpot, inArea, territoryOf } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life } from './life';
+import { Trains } from './trains';
 import type { PuzzleWindow } from '../ui/puzzle/window';
 
 const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6;
@@ -46,7 +47,9 @@ export class World {
   dead = false;
   /** passers-by, dogs, cats and voices from windows */
   private life: Life;
-  /** walking through an exit, or waking at a checkpoint on another map */
+  /** the train that comes and goes, where there is one */
+  readonly trains: Trains | null = null;
+  /** walking through an exit */
   onTravel: (map: string, x: number, z: number, facing: number) => void = () => {};
   /** no exits for a moment after arriving, so you don't bounce straight back */
   private arriveT = 1;
@@ -62,6 +65,8 @@ export class World {
   ) {
     this.map = loadMap(def, engine, occlusion);
     this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en), state);
+    const train = def.timetable && this.map.named.get(def.timetable.prop);
+    if (train) this.trains = new Trains(engine, this.life, train, train.userData.carriage, def.timetable!);
     for (const n of def.npcs ?? []) {
       const rig = n.kind === 'terminal' ? terminal() : person(n.look ?? { model: 'clerk' }, n.seat, n.busy);
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);
@@ -499,11 +504,6 @@ export class World {
     if (b) { this.refreshGates(); this.onSave(); }
   }
 
-  /** where you stood when the boss you're fighting first noticed you: a lost fight starts again from there */
-  private arenaEntry: { x: number; z: number } | null = null;
-  /** the last place he was allowed to be on this visit: knocked down in a forbidden one, he wakes there */
-  private lawful: { x: number; z: number } | null = null;
-
   private async die() {
     this.dead = true;
     audio.play('death');
@@ -512,22 +512,13 @@ export class World {
     this.player.model.root.rotation.z = 1.45;
     this.player.model.root.position.y = 0.25;
     await this.ui.hud.death();
-    // the fight starts over from where it began (or, failing that, at the last checkpoint)
-    const entry = this.arenaEntry ?? (this.trespass() ? this.lawful : null);
-    this.arenaEntry = null;
-    const cp = entry ? null : this.state.s.checkpoint;
     this.player.model.root.rotation.z = 0;
     this.player.model.root.position.y = 0;
     this.state.hp = MAX_HP;
     this.state.stamina = MAX_STAMINA;
-    if (cp && cp.map !== this.id) {
-      this.dead = false;
-      this.ui.hud.clearDeath();
-      this.onTravel(cp.map, cp.x, cp.z, 0);
-      return;
-    }
-    const [x, z] = entry ? [entry.x, entry.z] : cp ? [cp.x, cp.z] : this.map.def.spawn.at;
-    this.player.place(x, z, 0);
+    // back to where the location begins, wherever he fell
+    const { at, facing } = this.map.def.spawn;
+    this.player.place(...at, facing ?? 0);
     this.resetEnemies();
     this.engine.rig.focus.copy(this.player.pos);
     this.dead = false;
@@ -545,10 +536,10 @@ export class World {
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
     for (const n of this.npcs) n.rig.update(t, dt);
+    this.trains?.update(dt, this.player.pos, this.busy || this.dead);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);
     // stepping where he shouldn't be yet: whoever stands guard there attacks, until he is out again (they never follow)
     const ground = this.trespass();
-    if (!ground && !this.dead) this.lawful = { x: this.player.pos.x, z: this.player.pos.z };
     if (ground?.warn && !this.busy && !this.dead && !this.told.has(ground.id)) {
       this.told.add(ground.id);
       this.busy = true;
@@ -574,8 +565,6 @@ export class World {
 
     // a boss that has noticed you gets its bar; a narration zone speaks once per visit
     const boss = this.enemies.find(e => e.boss && e.engaged && !this.peaceful(e) && Math.hypot(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z) < e.type.notice * 2.2);
-    if (boss && !this.dead && !this.arenaEntry) this.arenaEntry = { x: this.player.pos.x, z: this.player.pos.z };
-    if (!boss && !this.dead) this.arenaEntry = null;
     this.ui.hud.setBoss(boss && !this.dead ? boss.type.name : null, boss ? boss.hp / boss.type.hp : 0, dt);
     if (!this.busy && !this.dead) for (const tr of this.map.def.triggers ?? []) {
       if (tr.kind !== 'narrate' || this.told.has(tr.id) || !tr.node || (tr.when && !s.check(tr.when))) continue;

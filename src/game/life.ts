@@ -38,7 +38,9 @@ function randomLook(): Look {
 /** how a walker spends their time: strolling about; leaving the screen and coming back in (above ground); going
  *  from spot to spot and standing (underground); pacing the platform, waiting for a train (underground) */
 type Way = 'stroll' | 'leave' | 'commute' | 'pace';
-interface Walker { rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean;
+/** taking the train: walking to the door and waiting beside it, stepping in, riding, stepping out */
+interface Trip { stage: 'wait' | 'in' | 'aboard' | 'out'; path: THREE.Vector3[]; /** which door they got on at */ door?: number; train?: THREE.Object3D }
+export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean;
   /** the pillar they are going to lean on, whether they lean already, and how much longer they talk while leaning */
   pillar?: Spot; leaning?: boolean; talkT?: number }
 interface Spot { at: THREE.Vector3; face: number }
@@ -256,6 +258,7 @@ export class Life {
     if (w.talkT && (w.talkT -= dt) <= 0) { w.talkT = 0; w.rig.talk?.(false); }
     // enough of leaning: up straight first, then off
     if (w.leaning && w.pause - dt <= 0) { w.leaning = false; w.pillar = undefined; w.rig.lean?.(false); w.pause = 0.8; }
+    if (w.trip) { this.go(w, w.trip, dt); return; }
     const d = w.to.clone().sub(w.pos).setY(0);
     if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.rig.talk?.(false); if (w.face !== undefined) w.facing += Math.atan2(Math.sin(w.face - w.facing), Math.cos(w.face - w.facing)) * Math.min(1, dt * 8); if (w.pause <= 0) w.face = undefined; }
     else if (d.length() < 0.3) this.arrive(w, player);
@@ -294,6 +297,76 @@ export class Life {
     }
   }
 
+  // ---------- the train ----------
+  /** somebody from the platform goes to stand beside the train's door (`now`: is there already) and looks at the track */
+  waitAt(doorX: number, trainZ: number, now = false): Walker | null {
+    const at = new THREE.Vector3(doorX - 1.5, 0, trainZ + 2.6);
+    const can = this.walkers.filter(w => !w.trip && (now || !this.collision.lineBlocked(w.pos.x, w.pos.z, at.x, at.z)));
+    // those who wait for a train anyway come first, and of them the nearest
+    const w = can.sort((a, b) => Number(b.way === 'pace') - Number(a.way === 'pace') || a.pos.distanceTo(at) - b.pos.distanceTo(at))[0];
+    if (!w) return null;
+    // (up from the pillar first)
+    w.pause = w.leaning && !now ? 0.8 : 0;
+    w.leaning = false; w.pillar = undefined; w.face = undefined;
+    w.rig.lean?.(false);
+    w.rig.talk?.(false);
+    w.trip = { stage: 'wait', path: now ? [] : [at] };
+    if (now) { w.pos.copy(at); w.facing = Math.PI; }
+    return w;
+  }
+  /** beside the door already? */
+  waiting(w: Walker) { return w.trip?.stage === 'wait' && !w.trip.path.length; }
+  /** through the open door and a step aside; from then on they ride along */
+  board(w: Walker, train: THREE.Object3D, doorX: number, trainZ: number, door: number) {
+    w.trip = { stage: 'in', door, train, path: [new THREE.Vector3(doorX, 0, trainZ + 2.1), new THREE.Vector3(doorX, 0, trainZ + 0.1), new THREE.Vector3(doorX + 1, 0, trainZ)] };
+  }
+  /** those inside the train */
+  get riders() { return this.walkers.filter(w => w.trip?.stage === 'aboard'); }
+  /** the train has moved: whoever is inside is seen while they are this side of the tunnel's mouth */
+  ride(trainX: number, mouth: number) {
+    for (const w of this.riders) { w.pos.x = trainX + w.rig.root.position.x; w.rig.root.visible = w.pos.x > mouth + 0.3; }
+  }
+  /** out of the train and on along the platform */
+  alight(w: Walker, doorX: number, trainZ: number) {
+    this.root.add(w.rig.root);
+    w.rig.root.visible = true;
+    w.trip = { stage: 'out', path: [new THREE.Vector3(doorX, 0, trainZ + 0.1), new THREE.Vector3(doorX + 0.3, 0, trainZ + 3)] };
+  }
+  /** no train for them this time */
+  giveUp(w: Walker) {
+    w.trip = undefined;
+    w.to.copy(w.pos);
+    w.pause = 0;
+    if (w.way !== 'pace' || !this.platform.length) return;
+    w.post = this.platform.reduce((a, b) => (b.at.distanceTo(w.pos) < a.at.distanceTo(w.pos) ? b : a)).at.clone();
+    w.atPost = undefined;
+  }
+  private go(w: Walker, trip: Trip, dt: number) {
+    const next = trip.path[0];
+    if (w.pause > 0) w.pause -= dt;
+    else if (next) {
+      const d = next.clone().sub(w.pos).setY(0), far = d.length(), step = 1.25 * dt;
+      if (far <= Math.max(step, 0.05)) trip.path.shift();
+      else {
+        d.divideScalar(far);
+        // the train is solid to everyone but those who get on and off
+        if (trip.stage === 'wait') [w.pos.x, w.pos.z] = this.collision.move(w.pos.x, w.pos.z, d.x * step, d.z * step, 0.3);
+        else w.pos.addScaledVector(d, step);
+        w.facing = this.turn(w.facing, d, Math.min(1, dt * 8));
+      }
+    } else if (trip.stage === 'in') {
+      trip.stage = 'aboard';
+      trip.train!.add(w.rig.root);
+    } else if (trip.stage === 'out') this.giveUp(w);
+    else {
+      const face = trip.stage === 'aboard' ? 0 : Math.PI;
+      w.facing += Math.atan2(Math.sin(face - w.facing), Math.cos(face - w.facing)) * Math.min(1, dt * 5);
+    }
+    w.rig.root.position.copy(w.pos);
+    if (trip.stage === 'aboard') w.rig.root.position.sub(trip.train!.position);
+    w.rig.root.rotation.y = w.facing;
+  }
+
   private prowl(k: Cat, dt: number, t: number, player: THREE.Vector3) {
     const near = Math.hypot(player.x - k.pos.x, player.z - k.pos.z);
     let run = 0, speed = 0.7; // run: how fast it really goes
@@ -329,12 +402,12 @@ export class Life {
   }
 
   /** where the passers-by are */
-  get people() { return this.walkers.map(w => w.pos); }
+  get people() { return this.walkers.filter(w => w.trip?.stage !== 'aboard').map(w => w.pos); }
 
   /** the passer-by within `range` of the traveler, if any */
   near(player: THREE.Vector3, range: number): Walker | null {
     let best: Walker | null = null, bd = range;
-    for (const w of this.walkers) { const d = Math.hypot(w.pos.x - player.x, w.pos.z - player.z); if (d < bd) { bd = d; best = w; } }
+    for (const w of this.walkers) { if (w.trip) continue; const d = Math.hypot(w.pos.x - player.x, w.pos.z - player.z); if (d < bd) { bd = d; best = w; } }
     return best;
   }
 

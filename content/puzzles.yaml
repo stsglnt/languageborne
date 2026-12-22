@@ -11,7 +11,7 @@
   answer: [1, 4, 3, 7]
   hints:
     - { pl: "Wszystkie zegary w mieście pokazują to samo.", en: "Every clock in the city shows the same thing." }
-    - { pl: "14:37. Jeden, cztery, trzy, siedem.", en: "14:37. One, four, three, seven." }
+    - { pl: "Popatrz na tablicę na peronie. Każda cyfra to jedno słowo.", en: "Look at the board on the platform. Each digit is one word." }
   flag: centralna.locker-open
   past: [{ items: [notes-marka] }]
   reward: [{ give: notes-marka }, { slowa: 20 }, { learn: [jeden, cztery, trzy, siedem] }]
@@ -29,7 +29,7 @@
   done: "PIĄTEK · 10:00 · PERON 1"
   hints:
     - { pl: "Dźwignia rusza dwie litery: swoją i następną. Zacznij od lewej.", en: "A lever moves two letters: its own and the next one. Start from the left." }
-    - { pl: "To miasto na południu: KRAKÓW.", en: "It's a city in the south: KRAKÓW." }
+    - { pl: "To duże miasto na południu. Ma zamek i smoka.", en: "It's a big city in the south. It has a castle and a dragon." }
   flag: centralna.board-done
   past: [{ flags: [centralna.ola-done] }]
   reward: [{ slowa: 15 }, { learn: [pociag, odjezdza, piatek, dziesiata] }]
@@ -57,7 +57,7 @@
   start: [0, 1, 0, 0, 1, 1, 0]
   hints:
     - { pl: "Każda świeczka zmienia też sąsiadki.", en: "Each candle changes its neighbours too." }
-    - { pl: "Idź od lewej. Jeśli świeczka nie świeci, dotknij następnej.", en: "Go from the left. If a candle is dark, touch the next one. If the last one stays dark, touch the first and go again." }
+    - { pl: "Idź od lewej. Następna świeczka może zapalić poprzednią.", en: "Go from the left. The next candle can light the one before it." }
   flag: praga.candles-done
   past: [{ flags: [praga.ryszard-done] }]
   reward: [{ slowa: 20 }, { learn: [bylem, wczoraj, pamietam] }]
@@ -105,7 +105,7 @@
   against: S
   hints:
     - { pl: "Syrenka zaczyna się na literę…", en: "“Syrenka” begins with the letter…" }
-    - { pl: "Ustaw małe A pod dużym S.", en: "Set the inner A against the outer S." }
+    - { pl: "Obróć małe A do pierwszej litery jej imienia.", en: "Turn the inner A to the first letter of her name." }
   flag: stare.wheel-done
   past: [{ flags: [stare.marta-done] }]
   reward: [{ slowa: 25 }, { learn: [moim-zdaniem, zgadzam-sie] }]

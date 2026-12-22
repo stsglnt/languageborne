@@ -57,10 +57,22 @@ export interface MapDef {
   exits?: ExitDef[];
   /** how a new game opens on this map: the prologue over black, then a prop (the train) pulls in and you step out */
   intro?: IntroDef;
+  /** a train that leaves now and then and comes back */
+  timetable?: TimetableDef;
   /** the street's own life: passers-by, dogs (some on a lead), cats, and voices now and then (from windows,
    *  or from behind a wall underground). Defaults: 3 people, 1 dog, 1 cat, voices on. */
   /** street life: passers-by, dogs on leads, cats (above ground) and rats (underground, where `sky` is none) */
   life?: { people?: number; dogs?: number; cats?: number; rats?: number; voices?: boolean };
+}
+
+export interface TimetableDef {
+  /** the train (a prop by id) */
+  prop: string;
+  /** x of the tunnel's mouth, west of the platform: it leaves and comes back through there */
+  mouth: number;
+  /** seconds between two trains, and how long one stands once its doors are shut: [least, most] */
+  away: [number, number];
+  stands: [number, number];
 }
 
 export interface IntroDef {

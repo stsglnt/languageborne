@@ -568,9 +568,11 @@ const builders: Record<string, Builder> = {
   train(def, g) {
     const [len, wid] = def.size ?? [22.5, 3.1];
     g.userData.carriage = new Carriage(g, def.color ?? '#ffffff');
+    const lights = [-1, 1].map(s => ({ pos: local(def, (s * len) / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 1.4, distance: 6 }));
+    g.userData.lights = lights;
     return {
       colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], len, wid, def.rot ?? 0)],
-      anchors: [{ pos: local(def, -len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 1.4, distance: 6 }, { pos: local(def, len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 1.4, distance: 6 }],
+      anchors: lights,
       occluder: false,
     };
   },

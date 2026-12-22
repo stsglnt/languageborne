@@ -2,7 +2,7 @@
 import { audio } from '../../audio/audio';
 import { garble } from '../../systems/aphasia';
 import {
-  alight, boardStart, boardTarget, candleWay, carved, cipherKey, closeness, mod, powered, pull, quarter, reads, rotate, scramble, swap,
+  alight, boardStart, boardTarget, carved, cipherKey, closeness, mod, powered, pull, quarter, reads, rotate, scramble, swap,
   tangled, touch, TUNED, waveAt, whole, wired, type Piece, type PuzzleDef, type Wave,
 } from '../../systems/puzzles';
 import { picture } from '../../world/pictures';
@@ -33,11 +33,11 @@ export const views: Views = {
     const draw = () => all(t.host, '[data-d]').forEach((d, i) => {
       d.innerHTML = `<i>${esc(p.dials[mod(at[i] - 1, n)])}</i><b>${esc(p.dials[at[i]])}</b><i>${esc(p.dials[mod(at[i] + 1, n)])}</i>`;
     });
-    const set = (next: number[]) => { at = next; t.keep(at); draw(); if (same(at, p.answer)) { audio.play('gate'); t.solved(); } };
+    const set = (next: number[]) => { at = next; t.keep(at); draw(); };
     all<HTMLButtonElement>(t.host, 'button').forEach(b => { b.onclick = () => { audio.play('click'); set(at.map((x, i) => (i === Number(b.dataset.i) ? mod(x + Number(b.dataset.by), n) : x))); }; });
     all(t.host, '.drum').forEach((d, i) => { d.onwheel = e => { e.preventDefault(); audio.play('click'); set(at.map((x, k) => (k === i ? mod(x + Math.sign(e.deltaY), n) : x))); }; });
     draw();
-    return { solve: () => set([...p.answer]), key: e => arrows(e, all(t.host, 'button').sort((a, b) => Number(a.dataset.by) - Number(b.dataset.by)), at.length) };
+    return { check: () => same(at, p.answer), key: e => arrows(e, all(t.host, 'button').sort((a, b) => Number(a.dataset.by) - Number(b.dataset.by)), at.length) };
   },
 
   board(p, t) {
@@ -50,18 +50,17 @@ export const views: Views = {
       el.textContent = p.ring[f[i]];
       el.classList.remove('turn'); void el.offsetWidth; if (from) el.classList.add('turn');
     });
-    const done = () => { t.host.querySelector('.departs')!.textContent = p.done; for (let k = 0; k < 9; k++) setTimeout(() => audio.play('click', 0.8), k * 55); t.solved(); };
+    const done = () => { t.host.querySelector('.departs')!.textContent = p.done; for (let k = 0; k < 9; k++) setTimeout(() => audio.play('click', 0.8), k * 55); };
     all<HTMLButtonElement>(t.host, '[data-i]').forEach(b => {
       b.onclick = () => {
         const was = f;
         f = pull(f, Number(b.dataset.i), n);
         b.classList.remove('pull'); void b.offsetWidth; b.classList.add('pull');
         audio.play('switch'); t.keep(f); draw(was);
-        if (same(f, want)) done();
       };
     });
     draw();
-    return { solve: () => { const was = f; f = want; draw(was); done(); }, key: e => arrows(e, all(t.host, 'button'), f.length) };
+    return { check: () => { const ok = same(f, want); if (ok) done(); return ok; }, key: e => arrows(e, all(t.host, 'button'), f.length) };
   },
 
   pieces(p, t) {
@@ -77,7 +76,7 @@ export const views: Views = {
       el.style.transform = x.turn ? `rotate(${x.turn * 90}deg)` : '';
       b.classList.toggle('held', held === i);
     });
-    const set = (next: Piece[]) => { s = next; t.keep(s); draw(); if (whole(s)) t.solved(); };
+    const set = (next: Piece[]) => { s = next; t.keep(s); draw(); };
     const turn = (i: number) => { if (p.turn) { audio.play('page', 0.7); set(rotate(s, i)); } };
     const trade = (a: number, b: number) => { audio.play(p.turn ? 'page' : 'tick'); set(swap(s, a, b)); };
     /** pick one up, put it where another lies (keys, or a tap on a shelf that has nothing to turn) */
@@ -108,7 +107,7 @@ export const views: Views = {
     });
     draw();
     return {
-      solve: () => { held = null; set(s.map((_, piece) => ({ piece, turn: 0 }))); },
+      check: () => { held = null; draw(); return whole(s); },
       key: e => {
         const i = spots.indexOf(document.activeElement as HTMLButtonElement);
         if (i >= 0 && e.code === 'Space') { pick(i); return true; }
@@ -123,19 +122,14 @@ export const views: Views = {
     t.host.innerHTML = `<div class="candles">${c.map((_, i) => `<button data-i="${i}" style="--d:${(i * 0.37) % 1}s;--h:${[92, 70, 104, 80, 98, 66, 88][i % 7]}px"><span class="flame"></span><span class="wick"></span><span class="wax"></span></button>`).join('')}</div>`;
     const list = all<HTMLButtonElement>(t.host, 'button');
     const draw = () => list.forEach((b, i) => { b.classList.toggle('lit', !!c[i]); b.setAttribute('aria-pressed', String(!!c[i])); b.setAttribute('aria-label', `świeczka ${i + 1}`); });
-    const press = (i: number) => { c = touch(c, i); audio.play('match'); t.keep(c); draw(); if (c.every(Boolean)) t.solved(); };
+    const press = (i: number) => { c = touch(c, i); audio.play('match'); t.keep(c); draw(); };
     list.forEach((b, i) => { b.onclick = () => press(i); });
     draw();
-    let timers: number[] = [];
-    return {
-      solve: () => { timers = (candleWay(c) ?? []).map((i, k) => window.setTimeout(() => press(i), k * 450)); },
-      key: e => arrows(e, list, c.length),
-      dispose: () => timers.forEach(clearTimeout),
-    };
+    return { check: () => c.every(Boolean), key: e => arrows(e, list, c.length) };
   },
 
   wave(p, t) {
-    let w: Wave = (t.saved as Wave) ?? { ...p.start }, raf = 0, near = 0, hiss = 0, last = performance.now(), over = false;
+    let w: Wave = (t.saved as Wave) ?? { ...p.start }, raf = 0, hiss = 0, last = performance.now(), over = false;
     const knobs: [keyof Wave, string, string][] = [['width', 'szerokość', 'width'], ['height', 'wysokość', 'height'], ['shift', 'miejsce', 'position']];
     t.host.innerHTML = `<div class="radio"><canvas width="840" height="300"></canvas><p class="voice-line"><span></span><small lang="en"></small></p><div class="knobs">${knobs.map(([k, pl, en]) => `<label>${pl} <small lang="en">${en}</small><input type="range" min="0" max="1" step="0.01" data-k="${k}"></label>`).join('')}</div></div>`;
     const g = t.host.querySelector('canvas')!.getContext('2d')!, say = t.host.querySelector<HTMLElement>('.voice-line span')!, en = t.host.querySelector<HTMLElement>('.voice-line small')!;
@@ -162,17 +156,15 @@ export const views: Views = {
       if (text !== spoken) { spoken = text; say.textContent = text; en.textContent = k >= TUNED || over ? p.voiceEn : ''; }
       hiss -= dt;
       if (hiss <= 0) { hiss = 0.5; if (k < TUNED) audio.play('hiss', 1.2 - k); }
-      near = k >= TUNED ? near + dt : 0;
-      if (near > 0.7 && !over) { over = true; w = { ...p.target }; show(); t.solved(); }
       raf = requestAnimationFrame(step);
     };
     show(); step();
-    return { solve: () => { w = { ...p.target }; show(); }, dispose: () => cancelAnimationFrame(raf) };
+    return { check: () => { over = closeness(w, p.target) >= TUNED; if (over) { w = { ...p.target }; show(); } return over; }, dispose: () => cancelAnimationFrame(raf) };
   },
 
   cipher(p, t) {
     const n = p.alphabet.length, key = cipherKey(p), deg = 360 / n;
-    let at = (t.saved as number) ?? 0, timer = 0;
+    let at = (t.saved as number) ?? 0;
     const ring = (r: number, size: number) => [...p.alphabet].map((l, i) => `<text transform="rotate(${i * deg}) translate(0 ${-r})" font-size="${size}">${l}</text>`).join('');
     t.host.innerHTML = `<div class="wheel"><button data-by="-1" aria-label="w lewo">↺</button>
       <svg viewBox="-260 -260 520 520" role="img" aria-label="koło liter"><circle class="stone" r="254"/><circle class="stone in" r="186"/><g>${ring(216, 30)}</g>
@@ -184,9 +176,6 @@ export const views: Views = {
     const set = (next: number) => {
       if (next === at) return;
       at = next; audio.play('click'); t.keep(at); draw();
-      clearTimeout(timer);
-      // it has to come to rest there: spinning past doesn't count
-      if (mod(at, n) === key) timer = window.setTimeout(() => { audio.play('gate'); out.insertAdjacentHTML('afterend', `<small lang="en">${esc(p.textEn)}</small>`); t.solved(); }, 700);
     };
     all<HTMLButtonElement>(t.host, 'button').forEach(b => { b.onclick = () => set(at + Number(b.dataset.by)); });
     const angle = (e: PointerEvent) => { const r = svg.getBoundingClientRect(); return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI; };
@@ -198,14 +187,13 @@ export const views: Views = {
     };
     draw();
     return {
-      solve: () => { if (mod(at, n) !== key) set(at + mod(key - at, n)); },
+      check: () => { const ok = mod(at, n) === key; if (ok) out.insertAdjacentHTML('afterend', `<small lang="en">${esc(p.textEn)}</small>`); return ok; },
       key: e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.code]; if (by) set(at + by); return !!by; },
-      dispose: () => clearTimeout(timer),
     };
   },
 
   wires(p, t) {
-    const home = wired(p.size, p.lamps, p.seed), base = tangled(home, p.seed);
+    const base = tangled(wired(p.size, p.lamps, p.seed), p.seed);
     let turns = (t.saved as number[]) ?? base.cells.map(() => 0);
     const grid = () => ({ ...base, cells: base.cells.map((m, i) => quarter(m, turns[i])) });
     const arm = ['M50 50V0', 'M50 50H100', 'M50 50V100', 'M50 50H0'];
@@ -220,11 +208,11 @@ export const views: Views = {
       if (lit >= 0 && now > lit) audio.play('coin');
       lit = now;
     };
-    const set = (next: number[]) => { turns = next; t.keep(turns); draw(); if (alight(grid())) t.solved(); };
+    const set = (next: number[]) => { turns = next; t.keep(turns); draw(); };
     list.forEach((b, i) => { b.onclick = () => { audio.play('switch', 0.7); set(turns.map((x, k) => (k === i ? x + 1 : x))); }; });
     draw();
     return {
-      solve: () => set(turns.map((x, i) => { while (quarter(base.cells[i], x) !== home.cells[i]) x++; return x; })),
+      check: () => alight(grid()),
       key: e => arrows(e, list, p.size),
     };
   },
@@ -246,7 +234,8 @@ export const views: Views = {
     };
     const press = (i: number) => {
       if (!listening) return;
-      if (i !== p.sequence[got]) { listening = false; lamps[i].classList.add('wrong'); audio.play('bad', 0.5); draw(); later(900, () => play(500)); return; }
+      if (i !== p.sequence[got]) { listening = false; lamps[i].classList.add('wrong'); t.wrong(); draw(); later(1500, () => play(500)); return; }
+      t.keep(round);
       flash(i, 260); got++; draw();
       if (got < round) return;
       listening = false;
@@ -257,7 +246,6 @@ export const views: Views = {
     t.host.querySelector<HTMLButtonElement>('[data-again]')!.onclick = () => play(300);
     play(1000);
     return {
-      solve: () => { timers.forEach(clearTimeout); listening = false; got = round = p.sequence.length; draw(); lamps.forEach(l => l.classList.add('on')); t.solved(); },
       key: e => { const k = Number(e.key); if (k >= 1 && k <= 4) { if (!e.repeat) press(k - 1); return true; } return arrows(e, lamps, 4); },
       dispose: () => timers.forEach(clearTimeout),
     };

@@ -282,7 +282,7 @@ export async function boot(loading: Loading) {
     const here = car && await Promise.all([Promise.race([car.ready, read.then(() => new Promise<boolean>(r => setTimeout(() => r(false), 6000)))]), read]).then(r => r[0]);
     await read;
     if (train && car && here) {
-      arrival = new Arrival(engine, player, train, car, intro, train.position.x - 13.5);
+      arrival = new Arrival(engine, player, train, car, intro, train.position.x - 13.5, world.trains);
       const skip = document.createElement('button');
       skip.className = 'skip';
       skip.innerHTML = 'pomiń <small lang="en">skip</small>';

@@ -15,6 +15,19 @@
 .pz-clue small { display: block; font: 400 14px var(--type); margin-top: 4px; }
 .pz-host { width: 100%; display: grid; justify-items: center; gap: 14px; }
 .pz-host.done { pointer-events: none; }
+.pz-host.no { animation: pzNo .4s ease; }
+@keyframes pzNo { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.pz [hidden] { display: none; }
+/* the check button and what it says stay in view, however tall the puzzle */
+.pz-try { position: sticky; bottom: -12px; z-index: 4; width: 100%; display: grid; justify-items: center; gap: 8px; padding: 10px 0 14px; background: linear-gradient(transparent, #0d0b0a 22%); }
+.pz-verdict:empty { display: none; }
+.pz-verdict { margin: 0; text-align: center; font: 400 18px/1.3 var(--type); color: #ff8a7a; }
+.pz-verdict.ok { color: #a6ffc8; }
+.pz-verdict small { display: block; }
+.pz-check { min-height: 50px; min-width: 220px; padding: 0 28px; border: 0; border-radius: 4px; background: #a3352b; color: #fff; font: 700 18px var(--type); }
+.pz-check small { color: #ffdcd6; font-weight: 400; margin-left: 6px; }
+.pz-check:hover { background: #bb4236; }
+.pz-card.done .pz-check { visibility: hidden; }
 .pz-hints { max-width: 640px; text-align: center; font: 400 16px/1.4 var(--type); color: var(--ink); }
 .pz-hints p { margin: 0 0 6px; } .pz-hints small { display: block; }
 .pz-card footer { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 400 15px var(--type); color: var(--ink); }

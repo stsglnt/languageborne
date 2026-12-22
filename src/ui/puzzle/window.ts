@@ -1,5 +1,6 @@
 // The close-up: a puzzle fills the screen (docs/puzzles.md). This draws the frame, the clue, the hints and, once it is
-// solved, the words it gives back. The puzzles themselves are in `views`, their rules in systems/puzzles.
+// solved, the words it gives back. He says himself when he is done („sprawdź”), and hears at once if it is wrong. The
+// hints only ever point the way: nothing here solves a puzzle for him. The puzzles themselves are in `views`, their rules in systems/puzzles.
 // Nothing can be lost here: no timer, no cost, and it stays as it was left until he goes to another district.
 import { audio } from '../../audio/audio';
 import type { Content } from '../../content';
@@ -14,11 +15,13 @@ export interface Table {
   /** as it was left */
   saved: unknown;
   keep(state: unknown): void;
+  /** for a puzzle without the check button (it judges every move itself) */
   solved(): void;
+  wrong(): void;
 }
 export interface View {
-  /** put it right (he gave up); then calls `solved` */
-  solve(): void;
+  /** asked by the check button: is it right as it stands? Without it there is no button */
+  check?(): boolean;
   /** true: the key was for the puzzle */
   key?(e: KeyboardEvent): boolean;
   dispose?(): void;
@@ -33,6 +36,18 @@ const HOW: Record<PuzzleDef['type'], [string, string]> = {
   cipher: ['Obróć mniejsze koło.', 'Turn the inner wheel.'],
   wires: ['Obracaj przewody. Zapal trzy lampy.', 'Turn the wires. Light the three lamps.'],
   rhythm: ['Popatrz i powtórz.', 'Watch, then repeat.'],
+};
+
+/** what he is told when it isn't right: never what is wrong with it */
+const WRONG: Record<PuzzleDef['type'], [string, string]> = {
+  lock: ['Źle. Zamek się nie otwiera. Spróbuj jeszcze raz.', "Wrong. The lock doesn't open. Try again."],
+  board: ['Źle. Nie ma takiego miasta. Spróbuj jeszcze raz.', "Wrong. There's no such city. Try again."],
+  pieces: ['Źle. Obraz się nie zgadza. Spróbuj jeszcze raz.', "Wrong. The picture doesn't fit together. Try again."],
+  candles: ['Źle. Nie wszystkie świeczki się palą. Spróbuj jeszcze raz.', 'Wrong. Not all the candles are lit. Try again.'],
+  wave: ['Źle. Jeszcze szumi. Spróbuj jeszcze raz.', "Wrong. It's still hissing. Try again."],
+  cipher: ['Źle. To zdanie nie ma sensu. Spróbuj jeszcze raz.', "Wrong. The sentence doesn't make sense. Try again."],
+  wires: ['Źle. Nie wszystkie lampy świecą. Spróbuj jeszcze raz.', 'Wrong. Not all the lamps are lit. Try again.'],
+  rhythm: ['Źle. Popatrz jeszcze raz.', 'Wrong. Watch once more.'],
 };
 
 export class PuzzleWindow {
@@ -61,6 +76,7 @@ export class PuzzleWindow {
         ${p.clue ? `<p class="pz-clue">${esc(p.clue)} <small lang="en">${esc(p.clueEn ?? '')}</small></p>` : ''}
         <div class="pz-host" data-host></div>
         <div class="pz-hints" data-hints aria-live="polite"></div>
+        <div class="pz-try"><p class="pz-verdict" data-verdict role="status"></p><button class="pz-check" data-check>sprawdź <small lang="en">check</small></button></div>
         <footer><span class="pz-how">${esc(how[0])} <small lang="en">${esc(how[1])}</small></span><button class="pz-hint" data-hint></button></footer>
       </section>`;
     const $ = <T extends HTMLElement>(s: string) => this.el.querySelector<T>(s)!;
@@ -78,15 +94,29 @@ export class PuzzleWindow {
         if (over) return;
         over = true;
         this.left.delete(p.id);
+        verdict(['Dobrze!', 'Right!'], true);
         $('[data-host]').classList.add('done');
         $('.pz-card').classList.add('done');
         audio.play('good');
         setTimeout(() => this.reward(p, () => finish(true)), 1300);
       };
+      const verdict = (say: [string, string] | null, ok = false) => {
+        const v = $('[data-verdict]');
+        v.classList.toggle('ok', ok);
+        v.innerHTML = say ? `<b>${ok ? '✓' : '✕'}</b> ${esc(say[0])} <small lang="en">${esc(say[1])}</small>` : '';
+      };
+      const wrong = () => {
+        if (over) return;
+        audio.play('bad');
+        verdict(WRONG[p.type]);
+        const h = $('[data-host]');
+        h.classList.remove('no'); void h.offsetWidth; h.classList.add('no');
+      };
       const hints = () => {
         const n = this.hinted.get(p.id) ?? 0;
         $('[data-hints]').innerHTML = p.hints.slice(0, n).map(h => `<p>${esc(h.pl)} <small lang="en">${esc(h.en)}</small></p>`).join('');
-        $('[data-hint]').innerHTML = n < p.hints.length ? 'podpowiedź <small lang="en">hint</small>' : 'rozwiąż za mnie <small lang="en">solve it for me</small>';
+        $('[data-hint]').innerHTML = `podpowiedź <small lang="en">hint</small> ${n + 1}/${p.hints.length}`;
+        $('[data-hint]').hidden = n >= p.hints.length;
       };
       const onKey = (e: KeyboardEvent) => {
         // nothing behind the puzzle hears the keys
@@ -96,13 +126,16 @@ export class PuzzleWindow {
         if (view.key?.(e)) e.preventDefault();
       };
       const host = $('[data-host]');
-      const view = views[p.type](p as never, { host, saved: this.left.get(p.id), keep: s => { this.left.set(p.id, s); }, solved });
+      const view = views[p.type](p as never, { host, saved: this.left.get(p.id), keep: s => { this.left.set(p.id, s); verdict(null); }, solved, wrong });
+      $('[data-check]').hidden = !view.check;
+      $('[data-check]').onclick = () => { if (over) return; if (view.check!()) { if (p.type === 'lock' || p.type === 'cipher') audio.play('gate'); solved(); } else wrong(); };
       $('[data-x]').onclick = () => { if (!over) finish(false); };
       $('[data-hint]').onclick = () => {
-        if (over) return;
         const n = this.hinted.get(p.id) ?? 0;
+        if (over || n >= p.hints.length) return;
         audio.play('type');
-        if (n < p.hints.length) { this.hinted.set(p.id, n + 1); hints(); } else view.solve();
+        this.hinted.set(p.id, n + 1);
+        hints();
       };
       hints();
       addEventListener('keydown', onKey, true);

@@ -1,5 +1,6 @@
 // How a new game opens after the comic: the last train. He sits in the carriage while the tunnel's lamps go by, then the
-// train comes out of the tunnel and stops at the platform, its doors slide open and he steps out.
+// train comes out of the tunnel and stops at the platform, its doors slide open and he steps out. Somebody who waited
+// there steps in, and from then on the train keeps its own time (trains.ts).
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import type { Engine, LightAnchor } from '../render/engine';
@@ -7,6 +8,7 @@ import { Collision } from '../world/collision';
 import type { IntroDef } from '../world/map';
 import type { Carriage } from '../world/models';
 import type { Player } from './player';
+import type { Trains } from './trains';
 
 const RIDE = 7;          // seconds inside, in the tunnel
 const SPEED = 14;        // metres a second in the tunnel
@@ -31,7 +33,7 @@ export class Arrival {
   private finish!: () => void;
   readonly over = new Promise<void>(r => { this.finish = r; });
 
-  constructor(private engine: Engine, private player: Player, private train: THREE.Object3D, private car: Carriage, private intro: IntroDef, private touch: number) {
+  constructor(private engine: Engine, private player: Player, private train: THREE.Object3D, private car: Carriage, private intro: IntroDef, private touch: number, private trains: Trains | null = null) {
     this.endX = train.position.x;
     this.z = train.position.z;
     // the door nearest to where he steps out
@@ -44,6 +46,7 @@ export class Arrival {
     this.lamp = { pos: new THREE.Vector3(), color: 0xdfe9ff, intensity: 5, distance: 9 };
     engine.addAnchors([this.lamp]);
     this.buildTunnel();
+    trains?.hold(this.k);
     audio.play('ride');
     this.update(0);
   }
@@ -124,21 +127,15 @@ export class Arrival {
     } else {
       const there = Math.hypot(player.pos.x - this.intro.step[0], player.pos.z - this.intro.step[1]) < 0.25;
       if (rig.thirdPerson && t > 1.1) rig.exitThirdPerson();
-      if (there || t > 5) this.closing ||= t;
-      if (this.closing) {
-        const k = clamp((t - this.closing - 0.5) / DOORS, 0, 1);
-        if (k > 0 && !this.shut) { this.shut = true; audio.play('doors'); }
-        car.door(this.k, 1 - k * k * (3 - 2 * k));
-        if (k >= 1 && rig.blend <= 0.0001) this.end();
-      }
+      // out of the doorway: whoever waits beside it may step in
+      if (player.pos.z > this.z + 2.9) this.trains?.release();
+      if ((there || t > 5) && rig.blend <= 0.0001) this.end();
     }
     this.lamp.intensity = this.stage === 'ride' ? 0.7 : this.stage === 'station' ? 3 : 1.2;
     this.lamp.pos.set(train.position.x + (this.stage === 'station' ? 12 : car.doors[this.k]), this.stage === 'ride' ? 1.3 : 1.7, this.z + (this.stage === 'ride' ? 0 : 1.9));
     if (rig.cut) rig.focus.copy(player.pos);
     this.engine.relight();
   }
-  private closing = 0;
-  private shut = false;
 
   private look() {
     const rig = this.engine.rig;
@@ -171,9 +168,9 @@ export class Arrival {
   private end() {
     this.stage = 'done';
     this.train.position.x = this.endX;
-    this.car.door(this.k, 0);
     this.car.light(1);
     this.car.tunnel(null);
+    if (this.trains) this.trains.release(); else this.car.door(this.k, 0);
     this.player.collision = this.walls;
     this.engine.dropAnchor(this.lamp);
     this.finish();

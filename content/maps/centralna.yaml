@@ -1,5 +1,5 @@
 # Map 1: Warszawa Centralna, underground. Where the traveler arrives.
-# The platform with the stalled train along the north, the ticket hall to the south, a ticket gate in the east,
+# The platform with the train along the north, the ticket hall to the south, a ticket gate in the east,
 # and the stairs up to the street (map 2: srodmiescie) behind a grille whose key the duty officer (the boss) carries.
 # A boarded-up duty room hides in the west of the hall; Pan Zenon's storeroom opens off the platform's west end.
 # Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner, so the
@@ -181,6 +181,9 @@ exits:
 
 # two of them wait for the train, pacing the platform or leaning on its pillars
 life: { people: 4 }
+
+# the train goes back into the tunnel now and then, and comes in again (src/game/trains.ts)
+timetable: { prop: train, mouth: -14.3, away: [80, 140], stands: [5, 12] }
 
 triggers:
   # through the ticket gate: the duty officer by the stairs (until he is beaten)

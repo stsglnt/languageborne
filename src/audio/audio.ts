@@ -6,7 +6,7 @@
 
 export type Sfx =
   | 'tick' | 'click' | 'good' | 'bad' | 'swing' | 'switch' | 'hit' | 'break' | 'hurt' | 'death'
-  | 'ride' | 'clack' | 'train' | 'doors' | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type'
+  | 'ride' | 'clack' | 'train' | 'depart' | 'doors' | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type'
   // from somewhere just outside the city: a flat tone, a thump on a chest, the monitor's beep
   | 'flatline' | 'thump' | 'beep'
   // puzzles: a radio between stations, a match
@@ -390,6 +390,11 @@ class GameAudio {
         this.noise(t + 2.1, 3.1, 'bandpass', 3550, 18, 0.07 * level, 1.2);
         this.tone(t + 5.4, 0.35, 'sine', 70, 0.25 * level, 40);
         this.sweep(t + 5.6, 0.7, 5200, 1500, 0.1 * level);
+        break;
+      case 'depart': // pulling away: the brakes let go, the motors wind up, the roar sinks into the tunnel
+        this.sweep(t, 0.5, 4200, 1800, 0.08 * level);
+        this.noise(t + 0.3, 6.6, 'lowpass', 240, 0.8, 0.5 * level, 2.6);
+        this.tone(t + 0.4, 4.6, 'triangle', 90, 0.05 * level, 420);
         break;
       case 'doors': // air, the leaves sliding, a thud
         this.noise(t, 0.35, 'highpass', 3000, 0.8, 0.14 * level, 0.01);

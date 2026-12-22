@@ -15,8 +15,9 @@ export interface SaveState {
   /** 3: the silent city (no occupier; words come back with the story). Older saves start over. */
   version: 3;
   map: string;
-  /** where you stand (restored on load) and the checkpoint you respawn at */
+  /** where you stand (restored on load) */
   pos: { x: number; z: number; facing: number };
+  /** where you last rested (a lost fight starts again at the map's beginning, not here) */
   checkpoint: { map: string; id: string; x: number; z: number } | null;
   slowa: number;
   flags: string[];

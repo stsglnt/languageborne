@@ -85,7 +85,9 @@ about seventy a minute, like the clock he keeps hearing. When it's done a panel 
 ## Rules for all of them
 
 - **Nothing to lose.** No fight, no timer, no lost words. Esc or ✕ leaves, and the puzzle stays as you left it until you go to another district.
-- **Never stuck.** „Podpowiedź” (*Hint*) gives a nudge, then a clear pointer. After both, „Rozwiąż za mnie” (*Solve it for me*) appears.
+- **Hints, never answers.** „Podpowiedź” (*Hint*) gives a nudge, then a clearer pointer. Nothing solves a puzzle for the player or spells out its answer.
+- **You say when you're done.** „Sprawdź” (*Check*) submits it. Wrong: it shakes, with a sour note and a red „Źle… Spróbuj jeszcze raz.”,
+  which never says what is wrong. The four lamps judge each press instead, so they have no button.
 - **Polish and English** as everywhere: short Polish text, English beneath.
 - **Mouse, touch and keyboard**, on a phone screen too. Colour is never the only sign, and the lamps have sound *and* light.
 - **Look**: a dark, close-up comic panel with grain and one warm light. The object itself is drawn, with no plain boxes and buttons.
