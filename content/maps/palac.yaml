@@ -39,7 +39,9 @@ props:
   - { kind: bench, at: [-5, 8.6] }
 
   # the transmitter
-  - { kind: mast, at: [0, -5], size: [16], requires: { flags: [palac.glos-down] } }
+  - { kind: mast, at: [0, -5], size: [16], requires: { flags: [palac.glos-down] }, shown: { notFlags: [palac.stand-seen] } }
+  # what it is once he looks again (the Voice's `mast` line)
+  - { kind: dripstand, at: [0, -5], size: [6], shown: { flags: [palac.stand-seen] } }
   - { kind: lamp, at: [-8.5, -8.5], rot: 45, glow: "#ff2a40" }
   - { kind: lamp, at: [8.5, -8.5], rot: -45, glow: "#ff2a40" }
 
@@ -52,7 +54,8 @@ props:
   - { kind: block, at: [-14, 32, -60], size: [10, 10, 28], seed: 211, solid: false, occlude: false }
   - { kind: block, at: [14, 34, -62], size: [12, 8, 30], seed: 213, solid: false, occlude: false }
   - { kind: block, at: [38, -2, -60], size: [8, 14, 28], seed: 215, solid: false, occlude: false }
-  - { kind: colossus, at: [-60, -90, -60], rot: 30, size: [58] }
+  # it has come as far as the Palace, head and shoulders above the rail; once he is awake nobody stands there
+  - { kind: colossus, id: olbrzym, at: [-60, -90, -34], rot: 34, size: [58], pulse: 0.8, shown: { notFlags: [palac.awake] } }
 
 triggers:
   - { id: arrive-shot, kind: camera, at: [0, 7.4], radius: 1.4, lookAt: [0, 18, -5], hold: 4 }

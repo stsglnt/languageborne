@@ -16,12 +16,12 @@ import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef,
 import { Collision, freeSpot, inArea, territoryOf } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
-import { Life } from './life';
+import { Life, type Pet } from './life';
 import { Trains } from './trains';
 import { Waitress } from './waitress';
 import type { PuzzleWindow } from '../ui/puzzle/window';
 
-const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6;
+const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6, PET_RANGE = 1.7;
 
 interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3; glasses?: boolean }
 interface Pickup { def: PickupDef; root: THREE.Group }
@@ -67,7 +67,7 @@ export class World {
     private state: GameState, private player: Player, private ui: { dialogue: DialogueBox; hud: Hud; puzzle: PuzzleWindow },
   ) {
     this.map = loadMap(def, engine, occlusion);
-    this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en), state);
+    this.life = new Life(def, c, this.map.collision, (from, pl, en, clear) => this.ui.hud.voice(from, pl, en, clear), state);
     const train = def.timetable && this.map.named.get(def.timetable.prop);
     if (train) this.trains = new Trains(engine, this.life, train, train.userData.carriage, def.timetable!);
     for (const n of def.npcs ?? []) {
@@ -320,7 +320,7 @@ export class World {
     return this.map.def.grounds?.find(g => inArea(g, x, z) && !this.state.check(g.allowed));
   }
 
-  private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | null {
+  private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | { kind: 'pet'; pet: Pet } | null {
     const npc = this.nearest(this.waitress?.away ? this.npcs.filter(n => n.def.id !== this.map.def.service!.by) : this.npcs, n => n.pos, TALK_RANGE);
     // whichever is nearer: the person, or the thing beside them
     const spot = this.spot(), far = (x: number, z: number) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z);
@@ -331,8 +331,11 @@ export class World {
       if (cp?.seat && far(...cp.seat.at) < near) return { kind: 'rest', cp };
       if (!cp && bench && far(...this.spotOn(bench)) < near) return { kind: 'bench', bench };
     }
+    // an animal, when it is nearer than anybody to talk to
+    const passer = this.life.near(this.player.pos, TALK_RANGE), pet = this.player.seated ? null : this.life.nearPet(this.player.pos, PET_RANGE);
+    if (pet && [npc?.pos, passer?.pos].every(p => !p || far(pet.pos.x, pet.pos.z) < far(p.x, p.z))) return { kind: 'pet', pet };
     if (npc) return { kind: 'npc', npc };
-    if (this.life.near(this.player.pos, TALK_RANGE)) return { kind: 'passer' };
+    if (passer) return { kind: 'passer' };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
     if (enemy) return { kind: 'enemy', enemy };
     const cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE);
@@ -357,7 +360,7 @@ export class World {
     const t = this.target();
     const hit = this.strikeable(false) || (!t && this.strikeable(true)) ? HIT_PROMPT : null;
     if (!t) return hit;
-    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'inspect' ? 'E · zbadaj' : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
+    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'pet' ? 'E · pogłaszcz' : t.kind === 'inspect' ? 'E · zbadaj' : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
   }
 
   /** does a wall, or somebody on their feet, stand between two points? (for the camera) */
@@ -380,6 +383,7 @@ export class World {
       if (w) { this.player.facing = Math.atan2(w.pos.x - this.player.pos.x, w.pos.z - this.player.pos.z); this.life.greet(w, this.player.pos); }
       return;
     }
+    if (t.kind === 'pet') { await this.stroke(t.pet); return; }
     if (t.kind === 'bench') {
       // just a seat: resting (which saves, heals and brings the Silent back) is for the checkpoints
       if (this.player.seated) { this.player.stand(); return; }
@@ -443,6 +447,31 @@ export class World {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** he goes up to a cat or a dog, gets down on one knee and strokes it a while; it holds still for him */
+  private async stroke(p: Pet) {
+    const { pos, model } = this.player, wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+    this.busy = true;
+    p.by = pos;
+    try {
+      // at arm's length, on the side he comes from
+      const away = pos.clone().sub(p.pos).setY(0);
+      if (away.lengthSq() < 0.01) away.set(0, 0, 1);
+      const spot = p.pos.clone().addScaledVector(away.normalize(), p.a.room);
+      this.player.walkTo(spot);
+      for (let i = 0; i < 40 && Math.hypot(pos.x - spot.x, pos.z - spot.z) > 0.2 && !this.dead; i++) await wait(50);
+      this.player.walkTo(null);
+      if (this.dead) return;
+      this.player.facing = Math.atan2(p.pos.x - pos.x, p.pos.z - pos.z);
+      if (!this.map.collision.blocked(spot.x, spot.z, 0.3)) this.player.settleAt = spot;
+      model.petting = p.a.crown;
+      await wait(700);
+      audio.play(this.life.petted(p) === 'cat' ? 'purr' : 'pant');
+      await wait(3600);
+      model.petting = null;
+      await wait(600);
+    } finally { model.petting = null; this.player.settleAt = null; p.by = undefined; this.busy = false; }
   }
 
   /** the plate stands before him: a few bites, then what it does to him */

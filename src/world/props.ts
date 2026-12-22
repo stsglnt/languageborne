@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LightAnchor } from '../render/engine';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
+import { BEAT, Colossus, heartbeat } from './colossus';
 import { bench, Carriage, thing } from './models';
 import { posterTexture } from './pictures';
 import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
@@ -35,6 +36,8 @@ export interface PropDef {
   solid?: boolean;
   /** a booth without power until the puzzle that names it (`powers`) is solved */
   dark?: boolean;
+  /** the giant: how clearly its light beats like a heart, 0..1 */
+  pulse?: number;
   /** can be smashed with attacks: `hits` blows (default 2), `drop` słowa when it breaks. Needs an `id`. */
   breakable?: { hits?: number; drop?: number };
   /** a gate: stays shut until this holds (see Gate in map.ts) */
@@ -746,34 +749,11 @@ const builders: Record<string, Builder> = {
     return { colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], len, 0.35, def.rot ?? 0)], anchors: [], occluder: false };
   },
 
-  /** what stands on the far bank: a guard the height of a tower, a silhouette in the fog with one red line of a visor.
-   *  Drawn without fog so it shows through it. size [height] */
+  /** the giant on the far bank (see colossus.ts). size [height]; `pulse`: how clearly its light beats like a heart */
   colossus(def, g) {
-    const h = def.size?.[0] ?? 40, s = h / 2.1;
-    const shade = new THREE.MeshBasicMaterial({ color: new THREE.Color(def.color ?? '#1d1b22'), fog: false });
-    const part = (w: number, hh: number, d: number, x: number, y: number, z = 0) => { const m = box(w * s, hh * s, d * s, shade, x * s, y * s, z * s); m.castShadow = false; return m; };
-    const body = new THREE.Group();
-    body.add(part(0.2, 0.85, 0.22, -0.14, 0), part(0.2, 0.85, 0.22, 0.14, 0));
-    body.add(part(0.72, 0.8, 0.44, 0, 0.82), part(0.95, 0.18, 0.5, 0, 1.55));
-    body.add(part(0.18, 0.8, 0.2, -0.47, 0.85), part(0.18, 0.8, 0.2, 0.47, 0.85));
-    const head = new THREE.Group();
-    head.position.y = 1.72 * s;
-    head.add(part(0.36, 0.36, 0.38, 0, 0));
-    const visorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a30).multiplyScalar(2.5), fog: false });
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 0.045 * s, 0.02 * s), visorMat);
-    visor.position.set(0, 0.15 * s, 0.2 * s);
-    head.add(visor);
-    body.add(head);
-    // hunched a little, as if listening
-    body.rotation.x = 0.08;
-    g.add(body);
-    return {
-      colliders: [], anchors: [], occluder: false,
-      update: t => {
-        head.rotation.y = Math.sin(t * 0.07) * 0.5;
-        visorMat.color.setRGB(1, 0.16, 0.19).multiplyScalar(1.4 + Math.sin(t * 0.9) * 0.5);
-      },
-    };
+    const giant = new Colossus(g, def.size?.[0] ?? 40, def.color ?? '#1d1b22', def.pulse ?? 0);
+    g.userData.colossus = giant;
+    return { colliders: [], anchors: [], occluder: false, update: t => giant.update(t) };
   },
 
   /** the society's chalk on a wall or a pillar, in Polish: clues, a password, the swan. size [width, height];
@@ -1244,10 +1224,55 @@ const builders: Record<string, Builder> = {
           m.scale.setScalar(((0.25 + (base - 0.25) * (1 - k)) / 2 + 0.35) * (quiet ? 0 : 1));
           (m.material as THREE.MeshBasicMaterial).opacity = 1 - k;
         });
-        // lub-dub: a sharp beat, a smaller one, then rest
-        const ph = (t / 0.83) % 1, bump = (at: number) => Math.exp(-(((ph - at) / 0.035) ** 2));
-        const beat = bump(0.04) + 0.55 * bump(0.22);
+        const beat = heartbeat(t);
         tip.scale.setScalar(quiet ? 1 : 1 + 0.5 * beat);
+      },
+    };
+  },
+
+  /** what the mast is once he looks again: a drip stand. A steel pole on five wheels, a bag of clear fluid, and a drop
+   *  falling at every other beat; size [height] */
+  dripstand(def, g) {
+    const h = def.size?.[0] ?? 6, steel = M.metal, r = h * 0.17;
+    const tube = (pts: [number, number, number][], w: number, mat: THREE.Material) => {
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 32, w, 6), mat);
+      g.add(m);
+      return m;
+    };
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      tube([[0, h * 0.06, 0], [x * 0.6, h * 0.045, z * 0.6], [x, h * 0.03, z]], h * 0.008, steel).castShadow = true;
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.018, h * 0.018, h * 0.014, 14), M.darkMetal);
+      wheel.rotation.set(Math.PI / 2, 0, a);
+      wheel.position.set(x, h * 0.018, z);
+      g.add(wheel);
+    }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.008, h * 0.011, h * 0.94, 10), steel);
+    pole.position.y = h * 0.51;
+    pole.castShadow = true;
+    g.add(pole);
+    const reach = h * 0.11;
+    for (const s of [-1, 1]) tube([[0, h * 0.97, 0], [s * reach * 0.7, h * 0.985, 0], [s * reach, h * 0.965, 0], [s * reach, h * 0.945, 0]], h * 0.006, steel);
+    // the bag, lit from within a little; the chamber under it; the line that leaves for somewhere below
+    const clear = (opacity: number) => new THREE.MeshBasicMaterial({ color: 0xc8dce2, transparent: true, opacity, depthWrite: false });
+    const bag = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), clear(0.32));
+    bag.scale.set(h * 0.062, h * 0.105, h * 0.026);
+    bag.position.set(reach, h * 0.835, 0);
+    const fluid = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58), clear(0.4));
+    fluid.scale.copy(bag.scale).multiplyScalar(0.92);
+    fluid.position.copy(bag.position);
+    const chamber = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.012, h * 0.012, h * 0.075, 12), clear(0.35));
+    chamber.position.set(reach, h * 0.685, 0);
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(h * 0.0065, 10, 8), M.glow(0xd8f0ff, 2));
+    drop.position.x = reach;
+    g.add(bag, fluid, chamber, drop);
+    tube([[reach, h * 0.65, 0], [reach * 1.1, h * 0.42, h * 0.03], [reach * 1.9, h * 0.2, h * 0.1], [reach * 2.6, h * 0.012, h * 0.2]], h * 0.0035, clear(0.5));
+    return {
+      colliders: [], anchors: [], occluder: false,
+      update: t => {
+        const k = (t / (BEAT * 2)) % 1;
+        drop.scale.setScalar(Math.min(1, k * 3));
+        drop.position.y = h * (0.716 - 0.058 * Math.max(0, (k - 0.6) / 0.4) ** 2);
       },
     };
   },

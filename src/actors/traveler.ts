@@ -47,6 +47,11 @@ export class Traveler {
   eating = false;
   private eatK = 0;
   private eatT = 0;
+  /** what he strokes, down on one knee: the top of an animal's head */
+  petting: THREE.Object3D | null = null;
+  private petK = 0;
+  private petT = 0;
+  private petAt = V(0.05, 0.5, 0.55);
   private fork = mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.17, 8), solid(0xa8aab0, 0.35), 0, 0, 0);
   pose: Pose = 'idle';
   /** 0..1 progress through the current attack */
@@ -92,6 +97,7 @@ export class Traveler {
     a.update(dt, this.pose === 'walk' ? speed : 0, this.pose === 'sit' ? 'sit' : 'none');
 
     a.settle(this.seatH);
+    this.kneel(dt);
 
     // drawn while it's on, and for a strike; otherwise it's in the coat pocket
     const striking = this.pose === 'attack', wanted = this.torch.on || striking;
@@ -121,6 +127,32 @@ export class Traveler {
     this.smoke(dt, speed);
   }
 
+  /** down on one knee before an animal, the left hand going over its head and back again */
+  private kneel(dt: number) {
+    const a = this.actor;
+    this.petK = THREE.MathUtils.clamp(this.petK + (this.petting ? dt : -dt) * 1.7, 0, 1);
+    if (!this.petK || !a.ready) { this.petT = 0; return; }
+    this.petT += dt;
+    if (this.petting) this.petAt.lerp(this.root.worldToLocal(this.petting.getWorldPosition(V(0, 0, 0))), this.petT < 0.1 ? 1 : 1 - Math.exp(-dt * 10));
+    const k = ease(this.petK), hand = ease(this.petK * 2 - 1), low = THREE.MathUtils.clamp((0.75 - this.petAt.y) / 0.4, 0, 1);
+    // the left knee goes to the ground, the right foot stays flat ahead of him
+    const feet = { L: a.at('L_Foot'), R: a.at('R_Foot') };
+    a.shift(0, -0.43 * k, -0.04 * k);
+    a.turn('Spine', SIDE, (0.12 + 0.16 * low) * k);
+    a.turn('Spine1', SIDE, (0.12 + 0.18 * low) * k);
+    a.bend('R_Thigh', 'R_Calf', 'R_Foot', feet.R.lerp(V(-0.12, feet.R.y, 0.26), k), V(-0.15, 0.3, 1), k);
+    a.bend('L_Thigh', 'L_Calf', 'L_Foot', feet.L.lerp(V(0.1, 0.13, -0.4), k), V(0.1, -0.6, 1), k);
+    a.aim('R_Foot', 'R_Toe0', V(-0.15, -0.45, 1), k);
+    a.aim('L_Foot', 'L_Toe0', V(0, -1, 0.35), k);
+    a.turn('Neck', SIDE, 0.18 * k);
+    // the palm lies on the head, slides back over it and comes round again
+    const s = this.petT * 3.4, to = this.petAt.clone().add(V(0.015, 0.045 + Math.max(0, -Math.cos(s)) * 0.035, -0.09 + Math.sin(s) * 0.05));
+    a.reach('L', to, V(0.8, -0.4, -0.3), hand);
+    a.aim('L_Hand', 'L_Finger2', V(-0.1, -0.3, 1), hand);
+    // the other forearm rests on the raised knee, unless it holds the torch
+    if (!this.drawn) a.reach('R', a.at('R_Calf').add(V(0, 0.09, -0.02)), V(-1, -0.3, -0.2), k);
+  }
+
   /** a bite every three seconds: down to the plate, up to the mouth, chew; the other hand rests on the table */
   private eat(dt: number) {
     const a = this.actor;
@@ -143,11 +175,11 @@ export class Traveler {
   /** after standing still a while he lights a cigar: hand to the mouth every few seconds, then smoke */
   private smoke(dt: number, speed: number) {
     const a = this.actor, seated = this.pose === 'sit';
-    const quiet = this.maySmoke && (this.pose === 'idle' || seated) && speed < 0.05 && a.ready;
+    const quiet = this.maySmoke && !this.petK && (this.pose === 'idle' || seated) && speed < 0.05 && a.ready;
     this.still = quiet ? this.still + dt : 0;
     const lit = this.still > (seated ? SMOKE_AFTER_SEATED : SMOKE_AFTER);
     // keeps it a little while after moving off, then pockets it
-    this.cigarOut = !this.maySmoke ? 0 : lit ? 3 : Math.max(0, this.cigarOut - dt);
+    this.cigarOut = !this.maySmoke || this.petK ? 0 : lit ? 3 : Math.max(0, this.cigarOut - dt);
     const holding = this.cigarOut > 0 && this.pose !== 'attack';
     this.cigar.visible = holding;
     if (!holding) this.smokeT = 0;

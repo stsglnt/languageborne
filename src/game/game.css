@@ -26,6 +26,9 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 .ui-open .pad, .ui-open .stick, .ui-open .prompt, .ui-open .settings-btn { opacity: 0; pointer-events: none; visibility: hidden; }
 .fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s ease; z-index: 20; }
 .fade.on { opacity: 1; }
+/* the white that ends the giant's last scene */
+.whiteout { position: fixed; inset: 0; z-index: 14; background: #f2f4f0; opacity: 0; pointer-events: none; transition: opacity 1.3s ease-in; }
+.whiteout.on { opacity: 1; }
 /* a slow connection between districts: a lamp swings in the dark */
 .fade::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #ffce82; box-shadow: 0 0 34px 12px rgba(255,190,100,.35); opacity: 0; }
 .fade.wait::after { animation: lamp 1.4s ease-in-out .5s infinite alternate; }

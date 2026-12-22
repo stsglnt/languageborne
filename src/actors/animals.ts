@@ -10,6 +10,12 @@ export interface Animal {
   root: THREE.Group;
   /** where a lead clips on (world position, for the line to the owner's hand) */
   collar: THREE.Object3D;
+  /** the crown of its head: where a hand goes */
+  crown: THREE.Object3D;
+  /** how far from its middle someone kneels to stroke it (metres) */
+  room: number;
+  /** 0 … 1: being stroked, it holds still and pushes its head up into the hand, and a dog's tail goes faster */
+  joy: number;
   /** `speed`: metres a second over the ground; `sit`: 0 standing … 1 sitting (a rat rears up to sniff) */
   update(t: number, dt: number, speed: number, sit?: number): void;
 }
@@ -81,6 +87,10 @@ const { lerp, clamp, smoothstep } = THREE.MathUtils;
 class Beast implements Animal {
   readonly root = new THREE.Group();
   readonly collar = new THREE.Object3D();
+  readonly crown = new THREE.Object3D();
+  readonly room: number;
+  joy = 0;
+  private wag = 0;
   private b: Record<string, THREE.Object3D> = {};
   private legs: Leg[] = [];
   private rest!: { root: P2; chest: P2 };
@@ -93,7 +103,9 @@ class Beast implements Animal {
   constructor(private kind: Kind, private size: number, colour?: string) {
     // until the model is here the lead still needs somewhere to go
     this.collar.position.set(0, 0.35 * size, 0.2 * size);
-    this.root.add(this.collar);
+    this.root.add(this.collar, this.crown);
+    this.crown.position.set(0, 0.45 * size, 0.2 * size);
+    this.room = { beagle: 0.72, shepherd: 0.95, cat: 0.66, rat: 0.6 }[kind] * size;
     model(kind).then(s => this.build(s, colour)).catch(e => console.warn(e));
   }
 
@@ -121,6 +133,8 @@ class Beast implements Animal {
     this.hip = at.BL_Upper.y;
     this.b.Neck.add(this.collar);
     this.collar.position.set(0, 0, 0);
+    this.b.Head.add(this.crown);
+    this.crown.position.set(0, { beagle: 0.05, shepherd: 0.08, cat: 0.05, rat: 0.02 }[this.kind], 0);
     this.root.add(s);
     this.ready = true;
   }
@@ -201,16 +215,17 @@ class Beast implements Animal {
     }
 
     // the head looks about when standing, stays level when the back leans, nods a little in the walk
-    const look = Math.sin(t * 0.5 + this.seed) * Math.sin(t * 0.23 + this.seed * 3), still = 1 - w;
-    b.Neck.rotation.set(-lean * 0.45 - o.nose * w + Math.sin(beat + 1) * 0.04 * w, look * 0.35 * still, 0);
-    b.Head.rotation.set(-lean * 0.55 + o.nose * 0.5 * w + (o.rears ? Math.sin(t * 11) * 0.04 * k : 0), look * 0.4 * still, look * 0.1 * still);
+    const look = Math.sin(t * 0.5 + this.seed) * Math.sin(t * 0.23 + this.seed * 3), still = (1 - w) * (1 - this.joy), nudge = this.joy * (0.12 + Math.sin(t * 2.6) * 0.07);
+    b.Neck.rotation.set(-nudge - lean * 0.45 - o.nose * w + Math.sin(beat + 1) * 0.04 * w, look * 0.35 * still, 0);
+    b.Head.rotation.set(-lean * 0.55 + o.nose * 0.5 * w - nudge * 0.6 + (o.rears ? Math.sin(t * 11) * 0.04 * k : 0), look * 0.4 * still, look * 0.1 * still + this.joy * Math.sin(t * 1.7) * 0.12);
     const flop = Math.sin(beat + 2) * 0.12 * w;
     if (b.EarL && this.kind === 'beagle') { b.EarL.rotation.z = Math.abs(flop) + flop * 0.3; b.EarR.rotation.z = -Math.abs(flop) + flop * 0.3; }
 
     // the tail
+    this.wag += dt * (9 + this.joy * 7);
     const tails = [b.Tail, b.Tail1, b.Tail2, b.Tail3];
     tails.forEach((x, i) => {
-      const s = o.tail === 'wag' ? Math.sin(t * 9 + this.seed - i * 0.5) * (0.22 + 0.06 * i) : Math.sin(t * 1.3 + this.seed - i * 0.8) * (0.1 + 0.08 * i) + (o.tail === 'drag' ? Math.sin(beat / 2 - i) * 0.1 * w : 0);
+      const s = o.tail === 'wag' ? Math.sin(this.wag + this.seed - i * 0.5) * (0.22 + 0.06 * i) : Math.sin(t * 1.3 + this.seed - i * 0.8) * (0.1 + 0.08 * i) + (o.tail === 'drag' ? Math.sin(beat / 2 - i) * 0.1 * w : 0);
       x.rotation.y = s;
       if (this.kind === 'beagle') { x.rotation.y = 0; x.rotation.z = s; }
       // it lies on the ground when sitting; a cat carries it high when it walks

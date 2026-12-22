@@ -85,7 +85,7 @@ props:
   - { kind: crate, at: [-40.4, -1.0], size: [1, 1, 1.1], rot: 12 }
   - { kind: crate, at: [-40.5, 5.2], size: [0.9, 0.9, 0.9], rot: -20 }
   # on the far bank, waiting
-  - { kind: colossus, at: [-80, -20], rot: 62, size: [46] }
+  - { kind: colossus, at: [-80, -20], rot: 62, size: [46], pulse: 0.2 }
 
   # the society's chalk
   - { kind: chalk, at: [-11.2, -4.48, 0.9], size: [1.4, 1.1], mark: swan, lines: ["Pod Łabędziem"], seed: 21 }

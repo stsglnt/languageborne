@@ -10,7 +10,9 @@ export type Sfx =
   // from somewhere just outside the city: a flat tone, a thump on a chest, the monitor's beep
   | 'flatline' | 'thump' | 'beep'
   // puzzles: a radio between stations, a match
-  | 'hiss' | 'match';
+  | 'hiss' | 'match'
+  // a cat being stroked, a dog that likes it
+  | 'purr' | 'pant';
 
 /** `head`, `tail`: next to silent seconds at either end of the recording, which are skipped */
 interface Track { src: string; intro?: string; head: number; tail: number }
@@ -409,6 +411,15 @@ class GameAudio {
         break;
       case 'windup': // an enemy gathering itself: a rising whine
         this.tone(t, 0.45, 'sawtooth', 180, 0.03 * level, 520);
+        break;
+      case 'purr': // breath after breath of quick soft beats, in and out
+        for (let i = 0; i < 84; i++) {
+          const at = i / 24, breath = 0.45 + 0.55 * Math.abs(Math.sin(at * Math.PI / 1.2));
+          this.noise(t + at, 0.035, 'lowpass', at % 2.4 < 1.2 ? 240 : 190, 2, 0.3 * breath * level, 0.008);
+        }
+        break;
+      case 'pant': // quick breaths
+        for (let i = 0; i < 12; i++) this.noise(t + i * 0.24, 0.14, 'bandpass', i % 2 ? 1100 : 1500, 1, 0.05 * level, 0.04);
         break;
       case 'step': // a footstep on wet stone
         this.noise(t, 0.05, 'lowpass', 600 + Math.random() * 300, 1, 0.1 * level, 0.002);

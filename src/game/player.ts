@@ -58,6 +58,9 @@ export class Player {
     this.model.root.rotation.y = facing;
   }
 
+  /** the last few centimetres to an exact place, while he bends down */
+  settleAt: THREE.Vector3 | null = null;
+
   walkTo(p: THREE.Vector3 | null) { this.moveTarget = p ? p.clone().setY(0) : null; }
 
   /** the torch on or off (he takes it out of his pocket, or puts it back) */
@@ -138,6 +141,7 @@ export class Player {
       if (this.moveTarget && moved < 0.002) this.moveTarget = null;
     }
     this.pos.set(nx, 0, nz);
+    if (this.settleAt) this.pos.lerp(this.settleAt, 1 - Math.exp(-dt * 6));
     this.model.root.position.copy(this.pos);
     this.model.root.rotation.y = this.facing;
     this.model.update(dt, this.speed);

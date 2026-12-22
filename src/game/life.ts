@@ -1,8 +1,9 @@
 // The street's own life, so the city isn't only people standing and waiting. Above ground: passers-by who stroll
 // (some with a dog on a lead), some who walk off out of sight and others who come in from beyond it, cats that
-// cross, sit and bolt, and now and then a voice from a window. Underground (sky: none) people walk with somewhere
+// cross, sit, and stop to look at him when he comes near, and now and then a voice from a window. Underground (sky: none) people walk with somewhere
 // to be: to a spot, where they stand a while, then on to the next; a few wait for the train, pacing the platform or
-// leaning on one of its pillars. Rats instead of cats down there.
+// leaning on one of its pillars. Rats instead of cats down there: only they
+// run from him. Cats and dogs stay, and can be stroked (`pet`); a dog's owner stops for it.
 // Speak to a passer-by and they stop, turn to you, say one short line and walk on. The voices are lines from the traveler's own life, and rarely from a ward near
 // by; they come through the same clarity as everything else (systems/aphasia), and never speak to him.
 import * as THREE from 'three';
@@ -40,14 +41,17 @@ function randomLook(): Look {
 type Way = 'stroll' | 'leave' | 'commute' | 'pace';
 /** taking the train: walking to the door and waiting beside it, stepping in, riding, stepping out */
 interface Trip { stage: 'wait' | 'in' | 'aboard' | 'out'; path: THREE.Vector3[]; /** which door they got on at */ door?: number; train?: THREE.Object3D }
-export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean;
+export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; /** has already stopped so he can greet the dog */ met?: boolean; way: Way; post?: THREE.Vector3; atPost?: boolean;
   /** the pillar they are going to lean on, whether they lean already, and how much longer they talk while leaning */
   pillar?: Spot; leaning?: boolean; talkT?: number }
 interface Spot { at: THREE.Vector3; face: number }
 /** beyond this from the traveler a walker is out of the iso view (it shows about ±8 m up and down, a bit more across) */
 const OFF = 17;
-interface Pet { a: Animal; pos: THREE.Vector3; facing: number; lead?: THREE.Line; /** a dog: on its way to its owner's side, and how long it has stood */ going?: boolean; stood?: number; sitK: number }
-interface Cat extends Pet { to: THREE.Vector3; rest: number }
+export interface Pet { a: Animal; pos: THREE.Vector3; facing: number; lead?: THREE.Line; /** a dog: on its way to its owner's side, and how long it has stood */ going?: boolean; stood?: number; sitK: number;
+  /** somebody strokes it: from where */ by?: THREE.Vector3 }
+interface Cat extends Pet { to: THREE.Vector3; rest: number; rat: boolean }
+/** how near he comes before a cat stops to look at him, and a dog's owner stops for him */
+const NOTICE = 2.2;
 
 export class Life {
   readonly root = new THREE.Group();
@@ -62,7 +66,7 @@ export class Life {
   /** underground: where one can lean on a platform pillar, looking at the track */
   private pillars: Spot[] = [];
 
-  constructor(private def: MapDef, private c: Content, private collision: Collision, private say: (from: string, pl: string, en: string) => void,
+  constructor(private def: MapDef, private c: Content, private collision: Collision, private say: (from: string, pl: string, en: string, clear?: boolean) => void,
     private state: Pick<GameState, 'has' | 'set'>) {
     const [cx, cz] = def.center ?? [0, 0];
     this.x0 = cx - def.size[0] / 2 + 1; this.x1 = cx + def.size[0] / 2 - 1;
@@ -97,7 +101,7 @@ export class Life {
       const start = this.free(this.anchor());
       if (!start) continue;
       const a = i < cats ? cat() : rat();
-      this.cats.push({ a, pos: start.clone(), to: start.clone(), facing: 0, rest: Math.random() * 4, sitK: 0 });
+      this.cats.push({ a, pos: start.clone(), to: start.clone(), facing: 0, rest: Math.random() * 4, sitK: 0, rat: i >= cats });
       this.root.add(a.root);
     }
   }
@@ -259,6 +263,12 @@ export class Life {
     // enough of leaning: up straight first, then off
     if (w.leaning && w.pause - dt <= 0) { w.leaning = false; w.pillar = undefined; w.rig.lean?.(false); w.pause = 0.8; }
     if (w.trip) { this.go(w, w.trip, dt); return; }
+    if (w.dog) {
+      const near = Math.hypot(w.dog.pos.x - player.x, w.dog.pos.z - player.z);
+      if (near < NOTICE && !w.met) { w.met = true; w.pause = Math.max(w.pause, 4); w.face = Math.atan2(player.x - w.pos.x, player.z - w.pos.z); }
+      else if (near > 6) w.met = false;
+      if (w.dog.by) w.pause = Math.max(w.pause, 1.2);
+    }
     const d = w.to.clone().sub(w.pos).setY(0);
     if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.rig.talk?.(false); if (w.face !== undefined) w.facing += Math.atan2(Math.sin(w.face - w.facing), Math.cos(w.face - w.facing)) * Math.min(1, dt * 8); if (w.pause <= 0) w.face = undefined; }
     else if (d.length() < 0.3) this.arrive(w, player);
@@ -277,7 +287,7 @@ export class Life {
       const side = new THREE.Vector3(Math.cos(w.facing), 0, -Math.sin(w.facing));
       const ahead = new THREE.Vector3(Math.sin(w.facing), 0, Math.cos(w.facing));
       const goal = w.pos.clone().addScaledVector(ahead, 0.9).addScaledVector(side, 0.55 + Math.sin(t * 0.7) * 0.3);
-      const to = goal.sub(p.pos).setY(0), far = to.length();
+      const to = goal.sub(p.pos).setY(0), far = p.by ? 0 : to.length();
       // it stands until its owner has moved off, then catches up; left standing long enough, it sits down
       if (far > 0.45) p.going = true; else if (far < 0.12) p.going = false;
       let speed = 0;
@@ -287,7 +297,9 @@ export class Life {
         p.facing = this.turn(p.facing, to, Math.min(1, dt * 5));
       }
       p.stood = p.going ? 0 : (p.stood ?? 0) + dt;
-      p.sitK = THREE.MathUtils.clamp(p.sitK + (p.stood > 2.5 ? dt * 1.4 : -dt * 3), 0, 1);
+      if (p.by) speed = this.greetHand(p, p.by, dt);
+      p.a.joy = THREE.MathUtils.clamp(p.a.joy + (p.by ? dt : -dt) * 2, 0, 1);
+      p.sitK = THREE.MathUtils.clamp(p.sitK + (p.stood > 2.5 || (p.by && !speed) ? dt * 1.4 : -dt * 3), 0, 1);
       p.a.root.position.copy(p.pos);
       p.a.root.rotation.y = p.facing;
       p.a.update(t, dt, speed, p.sitK);
@@ -370,13 +382,19 @@ export class Life {
   private prowl(k: Cat, dt: number, t: number, player: THREE.Vector3) {
     const near = Math.hypot(player.x - k.pos.x, player.z - k.pos.z);
     let run = 0, speed = 0.7; // run: how fast it really goes
-    if (near < 1.8 && k.rest > 0) { k.rest = 0; k.to = this.target(k.pos, 4, 9) ?? k.pos.clone(); } // startled: off it goes
-    if (k.rest > 0) { k.rest -= dt; k.sitK = Math.min(1, k.sitK + dt * 2); }
+    k.a.joy = THREE.MathUtils.clamp(k.a.joy + (k.by ? dt : -dt) * 2, 0, 1);
+    if (k.rat && near < 1.8 && k.rest > 0) { k.rest = 0; k.to = this.target(k.pos, 4, 9) ?? k.pos.clone(); } // startled: off it goes
+    // a cat isn't afraid of him: it turns to him, sits down and waits
+    if (!k.rat && (k.by || near < NOTICE)) {
+      run = this.greetHand(k, k.by ?? player, dt);
+      k.rest = Math.max(k.rest, 2);
+      k.sitK = THREE.MathUtils.clamp(k.sitK + (run ? -dt * 4 : dt * 2), 0, 1);
+    } else if (k.rest > 0) { k.rest -= dt; k.sitK = Math.min(1, k.sitK + dt * 2); }
     else {
       const d = k.to.clone().sub(k.pos).setY(0);
       if (d.length() < 0.2) { k.rest = 3 + Math.random() * 7; k.to = this.target(k.pos, 3, 10) ?? k.pos.clone(); }
       else {
-        if (near < 3) speed = 2.6;
+        if (k.rat && near < 3) speed = 2.6;
         d.normalize();
         const [nx, nz] = this.collision.move(k.pos.x, k.pos.z, d.x * speed * dt, d.z * speed * dt, 0.2);
         if (Math.hypot(nx - k.pos.x, nz - k.pos.z) < speed * dt * 0.3) k.to.copy(k.pos);
@@ -399,6 +417,28 @@ export class Life {
     if (!pool.length) return;
     const line = pick(pool);
     this.say(this.def.env?.sky === 'none' ? 'zza ściany' : 'z okna', line.pl, line.en);
+  }
+
+  /** it turns on the spot to whoever is there; how fast its feet go meanwhile */
+  private greetHand(p: Pet, at: THREE.Vector3, dt: number) {
+    const to = at.clone().sub(p.pos).setY(0), goal = Math.atan2(to.x, to.z);
+    if (Math.abs(Math.atan2(Math.sin(goal - p.facing), Math.cos(goal - p.facing))) < 0.12) return 0;
+    p.facing = this.turn(p.facing, to, Math.min(1, dt * 5));
+    return 0.35;
+  }
+
+  /** the cat or dog within `range` of the traveler, if any */
+  nearPet(player: THREE.Vector3, range: number): Pet | null {
+    const all: Pet[] = [...this.cats.filter(k => !k.rat), ...this.walkers.flatMap(w => (w.dog && !w.trip ? [w.dog] : []))];
+    let best: Pet | null = null, bd = range;
+    for (const p of all) { const d = Math.hypot(p.pos.x - player.x, p.pos.z - player.z); if (d < bd) { bd = d; best = p; } }
+    return best;
+  }
+  /** what is heard while it is stroked: a cat purrs, a dog's owner says something */
+  petted(p: Pet) {
+    const dog = this.walkers.some(w => w.dog === p), pool = (dog ? this.c.voices?.pet?.dog : this.c.voices?.pet?.cat) ?? [];
+    if (pool.length) { const l = pick(pool); this.say(dog ? 'przechodzień' : 'kot', l.pl, l.en, !dog); }
+    return dog ? 'dog' as const : 'cat' as const;
   }
 
   /** where the passers-by are */

@@ -51,3 +51,12 @@ dog:
   - { pl: "Spokojnie, on nie gryzie. Miłego wieczoru!", en: "Don't worry, he doesn't bite. Have a nice evening!" }
   - { pl: "Burek, chodź! Przepraszam, musimy iść.", en: "Burek, come! Sorry, we have to go." }
   - { pl: "Ona lubi ludzi. Do widzenia!", en: "She likes people. Goodbye!" }
+# Heard while he strokes an animal: what a dog's owner says, and the cat itself.
+pet:
+  dog:
+    - { pl: "O, lubi pana!", en: "Oh, it likes you!" }
+    - { pl: "Tak, można głaskać.", en: "Yes, you can stroke it." }
+    - { pl: "Dobry pies! Bardzo dobry pies!", en: "Good dog! Very good dog!" }
+  cat:
+    - { pl: "Mrrr… mrrr…", en: "Purr… purr…" }
+    - { pl: "Miau!", en: "Miaow!" }

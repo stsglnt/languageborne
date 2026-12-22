@@ -146,7 +146,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const n of q.notes ?? []) { cond(`quest ${q.id} note`, n.when); pl(`quest ${q.id} note`, n.note); if (n.pl) pl(`quest ${q.id} note`, n.pl); }
   }
   for (const f of c.recovery?.flags ?? []) flag('recovery', f);
-  for (const v of [...(c.voices?.family ?? []), ...(c.voices?.hospital ?? []), ...(c.voices?.passers ?? []), ...(c.voices?.dog ?? [])]) pl('voices', v.pl);
+  for (const v of [...(c.voices?.family ?? []), ...(c.voices?.hospital ?? []), ...(c.voices?.passers ?? []), ...(c.voices?.dog ?? []), ...(c.voices?.pet?.dog ?? []), ...(c.voices?.pet?.cat ?? [])]) pl('voices', v.pl);
 
   for (const l of c.voices?.once ?? []) { flag('voices', l.flag); pl('voices', l.pl); pl('voices', l.woman); }
 

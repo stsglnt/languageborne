@@ -22,11 +22,13 @@ import { prologue } from '../ui/prologue';
 import { comic } from '../ui/comic';
 import { beeps, flatline } from '../ui/monitor';
 import type { IntroDef } from '../world/map';
+import { BEAT, type Colossus } from '../world/colossus';
 import type { Carriage } from '../world/models';
 import { prefetch, preload } from '../actors/people';
 import { Arrival } from './arrival';
 import type { Loading } from './boot';
 import { Player } from './player';
+import { Vigil } from './vigil';
 import { World } from './world';
 
 const params = new URLSearchParams(location.search);
@@ -187,6 +189,7 @@ export async function boot(loading: Loading) {
 
   let shotTimer = 0, stepT = 0;
   let arrival: Arrival | null = null;
+  let vigil: Vigil | null = null;
   const clock = new THREE.Clock();
   let t = 0;
 
@@ -225,6 +228,7 @@ export async function boot(loading: Loading) {
 
     if (!world.dead) player.update(dt, blocked ? new THREE.Vector3() : move, intents.run);
     arrival?.update(dt);
+    vigil?.update(dt);
     // footsteps on the wet street, quicker the faster he walks
     if (player.model.pose === 'walk' && player.speed > 0.4 && player.model.root.visible) {
       stepT -= dt * player.speed;
@@ -251,7 +255,7 @@ export async function boot(loading: Loading) {
 
     // keep the tilt-shift's sharp band on the player
     const sp = player.pos.clone().setY(1).project(engine.rig.active);
-    engine.focusY = THREE.MathUtils.clamp((sp.y + 1) / 2, 0.15, 0.85);
+    engine.focusY = vigil?.focusY ?? THREE.MathUtils.clamp((sp.y + 1) / 2, 0.15, 0.85);
 
     occlusion.update(dt, player.pos, engine.rig.active);
     rain.update(t, engine.rig.focus);
@@ -272,6 +276,20 @@ export async function boot(loading: Loading) {
   save();
   if (newGame && world.map.def.intro) void arrive(world.map.def.intro);
 
+  /** plays a scene to its end, with a button (or Escape) to skip it */
+  async function skippable(scene: { over: Promise<void>; skip: () => void }) {
+    const skip = document.createElement('button');
+    skip.className = 'skip';
+    skip.innerHTML = 'pomiń <small lang="en">skip</small>';
+    skip.onclick = () => scene.skip();
+    const onKey = (e: KeyboardEvent) => { if (e.code === 'Escape') { e.stopPropagation(); scene.skip(); } };
+    addEventListener('keydown', onKey, true);
+    document.body.append(skip);
+    await scene.over;
+    removeEventListener('keydown', onKey, true);
+    skip.remove();
+  }
+
   /** the arrival: the comic (or a few typed lines over black), then the last train pulls in and you step out of it */
   async function arrive(intro: IntroDef) {
     const train = world.map.named.get(intro.prop), car = train?.userData.carriage as Carriage | undefined;
@@ -285,16 +303,7 @@ export async function boot(loading: Loading) {
     await read;
     if (train && car && here) {
       arrival = new Arrival(engine, player, train, car, intro, train.position.x - 13.5, world.trains);
-      const skip = document.createElement('button');
-      skip.className = 'skip';
-      skip.innerHTML = 'pomiń <small lang="en">skip</small>';
-      skip.onclick = () => arrival?.skip();
-      const onKey = (e: KeyboardEvent) => { if (e.code === 'Escape') { e.stopPropagation(); arrival?.skip(); } };
-      addEventListener('keydown', onKey, true);
-      document.body.append(skip);
-      await arrival.over;
-      removeEventListener('keydown', onKey, true);
-      skip.remove();
+      await skippable(arrival);
       arrival = null;
     } else {
       // no carriage (a file that would not come): he is simply there
@@ -315,15 +324,32 @@ export async function boot(loading: Loading) {
   };
   const nodesFrom = (prefix: string) => [...(c.dialogues.get('narrator')?.nodes ? Object.keys(c.dialogues.get('narrator')!.nodes) : [])].filter(id => id.startsWith(prefix)).sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)));
 
-  /** the true ending: white light, the beep settling into a rhythm, a voice that isn't the Voice */
+  /** the giant's last scene (vigil.ts), then the ending's lines over white */
+  async function ending(prefix: string, awake: boolean) {
+    const giant = world.map.named.get('olbrzym')?.userData.colossus as Colossus | undefined;
+    audio.hush(true);
+    if (giant) {
+      hud.setVisible(false);
+      vigil = new Vigil(engine, giant, awake);
+      await skippable(vigil);
+    }
+    if (awake) beeps(6, giant ? BEAT : 0); else if (!giant) flatline(2.4);
+    const read = prologue(document.body, lines(nodesFrom(prefix)), { white: true });
+    vigil?.leave();
+    vigil = null;
+    hud.setVisible(true);
+    await read;
+    audio.hush(false);
+  }
+
+  /** the true ending: the giant is a monitor by a bed, white light, the beep settling into a rhythm, a voice that isn't the Voice */
   async function awaken() {
     cinematic = true;
     world.busy = true;
     player.walkTo(null);
-    audio.hush(true);
-    beeps(6);
-    await prologue(document.body, lines(nodesFrom('epilogue-')), { white: true });
-    audio.hush(false);
+    await ending('epilogue-', true);
+    // nobody stands over the city any more
+    state.set('palac.awake');
     world.busy = false;
     cinematic = false;
     save();
@@ -336,10 +362,8 @@ export async function boot(loading: Loading) {
     world.busy = true;
     state.unset('palac.false-end');
     state.unset('palac.glos-down');
-    audio.hush(true);
-    flatline(2.4);
-    await prologue(document.body, lines(nodesFrom('petla-')), { white: true });
-    audio.hush(false);
+    player.walkTo(null);
+    await ending('petla-', false);
     await travel(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
     cinematic = false;
     world.busy = true;
@@ -349,7 +373,7 @@ export async function boot(loading: Loading) {
   }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get vigil() { return vigil; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
   setTimeout(() => prefetch([...new Set((world.map.def.exits ?? []).flatMap(e => peopleOf(e.to)))]), 12000);
 }
