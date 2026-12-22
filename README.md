@@ -2,6 +2,7 @@
 
 A noir, isometric souls-like for learning languages. First slice: Polish, A1, Warszawa Centralna and Warsaw at night.
 Shares accounts, sign-in and the API with Pythonborne (`stsglnt/pythonborne`, `server/`). See `docs/architecture.md`.
+What comes next, and how to start on it: `docs/handoff.md`.
 
 ## Run locally
 
