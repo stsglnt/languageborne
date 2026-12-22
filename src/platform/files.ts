@@ -16,8 +16,15 @@ export function file(url: string, onPart?: (k: number) => void): Promise<ArrayBu
 export const release = (url: string) => { got.delete(url); };
 
 async function read(url: string, onPart?: (k: number) => void): Promise<ArrayBuffer> {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${r.status} for ${url}`);
+  // while a new version is being published a file may be missing for a moment, and the browser may even have kept that
+  // answer (a web page instead of the file): ask again, past its cache
+  const good = (r: Response) => r.ok && !r.headers.get('content-type')?.includes('text/html');
+  let r = await fetch(url);
+  for (let n = 1; n <= 3 && !good(r); n++) {
+    await new Promise(next => setTimeout(next, n * 700));
+    r = await fetch(url, { cache: 'reload' });
+  }
+  if (!good(r)) throw new Error(`${r.status} for ${url}`);
   const size = Number(r.headers.get('content-length')) || 0;
   if (!onPart || !size || !r.body) return r.arrayBuffer();
   const parts: Uint8Array[] = [], reader = r.body.getReader();

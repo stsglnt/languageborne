@@ -98,7 +98,12 @@
       b.classList.add('stuck');
       b.querySelector('.say').textContent = 'Pociąg utknął w tunelu. Spróbuj jeszcze raz.';
       b.querySelector('.en').textContent = 'Something failed to load. Try again.';
-      b.querySelector('.again').onclick = () => location.reload();
+      b.querySelector('.again').onclick = async () => {
+        // fetch the first files afresh, in case the browser has kept a broken answer
+        const all = [...document.querySelectorAll('link[href], script[src]')].map(e => fetch(e.href || e.src, { cache: 'reload' }));
+        await Promise.allSettled(all);
+        location.reload();
+      };
     }
     addEventListener('error', e => { if (e.target instanceof HTMLScriptElement) stuck(); }, true);
   </script>
