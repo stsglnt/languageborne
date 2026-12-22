@@ -37,7 +37,7 @@ Status: approved with one change (2026-12-21): Languageborne lives in its own re
 - Migrations are **additive only** (new `lb_*` tables). RLS on, no policies.
 - The Languageborne router is a separate module. Pythonborne endpoints and response shapes don't change.
 - Every server PR runs Pythonborne's full check list from `AGENTS.md`.
-- Config Stan types in the dashboards: Render `CORS_ORIGINS` += the Languageborne origin. Supabase redirect URLs += that origin and `http://localhost:5174`.
+- Settings: the API allows this site through `languageborne_origins` in Pythonborne's `server/app/config.py`; the live build's public settings are in `.env.production`. In Supabase, redirect URLs must include `https://languageborne.pages.dev/` and `http://localhost:5174/`.
 
 ## 3. Backend additions (server, Python)
 

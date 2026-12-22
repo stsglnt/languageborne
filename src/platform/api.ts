@@ -60,6 +60,7 @@ export async function signOut(): Promise<void> {
 export class Api {
   constructor(private session: Session) {}
 
+  get userId(): string { return this.session.user.id; }
   get email(): string | null { return this.session.user.email ?? null; }
 
   private async token(): Promise<string> {
@@ -81,8 +82,20 @@ export class Api {
   me() { return this.json<Me>('/v1/me'); }
 
   async loadSave(): Promise<{ state: Record<string, unknown>; updatedAt: number } | null> {
-    const d = await this.json<{ state: Record<string, unknown>; updated_at: number }>('/v1/lb/me/save');
-    return d ? { state: d.state, updatedAt: d.updated_at } : null;
+    // "no save yet" (404) and "no answer" are different things: playing on from an older copy would overwrite the newer one,
+    // so while the server is waking it is asked again, and after about two minutes the loading screen offers another try
+    const until = Date.now() + 120_000;
+    for (;;) {
+      let r: Response | null = null;
+      try { r = await this.call('/v1/lb/me/save', { signal: AbortSignal.timeout(75_000) }); } catch { /* asleep or offline */ }
+      if (r?.status === 404) return null;
+      if (r?.ok) {
+        const d = (await r.json()) as { state: Record<string, unknown>; updated_at: number };
+        return { state: d.state, updatedAt: d.updated_at };
+      }
+      if ((r && r.status < 500 && r.status !== 429) || Date.now() > until) throw new Error(`the save could not be read (${r?.status ?? 'no answer'})`);
+      await new Promise(next => setTimeout(next, 3000));
+    }
   }
 
   async writeSave(state: unknown, updatedAt: number): Promise<boolean> {

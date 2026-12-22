@@ -13,7 +13,8 @@ const FLUSH_MS = 15_000;
 const WRITE_MS = 4_000;
 const MAX_BATCH = 50;
 
-export interface Stored<T> { state: T; updatedAt: number }
+/** `owner`: the account this browser's copy belongs to; none for a guest's */
+export interface Stored<T> { state: T; updatedAt: number; owner?: string }
 
 export function readLocal<T>(): Stored<T> | null {
   try {
@@ -24,6 +25,11 @@ export function readLocal<T>(): Stored<T> | null {
 
 function writeLocal<T>(s: Stored<T>) {
   try { localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); } catch { /* private window or full: the server copy still works */ }
+}
+
+/** this browser's copy, unless it belongs to another account (a guest's copy goes to whoever signs in first) */
+export function mine<T>(local: Stored<T> | null, account: string | null): Stored<T> | null {
+  return local?.owner && account && local.owner !== account ? null : local;
 }
 
 /** the newer of the two copies (server wins a tie, so a second device catches up) */
@@ -43,13 +49,14 @@ export class SaveSync<T> {
 
   async load(): Promise<T | null> {
     const server = this.api ? await this.api.loadSave() as Stored<T> | null : null;
-    return newer(readLocal<T>(), server)?.state ?? null;
+    return newer(mine(readLocal<T>(), this.api?.userId ?? null), server)?.state ?? null;
   }
 
   /** store now locally; send to the server a few seconds later (coalescing rapid changes) */
   save(state: T) {
     const s = { state, updatedAt: Date.now() };
-    writeLocal(s);
+    // played on after signing out, it is still that account's save
+    writeLocal({ ...s, owner: this.api?.userId ?? readLocal<T>()?.owner });
     if (!this.api) return;
     this.pending = s;
     if (this.timer === null) this.timer = window.setTimeout(() => void this.flush(), WRITE_MS);

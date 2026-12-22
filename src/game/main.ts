@@ -44,6 +44,8 @@ export async function boot(loading: Loading) {
   const asleep = api && !params.has('new') ? setTimeout(() => loading.say('Budzę serwer z twoim zapisem. To może potrwać minutę…', 'Waking the server that keeps your save. This can take a minute…'), 4000) : 0;
   let loaded = params.has('new') ? blank : migrate(await saves.load(), blank);
   clearTimeout(asleep);
+  // reloading the page must not start over again
+  if (params.has('new')) { params.delete('new'); history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '')); }
   loading.saved();
   /** nothing saved yet: the game opens with the arrival */
   const newGame = loaded === blank;

@@ -8,15 +8,17 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 startGrain($('grain') as unknown as HTMLCanvasElement);
 
 const play = $('play'), signin = $('signin'), guest = $('guest'), fresh = $('fresh'), who = $('who');
-// Google sign-in is switched off until the shared API is set up for this site; guests save in the browser.
-const SIGN_IN = false;
 const goPlay = (mode?: 'guest') => { location.href = '/play/' + (mode ? '?guest=1' : ''); };
 
+let signedIn = false;
+
 async function init() {
-  const api = SIGN_IN ? await connect() : null;
+  const api = await connect();
+  signedIn = !!api;
   const hasLocal = !!readLocal();
   if (api) {
     play.hidden = false;
+    fresh.hidden = false;
     who.innerHTML = '';
     who.append(api.email ?? '');
     const out = document.createElement('button');
@@ -24,9 +26,9 @@ async function init() {
     out.onclick = async () => { await signOut(); location.reload(); };
     who.append(out);
     const me = await api.me();
-    if (me?.is_owner) $('adminlink').hidden = false;
+    if (me?.is_owner) $('admin').hidden = false;
   } else {
-    if (apiMode && SIGN_IN) signin.hidden = false;
+    if (apiMode) signin.hidden = false;
     // both always there: Continue greys out until this browser has a save
     guest.hidden = false;
     guest.textContent = 'Kontynuuj';
@@ -44,7 +46,7 @@ let sure = false;
 fresh.onclick = () => {
   if (!sure) { sure = true; fresh.textContent = 'Na pewno? Wszystko od nowa'; return; }
   clearLocal();
-  location.href = '/play/?guest=1&new=1';
+  location.href = signedIn ? '/play/?new=1' : '/play/?guest=1&new=1';
 };
 guest.onclick = () => goPlay(apiMode ? 'guest' : undefined);
 signin.onclick = () => void signInWithGoogle(location.origin + '/');

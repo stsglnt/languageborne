@@ -13,6 +13,7 @@ h1 {
 h1 span { color: var(--muted); }
 .quote { font-family: var(--speech); font-style: italic; font-size: clamp(24px, 3.6vw, 34px); margin: 6px 0 0; color: var(--ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 22px; }
+.actions a { text-decoration: none; }
 .who { min-height: 1.4em; margin: 0; font-size: 14px; }
 .who button { margin-left: 6px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; text-decoration: underline; }
 footer { position: relative; text-align: center; padding: 24px; font-size: 13px; }

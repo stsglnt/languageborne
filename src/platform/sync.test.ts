@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newer } from './sync';
+import { mine, newer } from './sync';
 import { duration, ago, esc } from '../ui/format';
 
 describe('newer save wins', () => {
@@ -13,6 +13,18 @@ describe('newer save wins', () => {
     expect(newer(a, null)?.state).toBe('local');
     expect(newer(null, b)?.state).toBe('server');
     expect(newer(null, null)).toBeNull();
+  });
+});
+
+describe('whose save this browser holds', () => {
+  const s = { state: 'x', updatedAt: 1 };
+  it("is never handed to another account", () => {
+    expect(mine({ ...s, owner: 'a' }, 'b')).toBeNull();
+    expect(mine({ ...s, owner: 'a' }, 'a')?.state).toBe('x');
+  });
+  it("a guest's save goes to whoever signs in, and a guest can go on with it", () => {
+    expect(mine(s, 'b')?.state).toBe('x');
+    expect(mine({ ...s, owner: 'a' }, null)?.state).toBe('x');
   });
 });
 
