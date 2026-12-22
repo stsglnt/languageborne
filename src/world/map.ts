@@ -94,6 +94,8 @@ export interface TimetableDef {
   /** seconds between two trains, and how long one stands once its doors are shut: [least, most] */
   away: [number, number];
   stands: [number, number];
+  /** narrator node read when he has taken the train and it has brought him back here */
+  back: string;
 }
 
 export interface IntroDef {

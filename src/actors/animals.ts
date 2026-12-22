@@ -4,6 +4,7 @@
 // to its next place, so feet never slide at any speed: a four-beat walk when slow, a trot with diagonal pairs when fast.
 import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { track } from '../platform/files';
 import { FILL, loader, soften } from './people';
 
 export interface Animal {
@@ -26,7 +27,7 @@ const models = new Map<Kind, Promise<THREE.Group>>();
 function model(kind: Kind) {
   let p = models.get(kind);
   if (!p) {
-    p = loader.loadAsync(urls[`./animals/${kind}.glb`]).then(g => g.scene);
+    p = track(loader.loadAsync(urls[`./animals/${kind}.glb`]).then(g => g.scene));
     p.catch(() => models.delete(kind)); // a failed download may be tried again
     models.set(kind, p);
   }

@@ -224,6 +224,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       v.path.forEach(p => inside(p, 'service path'));
       Object.values(v.lines).forEach(l => pl(`${where} service`, l.pl));
     }
+    if (m.timetable && !narrator?.nodes[m.timetable.back]) err(where, `timetable: no narrator node "${m.timetable.back}"`);
     if (m.intro) {
       for (const p of m.intro.prologue) if (!narrator?.nodes[p]) err(where, `intro: no narrator node "${p}"`);
       if (m.intro.comic && m.intro.comic.length !== m.intro.prologue.length) err(where, `intro: ${m.intro.comic.length} comic pages for ${m.intro.prologue.length} prologue lines`);

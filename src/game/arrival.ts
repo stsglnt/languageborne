@@ -81,7 +81,8 @@ export class Arrival {
     this.t += dt;
     const { train, car, player } = this, rig = this.engine.rig, t = this.t;
     if (this.stage === 'ride') {
-      const x = train.position.x = this.intro.from - SPEED * (RIDE - t);
+      const x = this.intro.from - SPEED * (RIDE - t);
+      this.move(x);
       // each lamp's light runs through the carriage; one tube fails now and then
       const pass = Math.max(0, Math.cos(((x - this.intro.from) / LAMPS) * Math.PI * 2)) ** 6;
       const fail = Math.sin(t * 2.1) > 0.93 && Math.sin(t * 47) > 0 ? 0.35 : 1;
@@ -108,7 +109,8 @@ export class Arrival {
     } else if (this.stage === 'station') {
       // fast out of the tunnel, creeping at the end
       const k = clamp(t / this.intro.seconds, 0, 1), way = Math.min(this.endX - this.intro.from, (SPEED * this.intro.seconds) / 3);
-      const x = train.position.x = this.endX - way * (1 - k) ** 3;
+      const x = this.endX - way * (1 - k) ** 3;
+      this.move(x, this.touch);
       player.place(x + car.doors[this.k], this.z + 0.15, 0);
       const front = x + 11.2, e = smoothstep(k, 0, 1);
       rig.cut = {
@@ -136,6 +138,9 @@ export class Arrival {
     if (rig.cut) rig.focus.copy(player.pos);
     this.engine.relight();
   }
+
+  /** the train to x, with whoever else is in it */
+  private move(x: number, mouth?: number) { if (this.trains) this.trains.carry(x, mouth); else this.train.position.x = x; }
 
   private look() {
     const rig = this.engine.rig;
@@ -167,7 +172,7 @@ export class Arrival {
 
   private end() {
     this.stage = 'done';
-    this.train.position.x = this.endX;
+    if (this.trains) this.trains.at(this.endX); else this.train.position.x = this.endX;
     this.car.light(1);
     this.car.tunnel(null);
     if (this.trains) this.trains.release(); else this.car.door(this.k, 0);

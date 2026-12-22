@@ -163,6 +163,24 @@ export class Engine {
     });
   }
 
+  /** get every shader and picture on the map ready for the graphics card now, so nothing stops the game later */
+  async warm() {
+    // (a shader is made for where it draws to: the first pass of the chain, not the screen)
+    this.renderer.setRenderTarget(this.composer.readBuffer);
+    const shaders = this.renderer.compileAsync(this.scene, this.rig.active);
+    this.renderer.setRenderTarget(null);
+    await Promise.race([shaders.catch(e => console.warn(e)), new Promise(r => setTimeout(r, 15000))]);
+    const seen = new Set<THREE.Texture>();
+    this.scene.traverse(o => {
+      const m = (o as THREE.Mesh).material;
+      for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) {
+        if (!(v instanceof THREE.Texture) || !v.image || seen.has(v)) continue;
+        seen.add(v);
+        this.renderer.initTexture(v);
+      }
+    });
+  }
+
   /** call once per frame after the camera rig has been updated */
   render(dt: number, time: number) {
     this.updatePool(dt);

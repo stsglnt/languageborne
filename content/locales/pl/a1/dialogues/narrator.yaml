@@ -127,6 +127,11 @@ nodes:
     say: "Warszawa Centralna. Zegar na peronie stoi: czternasta trzydzieści siedem. Szukam kogoś, kto jeszcze mówi po polsku."
     en: "Warszawa Centralna. The platform clock has stopped: 14:37. I'm looking for someone who still speaks Polish."
     end: true
+  # he took the train, and it came in at the same station (centralna.yaml, timetable.back)
+  train-back:
+    say: "Tunel. Światło. Wysiadam… i znowu Warszawa Centralna. Ten pociąg jedzie tylko tutaj."
+    en: "A tunnel. Light. I get off… and it's Warszawa Centralna again. This train only goes here."
+    end: true
   # the opening comic (content/maps/centralna.yaml, intro.comic): the Polish is lettered in the art, the English goes beneath
   prologue-1:
     say: "List przyszedł bez znaczka i bez adresu. Jakby ktoś wiedział, że i tak go przeczytam. „Przyjedź. Miasto zapomina słowa.” Podpis: jedna litera. L."

@@ -12,6 +12,7 @@ const COMING = 5.5;     // seconds to pull in (the length of its sound)
 const WAY = 25.7;       // metres it is seen to roll while pulling in
 const START = 1.4;      // how hard it pulls away, m/s²
 const REACH = 11.4;     // half its length: past the mouth by this much, none of it is left to see
+const BOARD = 1.8;      // metres from a door he can get in by
 const PATIENCE = 12;    // seconds the doors wait for somebody still on the way to them
 
 const { clamp, smoothstep, randFloat, randInt } = THREE.MathUtils;
@@ -37,26 +38,53 @@ export class Trains {
     void car.ready.then(ok => { this.there = ok; });
   }
 
+  get home() { return this.endX; }
   /** where nothing west of is drawn: the tunnel's mouth */
-  private get mouth() { return this.def.mouth; }
+  get mouth() { return this.def.mouth; }
   private set(stage: Trains['stage'], wait = 0) { this.stage = stage; this.t = 0; this.wait = wait; }
 
   /** the arrival moves the train itself; somebody already waits beside door `k` */
   hold(k: number) {
     this.k = k;
     this.set('held');
+    // whoever rode along with him gets off after him
+    this.getsOff = this.life.riders;
+    this.life.stow();
     this.getsOn = this.life.waitAt(this.endX + this.car.doors[k], this.z, true);
   }
   /** the traveler is out and the door stands open: the one who waited steps in */
   release() {
     if (this.stage !== 'held') return;
     this.car.door(this.k, 1);
+    for (const w of this.getsOff) this.life.alight(w, this.endX + this.car.doors[this.k], this.z);
     this.boarding = false;
     this.set('exchange');
   }
 
+  /** the door the traveler could get in by from where he is; null when there is none, or somebody is in it */
+  doorFor(p: THREE.Vector3): number | null {
+    if (!this.there || (this.stage !== 'stands' && this.stage !== 'exchange')) return null;
+    if (this.stage === 'exchange' && (this.getsOff.some(w => w.trip) || this.getsOn?.trip?.stage === 'in')) return null;
+    const far = (k: number) => Math.hypot(this.endX + this.car.doors[k] - p.x, this.z + 2 - p.z);
+    const k = this.stage === 'exchange' ? this.k : [...this.car.doors.keys()].reduce((a, b) => (far(b) < far(a) ? b : a));
+    return far(k) < BOARD ? k : null;
+  }
+  /** he gets in: from now on departure.ts moves the train. Returns whether the door stands open already */
+  take(): boolean {
+    const open = this.stage === 'exchange';
+    if (this.getsOn?.trip?.stage === 'wait') this.life.giveUp(this.getsOn);
+    this.getsOn = null;
+    this.set('held');
+    return open;
+  }
+  /** a scene moves the train to x; whoever is inside is seen east of `mouth` */
+  carry(x: number, mouth = -1e4) {
+    this.train.position.x = x;
+    this.life.ride(x, mouth);
+  }
+
   /** the train at x; its lamps and whoever is inside go with it */
-  private at(x: number) {
+  at(x: number) {
     this.train.position.x = x;
     for (const l of this.lamps) {
       l.a.pos.x = l.x + x - this.endX;

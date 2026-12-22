@@ -13,6 +13,28 @@ export function file(url: string, onPart?: (k: number) => void): Promise<ArrayBu
   }
   return p;
 }
+/** what is being fetched and unpacked right now */
+const pending = new Set<Promise<unknown>>();
+export function track<T>(p: Promise<T>): Promise<T> {
+  pending.add(p);
+  const over = () => { pending.delete(p); };
+  p.then(over, over);
+  return p;
+}
+/** resolves once every model asked for so far has come and stands in its place (or failed), or after `cap` ms;
+ *  `onPart` hears how much is done, 0..1 */
+export async function settled(cap: number, onPart?: (k: number) => void) {
+  const until = performance.now() + cap;
+  let most = 0, quiet = 0;
+  // one model may ask for another as it is put up: only quiet twice in a row counts
+  while (quiet < 2 && performance.now() < until) {
+    quiet = pending.size ? 0 : quiet + 1;
+    most = Math.max(most, pending.size);
+    if (most) onPart?.(1 - pending.size / most);
+    await new Promise(r => setTimeout(r, 50));
+  }
+}
+
 export const release = (url: string) => { got.delete(url); };
 
 async function read(url: string, onPart?: (k: number) => void): Promise<ArrayBuffer> {

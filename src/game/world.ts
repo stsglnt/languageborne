@@ -54,6 +54,8 @@ export class World {
   private waitress: Waitress | null = null;
   /** walking through an exit */
   onTravel: (map: string, x: number, z: number, facing: number) => void = () => {};
+  /** getting on the train by its door `k` */
+  onRide: (k: number) => void = () => {};
   /** no exits for a moment after arriving, so you don't bounce straight back */
   private arriveT = 1;
   /** narration zones already spoken on this visit */
@@ -320,7 +322,7 @@ export class World {
     return this.map.def.grounds?.find(g => inArea(g, x, z) && !this.state.check(g.allowed));
   }
 
-  private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | { kind: 'pet'; pet: Pet } | null {
+  private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | { kind: 'pet'; pet: Pet } | { kind: 'train'; door: number } | null {
     const npc = this.nearest(this.waitress?.away ? this.npcs.filter(n => n.def.id !== this.map.def.service!.by) : this.npcs, n => n.pos, TALK_RANGE);
     // whichever is nearer: the person, or the thing beside them
     const spot = this.spot(), far = (x: number, z: number) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z);
@@ -336,6 +338,8 @@ export class World {
     if (pet && [npc?.pos, passer?.pos].every(p => !p || far(pet.pos.x, pet.pos.z) < far(p.x, p.z))) return { kind: 'pet', pet };
     if (npc) return { kind: 'npc', npc };
     if (passer) return { kind: 'passer' };
+    const door = this.player.seated ? null : this.trains?.doorFor(this.player.pos) ?? null;
+    if (door !== null) return { kind: 'train', door };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
     if (enemy) return { kind: 'enemy', enemy };
     const cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE);
@@ -360,7 +364,7 @@ export class World {
     const t = this.target();
     const hit = this.strikeable(false) || (!t && this.strikeable(true)) ? HIT_PROMPT : null;
     if (!t) return hit;
-    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'pet' ? 'E · pogłaszcz' : t.kind === 'inspect' ? 'E · zbadaj' : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
+    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'pet' ? 'E · pogłaszcz' : t.kind === 'train' ? 'E · wsiądź' : t.kind === 'inspect' ? 'E · zbadaj' : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
   }
 
   /** does a wall, or somebody on their feet, stand between two points? (for the camera) */
@@ -384,6 +388,7 @@ export class World {
       return;
     }
     if (t.kind === 'pet') { await this.stroke(t.pet); return; }
+    if (t.kind === 'train') { this.onRide(t.door); return; }
     if (t.kind === 'bench') {
       // just a seat: resting (which saves, heals and brings the Silent back) is for the checkpoints
       if (this.player.seated) { this.player.stand(); return; }

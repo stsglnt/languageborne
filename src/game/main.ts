@@ -25,7 +25,9 @@ import type { IntroDef } from '../world/map';
 import { BEAT, type Colossus } from '../world/colossus';
 import type { Carriage } from '../world/models';
 import { prefetch, preload } from '../actors/people';
+import { settled } from '../platform/files';
 import { Arrival } from './arrival';
+import { Departure } from './departure';
 import type { Loading } from './boot';
 import { Player } from './player';
 import { Vigil } from './vigil';
@@ -106,6 +108,19 @@ export async function boot(loading: Loading) {
   state.onChange = () => { dirty = true; updateClarity(); };
   const fired = new Set<string>();
 
+  /** waits until pictures come quickly, a dozen in a row (a device that never manages gets `cap` ms) */
+  const smooth = (cap: number) => new Promise<void>(done => {
+    const from = performance.now();
+    let last = from, run = 0;
+    const next = () => {
+      const now = performance.now();
+      run = now - last < 50 ? run + 1 : 0;
+      last = now;
+      if (run >= 12 || now - from > cap) done(); else requestAnimationFrame(next);
+    };
+    requestAnimationFrame(next);
+  });
+
   const enter = (id: string, x?: number, z?: number, facing?: number) => {
     world?.dispose();
     const def = c.maps.get(id) ?? start;
@@ -119,6 +134,7 @@ export async function boot(loading: Loading) {
     rain.setArea(cx - def.size[0] / 2, cx + def.size[0] / 2, cz - def.size[1] / 2, cz + def.size[1] / 2);
     world = new World(def, engine, occlusion, c, state, player, { dialogue, hud, puzzle });
     world.onSave = save;
+    world.onRide = k => void ride(k);
     world.onTravel = (to, tx, tz, tf) => void travel(to, tx, tz, tf);
     player.collision = world.map.collision;
     engine.rig.blocked = (x1, z1, x2, z2) => world.inTheWay(x1, z1, x2, z2);
@@ -139,10 +155,15 @@ export async function boot(loading: Loading) {
     await new Promise(r => setTimeout(r, 650));
     fade.classList.add('wait');
     await Promise.race([people, new Promise(r => setTimeout(r, 5000))]);
-    fade.classList.remove('wait');
     enter(to, x, z, facing);
     save();
-    await new Promise(r => setTimeout(r, 150));
+    // it stays dark until everything is there and runs smoothly; nobody does anything meanwhile
+    world.busy = true;
+    await settled(20000);
+    await engine.warm();
+    await smooth(3000);
+    world.busy = false;
+    fade.classList.remove('wait');
     fade.classList.remove('on');
     traveling = false;
   };
@@ -189,6 +210,7 @@ export async function boot(loading: Loading) {
 
   let shotTimer = 0, stepT = 0;
   let arrival: Arrival | null = null;
+  let departure: Departure | null = null;
   let vigil: Vigil | null = null;
   const clock = new THREE.Clock();
   let t = 0;
@@ -227,6 +249,7 @@ export async function boot(loading: Loading) {
     if (shotTimer > 0 && (shotTimer -= dt) <= 0) engine.rig.exitThirdPerson();
 
     if (!world.dead) player.update(dt, blocked ? new THREE.Vector3() : move, intents.run);
+    departure?.update(dt);
     arrival?.update(dt);
     vigil?.update(dt);
     // footsteps on the wet street, quicker the faster he walks
@@ -264,12 +287,18 @@ export async function boot(loading: Loading) {
 
     // save changes at most once a second, and your position every 10 s
     saveTimer += dt;
-    if ((dirty && saveTimer > 1) || saveTimer > 10) { dirty = false; saveTimer = 0; save(); }
+    // (not from inside a moving train: he would wake up in the tunnel)
+    if (!arrival && !departure && ((dirty && saveTimer > 1) || saveTimer > 10)) { dirty = false; saveTimer = 0; save(); }
   };
   await page;
   // the first picture is drawn under the loading screen (every shader is compiled there), then the screen goes
+  // a saved game starts only when everybody and everything is there and it runs smoothly; a new one has the comic to read meanwhile
+  if (!newGame) { await settled(60000, k => loading.world(k)); world.busy = true; }
   frame();
+  if (!newGame) await engine.warm();
   engine.renderer.setAnimationLoop(frame);
+  if (!newGame) { await smooth(4000); world.busy = false; }
+  else void settled(60000).then(() => engine.warm());
   requestAnimationFrame(() => requestAnimationFrame(() => { loading.shown(); cover?.remove(); }));
   // sound comes last, after the world is up: nothing is fetched before this
   audio.attach();
@@ -315,6 +344,35 @@ export async function boot(loading: Loading) {
     world.busy = false;
     cinematic = false;
     if (intro.node) { world.busy = true; await world.narrate(intro.node); world.busy = false; }
+    save();
+  }
+
+  /** he takes the train: it leaves, there is the tunnel, and it comes in at this same station again */
+  async function ride(k: number) {
+    const { intro, timetable } = world.map.def, trains = world.trains, train = timetable && world.map.named.get(timetable.prop);
+    if (!intro || !trains || !train || cinematic || traveling) return;
+    const car = train.userData.carriage as Carriage;
+    cinematic = true;
+    world.busy = true;
+    player.walkTo(null);
+    if (engine.rig.thirdPerson) engine.rig.exitThirdPerson();
+    hud.setVisible(false);
+    departure = new Departure(engine, player, trains, car, k, train.position.z);
+    await skippable(departure);
+    fade.classList.add('on');
+    await new Promise(r => setTimeout(r, 650));
+    const { skipped } = departure;
+    departure.end();
+    departure = null;
+    arrival = new Arrival(engine, player, train, car, intro, trains.mouth, trains);
+    if (skipped) arrival.skip();
+    fade.classList.remove('on');
+    await skippable(arrival);
+    arrival = null;
+    hud.setVisible(true);
+    await world.narrate(timetable.back);
+    world.busy = false;
+    cinematic = false;
     save();
   }
 
@@ -373,7 +431,7 @@ export async function boot(loading: Loading) {
   }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get vigil() { return vigil; }, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
   setTimeout(() => prefetch([...new Set((world.map.def.exits ?? []).flatMap(e => peopleOf(e.to)))]), 12000);
 }

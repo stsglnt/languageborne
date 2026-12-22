@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { file, release } from '../platform/files';
+import { file, release, track } from '../platform/files';
 
 const urls = import.meta.glob('./people/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const urlOf = (id: string) => urls[`./people/${id}.glb`];
@@ -18,7 +18,7 @@ export const PASSERS = ['clerk', 'sweater', 'argyle', 'hoodie', 'bogdan', 'tadeu
 export const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 interface Model { scene: THREE.Group; clips: Map<string, THREE.AnimationClip>; hip: number; more: Promise<void> }
 /** a GLB from its bytes (the loading screen may already have them on the way) */
-const parse = (url: string) => file(url).then(b => loader.parseAsync(b, '')).finally(() => release(url));
+const parse = (url: string) => track(file(url).then(b => loader.parseAsync(b, '')).finally(() => release(url)));
 /** the motion comes in two files: his standing, walking and running; and everything else (the women's, sitting, talking) */
 const motion = new Map<string, Promise<THREE.AnimationClip[]>>();
 function clipsOf(name: 'clips' | 'clips-more') {
@@ -32,7 +32,7 @@ function model(id: string): Promise<Model> {
   let p = models.get(id);
   if (!p) {
     if (!urlOf(id)) return Promise.reject(new Error(`no character model "${id}"`));
-    p = Promise.all([parse(urlOf(id)), clipsOf('clips')]).then(async ([g, first]) => {
+    p = track(Promise.all([parse(urlOf(id)), clipsOf('clips')]).then(async ([g, first]) => {
       const hip = g.scene.getObjectByName('Root')!.position.y;
       g.scene.traverse(o => {
         const m = o as THREE.SkinnedMesh;
@@ -58,7 +58,7 @@ function model(id: string): Promise<Model> {
       // women stand and walk with clips from the second file; men can start without it
       if (WOMEN.includes(id)) await more; else more.catch(e => console.warn(e));
       return { scene: g.scene as THREE.Group, clips: own, hip, more };
-    });
+    }));
     // a failed download may be tried again
     p.catch(() => models.delete(id));
     models.set(id, p);

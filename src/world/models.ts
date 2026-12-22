@@ -2,7 +2,7 @@
 // A prop exists at once and its model appears when the file has arrived; files are fetched once and shared.
 import * as THREE from 'three';
 import { loader } from '../actors/people';
-import { file, release } from '../platform/files';
+import { file, release, track } from '../platform/files';
 
 const urls = import.meta.glob('./models/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const models = new Map<string, Promise<THREE.Group>>();
@@ -12,7 +12,7 @@ function model(name: 'bench' | 'train' | Thing): Promise<THREE.Group> {
   let p = models.get(name);
   if (!p) {
     const url = urls[`./models/${name}.glb`];
-    p = file(url).then(b => loader.parseAsync(b, '')).finally(() => release(url)).then(g => {
+    p = track(file(url).then(b => loader.parseAsync(b, '')).finally(() => release(url)).then(g => {
       g.scene.traverse(o => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
@@ -22,7 +22,7 @@ function model(name: 'bench' | 'train' | Thing): Promise<THREE.Group> {
         for (const t of [mat.map, mat.normalMap]) if (t) t.anisotropy = 4;
       });
       return g.scene as THREE.Group;
-    });
+    }));
     p.catch(() => models.delete(name)); // a failed download may be tried again
     models.set(name, p);
   }

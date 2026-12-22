@@ -24,6 +24,8 @@ export interface Loading {
   say(pl: string, en: string): void;
   /** the save has been read */
   saved(): void;
+  /** how much of the first place has arrived, 0..1 */
+  world(k: number): void;
   /** the first picture is on the screen: the loading screen may go */
   shown(): void;
 }
@@ -33,6 +35,7 @@ const loading: Loading = {
   fonts: after('fonts', import('../ui/theme.css').then(() => Promise.all(['600 64px Oswald', "400 26px 'Courier Prime'", "500 30px 'Cormorant Garamond'"].map(f => document.fonts.load(f, 'aą')))).catch(() => {})),
   say(pl, e) { say.textContent = pl; en.textContent = e; },
   saved() { part('save')(1); },
+  world: k => part('world')(k * 0.9),
   shown() {
     part('world')(1);
     screen.classList.add('out');
