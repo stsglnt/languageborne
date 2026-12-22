@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { guard, herald, person, type EnemyRig, type Look, type Rig } from '../actors/models';
 import type { EnemyType } from '../content/types';
-import type { Collision } from '../world/collision';
+import { inArea, type Area, type Collision } from '../world/collision';
 
 export const PLAYER_DAMAGE = 14;
 export const STAMINA = { attack: 18, regen: 34, delay: 0.55 };
@@ -14,12 +14,18 @@ const BOSS_SCALE = 1.55, TURN = 2.6;
 /** seconds an enemy that lost sight of you goes on looking where it last saw you */
 const SEARCH = 3.5;
 
+/** once you have left its territory, how far back in you must step before it comes for you again */
+const BORDER = 0.3;
+
 type Phase = 'idle' | 'chase' | 'windup' | 'strike' | 'recover' | 'dead';
 
 export interface EnemySpawn {
   id: string; type: string; at: [number, number]; facing?: number;
   boss?: {
     flag?: string; drop?: string;
+    /** the ground it fights for, the whole of its arena: outside it a boss neither follows nor strikes (default: the
+     *  map's ground its post stands in) */
+    arena?: Area;
     /** a way past without a fight: while `requires` holds it won't attack and you can talk to it (`dialogue`);
      *  once `restored` is set it stands down for good, goes by `name` and turns back into the person it was (`human`) */
     peace?: { requires: import('../content/types').Condition; dialogue: string; name: string; restored: string; human?: Look };
@@ -65,7 +71,7 @@ export class Enemy {
   /** the way it came while chasing: it walks back along it, round the corners, when it gives up */
   private trail: THREE.Vector3[] = [];
 
-  constructor(readonly spawn: EnemySpawn, readonly type: EnemyType) {
+  constructor(readonly spawn: EnemySpawn, readonly type: EnemyType, readonly territory: Area | null = null) {
     this.rig = type.model === 'boss-guard' ? guard(BOSS_SCALE, true) : type.model === 'herald' ? herald() : guard(1);
     this.hp = type.hp;
     // the telegraph: a sector in front (a swing)
@@ -125,7 +131,7 @@ export class Enemy {
   talk(on: boolean) { this.held = on; this.human?.talk?.(on); }
 
   get boss() { return !!this.type.boss; }
-  /** you hit it although it would have left you alone: it fights until it loses you */
+  /** you hit it although it would have left you alone: it fights until it loses you or you leave its territory */
   provoked = false;
   /** you are somewhere it doesn't let you be (`grounds` on a map): the world sets this */
   hostile = false;
@@ -134,12 +140,39 @@ export class Enemy {
   get harmless() { return !this.type.boss && !this.hostile; }
   /** a boss that has noticed you (for the health bar) */
   get engaged() { return this.alive && this.phase !== 'idle'; }
+  /** you are in its territory (one without a territory is at home everywhere) */
+  private intruded = false;
+  /** is somebody at `p` in its territory? At the border it does not waver: out is out at once, in again takes a proper step */
+  watch(p: THREE.Vector3): boolean {
+    if (this.territory) this.intruded = inArea(this.territory, p.x, p.z, this.intruded ? 0 : BORDER);
+    return !this.territory || this.intruded;
+  }
+  /** can a blow from `p` hurt it? Not from outside its territory, where it could not answer */
+  within(p: THREE.Vector3): boolean { return !this.territory || inArea(this.territory, p.x, p.z); }
+  /** its body's radius */
+  private get girth() { return this.type.model === 'boss-guard' ? 0.7 : this.type.model === 'herald' ? 1.0 : 0.4; }
+  /** keep a point of its own (where it stands, where it strolls to) inside its territory */
+  private confine(p: THREE.Vector3) {
+    if (!this.territory) return;
+    const { at, size } = this.territory, w = Math.max(0, size[0] / 2 - this.girth), d = Math.max(0, size[1] / 2 - this.girth);
+    p.x = THREE.MathUtils.clamp(p.x, at[0] - w, at[0] + w);
+    p.z = THREE.MathUtils.clamp(p.z, at[1] - d, at[1] + d);
+  }
+  /** break off whatever it was doing to you; from here it walks home (`trail`) */
+  private standDown() {
+    this.phase = 'idle';
+    this.provoked = this.quick = false;
+    this.comboLeft = this.wander = this.t = 0;
+    this.rig.charge(0);
+    this.decalMat.opacity = 0;
+  }
+
   get object(): THREE.Object3D[] { return [this.rig.root, this.decal]; }
 
   reset() {
     this.hp = this.type.hp;
     this.phase = 'idle';
-    this.provoked = this.hostile = false;
+    this.provoked = this.hostile = this.intruded = false;
     this.t = 0;
     this.deadT = 0;
     this.unseen = 0;
@@ -178,12 +211,14 @@ export class Enemy {
 
   /** the player hit us; returns true when that blow was fatal */
   hurt(dmg: number, from: THREE.Vector3): boolean {
-    if (!this.alive || this.harmless) return false;
+    if (!this.alive || this.harmless || !this.within(from)) return false;
+    this.intruded = true;
     this.hp -= dmg;
     if (this.boss) this.provoked = true;
     this.flashT = 0.12;
     const away = this.pos.clone().sub(from).setY(0).normalize().multiplyScalar(0.25);
     this.pos.add(away);
+    this.confine(this.pos);
     // a blow gives away where you are
     this.seenAt.copy(from).setY(0);
     this.unseen = 0;
@@ -223,6 +258,9 @@ export class Enemy {
       const diff = Math.atan2(Math.sin(goal - this.facing), Math.cos(goal - this.facing));
       this.facing += diff * Math.min(1, dt * k);
     };
+    // you left its territory, or may be there now: it lets you go at once, even in the middle of a blow
+    const here = this.watch(player);
+    if (this.engaged && (!here || this.harmless)) this.standDown();
     let dx = 0, dz = 0;
     this.t += dt;
     switch (this.phase) {
@@ -230,7 +268,7 @@ export class Enemy {
         // a slow patrol around home (the harmless ones wander wider, and stop to stare when you come close)
         const span = this.harmless ? 9 : 4;
         this.wander -= dt;
-        if (this.wander <= 0) { this.wander = 2 + Math.random() * 3; this.target.set(this.spawn.at[0] + (Math.random() - 0.5) * span, 0, this.spawn.at[1] + (Math.random() - 0.5) * span); }
+        if (this.wander <= 0) { this.wander = 2 + Math.random() * 3; this.target.set(this.spawn.at[0] + (Math.random() - 0.5) * span, 0, this.spawn.at[1] + (Math.random() - 0.5) * span); this.confine(this.target); }
         const back = this.trail.at(-1);
         if (back) {
           if (Math.hypot(back.x - this.pos.x, back.z - this.pos.z) < 0.35) this.trail.pop();
@@ -238,11 +276,11 @@ export class Enemy {
           this.wander = 0.5;
         }
         const w = this.target.clone().sub(this.pos).setY(0);
-        if (this.harmless && sees && dist < 3.2) { face(to, 3); this.rig.charge(0.25); break; }
+        if (this.harmless && !back && sees && dist < 3.2) { face(to, 3); this.rig.charge(0.25); break; }
         if (this.harmless) this.rig.charge(0);
         const pace = T.speed * (back ? 0.6 : 0.3) * dt;
         if (w.length() > 0.3) { w.normalize(); dx = w.x * pace; dz = w.z * pace; face(w, 4); }
-        if (sees && dist < T.notice && !this.harmless) this.phase = 'chase';
+        if (here && sees && dist < T.notice && !this.harmless) this.phase = 'chase';
         break;
       }
       case 'chase': {
@@ -294,15 +332,15 @@ export class Enemy {
       }
     }
     if (dx || dz) {
-      const r = T.model === 'boss-guard' ? 0.7 : T.model === 'herald' ? 1.0 : 0.4;
-      [this.pos.x, this.pos.z] = collision.move(this.pos.x, this.pos.z, dx, dz, r);
+      [this.pos.x, this.pos.z] = collision.move(this.pos.x, this.pos.z, dx, dz, this.girth);
+      this.confine(this.pos);
     }
     this.sync();
   }
 }
 
-export function makeEnemy(spawn: EnemySpawn, types: Map<string, EnemyType>): Enemy {
+export function makeEnemy(spawn: EnemySpawn, types: Map<string, EnemyType>, territory: Area | null = null): Enemy {
   const t = types.get(spawn.type);
   if (!t) throw new Error(`unknown enemy type "${spawn.type}"`);
-  return new Enemy(spawn, t);
+  return new Enemy(spawn, t, territory);
 }

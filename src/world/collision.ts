@@ -67,3 +67,13 @@ export class Collision {
     return [Math.max(B.minX + r, Math.min(B.maxX - r, x)), Math.max(B.minZ + r, Math.min(B.maxZ - r, z))];
   }
 }
+
+/** a rectangle on the ground: [x, z] centre and [width, depth] */
+export interface Area { at: [number, number]; size: [number, number] }
+/** is a point inside, at least `margin` metres from the edge? */
+export const inArea = (a: Area, x: number, z: number, margin = 0) =>
+  Math.abs(x - a.at[0]) <= a.size[0] / 2 - margin && Math.abs(z - a.at[1]) <= a.size[1] / 2 - margin;
+
+/** what an enemy guards: a boss its arena, anyone else the ground (`grounds` on a map) their post stands in */
+export const territoryOf = <T extends Area>(spawn: { at: [number, number]; boss?: { arena?: Area } }, grounds: T[] = []): Area | null =>
+  spawn.boss?.arena ?? grounds.find(g => inArea(g, ...spawn.at)) ?? null;

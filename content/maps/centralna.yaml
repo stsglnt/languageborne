@@ -167,8 +167,9 @@ npcs:
 
 enemies:
   - { id: guard-platform, type: guard, at: [11, -5.2], facing: -1.57 }
+  # (his arena: everything past the ticket gate)
   # too early without his notebook, and not allowed at all without a ticket: he attacks. With both, you can read to him
-  - { id: dyzurny, type: station-guard, at: [7.4, 11.2], facing: -2.4, boss: { flag: centralna.boss-down, drop: klucz, peace: { requires: { items: [bilet, notes-marka] }, dialogue: marek, name: Marek, restored: centralna.marek-restored, human: { model: officer } } } }
+  - { id: dyzurny, type: station-guard, at: [7.4, 11.2], facing: -2.4, boss: { arena: { at: [9.5, 7.6], size: [11, 10.8] }, flag: centralna.boss-down, drop: klucz, peace: { requires: { items: [bilet, notes-marka] }, dialogue: marek, name: Marek, restored: centralna.marek-restored, human: { model: officer } } } }
 
 exits:
   - { id: up, at: [8.6, 8], radius: 0.9, to: srodmiescie, spawn: [2, 7.3], facing: 3.14, requires: { flags: [centralna.stairs-open] } }

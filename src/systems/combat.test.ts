@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { indexContent } from '../content';
-import { Collision } from '../world/collision';
+import { Collision, territoryOf } from '../world/collision';
 import { makeEnemy } from './combat';
 
 const c = indexContent();
@@ -88,5 +88,94 @@ describe('walls hide the player', () => {
     expect(e.engaged).toBe(false);
     run(e, col, new THREE.Vector3(3, 0, 40), 12);
     expect(Math.hypot(e.pos.x, e.pos.z)).toBeLessThan(3.5);
+  });
+});
+
+describe('an enemy keeps to its territory', () => {
+  const ground = { at: [0, 0] as [number, number], size: [12, 8] as [number, number] };
+  const IN = new THREE.Vector3(0, 0, 3), OUT = new THREE.Vector3(0, 0, 4.2);
+  const inside = (p: THREE.Vector3) => Math.abs(p.x) <= 6 && Math.abs(p.z) <= 4;
+  /** the world's rule for ordinary ones: hostile while he is in their ground; bosses need no telling */
+  const make = (type: string) => makeEnemy({ id: 'x', type, at: [0, 0] }, c.enemies, ground);
+  const run = (e: ReturnType<typeof make>, at: THREE.Vector3, secs: number, each: () => void = () => {}) => {
+    const col = new Collision();
+    let hits = 0;
+    for (let t = 0; t < secs; t += 1 / 60) {
+      if (!e.boss) e.hostile = e.watch(at);
+      e.update(1 / 60, t, at, true, col);
+      if (e.struck) hits++;
+      each();
+    }
+    return hits;
+  };
+
+  for (const type of ['guard', 'guard-elite', 'station-guard', 'glos']) describe(type, () => {
+    it('leaving ends the chase at once, and it goes back to its post', () => {
+      const e = make(type);
+      run(e, new THREE.Vector3(4, 0, 3), 1.2);
+      expect(e.engaged).toBe(true);
+      run(e, new THREE.Vector3(4, 0, 4.2), 1 / 60);
+      expect(e.engaged).toBe(false);
+      expect(run(e, new THREE.Vector3(4, 0, 4.2), 15)).toBe(0);
+      expect(Math.hypot(e.pos.x, e.pos.z)).toBeLessThan(3.5);
+    });
+    it('no blow lands once you are out, however far along it was', () => {
+      // step out at every moment of the fight: chase, wind-up, strike, combo, recovery
+      for (let secs = 0.1; secs < 5; secs += 0.13) {
+        const e = make(type);
+        run(e, IN, secs);
+        expect(run(e, OUT, 3)).toBe(0);
+        expect(e.engaged || e.provoked).toBe(false);
+        expect((e.object[1] as unknown as { material: THREE.MeshBasicMaterial }).material.opacity).toBe(0);
+      }
+    });
+    it('never sets foot outside, chasing or strolling', () => {
+      const e = make(type), check = () => expect(inside(e.pos)).toBe(true);
+      for (const at of [new THREE.Vector3(5.9, 0, 3.9), new THREE.Vector3(9, 0, 4.5), new THREE.Vector3(-5.9, 0, -3.9), new THREE.Vector3(-30, 0, 0)]) run(e, at, 8, check);
+    });
+    it('comes for you again when you step back in', () => {
+      const e = make(type);
+      run(e, IN, 1);
+      run(e, OUT, 1);
+      expect(run(e, IN, 5)).toBeGreaterThan(0);
+    });
+    it('does not waver while you stand on the border', () => {
+      const e = make(type);
+      let turns = 0, was = false;
+      for (let i = 0; i < 200; i++) run(e, new THREE.Vector3(0, 0, i % 2 ? 3.95 : 4.05), 1 / 60, () => { if (e.engaged !== was) { turns++; was = e.engaged; } });
+      expect(turns).toBeLessThanOrEqual(2);
+    });
+  });
+
+  it('a boss cannot be hit from where it may not answer', () => {
+    const e = make('station-guard');
+    expect(e.hurt(1, OUT)).toBe(false);
+    expect(e.hp).toBe(e.type.hp);
+    e.hurt(1, IN);
+    expect(e.hp).toBe(e.type.hp - 1);
+  });
+
+  it('every boss fights on, anywhere in its arena it could before', () => {
+    let bosses = 0;
+    for (const m of c.maps.values()) for (const s of m.enemies ?? []) {
+      if (!c.enemies.get(s.type)!.boss) continue;
+      bosses++;
+      const own = territoryOf(s, m.grounds)!, col = new Collision();
+      for (let i = 0; i < 24; i++) {
+        // somebody who keeps moving round it, right up to the arena's edge
+        const e = makeEnemy(s, c.enemies, own), at = new THREE.Vector3(s.at[0], 0, s.at[1]).add(new THREE.Vector3(Math.sin(i), 0, Math.cos(i)));
+        let was = false;
+        for (let t = 0; t < 20; t += 1 / 60) {
+          at.x = THREE.MathUtils.clamp(at.x + Math.sin(i + t * 0.7) * 0.03, own.at[0] - own.size[0] / 2, own.at[0] + own.size[0] / 2);
+          at.z = THREE.MathUtils.clamp(at.z + Math.cos(i + t * 0.7) * 0.03, own.at[1] - own.size[1] / 2, own.at[1] + own.size[1] / 2);
+          e.update(1 / 60, t, at, true, col);
+          // (it still loses sight of somebody who gets far enough away, as before)
+          if (was && Math.hypot(at.x - e.pos.x, at.z - e.pos.z) < e.type.notice) expect(e.engaged).toBe(true);
+          was = e.engaged;
+        }
+        expect(was).toBe(true);
+      }
+    }
+    expect(bosses).toBe(4);
   });
 });

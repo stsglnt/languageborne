@@ -81,7 +81,8 @@ export interface IntroDef {
 }
 
 /** a place (a rectangle on the ground) you have no business in until `allowed` holds: the Silent who stand in it attack
- *  instead of staring. (Bosses have a rule of their own: `boss.peace.requires`.) */
+ *  instead of staring, and let you go as soon as you are out of it. (Bosses have a rule of their own, `boss.peace.requires`,
+ *  and a territory of their own, `boss.arena`.) */
 export interface GroundDef {
   id: string;
   at: [number, number];

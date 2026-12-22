@@ -4,6 +4,7 @@
 import type { Content } from './index';
 import type { Condition, DialogueNode, Effect } from './types';
 import type { MapDef } from '../world/map';
+import { inArea, territoryOf } from '../world/collision';
 
 export interface Problem { where: string; msg: string; warn?: boolean }
 
@@ -181,6 +182,11 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       if (!c.enemies.has(e.type)) err(where, `enemy ${e.id}: unknown type "${e.type}"`);
       if (e.boss?.flag) flag(`${where} enemy ${e.id}`, e.boss.flag);
       if (e.boss?.drop) item(`${where} enemy ${e.id}`, e.boss.drop);
+      if (c.enemies.get(e.type)?.boss) {
+        const own = territoryOf(e, m.grounds);
+        if (!own) err(where, `boss ${e.id} needs an \`arena\` (or a ground round its post): the place it fights for`);
+        else if (!inArea(own, ...e.at, 1)) err(where, `boss ${e.id}: its post is not inside its arena`);
+      }
       const peace = e.boss?.peace;
       if (peace) {
         cond(`${where} enemy ${e.id}`, peace.requires);

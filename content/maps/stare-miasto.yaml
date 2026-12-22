@@ -129,4 +129,4 @@ enemies:
   - { id: heavy-wall, type: guard-heavy, at: [-14.3, -11], facing: 1.57 }
   - { id: elite-archive-n, type: guard-elite, at: [-20.5, -12], facing: 1.57 }
   - { id: elite-archive-s, type: guard-elite, at: [-20.5, 0.4], facing: 1.57 }
-  - { id: archiwista, type: archiwista, at: [-21.2, -6], facing: 1.57, boss: { flag: stare.archive-down, drop: klucz-pioro, peace: { requires: { items: [szkic] }, dialogue: witold, name: Witold, restored: stare.witold-restored, human: { model: argyle, glasses: true } } } }
+  - { id: archiwista, type: archiwista, at: [-21.2, -6], facing: 1.57, boss: { arena: { at: [-20.5, 0], size: [7, 32] }, flag: stare.archive-down, drop: klucz-pioro, peace: { requires: { items: [szkic] }, dialogue: witold, name: Witold, restored: stare.witold-restored, human: { model: argyle, glasses: true } } } }

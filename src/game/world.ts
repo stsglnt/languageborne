@@ -13,7 +13,7 @@ import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
 import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
-import { Collision } from '../world/collision';
+import { Collision, inArea, territoryOf } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life } from './life';
@@ -72,7 +72,7 @@ export class World {
       this.npcs.push({ def: n, rig, pos });
     }
     for (const s of def.enemies ?? []) {
-      const e = makeEnemy(s, c.enemies);
+      const e = makeEnemy(s, c.enemies, territoryOf(s, def.grounds));
       this.enemies.push(e);
       this.map.root.add(...e.object);
       if (s.boss?.peace && state.has(s.boss.peace.restored)) e.spare(true);
@@ -283,10 +283,16 @@ export class World {
   }
   private shut = new Collision();
 
+  /** does it stand guard over a ground he may not enter yet? */
+  private guards(e: Enemy) {
+    const g = this.map.def.grounds?.find(g => g === e.territory);
+    return !!g && !this.state.check(g.allowed);
+  }
+
   /** somewhere he shouldn't be yet */
   private trespass(): GroundDef | undefined {
     const { x, z } = this.player.pos;
-    return this.map.def.grounds?.find(g => inGround(g, x, z) && !this.state.check(g.allowed));
+    return this.map.def.grounds?.find(g => inArea(g, x, z) && !this.state.check(g.allowed));
   }
 
   private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | null {
@@ -439,7 +445,7 @@ export class World {
       if (near) this.hitBreakable(b);
     }
     for (const e of this.enemies) {
-      if (!e.alive || e.harmless) continue;
+      if (!e.alive || e.harmless || !e.within(this.player.pos)) continue;
       const r = e.type.model === 'boss-guard' ? 1.7 : e.type.model === 'herald' ? 2.4 : 1.25;
       if (Math.hypot(e.pos.x - at.x, e.pos.z - at.z) > r) continue;
       if (this.map.collision.lineBlocked(this.player.pos.x, this.player.pos.z, e.pos.x, e.pos.z, true)) continue;
@@ -503,7 +509,7 @@ export class World {
 
     for (const n of this.npcs) n.rig.update(t, dt);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);
-    // stepping where he shouldn't be yet: whoever stands guard there attacks, and keeps after him until they lose him
+    // stepping where he shouldn't be yet: whoever stands guard there attacks, until he is out again (they never follow)
     const ground = this.trespass();
     if (!ground && !this.dead) this.lawful = { x: this.player.pos.x, z: this.player.pos.z };
     if (ground?.warn && !this.busy && !this.dead && !this.told.has(ground.id)) {
@@ -513,7 +519,7 @@ export class World {
       void this.narrate(ground.warn).finally(() => { this.busy = false; });
     }
     if (!this.paused) for (const e of this.enemies) {
-      if (!e.boss) e.hostile = (!!ground && inGround(ground, ...e.spawn.at)) || (e.hostile && e.engaged);
+      if (!e.boss) e.hostile = this.guards(e) && e.watch(this.player.pos);
       const back = e.spawn.boss?.peace;
       if (back && !e.spared && s.has(back.restored)) { e.spare(); e.talk(this.busy); audio.play('rest'); this.state.onEvent({ kind: 'boss', id: e.spawn.id }); }
       e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e) && !this.behindGate(e), this.map.collision);
@@ -589,10 +595,6 @@ export class World {
     }
     this.map.update(t, dt);
   }
-}
-
-function inGround(g: GroundDef, x: number, z: number) {
-  return Math.abs(x - g.at[0]) <= g.size[0] / 2 && Math.abs(z - g.at[1]) <= g.size[1] / 2;
 }
 
 /** a small cold spark: something here is worth a closer look */
