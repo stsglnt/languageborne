@@ -118,7 +118,7 @@ export class Input {
     };
     btn('atk', '<small>cios</small>', () => { this.intents.attack = true; });
     btn('torch', '<small>latarka</small>', () => { this.intents.torch = true; });
-    btn('talk', '<small>mów</small>', () => { this.intents.interact = true; });
+    btn('talk', '<small>działaj</small>', () => { this.intents.interact = true; });
     hud.append(pad);
   }
 

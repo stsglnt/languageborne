@@ -12,16 +12,18 @@ import { runDialogue } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
-import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
+import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
 import { Collision } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life } from './life';
+import type { PuzzleWindow } from '../ui/puzzle/window';
 
-const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3;
+const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6;
 
 interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3 }
 interface Pickup { def: PickupDef; root: THREE.Group }
+interface Spot { def: InspectDef; glint: THREE.Mesh }
 interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; life: number }
 
 const PICKUP_RANGE = 0.9;
@@ -34,6 +36,8 @@ export class World {
   readonly npcs: Npc[] = [];
   private echo: THREE.Group;
   private pickups: Pickup[] = [];
+  /** things to look at closely, until they are solved */
+  private spots: Spot[] = [];
   private shards: Shard[] = [];
   private sinceSpend = 99;
   busy = false;
@@ -54,7 +58,7 @@ export class World {
 
   constructor(
     def: MapDef, private engine: Engine, occlusion: Occlusion, private c: Content,
-    private state: GameState, private player: Player, private ui: { dialogue: DialogueBox; hud: Hud },
+    private state: GameState, private player: Player, private ui: { dialogue: DialogueBox; hud: Hud; puzzle: PuzzleWindow },
   ) {
     this.map = loadMap(def, engine, occlusion);
     this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en), state);
@@ -85,6 +89,15 @@ export class World {
       root.position.set(p.at[0], 0, p.at[1]);
       this.map.root.add(root);
       this.pickups.push({ def: p, root });
+    }
+
+    ui.puzzle.forget();
+    for (const i of def.inspect ?? []) {
+      if (state.has(c.puzzles.get(i.puzzle)!.flag)) { this.mend(i); continue; }
+      const glint = makeGlint();
+      glint.position.set(i.at[0], i.h ?? 1.3, i.at[1]);
+      this.map.root.add(glint);
+      this.spots.push({ def: i, glint });
     }
 
     player.canAct = () => {
@@ -235,6 +248,28 @@ export class World {
     return [b.at[0] + along * c, b.at[1] - along * s];
   }
 
+  /** the thing itself changes once its puzzle is solved: the locker opens, the lamps light */
+  private mend(i: InspectDef) { for (const id of [i.puzzle, i.powers]) if (id) (this.map.named.get(id)?.userData.mended as (() => void) | undefined)?.(); }
+
+  /** something to look at closely within reach */
+  private spot() { return this.nearest(this.spots.filter(s => this.state.check(s.def.when)), s => s.def.at, INSPECT_RANGE); }
+
+  private async inspect(s: Spot) {
+    const p = this.c.puzzles.get(s.def.puzzle)!;
+    const thing = this.map.named.get(p.id)?.position;
+    this.player.facing = Math.atan2((thing?.x ?? s.def.at[0]) - this.player.pos.x, (thing?.z ?? s.def.at[1]) - this.player.pos.z);
+    audio.play('page');
+    if (!(await this.ui.puzzle.open(p))) return;
+    this.spots = this.spots.filter(x => x !== s);
+    this.map.root.remove(s.glint);
+    this.mend(s.def);
+    this.state.set(p.flag);
+    this.state.apply(p.reward, i => itemLabel(this.c, i, x => this.state.count(x)));
+    this.refreshGates();
+    this.onSave();
+    if (p.after) await this.narrate(p.after);
+  }
+
   /** a boss that will listen instead of fight right now */
   private peaceful(e: Enemy) {
     const p = e.spawn.boss?.peace;
@@ -254,8 +289,11 @@ export class World {
     return this.map.def.grounds?.find(g => inGround(g, x, z) && !this.state.check(g.allowed));
   }
 
-  private target(): { kind: 'npc'; npc: Npc } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | null {
+  private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | null {
     const npc = this.nearest(this.npcs, n => n.pos, TALK_RANGE);
+    // whichever is nearer: the person, or the thing beside them
+    const spot = this.spot(), far = (x: number, z: number) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z);
+    if (spot && (!npc || far(...spot.def.at) < far(npc.pos.x, npc.pos.z))) return { kind: 'inspect', spot };
     if (npc) return { kind: 'npc', npc };
     if (this.life.near(this.player.pos, TALK_RANGE)) return { kind: 'passer' };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
@@ -282,7 +320,7 @@ export class World {
     const t = this.target();
     const hit = this.strikeable(false) || (!t && this.strikeable(true)) ? HIT_PROMPT : null;
     if (!t) return hit;
-    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
+    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'inspect' ? 'E · zbadaj' : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
   }
 
   private canOpen(g: Gate) { return !!g.def.opens && this.state.check(g.requires); }
@@ -328,6 +366,10 @@ export class World {
         finally { n.rig.talk?.(false); }
         this.refreshGates();
         this.onSave();
+        this.busy = false;
+        await this.revealSecret();
+      } else if (t.kind === 'inspect') {
+        await this.inspect(t.spot);
         this.busy = false;
         await this.revealSecret();
       } else if (t.kind === 'enemy') {
@@ -520,6 +562,13 @@ export class World {
       b.root.position.x = b.def.at[0] + Math.sin(t * 90) * k * 0.3;
     }
     this.updateShards(dt);
+    for (const { def, glint } of this.spots) {
+      glint.visible = s.check(def.when);
+      const k = 0.5 + 0.5 * Math.sin(t * 2.4);
+      glint.scale.setScalar(0.75 + 0.35 * k);
+      glint.rotation.y = t * 0.9;
+      glint.position.y = (def.h ?? 1.3) + 0.05 * k;
+    }
     // exits to other maps
     this.arriveT = Math.max(0, this.arriveT - dt);
     this.lockedT = Math.max(0, this.lockedT - dt);
@@ -544,6 +593,13 @@ export class World {
 
 function inGround(g: GroundDef, x: number, z: number) {
   return Math.abs(x - g.at[0]) <= g.size[0] / 2 && Math.abs(z - g.at[1]) <= g.size[1] / 2;
+}
+
+/** a small cold spark: something here is worth a closer look */
+function makeGlint(): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdfeaff).multiplyScalar(1.8) }));
+  m.geometry.scale(0.6, 1.5, 0.6);
+  return m;
 }
 
 /** a small wrapped parcel with a warm glow under it: something someone hid */

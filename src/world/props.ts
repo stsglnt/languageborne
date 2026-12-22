@@ -7,6 +7,7 @@ import type { LightAnchor } from '../render/engine';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
 import { bench, Carriage } from './models';
+import { posterTexture } from './pictures';
 import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
 /** public signs are Polish, read through the traveler's mind at the current clarity (see systems/aphasia);
@@ -31,6 +32,8 @@ export interface PropDef {
   occlude?: boolean;
   /** false: no collider */
   solid?: boolean;
+  /** a booth without power until the puzzle that names it (`powers`) is solved */
+  dark?: boolean;
   /** can be smashed with attacks: `hits` blows (default 2), `drop` słowa when it breaks. Needs an `id`. */
   breakable?: { hits?: number; drop?: number };
   /** a gate: stays shut until this holds (see Gate in map.ts) */
@@ -203,9 +206,15 @@ const builders: Record<string, Builder> = {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.42), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'KIOSK'), glow, { border: true }), toneMapped: false }));
     sign.position.set(0, h + 0.36, d / 2 + 0.36);
     g.add(sign);
+    const light = { pos: local(def, 0, 1.6, d / 2 + 1.0), color: 0xffb060, intensity: 9, distance: 7 };
+    if (def.dark) {
+      const warm = win.material.color.clone();
+      win.material.color.setRGB(0.035, 0.035, 0.05); sign.material.color.setScalar(0.12); light.intensity = 0;
+      g.userData.mended = () => { win.material.color.copy(warm); sign.material.color.setScalar(1); light.intensity = 9; };
+    }
     return {
       colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)],
-      anchors: [{ pos: local(def, 0, 1.6, d / 2 + 1.0), color: 0xffb060, intensity: 9, distance: 7 }],
+      anchors: [light],
       occluder: false,
     };
   },
@@ -824,7 +833,7 @@ const builders: Record<string, Builder> = {
     g.add(r1, r2, box(0.04, 0.35, 0.04, M.darkMetal, 0, 2.5, 0), box(0.18, 0.04, 0.04, M.darkMetal, 0, 2.7, 0));
     // candles in red glass on the ledge and on the ground, plastic flowers
     const candles: THREE.Mesh[] = [];
-    for (const [x, y, z] of [[-0.2, 1.5, 0.36], [0.2, 1.5, 0.36], [-0.3, 0, 0.6], [0.05, 0, 0.7], [0.3, 0, 0.55]] as const) {
+    for (const [x, y, z] of [-0.54, -0.36, -0.18, 0, 0.18, 0.36, 0.54].map((x, i) => [x, 0, 0.62 + 0.05 * (i % 2)] as const)) {
       g.add(box(0.07, 0.11, 0.07, M.paint(0x6a1a1a), x, y, z));
       const flame = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), M.glow(0xffa040, 3));
       flame.position.set(x, y + 0.14, z);
@@ -839,11 +848,14 @@ const builders: Record<string, Builder> = {
     // a low iron fence around it
     for (const [x, z, w, d] of [[0, 0.95, 1.6, 0.04], [-0.8, 0.45, 0.04, 1.0], [0.8, 0.45, 0.04, 1.0]] as const) g.add(box(w, 0.5, d, M.darkMetal, x, 0, z));
     const seed = (def.seed ?? 1) * 3.1;
+    // seven candles, some of them out until he lights them (the puzzle `swieczki`)
+    let all = false;
+    g.userData.mended = () => { all = true; };
     return {
       colliders: [rotatedBox(def.at[0], def.at[1] + 0.3, 1.7, 1.4, def.rot ?? 0)],
       anchors: [{ pos: local(def, 0, 1.2, 1.0), color: 0xff9040, intensity: 6, distance: 6 }],
       occluder: false,
-      update: t => { candles.forEach((c, i) => c.scale.setScalar(0.8 + 0.3 * Math.abs(Math.sin(t * 7 + i * 1.7 + seed)))); },
+      update: t => { candles.forEach((c, i) => c.scale.setScalar(all || i === 1 || i === 4 || i === 5 ? 0.8 + 0.3 * Math.abs(Math.sin(t * 7 + i * 1.7 + seed)) : 0)); },
     };
   },
 
@@ -1026,6 +1038,103 @@ const builders: Record<string, Builder> = {
         const beat = bump(0.04) + 0.55 * bump(0.22);
         tip.scale.setScalar(quiet ? 1 : 1 + 0.5 * beat);
       },
+    };
+  },
+  // ---------- things to inspect (content/puzzles.yaml). `mended`: how it looks once solved ----------
+  /** a steel locker with a lock; size [width, depth, height]; faces +z */
+  locker(def, g) {
+    const [w, d, h] = def.size ?? [0.9, 0.55, 1.9], steel = M.paint(0x46524e);
+    g.add(box(w, h, d - 0.04, M.paint(0x2c3432), 0, 0, -0.02));
+    const door = new THREE.Group(), leaf = box(w - 0.06, h - 0.1, 0.04, steel, (w - 0.06) / 2, 0.05, 0);
+    door.position.set(-w / 2 + 0.03, 0, d / 2 - 0.02);
+    door.add(leaf);
+    for (let i = 0; i < 4; i++) door.add(box(w * 0.45, 0.025, 0.05, M.darkMetal, w / 2 - 0.03, h - 0.35 - i * 0.07, 0));
+    door.add(box(0.3, 0.12, 0.08, M.metal, w * 0.62, h * 0.52, 0.02));
+    g.add(door);
+    g.userData.mended = () => { door.rotation.y = -1.1; };
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** the torn tram map on a wall; size [width, height]; faces +z */
+  poster(def, g) {
+    const [w, h] = def.size ?? [1.5, 1.12];
+    const tex = (whole: boolean) => { const t = new THREE.CanvasTexture(posterTexture(whole)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+    const mat = new THREE.MeshStandardMaterial({ map: tex(false), roughness: 0.9, transparent: true });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.position.set(0, h / 2, 0.02);
+    g.add(m);
+    g.userData.mended = () => { mat.map = tex(true); mat.needsUpdate = true; };
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a home-made radio with a small green screen; stands on something */
+  radio(def, g) {
+    g.add(box(0.8, 0.42, 0.34, M.wood, 0, 0, 0), box(0.74, 0.36, 0.02, M.woodDark, 0, 0.03, 0.17));
+    const mat = M.glow(0x4ad080, 1.2);
+    const eye = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.18), mat);
+    eye.position.set(-0.17, 0.24, 0.185);
+    g.add(eye);
+    for (const x of [0.1, 0.2, 0.3]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 12), M.metal); k.rotation.x = Math.PI / 2; k.position.set(x, 0.14, 0.19); g.add(k); }
+    return { colliders: [], anchors: [], occluder: false, update: t => mat.color.setRGB(0.3, 0.85, 0.5).multiplyScalar(0.9 + 0.3 * Math.sin(t * 11) * Math.sin(t * 3.7)) };
+  },
+
+  /** shelves of books; size [width, depth, height]; faces +z */
+  bookshelf(def, g) {
+    const [w, d, h] = def.size ?? [1.8, 0.4, 2.1], r = rng(def.seed ?? 4);
+    g.add(box(w, h, 0.05, M.woodDark, 0, 0, -d / 2 + 0.03));
+    for (const x of [-w / 2 + 0.03, w / 2 - 0.03]) g.add(box(0.06, h, d, M.wood, x, 0, 0));
+    const rows = 5, gap = h / rows, colors = [0x4a2424, 0x2c3a34, 0x3c3324, 0x28304a, 0x532f22, 0x6a5a3a, 0x43283a];
+    for (let k = 0; k <= rows; k++) g.add(box(w, 0.04, d, M.wood, 0, Math.min(h - 0.04, k * gap), 0));
+    for (let k = 0; k < rows; k++) for (let x = -w / 2 + 0.1; x < w / 2 - 0.12;) {
+      const t = 0.05 + r() * 0.06, bh = gap * (0.6 + r() * 0.25);
+      if (r() > 0.08) { const b = box(t, bh, d * 0.7, M.paint(colors[Math.floor(r() * colors.length)]), x + t / 2, k * gap + 0.04, 0); if (r() < 0.12) b.rotation.z = 0.16; g.add(b); }
+      x += t + 0.008;
+    }
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [{ pos: local(def, 0, h, 0.8), color: 0xffb060, intensity: 5, distance: 5 }], occluder: false };
+  },
+
+  /** two stone rings with letters, set in a wall; size [across]; faces +z, `at` y is its middle */
+  letterwheel(def, g) {
+    const r = (def.size?.[0] ?? 1.5) / 2;
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const x = c.getContext('2d')!;
+    x.translate(256, 256); x.fillStyle = '#5f5849'; x.beginPath(); x.arc(0, 0, 254, 0, 7); x.fill();
+    x.strokeStyle = '#221d16'; x.lineWidth = 6; for (const q of [250, 188, 126]) { x.beginPath(); x.arc(0, 0, q, 0, 7); x.stroke(); }
+    x.fillStyle = '#15110b'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    [...'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ'].forEach((l, i) => {
+      for (const [q, size, off] of [[218, 34, 0], [156, 26, 5]]) { x.save(); x.rotate(((i + off) / 32) * Math.PI * 2); x.font = `600 ${size}px Oswald, sans-serif`; x.fillText(l, 0, -q); x.restore(); }
+    });
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    const stone = flat(0x5a5346), disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.12, 32), [stone, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }), stone]);
+    disc.rotation.set(Math.PI / 2, Math.PI / 2, 0);
+    g.add(disc);
+    return { colliders: [], anchors: [{ pos: local(def, 0, 1.1, 1.9), color: 0xffc080, intensity: 2.4, distance: 5 }], occluder: false };
+  },
+
+  /** a fuse box on a post, its cover hanging open; faces +z */
+  fusebox(def, g) {
+    g.add(box(0.12, 1.1, 0.12, M.darkMetal, 0, 0, 0), box(0.62, 0.7, 0.24, M.paint(0x5a6258), 0, 0.95, 0), box(0.52, 0.6, 0.02, M.paint(0x1c1e1c), 0, 1.0, 0.12));
+    const cover = box(0.6, 0.68, 0.03, M.paint(0x6a7268), 0.42, 0.96, 0.32); cover.rotation.y = 1.0; g.add(cover);
+    const lamps = [-0.15, 0, 0.15].map(x => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.glow(0x3a1410, 1)); m.position.set(x, 1.5, 0.14); g.add(m); return m; });
+    let lit = false;
+    g.userData.mended = () => { lit = true; for (const m of lamps) (m.material as THREE.MeshBasicMaterial).color.setRGB(2.4, 1.7, 0.8); };
+    const spark = lamps[1].material as THREE.MeshBasicMaterial;
+    return {
+      colliders: [rotatedBox(def.at[0], def.at[1], 0.6, 0.4, def.rot ?? 0)], anchors: [], occluder: false,
+      update: t => { if (!lit) spark.color.setRGB(Math.sin(t * 23) * Math.sin(t * 1.3) > 0.7 ? 2.2 : 0.25, 0.1, 0.08); },
+    };
+  },
+
+  /** four lamps in a steel panel; faces +z */
+  lamppanel(def, g) {
+    g.add(box(0.7, 0.5, 0.06, M.metal, 0, 0, 0));
+    const lamps = [-0.24, -0.08, 0.08, 0.24].map(x => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M.glow(0x203828, 1)); m.position.set(x, 0.28, 0.04); g.add(m); return m; });
+    let done = false;
+    g.userData.mended = () => { done = true; };
+    return {
+      colliders: [], anchors: [], occluder: false,
+      update: t => lamps.forEach((m, i) => { const on = done || Math.floor(t / 0.83) % 6 === i; (m.material as THREE.MeshBasicMaterial).color.setRGB(on ? 0.5 : 0.1, on ? 2 : 0.25, on ? 1 : 0.15); }),
     };
   },
 };

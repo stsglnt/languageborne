@@ -7,14 +7,35 @@ nodes:
   begin:
     branch:
       - { when: { flags: [centralna.ola-done] }, next: again }
-      - { when: { flags: [centralna.ola-asked] }, next: retry }
+      - { when: { flags: [centralna.ola-asked, centralna.board-done] }, next: retry }
+      - { when: { flags: [centralna.ola-asked] }, next: still }
       - { next: hello }
   hello:
     say: "Halo? Halo? Proszę pana, mikrofon działa, ale ja nie pamiętam słów. Kiedyś czytałam tu komunikaty. Pomoże mi pan?"
     en: "Hello? Hello? Sir, the microphone works, but I can't remember the words. I used to read the announcements here. Will you help me?"
     choices:
-      - { pl: "Tak, pomogę.", en: "Yes, I'll help.", next: start }
+      - { pl: "Tak, pomogę.", en: "Yes, I'll help.", next: words }
       - { pl: "Nie teraz.", en: "Not now.", next: later }
+  # he has no words for it yet: they are on the departures board (puzzles.yaml, tablica)
+  words:
+    branch:
+      - { when: { flags: [centralna.board-done] }, next: start }
+      - { next: missing }
+  still:
+    say: "Ma pan już słowa? Mikrofon czeka."
+    en: "Do you have the words yet? The microphone is waiting."
+    next: missing
+  missing:
+    by: ty
+    say: "To było tak: „Uwaga… uwaga…” I dalej nie wiem."
+    en: "It went like this: “Attention… attention…” And I don't know the rest."
+    effects: [{ set: centralna.ola-asked }]
+    next: missing-where
+  missing-where:
+    by: narrator
+    say: "Nie mam tych słów. Były na tablicy odjazdów, na peronie."
+    en: "I don't have those words. They were on the departures board, on the platform."
+    end: true
   retry:
     say: "Wrócił pan! Spróbujmy jeszcze raz."
     en: "You came back! Let's try again."

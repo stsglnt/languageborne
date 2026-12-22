@@ -89,7 +89,8 @@ props:
   # the society's chalk
   - { kind: chalk, at: [-11.2, -4.48, 0.9], size: [1.4, 1.1], mark: swan, lines: ["Pod Łabędziem"], seed: 21 }
   - { kind: chalk, at: [-6.4, -4.48, 0.8], size: [1.5, 0.8], lines: ["Pani Halina", "czeka nad rzeką."], seed: 23 }
-  - { kind: chalk, at: [-15.4, -7.48, 0.8], size: [1.6, 0.8], lines: ["Hasło:", "„Gdzie jest most?”"], seed: 25 }
+  - { kind: chalk, at: [-15.4, -7.48, 0.8], size: [1.6, 0.8], lines: ["Hasło jest", "na plakacie."], seed: 25 }
+  - { kind: poster, id: plakat, at: [-17.6, -7.47, 0.85], size: [1.5, 1.12] }
 
   # the way down to the station
   - { kind: entrance, at: [2, 9.6], size: [3.6, 2.2], text: "METRO" }
@@ -120,6 +121,9 @@ pickups:
   - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
   - { id: page-corner, at: [5.4, 9.4], item: kartka-2, note: kartka-2 }
   - { id: cat-yard, at: [11.6, -4.4], item: kot, meet: [kot, czarny, maly], note: note-cat }
+
+inspect:
+  - { puzzle: plakat, at: [-17.6, -7.0], h: 2.1 }
 
 npcs:
   - id: vendor

@@ -11,7 +11,21 @@ nodes:
   hello:
     say: "Cześć! Jestem Marta. Studiowałam historię, zanim zamknęli uniwersytet. Mówisz po polsku? Super. To powiedz mi: co myślisz o LEKSYKONIE?"
     en: "Hi! I'm Marta. I studied history before they shut the university. You speak Polish? Great. So tell me: what do you think about LEKSYKON?"
-    next: q-opinion
+    next: words
+  # words for an opinion: the letter wheel on the old wall (puzzles.yaml, kolo)
+  words:
+    branch:
+      - { when: { flags: [stare.wheel-done] }, next: q-opinion }
+      - { next: missing }
+  missing:
+    by: ty
+    say: "Co myślę? Ja… Wiem, co myślę. Nie wiem, jak to powiedzieć."
+    en: "What do I think? I… I know what I think. I don't know how to say it."
+    next: missing-help
+  missing-help:
+    say: "Spokojnie. Widzisz to kamienne koło na murze, za mną? Litery się obracają. Babcia mówiła, że ono uczy ludzi mówić, co myślą."
+    en: "Take it easy. See that stone wheel on the wall behind me? The letters turn. My grandma used to say it teaches people to say what they think."
+    end: true
   q-opinion:
     test: marta-opinion
     pass: agree

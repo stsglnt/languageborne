@@ -124,6 +124,19 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     }
   }
 
+  for (const p of c.puzzles.values()) {
+    const where = `puzzle ${p.id}`;
+    flag(where, p.flag);
+    p.past?.forEach(k => cond(where, k));
+    p.reward.forEach(e => effect(where, e));
+    if (p.hints.length < 2) err(where, 'needs two hints: a nudge and a clear pointer');
+    p.hints.forEach(h => pl(where, h.pl));
+    pl(where, p.title); pl(where, p.clue);
+    if (p.after && !c.dialogues.get('narrator')?.nodes[p.after]) err(where, `no narrator node "${p.after}"`);
+    const spots = maps.flatMap(m => (m.inspect ?? []).filter(i => i.puzzle === p.id)).length;
+    if (spots !== 1) err(where, `stands in ${spots} places on the maps, not one`);
+  }
+
   dup('quests', (c.quests ?? []).map(q => q.id));
   for (const q of c.quests ?? []) {
     cond(`quest ${q.id}`, q.open);
@@ -148,6 +161,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     const given = new Set<string>();
     for (const m of maps) { m.pickups?.forEach(p => p.item && given.add(p.item)); m.enemies?.forEach(e => e.boss?.drop && given.add(e.boss.drop)); }
     for (const d of c.dialogues.values()) for (const n of Object.values(d.nodes)) n.effects?.forEach(e => e.give && given.add(e.give));
+    for (const p of c.puzzles.values()) p.reward.forEach(e => e.give && given.add(e.give));
     for (const p of [...c.secret.pages, ...(c.key?.parts ?? []), ...(c.key ? [c.key.item] : [])]) if (!given.has(p)) err('secret', `"${p}" is never given (no pickup, drop or dialogue)`);
   }
   if (c.key) { item('key', c.key.item); c.key.parts.forEach(p => item('key', p)); }
@@ -201,6 +215,12 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       if (ex.locked && !narrator?.nodes[ex.locked]) err(where, `exit ${ex.id}: no narrator node "${ex.locked}"`);
       // you arrive somewhere: it must not be inside one of that map's exits, or you'd bounce straight back
       for (const back of to.exits ?? []) if (Math.hypot(back.at[0] - ex.spawn[0], back.at[1] - ex.spawn[1]) <= back.radius) err(where, `exit ${ex.id}: arrival is inside ${ex.to}'s exit ${back.id}`);
+    }
+    for (const i of m.inspect ?? []) {
+      inside(i.at, `inspect ${i.puzzle}`);
+      if (!c.puzzles.has(i.puzzle)) err(where, `inspect: unknown puzzle "${i.puzzle}"`);
+      if (i.powers && !m.props.some(p => p.id === i.powers)) err(where, `inspect ${i.puzzle}: powers "${i.powers}", which isn't a prop here`);
+      cond(`${where} inspect ${i.puzzle}`, i.when);
     }
     dup(`${where} pickups`, (m.pickups ?? []).map(p => p.id));
     for (const p of m.pickups ?? []) {

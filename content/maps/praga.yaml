@@ -48,7 +48,7 @@ props:
 
   # the courtyard (podwórko): the shrine, a bench, a boarded gap with something left behind it
   - { kind: wall, at: [-7, -13], size: [8, 0.4, 3.5], occlude: false, color: "#5a4f4a" }
-  - { kind: shrine, at: [-6, -11.6], seed: 2 }
+  - { kind: shrine, id: swieczki, at: [-6, -11.6], seed: 2 }
   - { kind: bench, at: [-3.2, -9.9] }
   - { kind: lamp, at: [-9.8, -7.2], rot: 0, glow: amber }
   - { kind: planks, id: planks-courtyard, at: [-2, -13], size: [2.0, 2.2], breakable: { hits: 3 } }
@@ -60,6 +60,7 @@ props:
   - { kind: wall, at: [13.2, -8.6], size: [0.4, 7, 3], color: "#4a4440" }
   - { kind: wall, at: [19.8, -8.6], size: [0.4, 7, 3], occlude: false, color: "#4a4440" }
   - { kind: wall, at: [15.2, -11.2], size: [2.4, 1.0, 0.9], color: "#3a3028", occlude: false }
+  - { kind: radio, at: [15.2, -11.1, 0.9] }
   - { kind: screen, at: [17.6, -11.75, 1.2], size: [1.8, 1.0], script: pl, lines: ["RADIO PRAGA", "100,3 MHz", "…cisza…"] }
   - { kind: crate, id: crate-garage, at: [18.9, -6.4], breakable: { drop: 3 } }
   - { kind: crate, at: [18.9, -10.6], size: [0.8, 0.8, 1.1] }
@@ -107,6 +108,10 @@ pickups:
   - { id: page-depot, at: [-24, 4.6], item: kartka-3, note: kartka-3 }
   - { id: page-market, at: [-2.6, 12.8], item: kartka-4, note: kartka-4 }
   - { id: note-kiosk, at: [16.8, 7.6], slowa: 10, meet: [chleb, sasiad, kolega, musze], note: note-praga-list }
+
+inspect:
+  - { puzzle: swieczki, at: [-6, -10.8], h: 1.9 }
+  - { puzzle: fala, at: [15.2, -10.6], h: 1.6, when: { flags: [praga.antenna-in] } }
 
 npcs:
   - id: ryszard

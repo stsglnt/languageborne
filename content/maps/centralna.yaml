@@ -111,6 +111,8 @@ props:
   - { kind: planks, id: planks-duty-room, at: [-13, 8.5], size: [1.2, 2.2], breakable: { hits: 3 } }
   - { kind: tilewall, at: [-11.7, 8.5], size: [1.4, 0.4, 3] }
   - { kind: tilewall, at: [-11, 10.75], size: [0.4, 4.5, 3] }
+  # Marek's locker: his notebook is in it (inspect)
+  - { kind: locker, id: szafka, at: [-14.3, 10.6], rot: 90, size: [0.9, 0.55, 1.9] }
   - { kind: crate, at: [-14.1, 12.3] }
   - { kind: crate, at: [-12.2, 12.4], size: [0.7, 0.7, 0.6], rot: 15 }
 
@@ -129,7 +131,10 @@ pickups:
   - { id: zenon-glasses, at: [-13.9, -6.1], item: okulary, meet: [okulary], note: note-glasses }
   - { id: storeroom-stash, at: [-18.6, -4.6], slowa: 40, meet: [klucz], note: note-storeroom }
   - { id: page-storeroom, at: [-16.6, -0.6], item: kartka-1, note: kartka-1 }
-  - { id: duty-notebook, at: [-13.4, 11.2], slowa: 20, item: notes-marka, meet: [peron, nie], note: note-service }
+
+inspect:
+  - { puzzle: szafka, at: [-13.7, 10.6], h: 1.5 }
+  - { puzzle: tablica, at: [7.5, -4.9], h: 2.2 }
 
 checkpoints:
   - { id: kiosk, at: [-8, 7.1], name: Kiosk, seat: { at: [-10.55, 7.4], facing: 1.5708, h: 0.45 } }

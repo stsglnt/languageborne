@@ -6,7 +6,8 @@ nodes:
   begin:
     branch:
       - { when: { flags: [defilad.key-made] }, next: again }
-      - { when: { items: [klucz-uchwyt, klucz-trzon, klucz-pioro] }, next: ready }
+      - { when: { items: [klucz-uchwyt, klucz-trzon, klucz-pioro], flags: [defilad.fuses-done] }, next: ready }
+      - { when: { items: [klucz-uchwyt, klucz-trzon, klucz-pioro] }, next: dark }
       - { when: { flags: [defilad.wieslaw-asked] }, next: missing }
       - { next: hello }
   hello:
@@ -17,6 +18,11 @@ nodes:
   missing:
     say: "Jeszcze nie wszystko. Uchwyt, trzon, pióro. Ktoś je zostawił u ludzi, którym ufał. Może u kierowcy tramwaju, może u nauczyciela, może u archiwisty?"
     en: "Not everything yet. Bow, shaft, bit. Someone left them with people he trusted. Maybe a tram driver, maybe a teacher, maybe an archivist?"
+    end: true
+  # no light in the workshop until the fuse box is mended (puzzles.yaml, bezpieczniki)
+  dark:
+    say: "Wszystkie trzy części, no proszę! Tylko że bez światła nic nie złożę. Bezpieczniki wysiadły. Skrzynka stoi tu obok, a ja już nie mam do tego oczu."
+    en: "All three parts, well, well! Only I can't put anything together without light. The fuses have gone. The box is right here, and I no longer have the eyes for it."
     end: true
   ready:
     say: "O, wszystkie trzy części. Słucham pana."

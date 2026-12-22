@@ -31,6 +31,17 @@ flags:
   stare.barbakan-open: "You opened the Barbakan gate"
   defilad.doors-open: "You unlocked the Palace doors"
   centralna.boss-down: "The duty officer of Centralna is past: beaten or restored"
+  # puzzles solved (puzzles.yaml)
+  centralna.locker-open: "You opened the duty officer's locker"
+  centralna.board-done: "The departures board says KRAKÓW again: words for Pani Ola"
+  srodmiescie.poster-done: "You put the torn poster together: the words of the password"
+  praga.candles-done: "Seven candles burn at the shrine: the past tense is back"
+  praga.antenna-in: "Kasia's radio has its antenna; it only hisses"
+  praga.wave-found: "You found the wave on Kasia's radio"
+  stare.shelf-done: "Pan Tadeusz's books stand in order"
+  stare.wheel-done: "You read the letter wheel: words for an opinion"
+  defilad.fuses-done: "There is light in Pan Wiesław's workshop"
+  palac.lamps-done: "You repeated the four lamps by the lift"
   centralna.marek-restored: "You read Marek his own notebook and he remembered"
   centralna.zenon-asked: "Pan Zenon asked you to find his glasses"
   centralna.zenon-done: "Gave Pan Zenon his glasses; the storeroom is open"
@@ -167,6 +178,11 @@ quests:
     note: "Kasia chce nadawać po polsku na całe miasto. Pierwsze słowa w radiu powiem ja."
     open: { flags: [praga.depot-boss-down] }
     done: { flags: [praga.radio-on] }
+    notes:
+      - when: { flags: [praga.antenna-in] }
+        note: "Antena działa, ale radio tylko szumi. Trzeba znaleźć falę."
+      - when: { flags: [praga.wave-found] }
+        note: "Fala jest czysta. Kasia czeka. Pierwsze słowa w radiu powiem ja."
   - id: stare-miasto
     pl: Stare Miasto
     en: The Old Town

@@ -8,6 +8,7 @@ import type { Dialogue, EnemyType, LangMeta, QuestData, Test, Vocab } from '../s
 import { validate } from '../src/content/validate';
 import { mergeDialogues } from '../src/content/merge';
 import type { MapDef } from '../src/world/map';
+import type { PuzzleDef } from '../src/systems/puzzles';
 
 const root = join(import.meta.dirname, '..', 'content');
 const walk = (d: string): string[] => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.yaml') ? [p] : []; });
@@ -40,6 +41,7 @@ for (const lang of readdirSync(join(root, 'locales'))) {
     key: quests.key,
     recovery: quests.recovery,
     voices: existsSync(join(root, 'locales', lang, 'voices.yaml')) ? load(join(root, 'locales', lang, 'voices.yaml')) as Content['voices'] : undefined,
+    puzzles: new Map((load(join(root, 'puzzles.yaml')) as PuzzleDef[]).map(p => [p.id, p])),
     enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
     maps: new Map(maps.map(m => [m.id, m])),
     startMap: 'centralna',

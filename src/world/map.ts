@@ -45,6 +45,8 @@ export interface MapDef {
   checkpoints?: CheckpointDef[];
   /** things lying around to find, often behind something breakable */
   pickups?: PickupDef[];
+  /** things to look at closely: a puzzle opens (content/puzzles.yaml) */
+  inspect?: InspectDef[];
   /** light and air: sky, fog, ambient light, rain */
   env?: EnvDef;
   /** places the lamps don't reach, for the torch (at most MAX_DARK) */
@@ -111,6 +113,18 @@ export interface PickupDef {
   meet?: string[];
   /** narrator node read out when you pick it up (a note, a scribble) */
   note?: string;
+}
+
+export interface InspectDef {
+  /** where he stands to look at it, more or less */
+  at: [number, number];
+  /** the glint that marks it: height in metres (default 1.3) */
+  h?: number;
+  puzzle: string;
+  /** another prop that changes with it once solved: a dark booth gets its light back */
+  powers?: string;
+  /** only once this holds */
+  when?: Condition;
 }
 
 export interface NpcDef {

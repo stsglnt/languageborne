@@ -14,6 +14,7 @@ import { clarityOf, setClarity } from '../systems/aphasia';
 import { freshSave, GameState, migrate, type SaveState } from '../systems/state';
 import { DialogueBox } from '../ui/dialogue';
 import { Hud } from '../ui/hud';
+import { PuzzleWindow } from '../ui/puzzle/window';
 import { Journal } from '../ui/journal';
 import { Settings } from '../ui/settings';
 import { startGrain } from '../ui/grain';
@@ -57,6 +58,8 @@ export async function boot(loading: Loading) {
   if (loaded.checkpoint && !c.maps.has(loaded.checkpoint.map)) loaded.checkpoint = null;
   const state = new GameState(loaded);
   state.onEvent = e => events.push(e);
+  // an older save that is already past what a puzzle opens is never sent back to it
+  for (const p of c.puzzles.values()) if (!state.has(p.flag) && p.past?.some(k => state.check(k))) state.set(p.flag);
   // how clear the world's words are follows the story (signs are drawn at it when a map is built)
   const updateClarity = () => setClarity(clarityOf(f => state.has(f), c.recovery));
   updateClarity();
@@ -79,6 +82,7 @@ export async function boot(loading: Loading) {
   const hudEl = document.getElementById('hud')!;
   const hud = new Hud(hudEl);
   const dialogue = new DialogueBox(hudEl, c);
+  const puzzle = new PuzzleWindow(hudEl, c);
   const journal = new Journal(hudEl, c);
   state.onNotice = (pl, en) => hud.notice(pl, en);
   const fade = document.createElement('div');
@@ -109,7 +113,7 @@ export async function boot(loading: Loading) {
     audio.setRain(!!def.env?.rain);
     const [cx, cz] = def.center ?? [0, 0];
     rain.setArea(cx - def.size[0] / 2, cx + def.size[0] / 2, cz - def.size[1] / 2, cz + def.size[1] / 2);
-    world = new World(def, engine, occlusion, c, state, player, { dialogue, hud });
+    world = new World(def, engine, occlusion, c, state, player, { dialogue, hud, puzzle });
     world.onSave = save;
     world.onTravel = (to, tx, tz, tf) => void travel(to, tx, tz, tf);
     player.collision = world.map.collision;
@@ -158,7 +162,7 @@ export async function boot(loading: Loading) {
   audio.onMute = m => settings.setSound(!m);
   addEventListener('keydown', e => {
     if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement && e.target.type !== 'range')) audio.toggleMute();
-    if (dialogue.open || cinematic) return;
+    if (dialogue.open || puzzle.isOpen || cinematic) return;
     if (e.code === 'Tab' && !settings.open) { e.preventDefault(); audio.play('page'); journal.toggle(snapshot()); }
     if (e.code === 'Escape') { if (journal.open) journal.close(); else settings.toggle(); }
   });
@@ -223,7 +227,7 @@ export async function boot(loading: Loading) {
       stepT -= dt * player.speed;
       if (stepT <= 0) { stepT = player.speed > 2.6 ? 1.25 : 0.78; audio.play('step'); }
     } else stepT = 0.3;
-    audio.duck(dialogue.open || journal.open);
+    audio.duck(dialogue.open || journal.open || puzzle.isOpen);
     world.paused = journal.open || settings.open;
     world.update(dt, t);
     // (in the dark it fades with every other lamp: see render/darkness)
@@ -248,7 +252,8 @@ export async function boot(loading: Loading) {
 
     occlusion.update(dt, player.pos, engine.rig.active);
     rain.update(t, engine.rig.focus);
-    engine.render(dt, t);
+    // a puzzle covers the whole screen: the picture behind it stays as it was, and the device is left to the puzzle
+    if (!puzzle.isOpen) engine.render(dt, t);
 
     // save changes at most once a second, and your position every 10 s
     saveTimer += dt;

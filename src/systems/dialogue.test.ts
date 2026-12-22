@@ -98,6 +98,7 @@ describe('the bridge: Pani Halina and the terminal', () => {
 
   it('the terminal stays shut until you know the code', async () => {
     const g = new GameState(freshSave('t', 0, 0));
+    g.set('srodmiescie.poster-done');
     const path = await runDialogue(terminal, scriptedUI({}), g, c, names);
     expect(path.at(-1)).toBe('blank');
     expect(g.has('srodmiescie.bridge-seen')).toBe(true);
@@ -106,6 +107,7 @@ describe('the bridge: Pani Halina and the terminal', () => {
 
   it('Halina gives the code for the password, then the terminal opens', async () => {
     const g = new GameState(freshSave('t', 0, 0));
+    g.set('srodmiescie.poster-done');
     const path = await runDialogue(halina, scriptedUI({}), g, c, names);
     expect(path.at(-1)).toBe('right');
     expect(g.has('srodmiescie.code-known')).toBe(true);
@@ -116,6 +118,7 @@ describe('the bridge: Pani Halina and the terminal', () => {
 
   it('a wrong countersign gets you nothing', async () => {
     const g = new GameState(freshSave('t', 0, 0));
+    g.set('srodmiescie.poster-done');
     const path = await runDialogue(halina, scriptedUI({ 'bridge-where': false }), g, c, names);
     expect(path.at(-1)).toBe('stranger');
     expect(g.has('srodmiescie.code-known')).toBe(false);
@@ -221,5 +224,43 @@ describe('the roof', () => {
     const visited = await runDialogue(d, scriptedUI({ 'glos-if': false }), g, c, () => '');
     expect(visited.at(-1)).toBe('silence');
     expect(g.has('palac.glos-restored')).toBe(false);
+  });
+});
+
+describe('missing words: a puzzle gives them back (content/puzzles.yaml)', () => {
+  const talk = (id: string, flags: string[], items: string[] = []) => {
+    const g = new GameState(freshSave('t', 0, 0));
+    flags.forEach(f => g.set(f));
+    items.forEach(i => g.give(i));
+    return runDialogue(c.dialogues.get(id)!, scriptedUI({}), g, c, names).then(path => ({ path, g }));
+  };
+  const names = (id: string) => id;
+  const parts = ['klucz-uchwyt', 'klucz-trzon', 'klucz-pioro'];
+  // who, what must be true to get that far, the puzzle's flag, where it ends without it, and what is reached with it
+  const gated: [string, string[], string[], string, string, string][] = [
+    ['ola', [], [], 'centralna.board-done', 'missing-where', 'done'],
+    ['ola', ['centralna.ola-asked'], [], 'centralna.board-done', 'missing-where', 'done'],
+    ['halina', [], [], 'srodmiescie.poster-done', 'missing-where', 'right'],
+    ['ryszard', [], [], 'praga.candles-done', 'missing-help', 'done'],
+    ['kasia', ['praga.antenna-in'], [], 'praga.wave-found', 'hiss', 'on-air'],
+    ['tadeusz', [], [], 'stare.shelf-done', 'missing-help', 'give'],
+    ['marta', [], [], 'stare.wheel-done', 'missing-help', 'open'],
+    ['wieslaw', [], parts, 'defilad.fuses-done', 'dark', 'done'],
+  ];
+  it.each(gated)('%s %j', async (id, flags, items, flag, stuck, through) => {
+    expect((await talk(id, flags, items)).path.at(-1)).toBe(stuck);
+    expect((await talk(id, [...flags, flag], items)).path).toContain(through);
+  });
+
+  it('Kasia takes the antenna once and leaves the tuning to him', async () => {
+    const { path, g } = await talk('kasia', ['praga.kasia-asked'], ['antena']);
+    expect(path.at(-1)).toBe('hiss');
+    expect(g.count('antena')).toBe(0);
+    expect(g.has('praga.antenna-in')).toBe(true);
+  });
+
+  it('older saves that are already past it are let through', async () => {
+    const past: [string, string][] = [['ola', 'centralna.ola-done'], ['halina', 'srodmiescie.code-known'], ['ryszard', 'praga.ryszard-part'], ['kasia', 'praga.radio-on'], ['marta', 'stare.marta-done'], ['wieslaw', 'defilad.key-made']];
+    for (const [id, flag] of past) expect((await talk(id, [flag, 'praga.ryszard-done'])).path).toContain('again');
   });
 });

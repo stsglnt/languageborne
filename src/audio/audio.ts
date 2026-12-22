@@ -8,7 +8,9 @@ export type Sfx =
   | 'tick' | 'click' | 'good' | 'bad' | 'swing' | 'switch' | 'hit' | 'break' | 'hurt' | 'death'
   | 'ride' | 'clack' | 'train' | 'doors' | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type'
   // from somewhere just outside the city: a flat tone, a thump on a chest, the monitor's beep
-  | 'flatline' | 'thump' | 'beep';
+  | 'flatline' | 'thump' | 'beep'
+  // puzzles: a radio between stations, a match
+  | 'hiss' | 'match';
 
 /** `head`, `tail`: next to silent seconds at either end of the recording, which are skipped */
 interface Track { src: string; intro?: string; head: number; tail: number }
@@ -351,6 +353,13 @@ class GameAudio {
       case 'beep': // the monitor, steady
         this.tone(t, 0.09, 'sine', 880, 0.05 * level);
         break;
+      case 'hiss': // between stations
+        this.noise(t, 0.7, 'bandpass', 2600 + Math.random() * 900, 0.5, 0.07 * level, 0.15);
+        break;
+      case 'match': // struck, and the flame
+        this.noise(t, 0.12, 'highpass', 2600, 0.8, 0.14 * level, 0.004);
+        this.noise(t + 0.08, 0.3, 'bandpass', 900, 0.8, 0.08 * level, 0.04);
+        break;
       case 'pickup': // something found
         this.bell(t, 523.25, 0.8, 0.1 * level);
         this.bell(t + 0.09, 783.99, 0.9, 0.09 * level);
@@ -401,6 +410,12 @@ class GameAudio {
         this.noise(t + 0.01, 0.04, 'bandpass', 3000, 1, 0.025 * level, 0.002);
         break;
     }
+  }
+
+  /** a lamp's own note (the four lamps by the lift) */
+  note(freq: number, level = 1) {
+    if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+    this.tone(this.ctx.currentTime, 0.28, 'sine', freq, 0.09 * level);
   }
 
   private env(t: number, dur: number, peak: number, attack: number): GainNode {

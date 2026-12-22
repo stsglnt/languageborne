@@ -7,6 +7,8 @@ nodes:
   begin:
     branch:
       - { when: { flags: [praga.radio-on] }, next: again }
+      - { when: { flags: [praga.wave-found] }, next: ready }
+      - { when: { flags: [praga.antenna-in] }, next: hiss }
       - { when: { items: [antena] }, next: install }
       - { when: { flags: [praga.kasia-asked] }, next: waiting }
       - { when: { flags: [praga.ryszard-done] }, next: hello }
@@ -49,9 +51,18 @@ nodes:
     en: "Well? Got the antenna? No? The depot's to the west, behind the gate. Pani Basia at the market knows something."
     end: true
   install:
-    say: "Masz ją! Dawaj. Podłączam… Gotowe. Ale pierwsze słowa w radiu powiesz ty."
-    en: "You've got it! Give it here. Connecting… Done. But you're saying the first words on air."
-    effects: [{ take: antena }]
+    say: "Masz ją! Dawaj. Podłączam… Gotowe. Słyszysz? Tylko szumi."
+    en: "You've got it! Give it here. Connecting… Done. Hear that? Just hiss."
+    effects: [{ take: antena }, { set: praga.antenna-in }]
+    next: hiss
+  # he tunes it himself (puzzles.yaml, fala)
+  hiss:
+    say: "Musisz znaleźć falę. Radio stoi na stole, za mną. Ja trzymam antenę."
+    en: "You have to find the wave. The radio's on the table, behind me. I'll hold the antenna."
+    end: true
+  ready:
+    say: "Jest! Czysto! Teraz pierwsze słowa w radiu. Powiesz je ty."
+    en: "There it is! Clear! Now the first words on air. You're saying them."
     next: q-broadcast
   q-broadcast:
     test: kasia-broadcast

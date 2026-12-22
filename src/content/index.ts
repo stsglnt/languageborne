@@ -2,6 +2,7 @@
 import type { MapDef } from '../world/map';
 import type { Dialogue, EnemyType, ItemDef, KeyDef, QuestDef, LangMeta, QuestData, SecretDef, Test, Vocab, Word, RecoveryDef, Voices } from './types';
 import { mergeDialogues } from './merge';
+import type { PuzzleDef } from '../systems/puzzles';
 
 const yaml = import.meta.glob<{ default: unknown }>('../../content/**/*.yaml', { eager: true });
 
@@ -26,6 +27,8 @@ export interface Content {
   recovery?: RecoveryDef;
   /** voices from windows (locales/<lang>/voices.yaml) */
   voices?: Voices;
+  /** things to inspect (puzzles.yaml); where they stand is on the maps */
+  puzzles: Map<string, PuzzleDef>;
   enemies: Map<string, EnemyType>;
   maps: Map<string, MapDef>;
   /** where a new game starts */
@@ -67,6 +70,7 @@ export function indexContent(lang = 'pl'): Content {
     key: quests.key,
     recovery: quests.recovery,
     voices: files(base + 'voices.yaml')[0] as Voices | undefined,
+    puzzles: new Map((files('/puzzles.yaml')[0] as PuzzleDef[]).map(p => [p.id, p])),
     enemies: new Map(enemies.map(e => [e.id, e])),
     maps: new Map((files('/maps/') as MapDef[]).map(m => [m.id, m])),
     startMap: 'centralna',

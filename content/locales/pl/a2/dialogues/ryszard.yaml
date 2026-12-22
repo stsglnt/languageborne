@@ -19,15 +19,29 @@ nodes:
   known:
     say: "Dobrze. Ale najpierw coś sprawdzę. Na Pradze pamiętamy, co było. Proszę mi powiedzieć, gdzie pan był."
     en: "Good. But first I'll check something. In Praga we remember what was. Tell me where you were."
-    next: q-was
+    next: words
   alone:
     say: "Sam? Odważnie. Zobaczymy, czy pan naprawdę mówi po polsku. Gdzie pan był wczoraj?"
     en: "On your own? Brave. Let's see if you really speak Polish. Where were you yesterday?"
-    next: q-was
+    next: words
   q-was:
     test: ryszard-was
     pass: story
     fail: wrong
+  # his past tense comes back with the candles (puzzles.yaml, swieczki)
+  words:
+    branch:
+      - { when: { flags: [praga.candles-done] }, next: q-was }
+      - { next: missing }
+  missing:
+    by: ty
+    say: "Wczoraj ja… Ja jestem… Nie. Ja…"
+    en: "Yesterday I… I am… No. I…"
+    next: missing-help
+  missing-help:
+    say: "Nie ma pan słów na wczoraj. Świeczki przy kapliczce zgasły tamtej nocy. Kto zapali wszystkie siedem, ten sobie przypomina. Tak mówią."
+    en: "You have no words for yesterday. The candles at the shrine went out that night. Whoever lights all seven remembers. So they say."
+    end: true
   story:
     say: "Dobrze. Teraz ja. Byłem nauczycielem. Trzydzieści lat uczyłem dzieci polskiego. Potem wszyscy zapomnieli. W jedną noc. Rano dzieci nie umiały powiedzieć „mama”."
     en: "Good. Now me. I was a teacher. For thirty years I taught children Polish. Then everybody forgot. In one night. By morning the children couldn't say “mum”."

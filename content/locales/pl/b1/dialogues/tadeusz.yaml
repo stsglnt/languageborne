@@ -12,7 +12,21 @@ nodes:
   hello:
     say: "Antykwariat jest zamknięty. Książki są zakazane, wie pan? Ale pan wygląda na kogoś, kto czyta. Zna pan tę? Czytał ją pan?"
     en: "The bookshop is shut. Books are forbidden, you know? But you look like someone who reads. Do you know this one? Have you read it?"
-    next: q-aspect
+    next: words
+  # the words for reading are on his shelf (puzzles.yaml, regal)
+  words:
+    branch:
+      - { when: { flags: [stare.shelf-done] }, next: q-aspect }
+      - { next: missing }
+  missing:
+    by: ty
+    say: "Tę książkę? Tak, ja ją… Ja ją kiedyś… Brakuje mi słowa."
+    en: "This book? Yes, I… Once I… I'm missing the word."
+    next: missing-help
+  missing-help:
+    say: "Mnie też czasem brakuje. Ktoś pomieszał mi książki na regale, tam, obok. Gdyby pan je ułożył, może słowo samo by wróciło."
+    en: "I miss them too sometimes. Someone mixed up the books on my shelf, over there. If you put them in order, maybe the word would come back by itself."
+    end: true
   q-aspect:
     test: tadeusz-aspect
     pass: page

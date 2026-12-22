@@ -4,7 +4,7 @@ const KEYS: [keys: string[], also: string, pl: string, en: string][] = [
   [['Spacja'], 'trzymaj', 'biegnij', 'run'],
   [['R'], 'prawy klik', 'uderz', 'hit'],
   [['F'], '', 'latarka', 'torch'],
-  [['E'], '', 'mów, usiądź', 'talk, sit'],
+  [['E'], '', 'mów, zbadaj, usiądź', 'talk, inspect, sit'],
   [['Tab'], '', 'notatnik', 'notebook'],
   [['M'], '', 'wycisz', 'mute'],
   [['Esc'], '', 'ustawienia', 'settings'],

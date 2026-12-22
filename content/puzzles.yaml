@@ -1,0 +1,139 @@
+# The puzzles you inspect (docs/puzzles.md): their settings, hints and what they give. Where they stand is on the maps
+# (`inspect`), their rules are in src/systems/puzzles.ts. `past`: an older save that is already beyond it counts as solved.
+
+- id: szafka
+  type: lock
+  title: Szafka dyżurnego
+  en: The duty officer's locker
+  clue: "Kiedy wszystko stanęło?"
+  clueEn: "When did everything stop?"
+  dials: [zero, jeden, dwa, trzy, cztery, pięć, sześć, siedem, osiem, dziewięć]
+  answer: [1, 4, 3, 7]
+  hints:
+    - { pl: "Wszystkie zegary w mieście pokazują to samo.", en: "Every clock in the city shows the same thing." }
+    - { pl: "14:37. Jeden, cztery, trzy, siedem.", en: "14:37. One, four, three, seven." }
+  flag: centralna.locker-open
+  past: [{ items: [notes-marka] }]
+  reward: [{ give: notes-marka }, { slowa: 20 }, { learn: [jeden, cztery, trzy, siedem] }]
+  after: note-service
+
+- id: tablica
+  type: board
+  title: Tablica odjazdów
+  en: The departures board
+  clue: "Pociąg do…?"
+  clueEn: "The train to…?"
+  ring: KRAÓWZ
+  word: KRAKÓW
+  pulls: [2, 5, 1, 3, 4, 2]
+  done: "PIĄTEK · 10:00 · PERON 1"
+  hints:
+    - { pl: "Dźwignia rusza dwie litery: swoją i następną. Zacznij od lewej.", en: "A lever moves two letters: its own and the next one. Start from the left." }
+    - { pl: "To miasto na południu: KRAKÓW.", en: "It's a city in the south: KRAKÓW." }
+  flag: centralna.board-done
+  past: [{ flags: [centralna.ola-done] }]
+  reward: [{ slowa: 15 }, { learn: [pociag, odjezdza, piatek, dziesiata] }]
+
+- id: plakat
+  type: pieces
+  title: Podarty plakat
+  en: A torn poster
+  picture: tram-map
+  cols: 4
+  rows: 3
+  turn: true
+  seed: 11
+  hints:
+    - { pl: "Zacznij od ramki. Na brzegach są litery i cyfry.", en: "Start with the frame. There are letters and numbers along the edges." }
+    - { pl: "Litery A, B, C, D są na górze. Cyfry 1, 2, 3 są po lewej.", en: "The letters A, B, C, D are at the top. The numbers 1, 2, 3 are on the left." }
+  flag: srodmiescie.poster-done
+  past: [{ flags: [srodmiescie.code-known] }, { flags: [srodmiescie.bridge-open] }]
+  reward: [{ slowa: 15 }, { learn: [gdzie, most, rzeka] }]
+
+- id: swieczki
+  type: candles
+  title: Siedem świeczek
+  en: Seven candles
+  start: [0, 1, 0, 0, 1, 1, 0]
+  hints:
+    - { pl: "Każda świeczka zmienia też sąsiadki.", en: "Each candle changes its neighbours too." }
+    - { pl: "Idź od lewej. Jeśli świeczka nie świeci, dotknij następnej.", en: "Go from the left. If a candle is dark, touch the next one. If the last one stays dark, touch the first and go again." }
+  flag: praga.candles-done
+  past: [{ flags: [praga.ryszard-done] }]
+  reward: [{ slowa: 20 }, { learn: [bylem, wczoraj, pamietam] }]
+
+- id: fala
+  type: wave
+  title: Fala
+  en: The wave
+  start: { height: 0.1, width: 0.15, shift: 0.85 }
+  target: { height: 0.7, width: 0.65, shift: 0.4 }
+  voice: "Halo, halo? Czy ktoś mnie słyszy? Tu Warszawa."
+  voiceEn: "Hello, hello? Can anyone hear me? This is Warsaw."
+  hints:
+    - { pl: "Najpierw szerokość, potem wysokość, na końcu miejsce.", en: "First the width, then the height, and the position last." }
+    - { pl: "Kiedy głos jest wyraźny, jesteś blisko.", en: "When the voice is clear, you're close." }
+  flag: praga.wave-found
+  past: [{ flags: [praga.radio-on] }]
+  reward: [{ slowa: 20 }, { learn: [radio, wciaz] }]
+
+- id: regal
+  type: pieces
+  title: Regał
+  en: The bookshelf
+  picture: skyline
+  cols: 9
+  rows: 1
+  turn: false
+  seed: 5
+  hints:
+    - { pl: "Złota linia idzie przez wszystkie książki.", en: "The gold line runs across all the books." }
+    - { pl: "Syrenka stoi w środku. Zamek jest po lewej, mury po prawej.", en: "The Mermaid stands in the middle. The castle is on the left, the walls on the right." }
+  flag: stare.shelf-done
+  past: [{ flags: [stare.tadeusz-done] }]
+  reward: [{ slowa: 20 }, { learn: [ksiazka, czytac, przeczytalem] }]
+
+- id: kolo
+  type: cipher
+  title: Koło liter
+  en: The letter wheel
+  clue: "Syrenka zaczyna."
+  clueEn: "The Mermaid (Syrenka) begins."
+  alphabet: AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ
+  text: "MÓW, CO MYŚLISZ"
+  textEn: "Say what you think"
+  against: S
+  hints:
+    - { pl: "Syrenka zaczyna się na literę…", en: "“Syrenka” begins with the letter…" }
+    - { pl: "Ustaw małe A pod dużym S.", en: "Set the inner A against the outer S." }
+  flag: stare.wheel-done
+  past: [{ flags: [stare.marta-done] }]
+  reward: [{ slowa: 25 }, { learn: [moim-zdaniem, zgadzam-sie] }]
+
+- id: bezpieczniki
+  type: wires
+  title: Bezpieczniki
+  en: The fuse box
+  size: 5
+  seed: 3
+  lamps: 3
+  hints:
+    - { pl: "Zacznij od wtyczki. Prąd świeci.", en: "Start from the plug. The current glows." }
+    - { pl: "Każda lampa ma tylko jeden przewód. Idź też od lampy do środka.", en: "Each lamp has just one wire. Work from the lamps inwards, too." }
+  flag: defilad.fuses-done
+  past: [{ flags: [defilad.key-made] }]
+  reward: [{ slowa: 25 }, { learn: [czesc-klucza, zlozyc, pasowac] }]
+
+- id: lampki
+  type: rhythm
+  title: Cztery lampki
+  en: Four lamps
+  sequence: [1, 3, 0, 2, 2, 1]
+  from: 2
+  hints:
+    - { pl: "Najpierw patrz i słuchaj. Potem powtórz.", en: "First watch and listen. Then repeat." }
+    - { pl: "Lampki mają numery. Zapamiętaj liczby.", en: "The lamps have numbers. Remember the numbers." }
+  flag: palac.lamps-done
+  past: [{ items: [kartka-8] }]
+  reward: [{ give: kartka-8 }]
+  after: kartka-8

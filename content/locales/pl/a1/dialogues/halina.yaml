@@ -14,9 +14,28 @@ nodes:
     next: who
   who:
     choices:
-      - { pl: "Marek.", en: "Marek.", next: password, when: { flags: [centralna.marek-restored] } }
-      - { pl: "Pan Zenon.", en: "Pan Zenon.", next: password, when: { flags: [centralna.zenon-done] } }
-      - { pl: "Nikt.", en: "Nobody.", next: password }
+      - { pl: "Marek.", en: "Marek.", next: words, when: { flags: [centralna.marek-restored] } }
+      - { pl: "Pan Zenon.", en: "Pan Zenon.", next: words, when: { flags: [centralna.zenon-done] } }
+      - { pl: "Nikt.", en: "Nobody.", next: words }
+  # the password's words are on the torn poster (puzzles.yaml, plakat)
+  words:
+    branch:
+      - { when: { flags: [srodmiescie.poster-done] }, next: password }
+      - { next: ask-password }
+  ask-password:
+    say: "Dobrze. A hasło?"
+    en: "All right. And the password?"
+    next: missing
+  missing:
+    by: ty
+    say: "Hasło to… Gdzie jest… Gdzie jest…"
+    en: "The password is… Where is… Where is…"
+    next: missing-where
+  missing-where:
+    by: narrator
+    say: "Nie mam tego słowa. Było na plakacie, obok hotelu. Ktoś go podarł."
+    en: "I don't have that word. It was on the poster, by the hotel. Someone tore it up."
+    end: true
   password:
     say: "Dobrze. Hasło: „Gdzie jest most?”"
     en: "All right. The password: “Where is the bridge?”"

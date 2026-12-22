@@ -54,8 +54,9 @@ props:
   - { kind: crate, id: crate-defilad-e, at: [17.5, -6.5], breakable: { drop: 5 } }
 
   # west: the locksmith's booth
-  - { kind: kiosk, at: [-18, 6], text: "KLUCZE", glow: amber }
+  - { kind: kiosk, id: warsztat, dark: true, at: [-18, 6], text: "KLUCZE", glow: amber }
   - { kind: screen, at: [-18, 7.0, 2.6], size: [2.2, 0.8], script: pl, lines: ["ŚLUSARZ", "klucze · zamki"] }
+  - { kind: fusebox, id: bezpieczniki, at: [-14.0, 5.8] }
   - { kind: crate, id: crate-defilad-w, at: [-21.5, 9], breakable: { drop: 5 } }
   - { kind: chalk, at: [-19.6, 7.02, 0.6], size: [1.4, 0.7], mark: swan, lines: ["Klucz?", "Do Wiesława."], seed: 51 }
 
@@ -70,6 +71,9 @@ triggers:
 
 pickups:
   - { id: leaflets, at: [14.4, -2.6], slowa: 40, meet: [nie-ma-tego-zlego, cisza], note: defilad-note }
+
+inspect:
+  - { puzzle: bezpieczniki, powers: warsztat, at: [-14.0, 6.1], h: 1.95 }
 
 npcs:
   - id: lis
