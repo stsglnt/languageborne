@@ -141,6 +141,9 @@ export class Engine {
   }
 
   addAnchors(list: LightAnchor[]) { this.anchors.push(...list); this.poolTimer = 0; }
+  dropAnchor(a: LightAnchor) { this.anchors = this.anchors.filter(x => x !== a); this.poolTimer = 0; }
+  /** a lamp has moved: place the lights anew this frame */
+  relight() { this.poolTimer = 0; }
   clearAnchors() { this.anchors = []; this.poolTimer = 0; }
 
   /** move pooled lights to the anchors nearest the camera's focus (a few times a second) */
@@ -169,7 +172,7 @@ export class Engine {
     this.moon.target.position.copy(f);
     // fog is measured from the camera, which sits much further away in the iso view
     const d = this.rig.distance;
-    const tp = this.rig.blend;
+    const tp = this.rig.cut ? 1 : this.rig.blend;
     this.fog.near = d + THREE.MathUtils.lerp(this.fogNear, this.fogNear + 10, tp);
     this.fog.far = d + THREE.MathUtils.lerp(this.fogFar, this.fogFar * 1.5, tp);
     this.renderPass.camera = this.rig.active;

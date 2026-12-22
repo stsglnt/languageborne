@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { LightAnchor } from '../render/engine';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
+import { bench, Carriage } from './models';
 import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
 /** public signs are Polish, read through the traveler's mind at the current clarity (see systems/aphasia);
@@ -393,11 +394,11 @@ const builders: Record<string, Builder> = {
     };
   },
 
+  /** a street bench, wooden planks on iron legs; size [length] */
   bench(def, g) {
     const [w] = def.size ?? [1.8];
-    g.add(box(w, 0.08, 0.5, M.wood, 0, 0.45, 0), box(w, 0.45, 0.06, M.wood, 0, 0.5, -0.24));
-    for (const x of [-w / 2 + 0.15, w / 2 - 0.15]) g.add(box(0.08, 0.45, 0.45, M.darkMetal, x, 0, 0));
-    return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.55, def.rot ?? 0)], anchors: [], occluder: false };
+    bench(g, w);
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, 0.55, def.rot ?? 0), low: true }], anchors: [], occluder: false };
   },
 
   /** a cleaner's bucket with a mop leaning in it */
@@ -445,16 +446,16 @@ const builders: Record<string, Builder> = {
     return { colliders: [], anchors: [], occluder: false };
   },
 
-  /** the sunken track bed beside a platform; size [length, width]; the platform edge is on the +z side */
+  /** the sunken track bed beside a platform; size [length, width, depth, how far off the middle the rails lie]; the platform edge is on the +z side */
   trackbed(def, g) {
-    const [len, wid, depth = 1.1] = def.size ?? [30, 6];
+    const [len, wid, depth = 1.1, off = 0] = def.size ?? [30, 6];
     const pit = box(len, 0.3, wid, M.rock, 0, -depth - 0.3, 0);
     pit.receiveShadow = true;
     g.add(pit);
     // ballast, rails and a third rail
-    g.add(box(len, 0.08, 2.6, flat(0x2b2724), 0, -depth, 0));
-    for (const z of [-0.72, 0.72]) g.add(box(len, 0.1, 0.08, M.metal, 0, -depth + 0.08, z));
-    g.add(box(len, 0.12, 0.14, M.darkMetal, 0, -depth + 0.06, -1.5));
+    g.add(box(len, 0.08, 2.6, flat(0x2b2724), 0, -depth, off));
+    for (const z of [-0.72, 0.72]) g.add(box(len, 0.1, 0.08, M.metal, 0, -depth + 0.08, off + z));
+    g.add(box(len, 0.12, 0.14, M.darkMetal, 0, -depth + 0.06, off - 1.5));
     // the platform's edge: a tiled face down to the bed, the white coping and the tactile yellow strip
     const faceMap = tileTexture('#8d8a80', '#3a3833', 12, 8);
     faceMap.repeat.set(len / 2, depth / 2);
@@ -527,32 +528,13 @@ const builders: Record<string, Builder> = {
     return { colliders: [], anchors: [{ pos: local(def, 1, 0.4, 0), color: 0xff3020, intensity: 1.2, distance: 4 }], occluder: false };
   },
 
-  /** a metro train standing at the platform; size [length, width, height]; lit windows and doors on +z */
+  /** a metro carriage standing at the platform, its doors on +z (`color` tints its steel); size [length, width] of what blocks the way */
   train(def, g) {
-    const [len, wid, h] = def.size ?? [18, 2.7, 3.1];
-    const body = M.paint(new THREE.Color(def.color ?? '#3d5672').getHex());
-    const stripe = M.paint(0xd9d2c0);
-    const y0 = -0.9;
-    g.add(box(len, h * 0.55, wid, body, 0, y0 + 0.35, 0));
-    g.add(box(len, h * 0.08, wid + 0.01, stripe, 0, y0 + 0.35 + h * 0.3, 0));
-    g.add(box(len, h * 0.12, wid, body, 0, y0 + 0.35 + h * 0.86, 0));
-    g.add(box(len - 0.2, 0.1, wid - 0.2, M.concreteDark, 0, y0 + 0.35 + h * 0.98, 0));
-    const band = new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, h * 0.31, wid + 0.02), [
-      M.glow(0x8f9aa6, 0.55), M.glow(0x8f9aa6, 0.55), body, body, M.glow(0xb8c2cc, 0.5), M.glow(0xb8c2cc, 0.5),
-    ]);
-    band.position.set(0, y0 + 0.35 + h * 0.55 + h * 0.155, 0);
-    g.add(band);
-    // doors on the platform side, cars joined every 6 m
-    for (let x = -len / 2 + 1.5; x < len / 2 - 1; x += 3) g.add(box(1.2, h * 0.82, 0.04, flat(0x26384c), x, y0 + 0.4, wid / 2 + 0.02));
-    for (let x = -len / 2 + 6; x < len / 2; x += 6) g.add(box(0.15, h * 0.95, wid + 0.04, M.darkMetal, x, y0 + 0.35, 0));
-    for (const z of [-0.8, 0.8]) for (const sx of [-1, 1]) {
-      const l = new THREE.Mesh(new THREE.CircleGeometry(0.12, 8), M.glow(sx > 0 ? 0xfff2d0 : 0xff3020, 3));
-      l.position.set(sx * (len / 2 + 0.01), y0 + 0.9, z); l.rotation.y = sx * Math.PI / 2;
-      g.add(l);
-    }
+    const [len, wid] = def.size ?? [22.5, 3.1];
+    g.userData.carriage = new Carriage(g, def.color ?? '#ffffff');
     return {
       colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], len, wid, def.rot ?? 0)],
-      anchors: [{ pos: local(def, -len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 4, distance: 7 }, { pos: local(def, len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 4, distance: 7 }],
+      anchors: [{ pos: local(def, -len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 1.4, distance: 6 }, { pos: local(def, len / 4, 1.6, wid / 2 + 1), color: 0xdfe9ff, intensity: 1.4, distance: 6 }],
       occluder: false,
     };
   },

@@ -2,23 +2,10 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 #stage, #stage canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #hud { position: fixed; inset: 0; pointer-events: none; }
 
-/* the keys (desktop): a typed list in the corner, always there unless folded away */
-.keys { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: 20px; font-family: var(--type); font-size: 14px; color: var(--ink); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
-.keys dl { display: grid; grid-template-columns: auto auto; gap: 6px 12px; align-items: center; margin: 0 0 8px; }
-.keys dt { display: flex; align-items: center; gap: 3px; }
-.keys dt i { font-style: normal; font-size: 13px; margin-left: 4px; }
-.keys dd { margin: 0; }
-.keys small { font-size: 13px; color: #a8a295; margin-left: 4px; }
-.keys kbd { display: inline-block; min-width: 22px; padding: 3px 5px 1px; box-sizing: border-box; text-align: center; font: 700 13px/16px var(--type); color: var(--ink);
-  background: rgba(8,8,9,.72); border: 1px solid rgba(232,226,212,.45); border-bottom-width: 2px; border-radius: 3px; text-shadow: none; }
-.keys button { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; color: #a8a295; font: inherit; text-shadow: inherit; cursor: pointer; }
-.keys button:hover { color: var(--ink); }
-.keys.folded dl { display: none; }
-/* the boss's bar and the prompt stay clear of the list */
-@media (max-width: 1500px) {
-  .hud-keys:has(.keys:not(.folded)) .bossbar { left: calc(50vw + 210px); width: min(620px, calc(100vw - 480px)); }
-  .hud-keys:has(.keys:not(.folded)) .prompt { left: max(50vw, min(50vw + 210px, 640px)); }
-}
+/* past the arrival */
+.skip { position: fixed; right: 28px; bottom: 24px; z-index: 6; min-height: 40px; padding: 0; border: 0; background: none; font-family: var(--type); font-size: 15px; color: var(--muted); text-shadow: 0 1px 3px #000; cursor: pointer; }
+.skip:hover { color: var(--ink); }
+.skip small { font-size: 13px; margin-left: 4px; }
 
 /* touch stick: appears under the left thumb */
 .stick { position: fixed; left: 0; top: 0; width: 128px; height: 128px; border-radius: 50%; opacity: 0; transition: opacity .15s;
@@ -36,7 +23,7 @@ body.game { overflow: hidden; touch-action: none; user-select: none; -webkit-use
 .padbtn.torch { width: 64px; height: 64px; right: 98px; bottom: 6px; }
 .padbtn.talk { width: 58px; height: 58px; right: 20px; bottom: 100px; }
 /* while a dialogue, the journal or the death screen is up, the touch controls step aside */
-.ui-open .pad, .ui-open .stick, .ui-open .prompt, .ui-open .keys { opacity: 0; pointer-events: none; visibility: hidden; }
+.ui-open .pad, .ui-open .stick, .ui-open .prompt, .ui-open .settings-btn { opacity: 0; pointer-events: none; visibility: hidden; }
 .fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s ease; z-index: 20; }
 .fade.on { opacity: 1; }
 /* a slow connection between districts: a lamp swings in the dark */

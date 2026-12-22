@@ -6,7 +6,7 @@
 
 export type Sfx =
   | 'tick' | 'click' | 'good' | 'bad' | 'swing' | 'switch' | 'hit' | 'break' | 'hurt' | 'death'
-  | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type'
+  | 'ride' | 'clack' | 'train' | 'doors' | 'pickup' | 'coin' | 'rest' | 'gate' | 'travel' | 'page' | 'windup' | 'step' | 'type'
   // from somewhere just outside the city: a flat tone, a thump on a chest, the monitor's beep
   | 'flatline' | 'thump' | 'beep';
 
@@ -367,6 +367,25 @@ class GameAudio {
         this.noise(t, 0.05, 'bandpass', 1800, 3, 0.3 * level, 0.001);
         this.noise(t + 0.08, 0.5, 'bandpass', 380, 2, 0.16 * level, 0.05);
         this.noise(t + 0.62, 0.08, 'lowpass', 600, 1, 0.3 * level, 0.002);
+        break;
+      case 'ride': // inside a moving train: a low roar under everything
+        this.noise(t, 7.6, 'lowpass', 190, 0.8, 0.5 * level, 1.2);
+        this.noise(t, 7.4, 'bandpass', 620, 0.7, 0.05 * level, 1.5);
+        break;
+      case 'clack': // wheels over a rail joint
+        for (const d of [0, 0.13]) { this.noise(t + d, 0.09, 'lowpass', 320, 1.4, 0.3 * level, 0.002); this.tone(t + d, 0.08, 'sine', 74, 0.16 * level, 48); }
+        break;
+      case 'train': // pulling in: the roar opens out, the brakes sing, it settles
+        this.noise(t, 5.6, 'lowpass', 260, 0.8, 0.6 * level, 0.5);
+        this.noise(t + 1.6, 3.7, 'bandpass', 2700, 14, 0.12 * level, 1.4);
+        this.noise(t + 2.1, 3.1, 'bandpass', 3550, 18, 0.07 * level, 1.2);
+        this.tone(t + 5.4, 0.35, 'sine', 70, 0.25 * level, 40);
+        this.sweep(t + 5.6, 0.7, 5200, 1500, 0.1 * level);
+        break;
+      case 'doors': // air, the leaves sliding, a thud
+        this.noise(t, 0.35, 'highpass', 3000, 0.8, 0.14 * level, 0.01);
+        this.noise(t + 0.1, 0.95, 'bandpass', 480, 1.6, 0.14 * level, 0.1);
+        this.noise(t + 1.02, 0.12, 'lowpass', 420, 1, 0.35 * level, 0.002);
         break;
       case 'travel':
         this.sweep(t, 0.7, 1800, 200, 0.12 * level);

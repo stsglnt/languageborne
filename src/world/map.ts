@@ -65,11 +65,11 @@ export interface IntroDef {
   /** optional comic pages (image paths under public/), one per prologue node: shown instead of the typed lines,
    *  the node's `say` is the Polish lettered in the art, its `en` goes beneath */
   comic?: string[];
-  /** the prop (by id) that arrives, sliding along x from `from` to where the map puts it, over `seconds` */
+  /** the prop (by id) that arrives along x: the ride ends in the tunnel at `from`, then it pulls in over `seconds` */
   prop: string;
   from: number;
   seconds: number;
-  /** where you appear (a door) and the step you take onto the platform */
+  /** the door you come out of (the nearest one opens) and the step you take onto the platform */
   door: [number, number];
   step: [number, number];
   /** narrator node read once you're out */
@@ -157,6 +157,9 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
     if (p.requires) gates.push({ def: p, root: built.root, colliders: built.colliders, requires: p.requires, open: false });
     if (p.breakable) breakables.push({ def: p, root: built.root, colliders: built.colliders, hp: p.breakable.hits ?? 2, shake: 0 });
     root.add(built.root);
+    // what barely reaches the waist hides nobody
+    const top = new THREE.Box3().setFromObject(built.root);
+    if (!top.isEmpty() && top.max.y < 1) for (const b of built.colliders) b.low = true;
     if (p.id) named.set(p.id, built.root);
     collision.boxes.push(...built.colliders);
     anchors.push(...built.anchors);

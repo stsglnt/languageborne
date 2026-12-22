@@ -41,6 +41,8 @@ export class CameraRig {
   /** 0 = isometric, 1 = third person */
   blend = 0;
   private goal = 0;
+  /** a scene's own camera: while set, nothing else moves the view */
+  cut: { pos: THREE.Vector3; target: THREE.Vector3; fov: number; roll: number } | null = null;
   /** the third-person yaw, eased toward where it should look so turning never snaps */
   private tpYaw: number | null = null;
   private shot: ThirdPersonShot = {};
@@ -53,7 +55,7 @@ export class CameraRig {
     this.persp = new THREE.PerspectiveCamera(FOV_TP, 1, 0.1, 400);
   }
 
-  get active(): THREE.Camera { return this.blend > 0.0001 ? this.persp : this.iso; }
+  get active(): THREE.Camera { return this.cut || this.blend > 0.0001 ? this.persp : this.iso; }
   get thirdPerson(): boolean { return this.goal === 1; }
 
   resize(w: number, h: number) {
@@ -74,6 +76,19 @@ export class CameraRig {
   update(dt: number, player: THREE.Vector3, facing: number) {
     // the iso view trails the player a little
     this.focus.lerp(player, 1 - Math.exp(-dt * 4));
+    if (this.cut) {
+      const c = this.cut;
+      // upright screens see less to the sides: a wider lens
+      this.persp.fov = this.aspect < 1 ? Math.min(80, c.fov * 1.4) : c.fov;
+      this.persp.near = 0.05;
+      this.persp.far = 300;
+      this.persp.updateProjectionMatrix();
+      this.persp.position.copy(c.pos);
+      this.persp.lookAt(c.target);
+      this.persp.rotateZ(c.roll);
+      this.distance = c.pos.distanceTo(c.target);
+      return;
+    }
     const step = dt / BLEND_SECONDS;
     this.blend = this.goal > this.blend ? Math.min(this.goal, this.blend + step) : Math.max(this.goal, this.blend - step);
 

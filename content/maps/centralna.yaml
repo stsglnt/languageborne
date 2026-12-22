@@ -10,13 +10,14 @@ size: [35, 26]
 center: [-2.5, 0]
 spawn: { at: [-3.5, -4.9], facing: 0 }
 
-# a new game: the opening comic (four pages), then the last train pulls in from the tunnel and you step out of its door
+# a new game: the opening comic (four pages), then the last train: a ride through the tunnel, the platform, and you step out
+# of its door (src/game/arrival.ts)
 intro:
   prologue: [prologue-1, prologue-2, prologue-3, prologue-4]
   comic: [/comic/1.jpg, /comic/2.jpg, /comic/3.jpg, /comic/4.jpg]
   prop: train
   from: -40
-  seconds: 7
+  seconds: 5.5
   door: [-3.5, -6.3]
   step: [-3.5, -4.9]
   node: intro-arrive
@@ -38,8 +39,8 @@ dark:
 props:
   # floor, tracks and the far walls
   - { kind: floor, at: [0, 3], size: [30, 20] }
-  - { kind: trackbed, at: [0, -10], size: [30, 6] }
-  - { kind: train, id: train, at: [-1, -10], size: [20, 2.7, 3.1], color: "#3b4d63" }
+  - { kind: trackbed, at: [0, -10], size: [30, 6, 1.1, 1.35] }
+  - { kind: train, id: train, at: [-0.8, -8.65], size: [22.5, 3.1], color: "#8496b4" }
   - { kind: tilewall, at: [0, -12.8, -1.1], size: [30, 0.4, 6.4], occlude: false }
   - { kind: tilewall, at: [-14.8, -8.8, -1.1], size: [0.4, 8.4, 6.4] }
   - { kind: tilewall, at: [-14.8, 5.3, -1.1], size: [0.4, 15.4, 6.4] }
@@ -55,7 +56,7 @@ props:
   - { kind: crate, at: [-18.2, -6.5], size: [0.7, 0.7, 0.6], rot: 30 }
   - { kind: crate, at: [-19.3, 0.4], size: [0.9, 0.9, 1.2], rot: 8 }
   - { kind: screen, at: [-19.65, -2.6, 1.4], rot: 90, size: [1.6, 0.9], script: pl, lines: ["MÓW.", "MÓW GŁOŚNO.", "KTOŚ CIĘ SŁUCHA."] }
-  - { kind: portal, at: [-14.55, -10], size: [5, 3.8] }
+  - { kind: portal, at: [-14.55, -8.75], size: [4.1, 4.6] }
   - { kind: neon, at: [0, -12.55, 3.1], size: [7.5, 0.9], text: "WARSZAWA CENTRALNA", glow: "#8e98a2", seed: 4 }
   - { kind: neon, at: [-10, -12.55, 3.3], size: [2.2, 0.6], text: "WYJŚCIE", glow: amber, seed: 8 }
 
@@ -130,7 +131,7 @@ pickups:
   - { id: duty-notebook, at: [-13.4, 11.2], slowa: 20, item: notes-marka, meet: [peron, nie], note: note-service }
 
 checkpoints:
-  - { id: kiosk, at: [-8, 7.1], name: Kiosk, seat: { at: [-10.55, 7.4], facing: 1.5708, h: 0.49 } }
+  - { id: kiosk, at: [-8, 7.1], name: Kiosk, seat: { at: [-10.55, 7.4], facing: 1.5708, h: 0.45 } }
 
 npcs:
   - id: kiosk-keeper

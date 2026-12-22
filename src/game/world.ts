@@ -36,6 +36,8 @@ export class World {
   private shards: Shard[] = [];
   private sinceSpend = 99;
   busy = false;
+  /** settings or the notebook are open: nobody may use that to hit him */
+  paused = false;
   dead = false;
   /** passers-by, dogs, cats and voices from windows */
   private life: Life;
@@ -61,7 +63,7 @@ export class World {
       rig.root.position.copy(pos);
       rig.root.rotation.y = n.facing ?? 0;
       this.map.root.add(rig.root);
-      this.map.collision.boxes.push({ minX: pos.x - 0.3, maxX: pos.x + 0.3, minZ: pos.z - 0.3, maxZ: pos.z + 0.3 });
+      this.map.collision.boxes.push({ minX: pos.x - 0.3, maxX: pos.x + 0.3, minZ: pos.z - 0.3, maxZ: pos.z + 0.3, low: true });
       this.npcs.push({ def: n, rig, pos });
     }
     for (const s of def.enemies ?? []) {
@@ -280,7 +282,7 @@ export class World {
       // just a seat: resting (which saves, heals and brings the Silent back) is for the checkpoints
       if (this.player.seated) { this.player.stand(); return; }
       const [x, z] = this.benchSpot(t.bench);
-      this.player.sit([x, z], ((t.bench.rot ?? 0) * Math.PI) / 180, 0.49);
+      this.player.sit([x, z], ((t.bench.rot ?? 0) * Math.PI) / 180, 0.45);
       return;
     }
     this.busy = true;
@@ -422,7 +424,7 @@ export class World {
 
     for (const n of this.npcs) n.rig.update(t, dt);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);
-    for (const e of this.enemies) {
+    if (!this.paused) for (const e of this.enemies) {
       e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e), this.map.collision);
       if (e.windingUp) audio.play('windup', e.boss ? 1.6 : 1);
       const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z, true);

@@ -19,57 +19,21 @@ export class Hud {
   private voiceEl: HTMLElement;
   private voiceT = 0;
   private lag = 1;
-  onJournal: () => void = () => {};
-  onSound: () => void = () => {};
-  private soundBtn: HTMLButtonElement;
-
-  onVolume: (kind: 'music' | 'sfx', v: number) => void = () => {};
-  private soundCard: HTMLElement;
-  private muteBtn: HTMLButtonElement;
-  setVolumes(v: { music: number; sfx: number }) {
-    this.soundCard.querySelectorAll<HTMLInputElement>('[data-vol]').forEach(i => { i.value = String(Math.round(v[i.dataset.vol as 'music' | 'sfx'] * 100)); });
-  }
-  private openSound(open: boolean) { this.soundCard.hidden = !open; this.soundBtn.setAttribute('aria-expanded', String(open)); }
-  closeSound() { this.openSound(false); }
-
-  /** the sound button reads what you'd hear: "dźwięk" when on, struck through when muted */
-  setSound(on: boolean) {
-    this.soundBtn.classList.toggle('off', !on);
-    this.muteBtn.innerHTML = on ? 'wycisz <small lang="en">mute</small>' : 'włącz dźwięk <small lang="en">unmute</small>';
-  }
 
   constructor(host: HTMLElement) {
     this.root = document.createElement('div');
     this.root.className = 'hudbar';
     this.root.innerHTML = `
       <div class="bars">
-        <div class="bar hp"><i class="lag"></i><i class="fill"></i></div>
-        <div class="bar st"><i class="fill"></i></div>
+        <div class="gauge"><div class="bar hp"><i class="lag"></i><i class="fill"></i></div><span>zdrowie <small lang="en">health</small></span></div>
+        <div class="gauge"><div class="bar st"><i class="fill"></i></div><span>kondycja <small lang="en">stamina</small></span></div>
         <div class="slowa"><span class="gem">◆</span><b>0</b> <span>słów</span></div>
-      </div>
-      <div class="hud-btns"><div class="sound"><button class="journal-btn" data-sound aria-expanded="false">dźwięk</button>
-        <div class="sound-card" hidden>
-          <label><span>muzyka <small lang="en">music</small></span><input type="range" min="0" max="100" data-vol="music"></label>
-          <label><span>efekty <small lang="en">effects</small></span><input type="range" min="0" max="100" data-vol="sfx"></label>
-          <button class="mute" data-mute title="M"></button>
-        </div></div><button class="journal-btn" data-journal title="Tab">notatnik</button></div>`;
+      </div>`;
     host.append(this.root);
     this.hp = this.root.querySelector('.hp .fill')!;
     this.hpLag = this.root.querySelector('.hp .lag')!;
     this.st = this.root.querySelector('.st .fill')!;
     this.slowa = this.root.querySelector('.slowa')!;
-    this.root.querySelector<HTMLButtonElement>('[data-journal]')!.onclick = () => this.onJournal();
-    this.soundBtn = this.root.querySelector<HTMLButtonElement>('[data-sound]')!;
-    this.soundCard = this.root.querySelector('.sound-card')!;
-    this.muteBtn = this.root.querySelector<HTMLButtonElement>('[data-mute]')!;
-    // focus goes back to the game after each press, or the keys would go on moving the slider
-    this.soundBtn.onclick = () => { this.openSound(!!this.soundCard.hidden); this.soundBtn.blur(); };
-    this.muteBtn.onclick = () => { this.onSound(); this.muteBtn.blur(); };
-    this.soundCard.querySelectorAll<HTMLInputElement>('[data-vol]').forEach(i => {
-      i.oninput = () => this.onVolume(i.dataset.vol as 'music' | 'sfx', Number(i.value) / 100);
-      i.addEventListener('pointerup', () => setTimeout(() => i.blur()));
-    });
-    addEventListener('pointerdown', e => { if (!(e.target as HTMLElement).closest?.('.sound')) this.closeSound(); });
     this.notices = el(host, 'notices');
     this.voiceEl = el(host, 'voice');
     this.prompt = el(host, 'prompt');

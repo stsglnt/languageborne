@@ -32,3 +32,39 @@ describe('enemy strikes', () => {
     expect(strikes('station-guard', new THREE.Vector3(0, 0, 1.5), 3)).toBe(3);
   });
 });
+
+describe('walls hide the player', () => {
+  const wall = { minX: -6, maxX: 1, minZ: 2, maxZ: 2.4 };
+  const boss = () => makeEnemy({ id: 'x', type: 'station-guard', at: [0, 0] }, c.enemies);
+  /** run it with the player where `at` says for `secs`; count the wind-ups */
+  const run = (e: ReturnType<typeof boss>, col: Collision, at: THREE.Vector3, secs: number) => {
+    let n = 0;
+    for (let t = 0; t < secs; t += 1 / 60) { e.update(1 / 60, t, at, true, col); if (e.windingUp) n++; }
+    return n;
+  };
+
+  it('behind a wall it neither notices nor swings', () => {
+    const col = new Collision(), e = boss();
+    // (closed all round, so its own strolling cannot open the view)
+    col.boxes = [{ ...wall, minX: -20, maxX: 20 }];
+    expect(run(e, col, new THREE.Vector3(0, 0, 3), 12)).toBe(0);
+    expect(e.engaged).toBe(false);
+  });
+  it('over a waist-high thing it does see', () => {
+    const col = new Collision(), e = boss();
+    col.boxes = [{ ...wall, minX: -20, maxX: 20, low: true }];
+    run(e, col, new THREE.Vector3(0, 0, 4), 0.5);
+    expect(e.engaged).toBe(true);
+  });
+  it('loses you behind a wall, gives up, and goes back home round the corner', () => {
+    const col = new Collision(), e = boss();
+    run(e, col, new THREE.Vector3(3, 0, 5), 1.5);
+    expect(e.engaged).toBe(true);
+    // now a wall stands between them
+    col.boxes = [{ minX: -20, maxX: 20, minZ: 4, maxZ: 4.4 }];
+    expect(run(e, col, new THREE.Vector3(3, 0, 6.5), 6)).toBe(0);
+    expect(e.engaged).toBe(false);
+    run(e, col, new THREE.Vector3(3, 0, 40), 12);
+    expect(Math.hypot(e.pos.x, e.pos.z)).toBeLessThan(3.5);
+  });
+});

@@ -5,7 +5,7 @@ import { audio } from '../audio/audio';
 import { content } from '../content';
 import { Input } from '../input/input';
 import { connect } from '../platform/api';
-import { EventQueue, SaveSync } from '../platform/sync';
+import { clearLocal, EventQueue, SaveSync } from '../platform/sync';
 import { detectQuality, Engine } from '../render/engine';
 import { lightAt, setDark } from '../render/darkness';
 import { Occlusion } from '../render/occlusion';
@@ -15,13 +15,15 @@ import { freshSave, GameState, migrate, type SaveState } from '../systems/state'
 import { DialogueBox } from '../ui/dialogue';
 import { Hud } from '../ui/hud';
 import { Journal } from '../ui/journal';
-import { keyHelp } from '../ui/keys';
+import { Settings } from '../ui/settings';
 import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
 import { comic } from '../ui/comic';
 import { beeps, flatline } from '../ui/monitor';
 import type { IntroDef } from '../world/map';
+import type { Carriage } from '../world/models';
 import { prefetch, preload } from '../actors/people';
+import { Arrival } from './arrival';
 import type { Loading } from './boot';
 import { Player } from './player';
 import { World } from './world';
@@ -91,7 +93,9 @@ export async function boot(loading: Loading) {
   // saving: what changed is written at once locally and a few seconds later to the server
   let world!: World;
   const snapshot = (): SaveState => ({ ...state.s, map: world.id, pos: { x: player.pos.x, z: player.pos.z, facing: player.facing } });
-  const save = () => saves.save(snapshot());
+  /** a new game was asked for: nothing of this one may be written any more */
+  let leaving = false;
+  const save = () => { if (!leaving) saves.save(snapshot()); };
   let dirty = false, saveTimer = 0, traveling = false, cinematic = false;
   state.onChange = () => { dirty = true; updateClarity(); };
   const fired = new Set<string>();
@@ -136,20 +140,27 @@ export async function boot(loading: Loading) {
   enter(state.s.map, state.s.pos.x, state.s.pos.z, state.s.pos.facing);
 
   const input = new Input(engine.renderer.domElement, hudEl);
-  if (!input.touch) {
-    keyHelp(hudEl);
-  }
-  hud.onJournal = () => { audio.play('page'); journal.toggle(snapshot()); };
-  hud.onSound = () => audio.toggleMute();
-  hud.onVolume = (kind, v) => audio.setVolume(kind, v);
-  hud.setVolumes(audio.volume);
-  hud.setSound(!audio.muted);
-  audio.onMute = m => hud.setSound(!m);
+  const settings = new Settings(hudEl, input.touch);
+  settings.onOpen = () => audio.play('page');
+  settings.onMute = () => audio.toggleMute();
+  settings.onVolume = (kind, v) => audio.setVolume(kind, v);
+  settings.onJournal = () => { audio.play('page'); journal.show(snapshot()); };
+  // like "Nowa gra" on the start screen: this browser's copy goes, and the page opens from the comic again
+  settings.onNew = () => {
+    leaving = true;
+    clearLocal();
+    const q = new URLSearchParams(location.search);
+    q.set('new', '1');
+    location.href = `${location.pathname}?${q}`;
+  };
+  settings.setVolumes(audio.volume);
+  settings.setSound(!audio.muted);
+  audio.onMute = m => settings.setSound(!m);
   addEventListener('keydown', e => {
-    if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement)) audio.toggleMute();
-    if (dialogue.open) return;
-    if (e.code === 'Tab') { e.preventDefault(); audio.play('page'); journal.toggle(snapshot()); }
-    if (e.code === 'Escape') { journal.close(); hud.closeSound(); }
+    if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement && e.target.type !== 'range')) audio.toggleMute();
+    if (dialogue.open || cinematic) return;
+    if (e.code === 'Tab' && !settings.open) { e.preventDefault(); audio.play('page'); journal.toggle(snapshot()); }
+    if (e.code === 'Escape') { if (journal.open) journal.close(); else settings.toggle(); }
   });
 
   // a key light that follows the traveler, so he reads against the dark street
@@ -168,13 +179,14 @@ export async function boot(loading: Loading) {
   };
 
   let shotTimer = 0, stepT = 0;
+  let arrival: Arrival | null = null;
   const clock = new THREE.Clock();
   let t = 0;
 
   const frame = () => {
     const dt = Math.min(clock.getDelta(), 1 / 20);
     t += dt;
-    const blocked = world.busy || world.dead || journal.open || traveling || cinematic;
+    const blocked = world.busy || world.dead || journal.open || settings.open || traveling || cinematic;
     input.enabled = !blocked;
     hudEl.classList.toggle('ui-open', blocked);
     const intents = input.poll();
@@ -205,12 +217,14 @@ export async function boot(loading: Loading) {
     if (shotTimer > 0 && (shotTimer -= dt) <= 0) engine.rig.exitThirdPerson();
 
     if (!world.dead) player.update(dt, blocked ? new THREE.Vector3() : move, intents.run);
+    arrival?.update(dt);
     // footsteps on the wet street, quicker the faster he walks
     if (player.model.pose === 'walk' && player.speed > 0.4 && player.model.root.visible) {
       stepT -= dt * player.speed;
       if (stepT <= 0) { stepT = player.speed > 2.6 ? 1.25 : 0.78; audio.play('step'); }
     } else stepT = 0.3;
     audio.duck(dialogue.open || journal.open);
+    world.paused = journal.open || settings.open;
     world.update(dt, t);
     // (in the dark it fades with every other lamp: see render/darkness)
     key.position.set(player.pos.x + 1.2, 2.6, player.pos.z + 1.4);
@@ -250,39 +264,37 @@ export async function boot(loading: Loading) {
   save();
   if (newGame && world.map.def.intro) void arrive(world.map.def.intro);
 
-  /** the arrival: a few typed lines over black, then the train pulls in from the tunnel and you step out */
+  /** the arrival: the comic (or a few typed lines over black), then the last train pulls in and you step out of it */
   async function arrive(intro: IntroDef) {
-    const train = world.map.named.get(intro.prop);
+    const train = world.map.named.get(intro.prop), car = train?.userData.carriage as Carriage | undefined;
     cinematic = true;
     world.busy = true;
-    player.model.root.visible = false;
-    const endX = train?.position.x ?? 0;
-    // the (still hidden) traveler rides along so the camera follows the train, but waits at the platform's end
-    const follow = (x: number) => player.place(Math.max(intro.door[0] + (x - endX), intro.door[0] - 7), intro.door[1], 0);
-    if (train) { train.position.x = intro.from; follow(intro.from); engine.rig.focus.copy(player.pos); }
+    hud.setVisible(false);
     const narrator = c.dialogues.get('narrator')!;
     const opening = intro.prologue.map(id => ({ pl: narrator.nodes[id]?.say ?? '', en: narrator.nodes[id]?.en ?? '' }));
-    if (intro.comic?.length) await comic(document.body, opening.map((l, k) => ({ ...l, image: intro.comic![k] })));
-    else await prologue(document.body, opening);
-    if (train) {
-      // slow down into the station: fast in the tunnel, creeping at the end
-      const t0 = performance.now();
-      await new Promise<void>(done => {
-        const step = () => {
-          const k = Math.min(1, (performance.now() - t0) / (intro.seconds * 1000));
-          const x = intro.from + (endX - intro.from) * (1 - (1 - k) ** 3);
-          train.position.x = x;
-          follow(x);
-          if (k < 1) requestAnimationFrame(step); else done();
-        };
-        step();
-      });
+    const read = intro.comic?.length ? comic(document.body, opening.map((l, k) => ({ ...l, image: intro.comic![k] }))) : prologue(document.body, opening);
+    const here = car && await Promise.all([Promise.race([car.ready, read.then(() => new Promise<boolean>(r => setTimeout(() => r(false), 6000)))]), read]).then(r => r[0]);
+    await read;
+    if (train && car && here) {
+      arrival = new Arrival(engine, player, train, car, intro, train.position.x - 13.5);
+      const skip = document.createElement('button');
+      skip.className = 'skip';
+      skip.innerHTML = 'pomiń <small lang="en">skip</small>';
+      skip.onclick = () => arrival?.skip();
+      const onKey = (e: KeyboardEvent) => { if (e.code === 'Escape') { e.stopPropagation(); arrival?.skip(); } };
+      addEventListener('keydown', onKey, true);
+      document.body.append(skip);
+      await arrival.over;
+      removeEventListener('keydown', onKey, true);
+      skip.remove();
+      arrival = null;
+    } else {
+      // no carriage (a file that would not come): he is simply there
+      player.place(intro.door[0], intro.door[1], 0);
+      player.walkTo(new THREE.Vector3(intro.step[0], 0, intro.step[1]));
+      await new Promise(r => setTimeout(r, 1300));
     }
-    await new Promise(r => setTimeout(r, 700));
-    player.place(intro.door[0], intro.door[1], 0);
-    player.model.root.visible = true;
-    player.walkTo(new THREE.Vector3(intro.step[0], 0, intro.step[1]));
-    await new Promise(r => setTimeout(r, 1300));
+    hud.setVisible(true);
     world.busy = false;
     cinematic = false;
     if (intro.node) { world.busy = true; await world.narrate(intro.node); world.busy = false; }
@@ -329,7 +341,7 @@ export async function boot(loading: Loading) {
   }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
   setTimeout(() => prefetch([...new Set((world.map.def.exits ?? []).flatMap(e => peopleOf(e.to)))]), 12000);
 }

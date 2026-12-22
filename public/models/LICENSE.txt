@@ -33,3 +33,13 @@ The animals:
   licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
   Changes: rescaled, re-rigged, textures made smaller, whiskers removed, recoloured in the game.
 - The rat is adapted from "Street Rat" by Sean Buckley, Poly Haven (https://polyhaven.com/a/street_rat), CC0.
+
+----------------------------------------------------------------------
+
+The furniture:
+
+- The metro carriage is adapted from "Subway Car" by james_phan (https://sketchfab.com/james_phan),
+  https://sketchfab.com/3d-models/subway-car-abc21eee368448a4884376ef1fc444fa
+  licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Changes: simplified, textures made smaller, posters faded, doors separated so they open, recoloured, a frame and wheels added.
+- The benches are adapted from "Modular Street Seating" by Stuart Attenborrow, Poly Haven (https://polyhaven.com/a/modular_street_seating), CC0.
