@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Traveler, type Pose } from './actors/traveler';
 import { person, guard, type Look } from './actors/models';
 import { PASSERS } from './actors/people';
+import { zoo } from './actors/animals';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
@@ -52,8 +53,12 @@ const rigs = looks.map((l, i) => {
 const silent = guard(), boss = guard(1.55, true);
 silent.root.position.set(-1.2, 0, -2.5); boss.root.position.set(1.2, 0, -2.8);
 scene.add(silent.root, boss.root);
+// the animals, in front of everyone
+const beasts = zoo();
+beasts.forEach((a, i) => { a.root.position.set((i - 3) * 0.75, 0, 1.3); a.root.rotation.y = 0.9; scene.add(a.root); });
+let beastSpeed = 0, beastSit = 0;
 // for screenshots and debugging in the browser console
-(window as unknown as { __c: unknown }).__c = { camera, controls, traveler, rigs, boss, scene, set pose(p: Pose) { pose = p; }, set hold(k: number | null) { hold = k; }, set crowd(v: number) { crowd = v; } };
+(window as unknown as { __c: unknown }).__c = { camera, controls, traveler, rigs, beasts, boss, scene, set beast([v, s]: [number, number]) { beastSpeed = v; beastSit = s; }, set pose(p: Pose) { pose = p; }, set hold(k: number | null) { hold = k; }, set crowd(v: number) { crowd = v; } };
 let hold: number | null = null, crowd = 0;
 
 const ui = document.getElementById('ui')!;
@@ -76,6 +81,7 @@ function frame() {
   if (pose === 'attack' || pose === 'dodge') traveler.action = hold ?? (t % 1.2) / 1.2;
   traveler.update(dt, pose === 'walk' ? 3.6 : 0);
   for (const r of rigs) { r.root.position.z += crowd * dt; r.update(t, dt); }
+  for (const a of beasts) a.update(t, dt, pose === 'walk' && !beastSpeed ? 0.9 : beastSpeed, pose === 'sit' ? 1 : beastSit);
   silent.update(t, dt); boss.update(t, dt);
   boss.charge(pose === 'attack' ? hold ?? (t % 1.2) / 1.2 : 0);
   const w = innerWidth, h = innerHeight;

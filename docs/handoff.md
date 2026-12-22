@@ -18,34 +18,7 @@ His bar for the characters was "almost as in normal non browser game", smooth. H
 
 ## 1. Animals
 
-**Code.** `src/actors/animals.ts` builds all three from one `quadruped()`. Only `src/game/life.ts` uses them, through this interface:
-
-| Member | Used for |
-|---|---|
-| `root` | position and heading; faces +z |
-| `collar` | where the lead is clipped (dogs walk on a lead held by a passer-by) |
-| `stride(phase, w)` | legs; `w` is 0 standing … 1 trotting |
-| `sit(k)` | cats sit; rats rear up to sniff. Only called while `k > 0` |
-| `update(t)` | head and tail |
-
-Keep the interface and `life.ts` barely changes. `phase` is advanced by `life.ts`; a clip-driven animal would rather have the ground speed,
-as `Actor` does for people.
-
-**Rules already agreed.** Rats live only underground, cats and dogs only outside. The Palace roof has none. Counts are in each map's `life:`.
-
-**Sizes now** (metres, body length × height): dog about 0.5–0.8 × 0.4–0.65, cat 0.38 × 0.27, rat 0.24 × 0.11.
-
-**Models.**
-
-- Rocketbox has two dogs, `Assets/Animals/Dog_Beagle_01` and `Dog_GermanShepard_01`: an FBX of about 0.3 MB each, plus TGA textures of 12.6 MB each
-  (colour, bump, specular). Same licence as the people. **Not opened yet**: whether they are rigged or carry any animation is unknown.
-- It has **no cat and no rat**. Those need another free source; check that the licence allows redistribution (CC0, CC-BY or MIT) and credit it in
-  `public/models/LICENSE.txt` and on the start page, as Rocketbox is.
-- The people's skeleton and `clips.glb` do not fit animals. They need their own clips, or bones moved in code by `stride`/`sit`.
-
-**Reuse.** The loader in `people.ts` finds files with a glob over `./people/*.glb` and always fetches `clips.glb` too, so animals need their own small loader
-or a generalised one. Keep its `soften` shader and `FILL` glow: without them models burn out by lamps and vanish in the dark.
-`/characters/` (`src/characters.ts`) does not show animals; adding them there is the easiest way to judge them up close.
+Done 2026-12-22: `scripts/animals/README.md`, `src/actors/animals.ts`.
 
 ## 2. Loading
 

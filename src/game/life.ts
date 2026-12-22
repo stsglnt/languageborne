@@ -37,8 +37,8 @@ type Way = 'stroll' | 'leave' | 'commute' | 'pace';
 interface Walker { rig: Rig; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean }
 /** beyond this from the traveler a walker is out of the iso view (it shows about ±8 m up and down, a bit more across) */
 const OFF = 17;
-interface Pet { a: Animal; pos: THREE.Vector3; facing: number; phase: number; lead?: THREE.Line }
-interface Cat extends Pet { to: THREE.Vector3; rest: number; sitK: number }
+interface Pet { a: Animal; pos: THREE.Vector3; facing: number; lead?: THREE.Line; /** a dog: on its way to its owner's side, and how long it has stood */ going?: boolean; stood?: number; sitK: number }
+interface Cat extends Pet { to: THREE.Vector3; rest: number }
 
 export class Life {
   readonly root = new THREE.Group();
@@ -73,7 +73,7 @@ export class Life {
         const a = dog();
         const lead = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x2a1a12 }));
         lead.frustumCulled = false;
-        w.dog = { a, pos: start.clone(), facing: 0, phase: 0, lead };
+        w.dog = { a, pos: start.clone(), facing: 0, sitK: 0, lead };
         this.root.add(a.root, lead);
       }
       this.walkers.push(w);
@@ -82,7 +82,7 @@ export class Life {
       const start = this.free(this.anchor());
       if (!start) continue;
       const a = i < cats ? cat() : rat();
-      this.cats.push({ a, pos: start.clone(), to: start.clone(), facing: 0, phase: 0, rest: Math.random() * 4, sitK: 0 });
+      this.cats.push({ a, pos: start.clone(), to: start.clone(), facing: 0, rest: Math.random() * 4, sitK: 0 });
       this.root.add(a.root);
     }
   }
@@ -239,14 +239,20 @@ export class Life {
       const side = new THREE.Vector3(Math.cos(w.facing), 0, -Math.sin(w.facing));
       const ahead = new THREE.Vector3(Math.sin(w.facing), 0, Math.cos(w.facing));
       const goal = w.pos.clone().addScaledVector(ahead, 0.9).addScaledVector(side, 0.55 + Math.sin(t * 0.7) * 0.3);
-      const to = goal.sub(p.pos).setY(0);
-      const run = Math.min(1, to.length() * 1.5);
-      if (to.length() > 0.05) { p.pos.addScaledVector(to, Math.min(1, dt * 3)); p.facing = this.turn(p.facing, to, Math.min(1, dt * 5)); }
-      p.phase += dt * 11 * run;
+      const to = goal.sub(p.pos).setY(0), far = to.length();
+      // it stands until its owner has moved off, then catches up; left standing long enough, it sits down
+      if (far > 0.45) p.going = true; else if (far < 0.12) p.going = false;
+      let speed = 0;
+      if (p.going) {
+        speed = Math.min(far * 3, 3.2);
+        p.pos.addScaledVector(to.normalize(), Math.min(far, speed * dt));
+        p.facing = this.turn(p.facing, to, Math.min(1, dt * 5));
+      }
+      p.stood = p.going ? 0 : (p.stood ?? 0) + dt;
+      p.sitK = THREE.MathUtils.clamp(p.sitK + (p.stood > 2.5 ? dt * 1.4 : -dt * 3), 0, 1);
       p.a.root.position.copy(p.pos);
       p.a.root.rotation.y = p.facing;
-      p.a.stride(p.phase, run);
-      p.a.update(t);
+      p.a.update(t, dt, speed, p.sitK);
       const hand = w.pos.clone().addScaledVector(side, 0.28).setY(0.95);
       const collar = p.a.collar.getWorldPosition(new THREE.Vector3());
       p.lead!.geometry.setFromPoints([hand, collar]);
@@ -254,9 +260,8 @@ export class Life {
   }
 
   private prowl(k: Cat, dt: number, t: number, player: THREE.Vector3) {
-    k.a.update(t);
     const near = Math.hypot(player.x - k.pos.x, player.z - k.pos.z);
-    let run = 0, speed = 0.7;
+    let run = 0, speed = 0.7; // run: how fast it really goes
     if (near < 1.8 && k.rest > 0) { k.rest = 0; k.to = this.target(k.pos, 4, 9) ?? k.pos.clone(); } // startled: off it goes
     if (k.rest > 0) { k.rest -= dt; k.sitK = Math.min(1, k.sitK + dt * 2); }
     else {
@@ -269,15 +274,13 @@ export class Life {
         if (Math.hypot(nx - k.pos.x, nz - k.pos.z) < speed * dt * 0.3) k.to.copy(k.pos);
         k.pos.set(nx, 0, nz);
         k.facing = this.turn(k.facing, d, Math.min(1, dt * 8));
-        run = Math.min(1, speed / 1.5);
+        run = speed;
         k.sitK = Math.max(0, k.sitK - dt * 4);
       }
     }
-    k.phase += dt * (6 + speed * 5) * (run > 0 ? 1 : 0);
     k.a.root.position.copy(k.pos);
     k.a.root.rotation.y = k.facing;
-    k.a.stride(k.phase, run);
-    if (k.sitK > 0) k.a.sit(k.sitK);
+    k.a.update(t, dt, run, k.sitK);
   }
 
   /** a voice from a window: mostly his own life, rarely a ward near by; only what the current clarity lets through */

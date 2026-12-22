@@ -14,7 +14,7 @@ export const WOMEN = ['kiosk', 'krysia', 'ola', 'lis', 'kasia', 'basia', 'halina
 /** who walks the streets without a name */
 export const PASSERS = ['clerk', 'sweater', 'argyle', 'hoodie', 'bogdan', 'tadeusz', 'leszek', 'brown', 'knit', 'marta', 'ola', 'lis'];
 
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+export const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 interface Model { scene: THREE.Group; clips: Map<string, THREE.AnimationClip>; hip: number }
 let clipsP: Promise<THREE.AnimationClip[]> | null = null;
 const models = new Map<string, Promise<Model>>();
@@ -57,11 +57,11 @@ function model(id: string): Promise<Model> {
 export const preload = (ids: string[]) => Promise.all(ids.map(id => model(id).catch(e => console.warn(e)))).then(() => {});
 
 /** how much of their own colour people give off */
-const FILL = 0.16;
+export const FILL = 0.16;
 
 /** a soft shoulder on how bright a person gets: beside a kiosk lamp faces and shirts stay readable instead of burning
  *  out and blooming */
-function soften(m: THREE.MeshStandardMaterial) {
+export function soften(m: THREE.MeshStandardMaterial) {
   m.onBeforeCompile = sh => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
       float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
