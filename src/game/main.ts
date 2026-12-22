@@ -117,6 +117,7 @@ export async function boot(loading: Loading) {
     world.onSave = save;
     world.onTravel = (to, tx, tz, tf) => void travel(to, tx, tz, tf);
     player.collision = world.map.collision;
+    engine.rig.blocked = (x1, z1, x2, z2) => world.inTheWay(x1, z1, x2, z2);
     player.place(x ?? def.spawn.at[0], z ?? def.spawn.at[1], facing ?? def.spawn.facing ?? 0);
     engine.rig.focus.copy(player.pos);
     fired.clear();
@@ -232,7 +233,7 @@ export async function boot(loading: Loading) {
     world.update(dt, t);
     // (in the dark it fades with every other lamp: see render/darkness)
     key.position.set(player.pos.x + 1.2, 2.6, player.pos.z + 1.4);
-    engine.rig.update(dt, player.pos, player.facing);
+    engine.rig.update(dt, player.pos, player.facing, player.seated);
     const mm = marker.material as THREE.MeshBasicMaterial;
     mm.opacity = Math.max(0, mm.opacity - dt * 1.2);
 

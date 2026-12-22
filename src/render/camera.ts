@@ -12,6 +12,10 @@ const FOV_TP = 52;
 const TP_DIST = 5.8;
 const TP_HEIGHT = 0.75;                          // camera height above the player's head
 const BLEND_SECONDS = 2.6;
+// seated, the close view faces him: the lens at chest height, looking a little up under the brim
+const SEAT_LENS = 1.12, SEAT_LOOK = 0.9, SEAT_SECONDS = 1.5;
+/** how far off his nose the lens may stand, and how near it may come, best first: the first place with a clear view is taken */
+const SEAT_SIDES = [0.22, -0.22, 0.6, -0.6, 1, -1], SEAT_DISTS = [3, 2.6, 2.2, 1.8, 1.5];
 
 export interface ThirdPersonShot {
   /** world yaw the camera looks along (radians, 0 = toward -z); default: the player's facing */
@@ -46,6 +50,16 @@ export class CameraRig {
   /** the third-person yaw, eased toward where it should look so turning never snaps */
   private tpYaw: number | null = null;
   private shot: ThirdPersonShot = {};
+  /** 0 behind him … 1 before him, while he sits (only in the close view you asked for, not in a scene's own shot) */
+  private front = 0;
+  private seatShot = { side: SEAT_SIDES[0], dist: SEAT_DISTS[0] };
+  private lensDist = SEAT_DISTS[0];
+  private lookT = 0;
+  private betterT = 0;
+  /** the way "up" on the keys leads while the view swings round a seat, so nobody walks in circles */
+  private stride: number | null = null;
+  /** does something stand between two points on the ground (a wall, a person)? */
+  blocked: (x1: number, z1: number, x2: number, z2: number) => boolean = () => false;
   private aspect = 1;
   /** distance from camera to what it looks at this frame (fog follows it) */
   distance = ISO_DIST;
@@ -72,8 +86,19 @@ export class CameraRig {
   enterThirdPerson(shot: ThirdPersonShot = {}) { this.shot = shot; this.goal = 1; if (this.blend <= 0.0001) this.tpYaw = null; }
   exitThirdPerson() { this.goal = 0; }
 
+  /** the best place before the seat with nothing in the way; where it already is will do as long as the view is clear */
+  private findSeatShot(p: THREE.Vector3, facing: number, now?: { side: number; dist: number }) {
+    const clear = ({ side, dist }: { side: number; dist: number }) => {
+      const a = facing + side, r = dist + 0.35;
+      return !this.blocked(p.x + Math.sin(facing) * 0.5, p.z + Math.cos(facing) * 0.5, p.x + Math.sin(a) * r, p.z + Math.cos(a) * r);
+    };
+    if (now && clear(now)) return now;
+    for (const dist of SEAT_DISTS) for (const side of SEAT_SIDES) if (clear({ side, dist })) return { side, dist };
+    return { side: SEAT_SIDES[0], dist: SEAT_DISTS.at(-1)! };
+  }
+
   /** move toward the goal and place the active camera; `player` is the player's feet, `facing` their yaw */
-  update(dt: number, player: THREE.Vector3, facing: number) {
+  update(dt: number, player: THREE.Vector3, facing: number, seated = false) {
     // the iso view trails the player a little
     this.focus.lerp(player, 1 - Math.exp(-dt * 4));
     if (this.cut) {
@@ -92,7 +117,22 @@ export class CameraRig {
     const step = dt / BLEND_SECONDS;
     this.blend = this.goal > this.blend ? Math.min(this.goal, this.blend + step) : Math.max(this.goal, this.blend - step);
 
+    const before = seated && !this.shot.lookAt && this.shot.yaw === undefined && (this.goal === 1 || this.front > 0);
+    if (before && this.front === 0) { this.seatShot = this.findSeatShot(player, facing); this.lensDist = this.seatShot.dist; this.lookT = 0; }
+    // somebody has stopped right in front of the lens: move aside
+    else if (before && (this.lookT += dt) > 0.7) {
+      const now = this.findSeatShot(player, facing, this.seatShot), best = this.findSeatShot(player, facing);
+      // and back to a better place once it has been free for a while
+      this.betterT = best.dist > now.dist || Math.abs(best.side) < Math.abs(now.side) ? this.betterT + this.lookT : 0;
+      this.seatShot = this.betterT > 3 ? best : now;
+      this.lookT = 0;
+    }
+    this.lensDist += (this.seatShot.dist - this.lensDist) * (1 - Math.exp(-dt * 2.2));
+    this.front = THREE.MathUtils.clamp(this.front + (before ? dt : -dt) / SEAT_SECONDS, 0, 1);
+
     if (this.blend <= 0.0001) {
+      this.front = 0;
+      this.stride = null;
       this.iso.position.copy(this.focus).addScaledVector(isoDir, ISO_DIST);
       this.iso.lookAt(this.focus);
       this.distance = ISO_DIST;
@@ -103,7 +143,7 @@ export class CameraRig {
     // third-person end: behind the player, looking where they face (or at the shot's subject)
     const head = player.clone().add(new THREE.Vector3(0, 1.45, 0));
     const look = this.shot.lookAt;
-    const wantYaw = look ? Math.atan2(look.x - player.x, look.z - player.z) : (this.shot.yaw ?? facing);
+    const wantYaw = look ? Math.atan2(look.x - player.x, look.z - player.z) : (this.shot.yaw ?? (before ? facing + Math.PI + this.seatShot.side : facing));
     if (this.tpYaw === null) this.tpYaw = wantYaw;
     this.tpYaw += wrap(wantYaw - this.tpYaw) * (1 - Math.exp(-dt * 2.2));
     const yaw = this.tpYaw;
@@ -111,6 +151,16 @@ export class CameraRig {
     const tpPos = head.clone().addScaledVector(forward, -(this.shot.dist ?? (look ? TP_DIST + 2 : TP_DIST))).add(new THREE.Vector3(0, (look ? 0.1 : TP_HEIGHT) + (this.shot.height ?? 0), 0));
     // looking at a landmark: aim between the player and it, so both stay in frame (the player low, the landmark high)
     const tpTarget = look ? head.clone().lerp(look, 0.3) : head.clone().addScaledVector(forward, 3).add(new THREE.Vector3(0, 0.2, 0));
+    if (this.front > 0) {
+      const f = smooth(this.front), seat = player.clone().setY(SEAT_LOOK);
+      tpPos.lerp(player.clone().setY(SEAT_LENS).addScaledVector(forward, -this.lensDist), f);
+      tpTarget.lerp(seat, f);
+    }
+    if (before) this.stride = facing;
+    else if (this.stride !== null && this.front === 0) {
+      const off = wrap(yaw - this.stride);
+      this.stride = Math.abs(off) < 0.03 ? null : this.stride + off * (1 - Math.exp(-dt * 3));
+    }
     const tpDir = tpPos.clone().sub(tpTarget);
     const tpDist = tpDir.length();
     tpDir.divideScalar(tpDist);
@@ -139,7 +189,8 @@ export class CameraRig {
   /** a world direction for "screen up" and "screen right" on the ground plane, for WASD and the touch stick */
   groundBasis(): { up: THREE.Vector3; right: THREE.Vector3 } {
     const fwd = new THREE.Vector3();
-    this.active.getWorldDirection(fwd);
+    if (this.stride !== null) fwd.set(Math.sin(this.stride), 0, Math.cos(this.stride));
+    else this.active.getWorldDirection(fwd);
     fwd.y = 0;
     if (fwd.lengthSq() < 1e-6) fwd.set(-1, 0, -1);
     fwd.normalize();

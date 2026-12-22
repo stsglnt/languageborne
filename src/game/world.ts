@@ -350,6 +350,14 @@ export class World {
     return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'inspect' ? 'E · zbadaj' : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
   }
 
+  /** does a wall, or somebody on their feet, stand between two points? (for the camera) */
+  inTheWay(x1: number, z1: number, x2: number, z2: number): boolean {
+    if (this.map.collision.lineBlocked(x1, z1, x2, z2, true)) return true;
+    const line = new THREE.Line3(new THREE.Vector3(x1, 0, z1), new THREE.Vector3(x2, 0, z2)), near = new THREE.Vector3();
+    const people = [...this.life.people, ...this.npcs.filter(n => !n.def.seat).map(n => n.pos), ...this.enemies.filter(e => e.phase !== 'dead').map(e => e.pos)];
+    return people.some(p => line.closestPointToPoint(p, true, near).distanceTo(p) < 0.5);
+  }
+
   private canOpen(g: Gate) { return !!g.def.opens && this.state.check(g.requires); }
 
   async interact() {

@@ -328,6 +328,9 @@ export class Life {
     this.say(this.def.env?.sky === 'none' ? 'zza ściany' : 'z okna', line.pl, line.en);
   }
 
+  /** where the passers-by are */
+  get people() { return this.walkers.map(w => w.pos); }
+
   /** the passer-by within `range` of the traveler, if any */
   near(player: THREE.Vector3, range: number): Walker | null {
     let best: Walker | null = null, bd = range;
