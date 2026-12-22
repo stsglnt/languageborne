@@ -33,6 +33,8 @@ props:
   - { kind: block, at: [-8.5, -8], size: [8, 7, 15], seed: 11 }
   - { kind: block, at: [-0.5, -9.5], size: [6, 5, 10], seed: 23 }
   - { kind: neon, at: [-8.5, -4.45, 4.2], size: [5, 1.0], text: "BAR MLECZNY", glow: magenta, seed: 3 }
+  # its door is open, for whoever tries it (an Easter egg: map bar-mleczny)
+  - { kind: shopdoor, at: [-7.75, -4.47] }
   - { kind: neon, at: [-0.5, -6.95, 3.0], size: [3.2, 0.8], text: "PRZYCHODNIA", glow: cyan, seed: 7 }
   - { kind: screen, at: [4.6, -3.4], size: [2.4, 1.35] }
   - { kind: kiosk, at: [-3.2, -4.2], text: "KIOSK", glow: "#6a5030" }
@@ -87,7 +89,7 @@ props:
 
   # the society's chalk
   - { kind: chalk, at: [-11.2, -4.48, 0.9], size: [1.4, 1.1], mark: swan, lines: ["Pod Łabędziem"], seed: 21 }
-  - { kind: chalk, at: [-6.4, -4.48, 0.8], size: [1.5, 0.8], lines: ["Pani Halina", "czeka nad rzeką."], seed: 23 }
+  - { kind: chalk, at: [-6.2, -4.48, 0.8], size: [1.5, 0.8], lines: ["Pani Halina", "czeka nad rzeką."], seed: 23 }
   - { kind: chalk, at: [-15.4, -7.48, 0.8], size: [1.6, 0.8], lines: ["Hasło jest", "na plakacie."], seed: 25 }
   - { kind: poster, id: plakat, at: [-17.6, -7.47, 0.85], size: [1.5, 1.12] }
 
@@ -141,7 +143,7 @@ npcs:
     dialogue: halina
   - id: zosia
     name: Zosia
-    at: [-7.2, -3.4]
+    at: [-6.3, -3.2]
     facing: 0.4
     look: { model: zosia, scarf: "#8f6a28" }
     dialogue: zosia
@@ -159,6 +161,7 @@ checkpoints:
   - { id: przystanek, at: [-10, -1.2], name: Przystanek, seat: { at: [-10, -2.95], facing: 0, h: 0.45 } }
 
 exits:
+  - { id: bar, at: [-7.75, -4.35], radius: 0.6, to: bar-mleczny, spawn: [-3.9, -1.9], facing: 1.57 }
   - { id: down, at: [1.0, 9.6], radius: 0.9, to: centralna, spawn: [7.4, 8], facing: -1.57 }
   - { id: praga, at: [-41.0, 2], radius: 0.9, to: praga, spawn: [21, 2], facing: -1.57 }
 

@@ -42,6 +42,10 @@ export interface PropDef {
   /** a gate you open by hand: once `requires` holds, trying it sets this flag, and the flag is what opens it (without
    *  `opens` a gate opens by itself as soon as `requires` holds) */
   opens?: string;
+  /** seen only while this holds (a plate of food once it is ordered) */
+  shown?: import('../content/types').Condition;
+  /** a bench or a chair: once he sits here and `when` holds, the narrator reads `node` */
+  onSit?: { when: import('../content/types').Condition; node: string };
   /** pl: this sign is always readable (chalk-like, his own words); default: drawn through the current clarity */
   script?: 'pl';
   /** chalk: draw the society's swan above the words */
@@ -946,6 +950,98 @@ const builders: Record<string, Builder> = {
       anchors: [{ pos: local(def, 0, h - 0.2, 0.25), color: 0xffc890, intensity: 0.9, distance: 5 }],
       occluder: false,
     };
+  },
+
+  // ---------- the milk bar ----------
+  /** a glazed wooden door with warm light behind it and a card in the window; faces +z. The way through is an exit on the map */
+  shopdoor(def, g) {
+    const [w, h] = def.size ?? [1, 2.15], wood = flat(0x5a2f22, { roughness: 0.5 });
+    for (const x of [-w / 2, w / 2]) g.add(box(0.1, h + 0.1, 0.14, wood, x, 0, 0));
+    g.add(box(w + 0.2, 0.12, 0.18, wood, 0, h, 0), box(w - 0.1, 0.85, 0.06, wood, 0, 0.02, 0), box(w - 0.1, 0.1, 0.06, wood, 0, h - 0.12, 0), box(0.05, h - 1, 0.06, wood, 0, 0.87, 0));
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, h - 1), M.glow(0xffc070, 0.95));
+    pane.position.set(0, 0.87 + (h - 1) / 2, 0.005); g.add(pane);
+    // a net curtain over the lower half of the glass, a brass handle, the card
+    const net = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.12, (h - 1) * 0.5), new THREE.MeshBasicMaterial({ color: 0xe8d8b8, transparent: true, opacity: 0.55 }));
+    net.position.set(0, 0.87 + (h - 1) * 0.25, 0.012); g.add(net);
+    g.add(box(0.03, 0.16, 0.06, new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.8, roughness: 0.35 }), w * 0.36, 0.92, 0.05));
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.17), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'OTWARTE'), 0xffe0b0, { width: 256, height: 96 }), toneMapped: false }));
+    card.position.set(0, h - 0.36, 0.045); g.add(card);
+    return { colliders: [], anchors: [{ pos: local(def, 0, 1.5, 0.8), color: 0xffb868, intensity: 1.1, distance: 4.5 }], occluder: false };
+  },
+
+  /** a serving counter: white tiles under a steel top; size [width, depth, height]; `seed` puts plates, a pot and a jar of kompot on it */
+  counter(def, g) {
+    const [w, d, h] = def.size ?? [4, 0.7, 1.02];
+    const map = tileTexture('#dcd8ca', '#8d877a', def.seed ?? 6, 8, 0.05);
+    map.repeat.set(Math.max(w, d) / 1.1, h / 1.1);
+    g.add(box(w, h - 0.05, d, new THREE.MeshStandardMaterial({ map, roughness: 0.4 })), box(w + 0.06, 0.05, d + 0.08, M.metal, 0, h - 0.05, 0));
+    if (def.seed) {
+      const china = new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.4 }), plates = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.115, 0.075, 0.018, 24), china, 9), at = new THREE.Matrix4();
+      for (let i = 0; i < 9; i++) plates.setMatrixAt(i, at.makeTranslation(-w * 0.36, h + 0.01 + i * 0.016, 0));
+      plates.castShadow = true; g.add(plates);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.26, 28), new THREE.MeshStandardMaterial({ color: 0xa8aab0, metalness: 0.7, roughness: 0.35 }));
+      pot.position.set(w * 0.2, h + 0.13, -0.05); pot.castShadow = true; g.add(pot);
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.34, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xd8e4e0, transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false }));
+      const kompot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.25, 28), new THREE.MeshStandardMaterial({ color: 0x9a2430, roughness: 0.15, emissive: 0x3a0810 }));
+      jar.position.set(w * 0.36, h + 0.17, 0); kompot.position.set(w * 0.36, h + 0.13, 0); g.add(kompot, jar);
+    }
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** the letter board over a milk bar's counter: `lines` are "dish|price"; size [width, height]; faces +z */
+  menuboard(def, g) {
+    const [w, h] = def.size ?? [2.4, 1.2], c = document.createElement('canvas');
+    c.width = 1024; c.height = Math.round((1024 * h) / w);
+    const x = c.getContext('2d')!, lines = def.lines ?? [], row = c.height / (lines.length + 1.5);
+    x.fillStyle = '#17191a'; x.fillRect(0, 0, c.width, c.height);
+    x.strokeStyle = '#0d0e0f'; for (let y = 6; y < c.height; y += 9) { x.beginPath(); x.moveTo(0, y); x.lineTo(c.width, y); x.stroke(); }
+    x.textBaseline = 'middle';
+    x.fillStyle = '#e0b060'; x.font = `600 ${row * 0.66}px Oswald, sans-serif`; x.textAlign = 'center';
+    x.fillText(say(def, def.text ?? 'JADŁOSPIS'), c.width / 2, row * 0.75);
+    x.fillStyle = '#f0ebdd'; x.font = `500 ${row * 0.6}px Oswald, sans-serif`;
+    lines.forEach((l, i) => { const [dish, price = ''] = l.split('|'), y = row * (i + 1.85); x.textAlign = 'left'; x.fillText(say(def, dish), 56, y); x.textAlign = 'right'; x.fillText(price, c.width - 56, y); });
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, color: 0xd8d8d8 }));
+    board.position.set(0, h / 2, 0.03);
+    g.add(board, box(w + 0.1, h + 0.1, 0.04, M.wood, 0, -0.05, 0));
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a painted wooden table; size [width, depth, height] */
+  table(def, g) {
+    const [w, d, h] = def.size ?? [1.5, 0.85, 0.74];
+    thing(g, 'table', [w / 2.4, h / 0.958, d / 1.137]);
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** a painted wooden chair, facing +z: anyone may sit on it */
+  chair(def, g) {
+    thing(g, 'chair');
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], 0.4, 0.4, def.rot ?? 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** naleśniki on a plate and a glass of kompot; `at` y is the table's height; the eater sits on +z */
+  meal(_def, g) {
+    const china = new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.4 }), dough = new THREE.MeshStandardMaterial({ color: 0xd8a24e, roughness: 0.75 }), brown = new THREE.MeshStandardMaterial({ color: 0xa8672a, roughness: 0.8 });
+    const plate = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.004], [0.08, 0.004], [0.13, 0.02], [0.132, 0.024], [0.08, 0.011], [0, 0.011]].map(([r, y]) => new THREE.Vector2(r, y)), 36), china);
+    plate.receiveShadow = plate.castShadow = true;
+    g.add(plate);
+    // two rolled pancakes, browned in spots, a spoon of cream on top
+    for (const s of [-1, 1]) {
+      const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.12, 6, 16), dough);
+      roll.scale.y = 1; roll.rotation.set(0, s * 0.16, Math.PI / 2); roll.position.set(0, 0.031, s * 0.027); roll.castShadow = true;
+      g.add(roll);
+      for (const x of [-0.045, 0.005, 0.05]) { const spot = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 8), brown); spot.scale.set(1.2, 0.25, 0.8); spot.position.set(x, 0.0535, s * 0.027); g.add(spot); }
+    }
+    const cream = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 10), new THREE.MeshStandardMaterial({ color: 0xc8c2b4, roughness: 0.6 }));
+    cream.scale.y = 0.5; cream.position.set(0.005, 0.058, 0); g.add(cream);
+    g.add(box(0.012, 0.004, 0.17, M.metal, 0.17, 0, 0.01), box(0.024, 0.004, 0.05, M.metal, 0.17, 0, -0.09));
+    const drink = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.027, 0.09, 20), new THREE.MeshStandardMaterial({ color: 0xa02a34, roughness: 0.12, emissive: 0x3a0810 }));
+    drink.position.set(-0.17, 0.05, -0.09);
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 0.125, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xe0ece8, transparent: true, opacity: 0.3, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false }));
+    glass.position.set(-0.17, 0.064, -0.09);
+    g.add(drink, glass);
+    return { colliders: [], anchors: [], occluder: false };
   },
 
   /** a table microphone; `at` y is the table's height */

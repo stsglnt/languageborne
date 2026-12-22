@@ -1,5 +1,5 @@
 // Ready-made things from Poly Haven, made small: chosen parts joined into one mesh per material, fewer triangles, WebP textures.
-//   node small.mjs <crate|lantern|radio|microphone|desk|fuses> <file.gltf> <out.glb>
+//   node small.mjs <crate|lantern|radio|microphone|desk|fuses|table|chair> <file.gltf> <out.glb>
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, flatten, join, meshopt, prune, simplify, textureCompress, weld } from '@gltf-transform/functions';
@@ -15,13 +15,15 @@ const KIND = {
   microphone: { keep: /microphone$/, tris: 900, tex: 256, small: 256 },
   desk: { keep: /^(?!.*tray).*$/, tris: 1800, tex: 512, small: 256 },
   fuses: { tris: 2600, tex: 512, small: 256 },
+  table: { tris: 600, tex: 512, small: 256 },
+  chair: { tris: 724, tex: 256, small: 256, stain: [0.3, 0.13, 0.07] }, // (white paint, stained dark)
 };
 const [what, from, to] = process.argv.slice(2), k = KIND[what];
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const doc = await io.read(from), root = doc.getRoot();
 for (const n of root.listNodes()) if (n.getMesh() && k.keep && !k.keep.test(n.getName())) n.dispose();
-for (const m of root.listMaterials()) m.setOcclusionTexture(null);
+for (const m of root.listMaterials()) { m.setOcclusionTexture(null); if (k.stain) m.setBaseColorFactor([...k.stain, 1]); }
 const count = () => root.listMeshes().reduce((s, m) => s + m.listPrimitives().reduce((t, p) => t + p.getIndices().getCount() / 3, 0), 0);
 await doc.transform(prune(), dedup(), flatten(), join({ keepNamed: false }), weld());
 if (k.loose) for (const m of root.listMeshes()) for (const p of m.listPrimitives()) {

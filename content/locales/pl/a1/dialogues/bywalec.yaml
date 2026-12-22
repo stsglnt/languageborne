@@ -1,0 +1,17 @@
+# The regular in the milk bar. He has one thing to say, and it isn't about the case.
+id: bywalec
+speaker: bywalec
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [bar.fed] }, next: friend }
+      - { next: hush }
+  hush:
+    say: "Ciii. Jem."
+    en: "Shh. I'm eating."
+    end: true
+  friend:
+    say: "Dobre, prawda? Tutaj nikt nie mówi. Tutaj wszyscy jedzą."
+    en: "Good, isn't it? Nobody talks here. Here everybody eats."
+    end: true

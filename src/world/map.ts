@@ -168,8 +168,10 @@ export interface LoadedMap {
   anchors: LightAnchor[];
   gates: Gate[];
   breakables: Breakable[];
-  /** benches: anyone may sit on one */
+  /** benches and chairs: anyone may sit on one */
   benches: PropDef[];
+  /** props seen only while something holds (`shown`) */
+  sometimes: { root: THREE.Object3D; when: Condition }[];
   /** props that have an id, for scenes that move them (the intro train) */
   named: Map<string, THREE.Object3D>;
   update: (t: number, dt: number) => void;
@@ -186,7 +188,8 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   const updates: ((t: number, dt: number) => void)[] = [];
   const gates: Gate[] = [];
   const breakables: Breakable[] = [];
-  const benches = def.props.filter(p => p.kind === 'bench');
+  const benches = def.props.filter(p => p.kind === 'bench' || p.kind === 'chair');
+  const sometimes: LoadedMap['sometimes'] = [];
   const named = new Map<string, THREE.Object3D>();
   for (const p of def.props) {
     const built = buildProp(p);
@@ -197,6 +200,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
     const top = new THREE.Box3().setFromObject(built.root);
     if (!top.isEmpty() && top.max.y < 1) for (const b of built.colliders) b.low = true;
     if (p.id) named.set(p.id, built.root);
+    if (p.shown) { sometimes.push({ root: built.root, when: p.shown }); built.root.visible = false; }
     collision.boxes.push(...built.colliders);
     anchors.push(...built.anchors);
     if (built.occluder) occlusion.add(built.root);
@@ -205,7 +209,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   engine.scene.add(root);
   engine.addAnchors(anchors);
   return {
-    def, root, collision, anchors, gates, breakables, benches, named,
+    def, root, collision, anchors, gates, breakables, benches, sometimes, named,
     update: (t, dt) => { for (const u of updates) u(t, dt); },
     dispose: () => {
       engine.scene.remove(root);

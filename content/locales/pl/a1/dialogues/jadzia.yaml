@@ -1,0 +1,75 @@
+# Pani Jadzia, the cook of the milk bar on the corner (an Easter egg: no case leads here). Pani Krysia's sister: she counts
+# pancakes the way Krysia counts buckets. Order naleśniki and kompot (the accusative: poproszę + kogo/co). The first
+# plate is on the house, later ones cost eight słowa; eating it (narrator, bar-je) puts you back on your feet.
+id: jadzia
+speaker: jadzia
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [bar.served] }, next: waiting }
+      - { when: { flags: [bar.fed] }, next: again }
+      - { next: hello }
+
+  hello:
+    say: "O, klient! Dobry wieczór. Co podać? Są naleśniki i jest kompot."
+    en: "Oh, a customer! Good evening. What can I get you? There are pancakes and there is compote."
+    next: q-order
+  q-order:
+    test: bar-order
+    pass: price
+    fail: retry
+  retry:
+    say: "Przepraszam, nie rozumiem. Proszę spróbować jeszcze raz. Ja mam czas."
+    en: "Sorry, I don't understand. Please try again. I have time."
+    choices:
+      - { pl: "Dobrze.", en: "All right.", next: q-order }
+      - { pl: "Może później.", en: "Maybe later.", next: bye }
+  price:
+    say: "Naleśniki, sześć. Kompot, dwa. Razem…"
+    en: "Pancakes, six. Compote, two. Altogether…"
+    next: q-price
+  q-price:
+    test: bar-price
+    pass: free
+    fail: free
+  free:
+    say: "Osiem słów. Ale pierwszy raz jest za darmo. Dawno nikt tak ładnie nie zamawiał."
+    en: "Eight words. But the first time is free. It's been a long time since anyone ordered so nicely."
+    next: sister
+  sister:
+    say: "Zna pan Krysię z dworca? To moja siostra. Ona liczy wiadra, ja liczę naleśniki."
+    en: "Do you know Krysia from the station? She's my sister. She counts buckets, I count pancakes."
+    next: serve
+  serve:
+    say: "Proszę bardzo. Stolik jest przy ścianie. Smacznego!"
+    en: "Here you are. The table is by the wall. Enjoy your meal!"
+    effects: [{ set: bar.served }, { learn: [nalesniki, kompot, smacznego] }]
+    end: true
+
+  waiting:
+    say: "Naleśniki stygną! Stolik jest przy ścianie. Proszę usiąść."
+    en: "The pancakes are getting cold! The table is by the wall. Please sit down."
+    end: true
+
+  again:
+    say: "Dobry wieczór! To samo? Naleśniki i kompot?"
+    en: "Good evening! The same again? Pancakes and compote?"
+    choices:
+      - { pl: "Tak, poproszę naleśniki i kompot.", en: "Yes, pancakes and compote, please.", next: pay, when: { slowa: 8 } }
+      - { pl: "Tak, ale nie mam słów.", en: "Yes, but I have no words.", next: broke }
+      - { pl: "Nie, dziękuję.", en: "No, thank you.", next: bye }
+  pay:
+    say: "Osiem słów. Proszę bardzo. Smacznego!"
+    en: "Eight words. Here you are. Enjoy your meal!"
+    effects: [{ slowa: -8 }, { set: bar.served }]
+    end: true
+  broke:
+    say: "Nie szkodzi. Głodny człowiek nie szuka słów. Proszę usiąść."
+    en: "Never mind. A hungry man doesn't look for words. Please sit down."
+    effects: [{ set: bar.served }]
+    end: true
+  bye:
+    say: "Do widzenia. Bar jest otwarty całą noc."
+    en: "Goodbye. The bar is open all night."
+    end: true

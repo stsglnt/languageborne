@@ -8,7 +8,7 @@ describe('content validation', () => {
   it('has every map, starting underground', () => {
     const c = indexContent();
     expect(c.startMap).toBe('centralna');
-    expect([...c.maps.keys()].sort()).toEqual(['centralna', 'palac', 'plac-defilad', 'praga', 'srodmiescie', 'stare-miasto']);
+    expect([...c.maps.keys()].sort()).toEqual(['bar-mleczny', 'centralna', 'palac', 'plac-defilad', 'praga', 'srodmiescie', 'stare-miasto']);
     expect(c.maps.get('centralna')!.env?.rain).toBe(false);
     expect(c.maps.get('srodmiescie')!.env?.rain).toBe(false);
     expect(c.maps.get('praga')!.env?.rain).toBe(true);

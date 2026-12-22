@@ -74,6 +74,9 @@ flags:
   palac.glos-restored: "You answered the Voice, and then the doctor: you woke up"
   palac.glos-down: "The Voice on the roof is silent"
   palac.false-end: "The Voice was only beaten: the flat tone, and the train again"
+  # the milk bar (an Easter egg)
+  bar.served: "Naleśniki and kompot wait on the table in the milk bar"
+  bar.fed: "You ate in the milk bar"
   # people who knew him, and what surfaces later (docs/story-twist.md, 7b)
   pomylka.open: "Someone took you for a man they know"
   centralna.tickets-denied: "Pani Krysia saw you buy three tickets; you said it wasn't you"

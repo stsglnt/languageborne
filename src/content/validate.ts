@@ -181,7 +181,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
         if (n.kind === 'terminal') err(where, `npc ${n.id}: a terminal cannot sit`);
         if (!(n.seat >= 0.3 && n.seat <= 0.7)) err(where, `npc ${n.id}: a seat ${n.seat} m high is no seat`);
         // (a stop has a bench inside its shelter)
-        if (!m.props.some(p => (p.kind === 'bench' || p.kind === 'stop') && Math.hypot(p.at[0] - n.at[0], p.at[1] - n.at[1]) < (p.size?.[0] ?? 1.8) / 2)) err(where, `npc ${n.id} sits at [${n.at}], where there is no bench`);
+        if (!m.props.some(p => ['bench', 'stop', 'chair'].includes(p.kind) && Math.hypot(p.at[0] - n.at[0], p.at[1] - n.at[1]) < (p.size?.[0] ?? 1.8) / 2)) err(where, `npc ${n.id} sits at [${n.at}], where there is no bench`);
       }
       if (n.busy && !['lean', 'paint'].includes(n.busy)) err(where, `npc ${n.id}: busy with "${n.busy}"?`);
       if (n.busy && (n.seat || n.kind === 'terminal')) err(where, `npc ${n.id}: cannot ${n.busy} sitting down`);
@@ -262,6 +262,12 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
         if (!p.requires || !p.locked) err(where, `${p.kind} ${p.id ?? ''}: \`opens\` needs \`requires\` and \`locked\``);
       }
       cond(`${where} ${p.kind}${p.id ? ' ' + p.id : ''}`, p.requires);
+      cond(`${where} ${p.kind}`, p.shown);
+      if (p.onSit) {
+        cond(`${where} ${p.kind}`, p.onSit.when);
+        if (!['bench', 'chair'].includes(p.kind)) err(where, `${p.kind}: \`onSit\` is for benches and chairs`);
+        if (!narrator?.nodes[p.onSit.node]) err(where, `${p.kind}: no narrator node "${p.onSit.node}"`);
+      }
       if (p.locked && !narrator?.nodes[p.locked]) err(where, `${p.kind} ${p.id ?? ''}: no narrator node "${p.locked}"`);
     }
   }

@@ -48,4 +48,6 @@ The furniture:
   the Old Town's lanterns from "Street Lamp 01" by Josh Dean (https://polyhaven.com/a/street_lamp_01),
   Kasia's radio and Pani Ola's microphone from "Vintage Radio Transceiver" by Mateusz Sadek (https://polyhaven.com/a/vintage_radio_transceiver),
   the desks from "Metal Office Desk" by Ulan Cabanilla (https://polyhaven.com/a/metal_office_desk),
-  the fuse box from "Power Box 01" by Rico Cilliers and Yann Kervran (https://polyhaven.com/a/power_box_01).
+  the fuse box from "Power Box 01" by Rico Cilliers and Yann Kervran (https://polyhaven.com/a/power_box_01),
+  the milk bar's tables from "Painted Wooden Table" by Kirill Sannikov (https://polyhaven.com/a/painted_wooden_table),
+  its chairs from "Painted Wooden Chair 01" by Kuutti Siitonen (https://polyhaven.com/a/painted_wooden_chair_01).

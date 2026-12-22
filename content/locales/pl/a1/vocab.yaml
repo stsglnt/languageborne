@@ -63,6 +63,9 @@ words:
   - { id: kawa, pl: kawa, en: coffee, topic: ordering, note: "noun, f. (poproszę kawę)" }
   - { id: herbata, pl: herbata, en: tea, topic: ordering, note: "noun, f. (poproszę herbatę)" }
   - { id: woda, pl: woda, en: water, topic: ordering, note: "noun, f. (poproszę wodę)" }
+  - { id: nalesniki, pl: naleśniki, en: pancakes (thin), topic: ordering, note: "noun, pl. (jeden naleśnik; poproszę naleśniki)", ex: "Poproszę naleśniki z serem.", exEn: "Pancakes with cheese, please." }
+  - { id: kompot, pl: kompot, en: compote (a fruit drink), topic: ordering, note: "noun, m. (poproszę kompot)" }
+  - { id: smacznego, pl: smacznego, en: enjoy your meal, topic: ordering }
   - { id: ile-kosztuje, pl: ile kosztuje?, en: how much does it cost?, topic: ordering }
 
   # tickets

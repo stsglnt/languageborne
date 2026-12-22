@@ -245,7 +245,7 @@ export class World {
 
   /** the place along a bench (or a gate) nearest to him: not over its ends, and not in anybody's lap */
   private spotOn(b: PropDef): [number, number] {
-    const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? 1.8) / 2 - 0.4);
+    const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? (b.kind === 'chair' ? 0.4 : 1.8)) / 2 - 0.4);
     const on = (x: number, z: number) => (x - b.at[0]) * c - (z - b.at[1]) * s;
     const seated = this.npcs.filter(n => n.def.seat && Math.hypot(n.pos.x - b.at[0], n.pos.z - b.at[1]) < half + 0.4).map(n => on(n.pos.x, n.pos.z));
     const along = freeSpot(THREE.MathUtils.clamp(on(this.player.pos.x, this.player.pos.z), -half, half), half, seated);
@@ -375,6 +375,12 @@ export class World {
       if (this.player.seated) { this.player.stand(); return; }
       const [x, z] = this.spotOn(t.bench);
       this.player.sit([x, z], ((t.bench.rot ?? 0) * Math.PI) / 180, 0.45);
+      const then = t.bench.onSit;
+      if (then && this.state.check(then.when)) {
+        this.busy = true;
+        try { await new Promise(r => setTimeout(r, 900)); await this.narrate(then.node); } finally { this.busy = false; }
+        this.onSave();
+      }
       return;
     }
     if (t.kind === 'gate' && this.canOpen(t.gate)) {
@@ -535,6 +541,7 @@ export class World {
     this.sinceSpend += dt;
     this.refreshGates();
     this.refreshGlasses();
+    for (const p of this.map.sometimes) p.root.visible = this.state.check(p.when);
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
     for (const n of this.npcs) n.rig.update(t, dt);

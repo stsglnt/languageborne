@@ -133,7 +133,8 @@ export class Traveler {
       a.reach('L', mouth.clone().add(V(0.075, -0.1, 0.075)), V(0.45, -1, 0.1), e);
       a.aim('L_Hand', 'L_Finger2', mouth.clone().add(V(0.02, 0, 0.03)).sub(a.at('L_Hand')), e);
       const fingers = a.at('L_Finger11').lerp(a.at('L_Finger21'), 0.5);
-      this.cigar.position.copy(fingers).lerp(mouth.add(V(0, 0, 0.02)), e);
+      // (in his fingers all the way up; between the lips only once the hand is there)
+      this.cigar.position.copy(fingers).lerp(mouth.add(V(0, 0, 0.02)), THREE.MathUtils.smoothstep(e, 0.85, 1));
       this.cigar.quaternion.setFromUnitVectors(V(0, 0, 1), V(0.15 * e, -0.25, 1).normalize());
       const drawing = c > 0.9 && c < 1.8;
       this.ember.color.setRGB(1, 0.42, 0.12).multiplyScalar(drawing ? 4 + Math.sin(this.smokeT * 30) * 0.6 : 1.6);

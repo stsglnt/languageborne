@@ -43,3 +43,20 @@
   hint: "“Coffee costs six słowa.” How much is the coffee?"
   options: ["6", "7", "16"]
   words: [szesc]
+
+# the milk bar (Pani Jadzia)
+- id: bar-order
+  type: order
+  prompt: "Zamów naleśniki i kompot. Ułóż zdanie."
+  hint: "Order pancakes and compote: “Pancakes and compote, please.”"
+  answer: "Poproszę naleśniki i kompot."
+  also: ["Poproszę kompot i naleśniki."]
+  extra: ["wiadro"]
+  words: [poprosze, nalesniki, kompot]
+
+- id: bar-price
+  type: choice
+  prompt: "Naleśniki: sześć. Kompot: dwa. Ile razem?"
+  hint: "Pancakes: six. Compote: two. How much altogether?"
+  options: ["Osiem.", "Siedem.", "Dziewięć."]
+  words: [szesc, dwa]

@@ -7,7 +7,7 @@ import { file, release } from '../platform/files';
 const urls = import.meta.glob('./models/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const models = new Map<string, Promise<THREE.Group>>();
 
-type Thing = 'crate' | 'lantern' | 'radio' | 'microphone' | 'desk' | 'fuses';
+type Thing = 'crate' | 'lantern' | 'radio' | 'microphone' | 'desk' | 'fuses' | 'table' | 'chair';
 function model(name: 'bench' | 'train' | Thing): Promise<THREE.Group> {
   let p = models.get(name);
   if (!p) {

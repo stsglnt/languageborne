@@ -139,3 +139,14 @@ nodes:
     say: "Dzień 3. Mamy nową pracę. Robimy maszynę. Ona tłumaczy wszystko, szybko i dobrze. Nazywa się LEKSYKON."
     en: "Day 3. We have a new job. We're making a machine. It translates everything, fast and well. It's called LEKSYKON."
     end: true
+
+  # the milk bar (an Easter egg): he sits down to eat
+  bar-je:
+    say: "Słodki ser. Gorące masło. Kompot jak u babci. Przez chwilę nic nie jest zgubione."
+    en: "Sweet cheese. Hot butter. Compote like at grandma's. For a moment nothing is lost."
+    next: bar-je-2
+  bar-je-2:
+    say: "Ktoś mówi cicho: „Jeszcze jeden kęs.” Patrzę w bok. Nikogo tam nie ma."
+    en: "Someone says quietly: “One more bite.” I look to the side. There's nobody there."
+    effects: [{ unset: bar.served }, { set: bar.fed }, { heal: true }]
+    end: true
