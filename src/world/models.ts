@@ -39,7 +39,8 @@ export class Carriage {
   readonly ready: Promise<boolean>;
   /** the platform doors' middles, along the carriage */
   readonly doors = [-8.08, -2.7, 2.67, 8.02];
-  private leaves = new Map<string, THREE.Object3D>();
+  /** the leaves of the platform doors, and where each one is while shut (the file keeps every leaf's own offset) */
+  private leaves = new Map<string, { leaf: THREE.Object3D; shut: THREE.Vector3 }>();
   /** light of their own that the things inside have (its lamps are not real lights) */
   private lit = { value: 0.3 };
   /** nothing west of this is drawn: the train comes out of the tunnel's mouth, not through the wall */
@@ -72,10 +73,23 @@ export class Carriage {
         }
         mesh.material = mat;
       });
-      for (const k of this.doors.keys()) for (const s of ['l', 'r']) { const leaf = car.getObjectByName(`door-${k}-${s}`); if (leaf) this.leaves.set(k + s, leaf); }
+      for (const k of this.doors.keys()) for (const s of ['l', 'r']) { const leaf = car.getObjectByName(`door-${k}-${s}`); if (leaf) this.leaves.set(k + s, { leaf, shut: leaf.position.clone() }); }
+      this.shutFarSide(car);
       root.add(car);
       return true;
     }).catch(e => { console.warn(e); return false; });
+  }
+
+  /** the model has a door on the far side in one doorway only, a little off its middle: the same door, always shut, fills all four */
+  private shutFarSide(car: THREE.Object3D) {
+    const far = car.getObjectByName('doors-far') as THREE.Mesh | undefined;
+    if (!far) return;
+    const all = new THREE.InstancedMesh(far.geometry, far.material, this.doors.length);
+    this.doors.forEach((x, k) => { far.position.x = x; far.updateMatrix(); all.setMatrixAt(k, far.matrix); });
+    all.name = far.name;
+    all.castShadow = all.receiveShadow = true;
+    far.removeFromParent();
+    car.add(all);
   }
 
   private patch<T extends THREE.MeshStandardMaterial>(m: T, inside = false): T {
@@ -91,11 +105,11 @@ export class Carriage {
     return m;
   }
 
-  /** open a door: 0 shut … 1 open. The leaves come out a little and slide along the side */
+  /** open a platform door: 0 shut … 1 open. The leaves come out a little and slide along the side */
   door(k: number, open: number) {
     for (const [s, dir] of [['l', -1], ['r', 1]] as const) {
-      const leaf = this.leaves.get(k + s);
-      if (leaf) leaf.position.set(this.doors[k] + dir * 0.55 * open, leaf.position.y, 0.05 * Math.min(1, open * 8));
+      const d = this.leaves.get(k + s);
+      if (d) d.leaf.position.set(d.shut.x + dir * 0.55 * open, d.shut.y, d.shut.z + 0.05 * Math.min(1, open * 8));
     }
   }
   /** how bright it is inside (1 = as usual) */
