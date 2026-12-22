@@ -15,6 +15,7 @@ env:
   key: { color: "#ffd8a8", intensity: 0.8 }
   reflections: 0.15
   exposure: 1.1
+  puddles: 0.45
 
 # where the lamps don't reach (for the torch): the nook by the bookshop and the far end of the archive
 dark:

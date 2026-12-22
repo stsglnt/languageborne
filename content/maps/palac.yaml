@@ -14,6 +14,7 @@ env:
   key: { color: "#ffb0b8", intensity: 0.7 }
   reflections: 0.3
   exposure: 1.15
+  puddles: 0.42
 
 # where the lamps don't reach (for the torch): the corner beside the lift
 dark:

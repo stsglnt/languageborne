@@ -15,6 +15,7 @@ env:
   key: { color: "#b6c0dc", intensity: 1.0 }
   reflections: 0.12
   exposure: 1.1
+  puddles: 0.5
   rain: false
 
 # where the lamps don't reach (for the torch): the boarded alley, the walled corner by the METRO, the embankment's south end

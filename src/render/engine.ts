@@ -9,6 +9,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { CameraRig } from './camera';
 import './darkness';
+import './puddles';
 import { TiltShiftShader } from './tiltshift';
 
 export type Quality = 'high' | 'low';
@@ -34,6 +35,8 @@ export interface EnvDef {
   reflections?: number;
   exposure?: number;
   rain?: boolean;
+  /** rain water standing on the ground: 0 (default) none … 1 half of it */
+  puddles?: number;
 }
 
 /** a picture that takes longer than this (ms, the middle one of WATCH) is too slow: fewer pixels are drawn, down to LEAST per point; a device never seen before begins with FIRST */

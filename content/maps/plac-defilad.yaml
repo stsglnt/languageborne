@@ -14,6 +14,7 @@ env:
   key: { color: "#c8d8ff", intensity: 0.9 }
   reflections: 0.35
   exposure: 1.1
+  puddles: 0.48
 
 # where the lamps don't reach (for the torch): the square's two northern corners
 dark:

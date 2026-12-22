@@ -15,6 +15,7 @@ env:
   key: { color: "#a8b6d8", intensity: 0.9 }
   reflections: 0.3
   exposure: 1.1
+  puddles: 0.62
   rain: true
 
 # where the lamps don't reach (for the torch): behind the shrine's wall, the bazaar's back row, the depot behind the tram

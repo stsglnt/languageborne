@@ -9,6 +9,7 @@ import { clearLocal, EventQueue, SaveSync } from '../platform/sync';
 import { detectQuality, Engine } from '../render/engine';
 import { lightAt, setDark } from '../render/darkness';
 import { Occlusion } from '../render/occlusion';
+import { movePuddles, setPuddles } from '../render/puddles';
 import { Rain } from '../render/rain';
 import { clarityOf, setClarity } from '../systems/aphasia';
 import { freshSave, GameState, migrate, type SaveState } from '../systems/state';
@@ -123,6 +124,7 @@ export async function boot(loading: Loading) {
     player.model.maySmoke = def.env?.sky !== 'none';
     setDark(def.dark);
     rain.object.visible = !!def.env?.rain;
+    setPuddles(def.env?.puddles, def.env?.rain);
     audio.setRain(!!def.env?.rain);
     const [cx, cz] = def.center ?? [0, 0];
     rain.setArea(cx - def.size[0] / 2, cx + def.size[0] / 2, cz - def.size[1] / 2, cz + def.size[1] / 2);
@@ -278,6 +280,7 @@ export async function boot(loading: Loading) {
     engine.focusY = vigil?.focusY ?? THREE.MathUtils.clamp((sp.y + 1) / 2, 0.15, 0.85);
 
     occlusion.update(dt, player.pos, engine.rig.active);
+    movePuddles(t);
     rain.update(t, engine.rig.focus);
     // a puzzle covers the whole screen: the picture behind it stays as it was, and the device is left to the puzzle
     // (and so does the opening comic)

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LightAnchor } from '../render/engine';
+import { pooled } from '../render/puddles';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
 import { BEAT, Colossus, heartbeat } from './colossus';
@@ -69,8 +70,8 @@ const flat = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =
 const M = {
   concrete: flat(0x4a4356),
   concreteDark: flat(0x2e2838),
-  wetGround: new THREE.MeshStandardMaterial({ color: 0x2a2434, roughness: 0.3, metalness: 0.3 }),
-  asphalt: new THREE.MeshStandardMaterial({ color: 0x1b1822, roughness: 0.18, metalness: 0.45 }),
+  wetGround: pooled(new THREE.MeshStandardMaterial({ color: 0x2a2434, roughness: 0.3, metalness: 0.3 })),
+  asphalt: pooled(new THREE.MeshStandardMaterial({ color: 0x1b1822, roughness: 0.18, metalness: 0.45 })),
   soil: flat(0x3a2a2a),
   rock: flat(0x241c28),
   metal: new THREE.MeshStandardMaterial({ color: 0x55586a, roughness: 0.35, metalness: 0.8, flatShading: true }),
@@ -475,7 +476,7 @@ const builders: Record<string, Builder> = {
     const [w, d, t = 2.2] = def.size ?? [24, 20];
     const map = tileTexture(def.color ?? '#6d6a62', '#3a3833', def.seed ?? 5, 4, 0.05);
     map.repeat.set(w / 2.4, d / 2.4);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), new THREE.MeshStandardMaterial({ map, roughness: 0.32, metalness: 0.15 }));
+    const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), pooled(new THREE.MeshStandardMaterial({ map, roughness: 0.32, metalness: 0.15 })));
     top.position.y = -0.15; top.receiveShadow = true;
     const base = new THREE.Mesh(new THREE.BoxGeometry(w - 0.05, t, d - 0.05), M.rock);
     base.position.y = -0.3 - t / 2;
