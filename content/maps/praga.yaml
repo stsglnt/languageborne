@@ -116,8 +116,10 @@ inspect:
 npcs:
   - id: ryszard
     name: Pan Ryszard
-    at: [-7.9, -10.2]
-    facing: 0.9
+    # on the courtyard's bench, minding the shrine's candles; the other half is yours to rest on
+    at: [-3.62, -9.95]
+    facing: 0
+    seat: 0.45
     look: { model: ryszard, hat: fedora, hatColor: "#2a2a26", glasses: true, stoop: 0.08 }
     dialogue: ryszard
   - id: kasia
@@ -134,7 +136,7 @@ npcs:
     dialogue: basia
 
 checkpoints:
-  - { id: kapliczka, at: [-4.4, -8.6], name: Kapliczka, seat: { at: [-3.2, -9.95], facing: 0, h: 0.49 } }
+  - { id: kapliczka, at: [-4.4, -8.6], name: Kapliczka, seat: { at: [-2.75, -9.95], facing: 0, h: 0.45 } }
 
 exits:
   - { id: bridge, at: [24.3, 2], radius: 0.9, to: srodmiescie, spawn: [-38.5, 2], facing: 1.57 }

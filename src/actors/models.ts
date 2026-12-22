@@ -36,8 +36,12 @@ export interface Rig {
   root: THREE.Group;
   /** call every frame; people walk by themselves when `root` moves */
   update(t: number, dt: number): void;
-  /** talking with their hands */
-  talk?(on: boolean): void;
+  /** talking with their hands; someone who sits only turns the head `toward` you (radians from straight ahead) */
+  talk?(on: boolean, toward?: number): void;
+  /** lean back on the wall or pillar behind them, or stand up straight again */
+  lean?(on: boolean): void;
+  /** put the glasses on, or take them off */
+  glasses?(on: boolean): void;
 }
 
 /** ground speed read off how far the root moved, smoothed; jumps (arriving, respawning) don't count */
@@ -53,6 +57,13 @@ function pace(root: THREE.Group) {
   };
 }
 
+function wearGlasses(a: Actor): THREE.Group {
+  const g = glasses(), k = a.headScale;
+  g.scale.setScalar(k);
+  a.wear('Head', g, 0.1 * k, 0.118 * k);
+  return g;
+}
+
 function dress(a: Actor, look: Look) {
   a.whenReady(() => {
     const k = a.headScale;
@@ -62,21 +73,110 @@ function dress(a: Actor, look: Look) {
       a.wear('Head', h, 0.08 * k, a.female ? 0 : 0.012);
     }
     if (look.scarf) { const s = scarf(look.scarf); s.scale.setScalar(a.female ? 0.88 : 1); a.wear('Neck', s, 0.01, 0.01); }
-    if (look.glasses) { const g = glasses(); g.scale.setScalar(k); a.wear('Head', g, 0.1 * k, 0.118 * k); }
   });
 }
 
-/** a townsperson */
-export function person(look: Look): Rig {
+/** how far someone who sits or leans looks round to you */
+const TURN_HEAD = 1.15;
+/** hands held this much higher in the lap: a skirt is thicker than trousers */
+const LAP: Record<string, number> = { halina: 0.06 };
+/** someone leaning stands with their heels this far from the wall */
+export const LEAN_GAP = 0.32;
+
+/** what somebody is busy with while nobody talks to them: leaning on what is behind them, or painting at an easel in front */
+export type Busy = 'lean' | 'paint';
+
+const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** back against the wall, hands at rest, and (`foot`) one sole up on the wall; `k` eases in and out */
+function leanBack(a: Actor, k: number, foot: boolean) {
+  const tall = a.at('Head').y / 1.6, tilt = 0.13 * k;
+  a.body.rotation.x = -tilt;
+  a.root.updateWorldMatrix(true, true);
+  // the soles stay on the floor, the head looks level
+  for (const s of ['L', 'R']) a.turn(`${s}_Foot`, Actor.X, tilt);
+  a.turn('Neck', Actor.X, tilt * 1.2);
+  if (foot) {
+    a.bend('R_Thigh', 'R_Calf', 'R_Foot', v(-0.1, 0.42 * tall, -LEAN_GAP + 0.13), v(-0.15, 0.2, 1), k);
+    a.turn('R_Foot', Actor.X, 0.5 * k);
+  }
+  // hands: a man's in his pockets, a woman's folded before her
+  for (const s of ['L', 'R'] as const) {
+    const out = s === 'L' ? 1 : -1, hip = a.at(`${s}_Thigh`);
+    const to = a.female ? v(out * 0.075, hip.y + 0.02 + out * 0.012, hip.z + 0.2) : v(hip.x + out * 0.085, hip.y + 0.03, hip.z + 0.05);
+    a.reach(s, to, v(out * 0.8, -0.3, -1), k);
+    a.aim(`${s}_Hand`, `${s}_Finger2`, a.female ? v(-out * 0.75, -0.6, 0.25) : v(-out * 0.15, -1, 0.25), k);
+    a.grip(s, (a.female ? 0.35 : 0.2) * k);
+  }
+}
+
+/** a brush in the right hand, a few strokes on the canvas ahead, now and then a pause to look */
+function paintOn(a: Actor, brush: THREE.Object3D, t: number, k: number) {
+  const c = t % 9, stroke = THREE.MathUtils.smoothstep(c, 0, 0.8) * (1 - THREE.MathUtils.smoothstep(c, 6, 7)), chest = a.at('Spine2');
+  const at = v(-0.12 + 0.1 * Math.sin(t * 1.9) + 0.06 * Math.sin(t * 0.7), chest.y - 0.02 + 0.07 * Math.sin(t * 1.3), chest.z + 0.42);
+  a.reach('R', a.at('R_Hand').lerp(at, 0.35 + 0.65 * stroke), v(-0.7, -1, 0), k);
+  a.grip('R', 0.6 * k);
+  brush.position.copy(a.at('R_Hand')).lerp(a.at('R_Finger2'), 0.9);
+  brush.quaternion.setFromUnitVectors(v(0, 0, 1), v(0.15, 0.25, 1).normalize());
+  brush.visible = a.ready;
+}
+
+/** a townsperson; with `seat` (its height in metres) they sit */
+export function person(look: Look, seat = 0, busy?: Busy): Rig {
   const a = new Actor(look.model, { height: look.height, stoop: look.stoop, tint: look.tint });
   dress(a, look);
   const speed = pace(a.root);
-  let talking = false;
-  return {
-    root: a.root,
-    update(_t, dt) { const v = speed(dt); a.update(dt, v, talking && v < 0.1 ? 'talk' : 'none'); },
-    talk(on) { talking = on; },
+  let brush: THREE.Group | null = null;
+  if (busy === 'paint') {
+    brush = new THREE.Group();
+    const handle = put(new THREE.CylinderGeometry(0.004, 0.006, 0.2, 8), solid(0x8a5a2a, 0.6), 0, 0, 0.03), hair = put(new THREE.ConeGeometry(0.008, 0.03, 8), solid(0x8a2a2a, 0.9), 0, 0, 0.145);
+    handle.rotation.x = hair.rotation.x = Math.PI / 2;
+    brush.add(handle, hair);
+    brush.visible = false;
+    a.root.add(brush);
+  }
+  let leaning = busy === 'lean', leanK = leaning ? 1 : 0, workK = 1;
+  // the old keep both feet on the ground
+  const foot = !look.stoop && Math.random() < 0.6;
+  /** look round at whoever is speaking, without getting up */
+  const lookRound = (dt: number) => {
+    turned += ((talking ? toward : 0) - turned) * (1 - Math.exp(-dt * 4));
+    a.turn('Spine2', Actor.Y, turned * 0.25);
+    a.turn('Neck', Actor.Y, turned * 0.35);
+    a.turn('Head', Actor.Y, turned * 0.4);
   };
+  let talking = false, toward = 0, turned = 0, specs: THREE.Group | null = null, wanted = !!look.glasses;
+  const rig: Rig = {
+    root: a.root,
+    update(t, dt) {
+      const pace = speed(dt);
+      if (seat) {
+        a.update(dt, 0, 'sit');
+        a.root.updateWorldMatrix(true, false);
+        a.settle(seat);
+        if (LAP[look.model]) for (const s of ['L', 'R'] as const) a.reach(s, a.at(`${s}_Hand`).add(v(0, LAP[look.model], 0.02)), v(s === 'L' ? 1 : -1, -0.6, -0.4), a.weight('sit'));
+        lookRound(dt);
+        return;
+      }
+      leanK = THREE.MathUtils.clamp(leanK + (leaning ? dt : -dt) * 1.6, 0, 1);
+      a.update(dt, pace, talking && pace < 0.1 && !leanK ? 'talk' : 'none');
+      if (!a.ready) return;
+      a.root.updateWorldMatrix(true, false);
+      if (leanK) { leanBack(a, THREE.MathUtils.smoothstep(leanK, 0, 1), foot); lookRound(dt); } else a.body.rotation.x = 0;
+      if (brush) {
+        workK = THREE.MathUtils.clamp(workK + (talking ? -dt : dt) * 1.8, 0, 1);
+        paintOn(a, brush, t, THREE.MathUtils.smoothstep(workK, 0, 1));
+      }
+    },
+    lean(on) { leaning = on; },
+    talk(on, to = 0) { talking = on; toward = THREE.MathUtils.clamp(to, -TURN_HEAD, TURN_HEAD); },
+    glasses(on) {
+      wanted = on;
+      a.whenReady(() => { if (wanted) specs ??= wearGlasses(a); if (specs) specs.visible = wanted; });
+    },
+  };
+  if (wanted) rig.glasses!(true);
+  return rig;
 }
 
 export interface EnemyRig extends Rig {

@@ -177,6 +177,18 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const n of m.npcs ?? []) {
       if (!c.dialogues.has(n.dialogue)) err(where, `npc ${n.id}: unknown dialogue "${n.dialogue}"`);
       inside(n.at, `npc ${n.id}`);
+      if (n.seat !== undefined) {
+        if (n.kind === 'terminal') err(where, `npc ${n.id}: a terminal cannot sit`);
+        if (!(n.seat >= 0.3 && n.seat <= 0.7)) err(where, `npc ${n.id}: a seat ${n.seat} m high is no seat`);
+        // (a stop has a bench inside its shelter)
+        if (!m.props.some(p => (p.kind === 'bench' || p.kind === 'stop') && Math.hypot(p.at[0] - n.at[0], p.at[1] - n.at[1]) < (p.size?.[0] ?? 1.8) / 2)) err(where, `npc ${n.id} sits at [${n.at}], where there is no bench`);
+      }
+      if (n.busy && !['lean', 'paint'].includes(n.busy)) err(where, `npc ${n.id}: busy with "${n.busy}"?`);
+      if (n.busy && (n.seat || n.kind === 'terminal')) err(where, `npc ${n.id}: cannot ${n.busy} sitting down`);
+      if (n.glasses) {
+        flag(`${where} npc ${n.id}`, n.glasses.flag);
+        if (!m.pickups?.some(p => p.id === n.glasses!.pickup && p.item)) err(where, `npc ${n.id}: no pickup "${n.glasses.pickup}" with an item on this map`);
+      }
     }
     for (const e of m.enemies ?? []) {
       if (!c.enemies.has(e.type)) err(where, `enemy ${e.id}: unknown type "${e.type}"`);

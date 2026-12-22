@@ -41,8 +41,6 @@ export class Traveler {
   private still = 0;
   private smokeT = 0;
   private cigarOut = 0;
-  /** 0..1 how far down onto the seat (sitting eases in and out) */
-  private sitK = 0;
   pose: Pose = 'idle';
   /** 0..1 progress through the current attack */
   action = 0;
@@ -84,9 +82,7 @@ export class Traveler {
     this.root.updateWorldMatrix(true, false);
     a.update(dt, this.pose === 'walk' ? speed : 0, this.pose === 'sit' ? 'sit' : 'none');
 
-    // the seated clip was captured on a 45 cm chair: raise or lower the hips to this seat
-    this.sitK = a.weight('sit');
-    if (this.sitK > 0.01) a.shift(0, (this.seatH - 0.45) * this.sitK, 0);
+    a.settle(this.seatH);
 
     // drawn while it's on, and for a strike; otherwise it's in the coat pocket
     const striking = this.pose === 'attack', wanted = this.torch.on || striking;

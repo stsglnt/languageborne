@@ -154,9 +154,12 @@ npcs:
     dialogue: cleaner
   - id: zenon
     name: Pan Zenon
-    at: [-10.6, -0.8]
-    facing: 0.9
+    # on the platform's bench; he puts his glasses on as soon as he has them back
+    at: [-7.92, -1.25]
+    facing: 0
+    seat: 0.45
     look: { model: zenon, hat: cap, hatColor: "#2e3036", stoop: 0.12 }
+    glasses: { pickup: zenon-glasses, flag: centralna.zenon-done }
     dialogue: zenon
   - id: ola
     name: Pani Ola
@@ -173,6 +176,9 @@ enemies:
 
 exits:
   - { id: up, at: [8.6, 8], radius: 0.9, to: srodmiescie, spawn: [2, 7.3], facing: 3.14, requires: { flags: [centralna.stairs-open] } }
+
+# two of them wait for the train, pacing the platform or leaning on its pillars
+life: { people: 4 }
 
 triggers:
   # through the ticket gate: the duty officer by the stairs (until he is beaten)

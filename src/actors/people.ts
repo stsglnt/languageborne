@@ -95,6 +95,9 @@ const GAIT: Record<string, { speed: number; lead: number }> = {
   'm.stride': { speed: 1.5, lead: 0.72 }, 'm.run': { speed: 3.07, lead: 0.25 },
 };
 
+/** the chair the seated clip was captured on, and the hips of the man who sat there (a smaller body sinks lower) */
+const CHAIR = { seat: 0.45, hip: 0.895 };
+
 export interface ActorOptions {
   /** multiplies the clothes and skin: darkens someone into a shadow, or tells two people in one model apart */
   tint?: THREE.ColorRepresentation;
@@ -262,15 +265,36 @@ export class Actor {
 
   /** reach the hand to a point in the figure's own space, the elbow kept toward `pole` */
   reach(side: 'L' | 'R', target: THREE.Vector3, pole: THREE.Vector3, w: number) {
+    this.bend(`${side}_UpperArm`, `${side}_Forearm`, `${side}_Hand`, target, pole, w);
+  }
+
+  /** bring the end of a two-part limb to `target`, its middle joint kept toward `pole` */
+  bend(upper: string, fore: string, end: string, target: THREE.Vector3, pole: THREE.Vector3, w: number) {
     if (!this.ready || w <= 0) return;
-    const s = this.at(`${side}_UpperArm`), e = this.at(`${side}_Forearm`), h = this.at(`${side}_Hand`);
+    const s = this.at(upper), e = this.at(fore), h = this.at(end);
     const a = s.distanceTo(e), b = e.distanceTo(h), d = target.clone().sub(s), l = Math.min(d.length(), (a + b) * 0.999);
     d.normalize();
     const x = (a * a - b * b + l * l) / (2 * l), y = Math.sqrt(Math.max(0, a * a - x * x));
     const up = pole.clone().addScaledVector(d, -pole.dot(d)).normalize();
     const elbow = s.clone().addScaledVector(d, x).addScaledVector(up, y);
-    this.aim(`${side}_UpperArm`, `${side}_Forearm`, elbow.clone().sub(s), w);
-    this.aim(`${side}_Forearm`, `${side}_Hand`, s.clone().addScaledVector(d, l).sub(this.at(`${side}_Forearm`)), w);
+    this.aim(upper, fore, elbow.clone().sub(s), w);
+    this.aim(fore, end, s.clone().addScaledVector(d, l).sub(this.at(fore)), w);
+  }
+
+  /** seated (by weight `w`): rest on a seat `h` metres high, whatever the size of the body, with the feet left on the floor */
+  settle(h: number, w = this.weight('sit')) {
+    if (!this.ready || w < 0.01) return;
+    const size = this.o.height ?? 1, lift = h - CHAIR.seat * (this.hip * size) / CHAIR.hip;
+    const legs = (['L', 'R'] as const).map(s => ({ s, foot: this.at(`${s}_Foot`), knee: this.at(`${s}_Calf`), hip: this.at(`${s}_Thigh`), sole: this.bones.get(`${s}_Foot`)!.getWorldQuaternion(new THREE.Quaternion()) }));
+    this.shift(0, (lift * w) / size, 0);
+    for (const { s, foot, knee, hip, sole } of legs) {
+      this.bend(`${s}_Thigh`, `${s}_Calf`, `${s}_Foot`, foot, knee.sub(hip.lerp(foot, 0.5)), 1);
+      // the sole stays as flat as it was
+      const b = this.bones.get(`${s}_Foot`)!;
+      this.touch(b);
+      b.parent!.getWorldQuaternion(q3).invert();
+      b.quaternion.copy(q3.multiply(sole));
+    }
   }
 
   /** move the hips by some metres (crouch, lunge, sit lower) */
@@ -304,5 +328,6 @@ export class Actor {
 
   /** how tall the head is compared with a grown man's (hats are made for him) */
   get headScale() { return THREE.MathUtils.clamp((this.restP.get('Head')?.y ?? 1.587) / 1.587, 0.86, 1); }
+  static readonly X = X;
   static readonly Y = Y;
 }

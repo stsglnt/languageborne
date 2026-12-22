@@ -6,7 +6,7 @@ import type { DarkDef } from '../render/darkness';
 import type { Occlusion } from '../render/occlusion';
 import type { Condition } from '../content/types';
 import type { EnemySpawn } from '../systems/combat';
-import type { Look } from '../actors/models';
+import type { Busy, Look } from '../actors/models';
 import { Collision, type Box } from './collision';
 import { buildProp, type PropDef } from './props';
 
@@ -135,6 +135,14 @@ export interface NpcDef {
   at: [number, number];
   facing?: number;
   look?: Look;
+  /** they sit: `at` is their place on a bench or another seat this high (metres), and `facing` the way it faces */
+  seat?: number;
+  /** what they are at while nobody talks to them: `lean` on the wall or pillar right behind them (heels 0.32 m from it),
+   *  or `paint` at an easel in front of them */
+  busy?: Busy;
+  /** glasses they put on once they have them back: the `pickup` of this map you found them in is no longer in your
+   *  pocket, or this flag is set */
+  glasses?: { pickup: string; flag: string };
   /** not a person: a machine you talk to (the bridge terminal) */
   kind?: 'person' | 'terminal';
   /** the dialogue id they start; dialogues branch on flags themselves */

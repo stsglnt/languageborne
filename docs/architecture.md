@@ -119,6 +119,7 @@ content/
 > - The bridge code comes from Pani Halina by the river, for the society's password chalked on the hotel wall; the terminal only speaks glyphs.
 > - Pani Krysia, the station cleaner, counts with you (numbers) and tells you how to get into the duty room. Pan Leszek at the street kiosk sells coffee (ordering, prices): the first cup is free, later ones cost six słowa, and coffee restores health (`heal` effect; conditions can ask for a number of słowa).
 > - Rest spots have seats (`seat` on a checkpoint): resting sits the traveler down; moving gets him up. Standing still for a while, or sitting, he smokes a cigar.
+> - People have something to do: on a map `seat` puts someone on a bench (you can take the free place beside them and talk from there), `busy: lean` has them lean on what is behind them, `busy: paint` stands them at an easel. Down in the station people wait for the train, pacing the platform or leaning on its pillars. `glasses` on a map's person: they put them on once you have given them back.
 > - Not yet built: the milk bar's back room.
 
 **Intro:** a train pulls into Warszawa Centralna. A short camera move, then control. Propaganda screens loop machine pidgin ("OBYWATEL. SŁOWO = ZBĘDNE. KONTYNUUJ.").

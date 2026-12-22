@@ -78,8 +78,9 @@ inspect:
 npcs:
   - id: lis
     name: Dr Agnieszka Lis
-    at: [11.6, -4.2]
-    facing: -2.2
+    at: [12.58, -3.05]
+    facing: 0
+    seat: 0.45
     look: { model: lis, scarf: "#46586a", glasses: true }
     dialogue: lis
   - id: wieslaw

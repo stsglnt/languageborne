@@ -34,8 +34,8 @@ export class Player {
   /** sit down on a seat: `at` [x, z], facing the way the seat faces, `h` the seat's height */
   sit(at: [number, number], facing: number, h: number) {
     const fx = Math.sin(facing), fz = Math.cos(facing);
-    this.seat = { x: at[0], z: at[1], facing, stand: [at[0] + fx * 0.65, at[1] + fz * 0.65] };
     this.place(at[0], at[1], facing);
+    this.seat = { x: at[0], z: at[1], facing, stand: [at[0] + fx * 0.65, at[1] + fz * 0.65] };
     this.model.seatH = h;
     // both hands free: the torch goes off and back into his pocket
     if (this.model.torch.on) this.switchTorch();
@@ -45,16 +45,15 @@ export class Player {
   /** get up and step off the seat */
   stand() {
     if (!this.seat) return;
-    const s = this.seat;
-    this.seat = null;
-    this.place(s.stand[0], s.stand[1], s.facing);
-    this.model.pose = 'idle';
+    this.place(...this.seat.stand, this.seat.facing);
   }
 
   place(x: number, z: number, facing = 0) {
     this.pos.set(x, 0, z);
     this.facing = facing;
     this.moveTarget = null;
+    // wherever he is put, he is on his feet there
+    if (this.seat) { this.seat = null; this.model.pose = 'idle'; }
     this.model.root.position.copy(this.pos);
     this.model.root.rotation.y = facing;
   }

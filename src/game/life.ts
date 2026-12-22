@@ -1,13 +1,13 @@
 // The street's own life, so the city isn't only people standing and waiting. Above ground: passers-by who stroll
 // (some with a dog on a lead), some who walk off out of sight and others who come in from beyond it, cats that
 // cross, sit and bolt, and now and then a voice from a window. Underground (sky: none) people walk with somewhere
-// to be: to a spot, where they stand a while, then on to the next; a few pace the platform as if waiting for the
-// train. Rats instead of cats down there.
+// to be: to a spot, where they stand a while, then on to the next; a few wait for the train, pacing the platform or
+// leaning on one of its pillars. Rats instead of cats down there.
 // Speak to a passer-by and they stop, turn to you, say one short line and walk on. The voices are lines from the traveler's own life, and rarely from a ward near
 // by; they come through the same clarity as everything else (systems/aphasia), and never speak to him.
 import * as THREE from 'three';
 import { cat, dog, rat, type Animal } from '../actors/animals';
-import { person, type Look, type Rig } from '../actors/models';
+import { LEAN_GAP, person, type Look, type Rig } from '../actors/models';
 import { PASSERS, WOMEN } from '../actors/people';
 import type { Content } from '../content';
 import type { VoiceLine } from '../content/types';
@@ -38,7 +38,10 @@ function randomLook(): Look {
 /** how a walker spends their time: strolling about; leaving the screen and coming back in (above ground); going
  *  from spot to spot and standing (underground); pacing the platform, waiting for a train (underground) */
 type Way = 'stroll' | 'leave' | 'commute' | 'pace';
-interface Walker { rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean }
+interface Walker { rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; way: Way; post?: THREE.Vector3; atPost?: boolean;
+  /** the pillar they are going to lean on, whether they lean already, and how much longer they talk while leaning */
+  pillar?: Spot; leaning?: boolean; talkT?: number }
+interface Spot { at: THREE.Vector3; face: number }
 /** beyond this from the traveler a walker is out of the iso view (it shows about ±8 m up and down, a bit more across) */
 const OFF = 17;
 interface Pet { a: Animal; pos: THREE.Vector3; facing: number; lead?: THREE.Line; /** a dog: on its way to its owner's side, and how long it has stood */ going?: boolean; stood?: number; sitK: number }
@@ -53,7 +56,9 @@ export class Life {
   private under: boolean;
   /** underground: spots people walk to and stand at; and spots along the platform edge, facing the track */
   private posts: THREE.Vector3[] = [];
-  private platform: { at: THREE.Vector3; face: number }[] = [];
+  private platform: Spot[] = [];
+  /** underground: where one can lean on a platform pillar, looking at the track */
+  private pillars: Spot[] = [];
 
   constructor(private def: MapDef, private c: Content, private collision: Collision, private say: (from: string, pl: string, en: string) => void,
     private state: Pick<GameState, 'has' | 'set'>) {
@@ -69,10 +74,13 @@ export class Life {
       const start = this.free(this.anchor());
       if (!start) continue;
       const look = randomLook(), rig = person(look);
-      const way: Way = this.under ? (i % 3 === 1 && this.platform.length ? 'pace' : 'commute') : (i % 2 === 1 ? 'leave' : 'stroll');
+      const way: Way = this.under ? (i % 2 === 1 && this.platform.length ? 'pace' : 'commute') : (i % 2 === 1 ? 'leave' : 'stroll');
       const speed = way === 'pace' ? 0.55 + Math.random() * 0.2 : way === 'commute' ? 1.25 + Math.random() * 0.3 : 0.9 + Math.random() * 0.5;
       const w: Walker = { rig, woman: WOMEN.includes(look.model), pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, pause: Math.random() * 3, heard: [], way };
       if (way === 'pace') { const p = pick(this.platform); w.post = p.at.clone(); w.pos.copy(p.at); w.to.copy(p.at); w.facing = p.face; }
+      // some have been waiting for a while already
+      const pillar = way === 'pace' ? this.freePillar() : undefined;
+      if (pillar) { w.pillar = pillar; w.pos.copy(pillar.at); w.to.copy(pillar.at); w.facing = pillar.face; this.leanOn(w); }
       this.root.add(rig.root);
       if (i < dogs) {
         const a = dog();
@@ -103,7 +111,24 @@ export class Life {
       const z = tz + side * (d / 2 + 1.3), face = side > 0 ? Math.PI : 0;
       for (let x = tx - w / 2 + 2; x < tx + w / 2 - 2; x += 2.5)
         if (!this.collision.blocked(x, z, 0.45)) this.platform.push({ at: new THREE.Vector3(x, 0, z), face });
+      for (const p of this.def.props) {
+        if (p.kind !== 'pillar' || Math.abs(p.at[1] - z) > 4 || Math.abs(p.at[0] - tx) > w / 2) continue;
+        const at = new THREE.Vector3(p.at[0], 0, p.at[1] - side * ((p.size?.[0] ?? 0.8) / 2 + LEAN_GAP));
+        if (!this.collision.blocked(at.x, at.z, 0.28)) this.pillars.push({ at, face });
+      }
     }
+  }
+
+  /** a pillar nobody leans on or is on the way to */
+  private freePillar(from?: THREE.Vector3): Spot | undefined {
+    const free = this.pillars.filter(p => !this.walkers.some(w => w.pillar === p) && (!from || !this.collision.lineBlocked(from.x, from.z, p.at.x, p.at.z)));
+    return free.length ? pick(free) : undefined;
+  }
+  private leanOn(w: Walker) {
+    w.leaning = true;
+    w.face = w.pillar!.face;
+    w.pause = 14 + Math.random() * 26;
+    w.rig.lean?.(true);
   }
 
   /** a walkable spot out of the traveler's sight that has a straight way to `to` */
@@ -158,11 +183,13 @@ export class Life {
       }
       case 'pace': {
         // a few steps along the platform and back, stopping to look down the track
+        if (w.pillar) { this.leanOn(w); break; }
         const post = w.post!;
         const spot = this.platform.find(p => p.at.distanceTo(post) < 0.1);
         if (w.atPost === false || w.pos.distanceTo(post) > 0.5) { w.to = post.clone(); w.atPost = true; w.pause = 0.8 + Math.random() * 2; break; }
         w.pause = 2 + Math.random() * 5;
         w.face = spot?.face;
+        if (Math.random() < 0.3 && (w.pillar = this.freePillar(w.pos))) { w.to = w.pillar.at.clone(); break; }
         if (Math.random() < 0.15 && this.platform.length > 1) { const p = pick(this.platform); w.post = p.at.clone(); w.to = p.at.clone(); break; }
         const dx = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 1.8);
         const x = post.x + dx;
@@ -226,6 +253,9 @@ export class Life {
 
   private walk(w: Walker, dt: number, t: number, player: THREE.Vector3) {
     w.rig.update(t, dt);
+    if (w.talkT && (w.talkT -= dt) <= 0) { w.talkT = 0; w.rig.talk?.(false); }
+    // enough of leaning: up straight first, then off
+    if (w.leaning && w.pause - dt <= 0) { w.leaning = false; w.pillar = undefined; w.rig.lean?.(false); w.pause = 0.8; }
     const d = w.to.clone().sub(w.pos).setY(0);
     if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.rig.talk?.(false); if (w.face !== undefined) w.facing += Math.atan2(Math.sin(w.face - w.facing), Math.cos(w.face - w.facing)) * Math.min(1, dt * 8); if (w.pause <= 0) w.face = undefined; }
     else if (d.length() < 0.3) this.arrive(w, player);
@@ -307,10 +337,19 @@ export class Life {
 
   /** spoken to: they stop and turn to the traveler, say one line (not the same twice in a row) and walk on */
   greet(w: Walker, player: THREE.Vector3) {
-    w.to.copy(w.pos);
-    w.pause = 2.6;
-    w.rig.talk?.(true);
-    w.face = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
+    const to = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
+    if (w.leaning) {
+      // they stay as they are and only look round
+      w.pause = Math.max(w.pause, 3.4);
+      w.talkT = 2.6;
+      w.rig.talk?.(true, Math.atan2(Math.sin(to - w.facing), Math.cos(to - w.facing)));
+    } else {
+      w.pillar = undefined;
+      w.to.copy(w.pos);
+      w.pause = 2.6;
+      w.rig.talk?.(true);
+      w.face = to;
+    }
     const v = this.c.voices, c = clarity();
     const once = (v?.once ?? []).filter(l => c >= (l.min ?? 0) && !this.state.has(l.flag));
     if (once.length && Math.random() < ONCE_CHANCE) {

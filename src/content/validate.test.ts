@@ -37,6 +37,16 @@ describe('content validation', () => {
     expect(msgs).toEqual(expect.arrayContaining(['no node "nowhere"', expect.stringContaining('unknown flag "no.such.flag"'), 'unknown item "no-item"']));
   });
 
+  it('seats people only where there is a bench, and gives every boss an arena', () => {
+    const c = indexContent(), map = structuredClone(c.maps.get('centralna')!);
+    const zenon = map.npcs!.find(n => n.id === 'zenon')!;
+    zenon.at = [0, 8];
+    zenon.busy = 'lean';
+    delete map.enemies!.find(e => e.boss)!.boss!.arena;
+    const msgs = validate(c, [map, ...maps.filter(m => m.id !== map.id)]).filter(p => !p.warn).map(p => p.msg);
+    expect(msgs).toEqual(expect.arrayContaining([expect.stringContaining('there is no bench'), expect.stringContaining('cannot lean sitting down'), expect.stringContaining('needs an `arena`')]));
+  });
+
   it('needs ids on breakables and real narrator notes on pickups', () => {
     const map = structuredClone(maps[0]);
     map.props.push({ kind: 'crate', at: [0, 0], breakable: {} });

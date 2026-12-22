@@ -13,7 +13,7 @@ import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
 import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef } from '../world/map';
-import { Collision, inArea, territoryOf } from '../world/collision';
+import { Collision, freeSpot, inArea, territoryOf } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life } from './life';
@@ -21,7 +21,7 @@ import type { PuzzleWindow } from '../ui/puzzle/window';
 
 const TALK_RANGE = 1.9, REST_RANGE = 2.4, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6;
 
-interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3 }
+interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3; glasses?: boolean }
 interface Pickup { def: PickupDef; root: THREE.Group }
 interface Spot { def: InspectDef; glint: THREE.Mesh }
 interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; life: number }
@@ -63,12 +63,14 @@ export class World {
     this.map = loadMap(def, engine, occlusion);
     this.life = new Life(def, c, this.map.collision, (from, pl, en) => this.ui.hud.voice(from, pl, en), state);
     for (const n of def.npcs ?? []) {
-      const rig = n.kind === 'terminal' ? terminal() : person(n.look ?? { model: 'clerk' });
+      const rig = n.kind === 'terminal' ? terminal() : person(n.look ?? { model: 'clerk' }, n.seat, n.busy);
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);
       rig.root.position.copy(pos);
       rig.root.rotation.y = n.facing ?? 0;
       this.map.root.add(rig.root);
-      this.map.collision.boxes.push({ minX: pos.x - 0.3, maxX: pos.x + 0.3, minZ: pos.z - 0.3, maxZ: pos.z + 0.3, low: true });
+      // (someone who sits takes up the space in front of the seat too: their legs)
+      const fx = n.seat ? Math.sin(n.facing ?? 0) * 0.45 : 0, fz = n.seat ? Math.cos(n.facing ?? 0) * 0.45 : 0;
+      this.map.collision.boxes.push({ minX: pos.x - 0.3 + Math.min(0, fx), maxX: pos.x + 0.3 + Math.max(0, fx), minZ: pos.z - 0.3 + Math.min(0, fz), maxZ: pos.z + 0.3 + Math.max(0, fz), low: true });
       this.npcs.push({ def: n, rig, pos });
     }
     for (const s of def.enemies ?? []) {
@@ -241,11 +243,24 @@ export class World {
     return best;
   }
 
-  /** the place along a bench (or a gate) nearest to him: not over its ends */
+  /** the place along a bench (or a gate) nearest to him: not over its ends, and not in anybody's lap */
   private spotOn(b: PropDef): [number, number] {
     const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? 1.8) / 2 - 0.4);
-    const along = THREE.MathUtils.clamp((this.player.pos.x - b.at[0]) * c - (this.player.pos.z - b.at[1]) * s, -half, half);
+    const on = (x: number, z: number) => (x - b.at[0]) * c - (z - b.at[1]) * s;
+    const seated = this.npcs.filter(n => n.def.seat && Math.hypot(n.pos.x - b.at[0], n.pos.z - b.at[1]) < half + 0.4).map(n => on(n.pos.x, n.pos.z));
+    const along = freeSpot(THREE.MathUtils.clamp(on(this.player.pos.x, this.player.pos.z), -half, half), half, seated);
     return [b.at[0] + along * c, b.at[1] - along * s];
+  }
+
+  /** put the glasses on whoever has theirs back */
+  private refreshGlasses() {
+    for (const n of this.npcs) {
+      const g = n.def.glasses;
+      if (!g) continue;
+      const item = this.map.def.pickups?.find(p => p.id === g.pickup)?.item;
+      const back = this.state.has(g.flag) || (this.state.marked('taken', this.key(g.pickup)) && !!item && !this.state.count(item));
+      if (back !== n.glasses) { n.glasses = back; n.rig.glasses?.(back); }
+    }
   }
 
   /** the thing itself changes once its puzzle is solved: the locker opens, the lamps light */
@@ -300,6 +315,12 @@ export class World {
     // whichever is nearer: the person, or the thing beside them
     const spot = this.spot(), far = (x: number, z: number) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z);
     if (spot && (!npc || far(...spot.def.at) < far(npc.pos.x, npc.pos.z))) return { kind: 'inspect', spot };
+    // beside someone who sits: the free place, if he stands nearer to it than to them (once he sits there, they can talk)
+    if (npc?.def.seat && !this.player.seated) {
+      const near = far(npc.pos.x, npc.pos.z), cp = this.nearest(this.map.def.checkpoints ?? [], c => c.at, REST_RANGE), bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
+      if (cp?.seat && far(...cp.seat.at) < near) return { kind: 'rest', cp };
+      if (!cp && bench && far(...this.spotOn(bench)) < near) return { kind: 'bench', bench };
+    }
     if (npc) return { kind: 'npc', npc };
     if (this.life.near(this.player.pos, TALK_RANGE)) return { kind: 'passer' };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
@@ -362,14 +383,14 @@ export class World {
     this.player.walkTo(null);
     try {
       if (t.kind === 'npc') {
-        // they turn to you
-        const n = t.npc;
-        n.rig.root.rotation.y = Math.atan2(this.player.pos.x - n.pos.x, this.player.pos.z - n.pos.z);
-        this.player.facing = Math.atan2(n.pos.x - this.player.pos.x, n.pos.z - this.player.pos.z);
-        const d = this.c.dialogues.get(n.def.dialogue);
-        n.rig.talk?.(true);
+        // they turn to you; whoever sits or leans stays as they are and only looks round
+        const n = t.npc, settled = !!n.def.seat || n.def.busy === 'lean', to = Math.atan2(this.player.pos.x - n.pos.x, this.player.pos.z - n.pos.z);
+        if (!settled) n.rig.root.rotation.y = to;
+        if (!this.player.seated) this.player.facing = to + Math.PI;
+        const d = this.c.dialogues.get(n.def.dialogue), round = to - (n.def.facing ?? 0);
+        n.rig.talk?.(true, Math.atan2(Math.sin(round), Math.cos(round)));
         try { if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id)); }
-        finally { n.rig.talk?.(false); }
+        finally { n.rig.talk?.(false); if (n.def.busy) n.rig.root.rotation.y = n.def.facing ?? 0; }
         this.refreshGates();
         this.onSave();
         this.busy = false;
@@ -505,6 +526,7 @@ export class World {
     const s = this.state;
     this.sinceSpend += dt;
     this.refreshGates();
+    this.refreshGlasses();
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
     for (const n of this.npcs) n.rig.update(t, dt);
