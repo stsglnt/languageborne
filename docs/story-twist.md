@@ -97,8 +97,7 @@ Each one has an innocent reading. They get more frequent and more explicit with 
 | Everywhere | Every clock shows **14:37** | the city stopped | time of the stroke |
 | Rest spots | the rest line gains a steady **beep** at Praga+ ("Coś piszczy równo. Jak zegar, tylko szybciej.") | neon hum | heart monitor |
 | Rain | never stops ("Tu zawsze pada.") | noir | IV drip |
-| Palace mast | red rings climb in a pulse, ~70/min | transmitter | drip stand, drop after drop |
-| The giant | its red visor beats at ~72/min, faintly in Śródmieście, clearer in Praga, plainly on the roof | a guard watching the city | the monitor by his bed |
+| Palace mast | red rings climb in a pulse, ~70/min | transmitter | ECG trace |
 | Death | **white flash**, a flat tone, then a *thump* and the respawn. Later deaths add a garbled voice that resolves with clarity: „…tracimy go… raz, dwa, trzy…” | stylised death | resuscitation |
 | Centralna | Marek's notebook: "Peron 1. Pociąg stoi. Nikt nie wysiada." | creepy station | ambulance bay |
 | Centralna | Pani Ola's PA, once fixed, reads a train list **and** one line that doesn't fit: „Doktor Lis proszona na salę trzecią.” | odd announcement | hospital paging |
@@ -148,7 +147,7 @@ The eight pages stay where they are (A1 → B2) and keep the "I built the machin
 
 ## 6. The roof: the reveal
 
-There's no machine. The mast is a pole with a bag of clear fluid, the rings are its drops, and the
+There's no machine. The mast is a pole with a bag of clear fluid, the rings are a green line on black glass, and the
 "Voice" is a shape under a white lamp that speaks with his voice.
 
 **With all eight pages** (the true ending), the Voice talks to him instead of fighting:
@@ -161,9 +160,6 @@ There's no machine. The mast is a pole with a bag of clear fluid, the rings are 
 - The last tests are the **orientation questions**, typed answers:
   „Jak się pan nazywa?” → *Adam Wolski*; „Gdzie pan jest?” → *w szpitalu*; „Co się stało?” → *miałem udar*.
   The player types the words that name the twist themselves.
-- **The giant** (`src/game/vigil.ts`): the camera turns to it, its body goes piece by piece until only the red line is
-  left, and the line comes close, beating with the beep: it is the trace on a monitor standing next to him (72, 140/90,
-  the numbers from Kasia's radio). In the false ending it keeps its shape and the light only stops beating.
 - **Epilogue over white** (the prologue component with a white theme): a beep that settles into rhythm,
   then: „Czterdzieści jeden dni temu miał pan udar. Stracił pan mowę. Dziś pierwszy raz powiedział pan całe zdanie.”
   — „Za oknem stoi Pałac Kultury. Pada deszcz. Na korytarzu ktoś mówi po ukraińsku. Rozumiem każde słowo.”

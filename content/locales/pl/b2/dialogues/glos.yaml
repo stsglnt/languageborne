@@ -39,9 +39,8 @@ nodes:
     fail: silence
   mast:
     by: narrator
-    say: "Głos się zacina. Pod masztem coś piszczy, równo. Patrzę jeszcze raz. To nie jest maszt. To metalowy stojak na kółkach, a na nim worek z przezroczystym płynem. Czerwone pierścienie to krople, które spadają jedna po drugiej."
-    en: "The Voice falters. Under the mast something beeps, steady. I look again. It isn't a mast. It's a metal stand on wheels with a bag of clear fluid hanging from it. The red rings are drops, falling one after another."
-    effects: [{ set: palac.stand-seen }]
+    say: "Głos się zacina. Pod masztem coś piszczy, równo. Patrzę jeszcze raz. To nie jest maszt. To metalowy stojak na kółkach, a na nim worek z przezroczystym płynem. Czerwone pierścienie to zielona linia, która skacze na czarnym szkle."
+    en: "The Voice falters. Under the mast something beeps, steady. I look again. It isn't a mast. It's a metal stand on wheels with a bag of clear fluid hanging from it. The red rings are a green line jumping across black glass."
     next: tongue
   tongue:
     say: "Milczałeś tak długo. Bałeś się?"
@@ -115,7 +114,6 @@ nodes:
     script: garbled
     say: "Twoje słowa się skończyły. Zostań tutaj. Nie słucham."
     en: "Your words have run out. Stay here. I'm not listening."
-    effects: [{ unset: palac.stand-seen }]
     end: true
   again:
     say: "Słyszysz? Miasto mówi. Wszystkimi językami naraz. Ja tu zostanę."

@@ -94,8 +94,6 @@ flags:
   palac.voice-known: "Dr Lis warned you about the voice on the roof, or you heard it yourself"
   palac.glos-restored: "You answered the Voice, and then the doctor: you woke up"
   palac.glos-down: "The Voice on the roof is silent"
-  palac.stand-seen: "You looked again: the mast is a drip stand"
-  palac.awake: "You saw what the giant is, and heard the doctor to the end"
   palac.false-end: "The Voice was only beaten: the flat tone, and the train again"
   # the milk bar (an Easter egg)
   bar.ordered: "Naleśniki and kompot are paid for: sit down and Pani Jadzia brings them"

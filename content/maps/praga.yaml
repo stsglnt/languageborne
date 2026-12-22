@@ -94,7 +94,7 @@ props:
   - { kind: lamp, at: [6, -1.9], rot: 0 }
 
   # over the rooftops, close now
-  - { kind: colossus, at: [-15, -70], rot: 40, size: [58], pulse: 0.45 }
+  - { kind: colossus, at: [-15, -70], rot: 40, size: [58] }
 
 triggers:
   # stepping off the bridge: the camera looks up at the giant

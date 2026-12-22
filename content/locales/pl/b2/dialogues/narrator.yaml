@@ -59,8 +59,8 @@ nodes:
     en: "“We've practised every day since. Single words first. Then sentences. Today, for the first time, you said who you are.”"
     end: true
   epilogue-4:
-    say: "Doktor Agnieszka Lis siedzi przy łóżku. Obok niej stoi monitor z jednym czerwonym światłem. Olbrzym nad rzeką. Czuwał nade mną czterdzieści jeden nocy."
-    en: "Doctor Agnieszka Lis is sitting by the bed. Beside her stands a monitor with one red light. The giant by the river. It watched over me for forty-one nights."
+    say: "Doktor Agnieszka Lis siedzi przy łóżku. Wysoka, w białym fartuchu. Olbrzym nad rzeką. Stała nade mną czterdzieści jeden nocy."
+    en: "Doctor Agnieszka Lis is sitting by the bed. Tall, in a white coat. The giant by the river. She stood over me for forty-one nights."
     end: true
   epilogue-5:
     say: "Za oknem stoi Pałac Kultury. Pada deszcz. Na korytarzu ktoś rozmawia przez telefon po ukraińsku. Rozumiem każde słowo."
