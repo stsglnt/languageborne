@@ -3,6 +3,7 @@
 // (boxes on the ground plane), light anchors for the neon light pool, whether it fades when it hides the
 // player, and an optional per-frame update (flicker, screens, moving beams).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LightAnchor } from '../render/engine';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
@@ -889,6 +890,62 @@ const builders: Record<string, Builder> = {
     const [w, d, h] = def.size ?? [2, 0.93, 0.79];
     thing(g, 'desk', [w / 2, h / 0.79, d / 0.93]);
     return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** an old station booth, like the ticket windows (kasa) used to be: panelled wood below, glass above, an arched hatch over
+   *  a stone ledge, loudspeakers on the roof frame. Open at the top and at the back (it stands against a wall), so whoever
+   *  works inside is seen. Size [width, depth, height]; the hatch faces +z */
+  booth(def, g) {
+    const [w, d, h] = def.size ?? [2.4, 1.9, 2.5], sill = 1.02, frame: THREE.BufferGeometry[] = [], panel: THREE.BufferGeometry[] = [];
+    const add = (list: THREE.BufferGeometry[], sx: number, sy: number, sz: number, x: number, y: number, z: number) => { list.push(new THREE.BoxGeometry(sx, sy, sz).translate(x, y + sy / 2, z)); };
+    const F = d / 2, S = w / 2;
+    // posts, and rails at the foot, the sill and the top
+    for (const x of [-S, S]) for (const z of [-F, F]) add(frame, 0.085, h, 0.085, x, 0, z);
+    for (const [y, t] of [[0, 0.14], [sill - 0.07, 0.07], [h - 0.1, 0.1]]) {
+      add(frame, w, t, 0.08, 0, y, F);
+      for (const x of [-S, S]) add(frame, 0.08, t, d, x, y, 0);
+    }
+    // the panelled lower half: a board with raised fields between slim stiles
+    add(panel, w - 0.06, sill - 0.1, 0.04, 0, 0.05, F - 0.01);
+    for (const x of [-S, S]) add(panel, 0.04, sill - 0.1, d - 0.06, x * 0.995, 0.05, 0);
+    const n = 4, m = 3;
+    for (let i = 0; i < n; i++) add(panel, w / n - 0.16, sill - 0.42, 0.03, -S + (w / n) * (i + 0.5), 0.24, F + 0.02);
+    for (let i = 1; i < n; i++) add(frame, 0.05, sill - 0.15, 0.06, -S + (w / n) * i, 0.1, F);
+    for (const s of [-1, 1]) for (let i = 0; i < m; i++) add(panel, 0.03, sill - 0.42, d / m - 0.16, s * (S + 0.015), 0.24, -F + (d / m) * (i + 0.5));
+    // glazing bars: the hatch in the middle of the front, a pane either side; one bar on each flank
+    const hw = 0.42, top = 1.72;
+    for (const x of [-hw, hw]) add(frame, 0.035, h - sill - 0.1, 0.05, x, sill, F);
+    add(frame, hw * 2, 0.05, 0.06, 0, top + 0.1, F);
+    for (const s of [-1, 1]) { add(frame, 0.05, h - sill - 0.1, 0.05, s * S, sill, 0); add(frame, 0.05, 0.04, d, s * S, 1.9, 0); add(frame, S - hw, 0.04, 0.05, s * (S + hw) / 2, 1.9, F); }
+    // the cornice, and the board for the sign
+    add(frame, w + 0.24, 0.06, 0.24, 0, h, F); add(frame, w * 0.62, 0.36, 0.05, 0, h + 0.06, F + 0.04);
+    for (const x of [-S, S]) add(frame, 0.2, 0.06, d + 0.12, x, h, 0);
+    const wood = (list: THREE.BufferGeometry[], color: number) => { const o = new THREE.Mesh(mergeGeometries(list), new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.05 })); o.castShadow = o.receiveShadow = true; g.add(o); };
+    wood(frame, 0x4a2a18); wood(panel, 0x6e4426);
+    g.add(box(w * 0.62, 0.05, 0.34, flat(0xa8a196, { roughness: 0.35 }), 0, sill, F + 0.08));
+    // glass, with the arch of the hatch left open and a brass rim round it
+    const glass = new THREE.MeshStandardMaterial({ color: 0xbfd8d0, transparent: true, opacity: 0.1, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
+    const pane = (gw: number, gh: number, x: number, y: number, z: number, turn = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), glass); o.position.set(x, y + gh / 2, z); o.rotation.y = turn; g.add(o); };
+    for (const s of [-1, 1]) { pane(S - hw, h - sill - 0.1, s * (S + hw) / 2, sill, F); pane(d, h - sill - 0.1, s * S, sill, 0, Math.PI / 2); }
+    pane(hw * 2, h - top - 0.2, 0, top + 0.1, F);
+    const brass = new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.8, roughness: 0.35 });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(hw - 0.06, 0.02, 8, 28, Math.PI), brass);
+    arch.position.set(0, top - hw + 0.12, F); g.add(arch);
+    for (const x of [-1, 1]) g.add(box(0.04, top - hw + 0.12 - sill, 0.04, brass, x * (hw - 0.06), sill, F));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.58, 0.3), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'KASA'), neonColor(def.glow, 'amber'), { width: 512, height: 112 }), toneMapped: false }));
+    sign.position.set(0, h + 0.24, F + 0.07); g.add(sign);
+    // two horn loudspeakers, one for each side of the hall
+    for (const s of [-1, 1]) {
+      const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.03, 0.3, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0x8c8f88, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide }));
+      horn.castShadow = true;
+      horn.position.set(s * (S - 0.12), h + 0.25, F - 0.12); horn.rotation.set(1.35, 0, s * -0.75);
+      g.add(horn, box(0.05, 0.2, 0.05, M.darkMetal, s * (S - 0.12), h + 0.05, F - 0.2));
+    }
+    return {
+      colliders: [{ ...rotatedBox(def.at[0], def.at[1], w + 0.1, d + 0.1, def.rot ?? 0), low: true }],
+      anchors: [{ pos: local(def, 0, h - 0.2, 0.25), color: 0xffc890, intensity: 0.9, distance: 5 }],
+      occluder: false,
+    };
   },
 
   /** a table microphone; `at` y is the table's height */
