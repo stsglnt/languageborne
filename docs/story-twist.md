@@ -247,7 +247,7 @@ The player is led to a wrong theory of their own, one step ahead of the hero:
 
 - **What the player should believe:** he came to Warsaw by train with his son, the boy got lost, and he has forgotten
   him. "Come on, it's your son, you have to save him!" The hero doesn't see it.
-- **What is true:** the boy was never lost. The father was. Kuba (8) sits by the bed every day and calls him.
+- **What is true:** the boy was never lost. The father was. Kuba (11) sits by the bed every day and calls him.
 
 Every clue has to be true on a second run:
 
@@ -369,4 +369,4 @@ the giant (the monitor), the letter from L., the tickets and „żadnych cygar�
   goes straight back to the bed.
 - **The way there and back:** `wake()`, `bedside()` and `leaveBed()` in `game/main.ts`.
 - **Comic pages mid-game:** a narrator node with `image:`.
-- **Kuba** is the child model Zosia uses, with a boy's own hair and a loose shirt (`boy`) in another colour (`dye`).
+- **Kuba** is a boy of his own from the same library as everybody else (`people/kuba.glb`, Rocketbox `Male_Child_01`).

@@ -2,7 +2,6 @@
 // made small by scripts/characters. Every model shares one skeleton (Root, Pelvis, Spine… Head, L_/R_ limbs and
 // fingers) in one rest pose, so any clip fits anyone and poses can be laid over the clips by naming a bone.
 // An Actor exists at once and appears when its file has arrived; files are fetched once and shared.
-import { hairline, MOP } from './wear';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -99,29 +98,23 @@ const GAIT: Record<string, { speed: number; lead: number }> = {
 /** the chair the seated clip was captured on, and the hips of the man who sat there (a smaller body sinks lower) */
 const CHAIR = { seat: 0.45, hip: 0.895 };
 
-export interface Dye { from: 'violet' | 'dark'; to: string }
-
 /** see ActorOptions.dye */
-function dye(m: THREE.MeshStandardMaterial, d: Dye) {
-  const before = m.onBeforeCompile, to = { value: new THREE.Color(d.to) };
-  // which of the texture's colours are the cloth, and how light its folds are
-  const [cloth, fold] = d.from === 'violet'
-    ? ['smoothstep(0.004, 0.02, min(diffuseColor.r, diffuseColor.b) - diffuseColor.g)', '0.45 + 6.0 * l']
-    : ['1.0 - smoothstep(0.05, 0.12, l)', '0.62 + 5.0 * l'];
+function dye(m: THREE.MeshStandardMaterial, colour: string) {
+  const before = m.onBeforeCompile, to = { value: new THREE.Color(colour) };
   m.onBeforeCompile = (sh, r) => {
     before.call(m, sh, r);
     sh.uniforms.dyeTo = to;
     sh.fragmentShader = 'uniform vec3 dyeTo;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      { float l = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, dyeTo * min(1.15, ${fold}), ${cloth}); }`);
+      { float l = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, dyeTo * min(1.15, 0.62 + 5.0 * l), 1.0 - smoothstep(0.05, 0.12, l)); }`);
   };
-  m.customProgramCacheKey = () => `person-${d.from}`;
+  m.customProgramCacheKey = () => 'person-dyed';
 }
 
 export interface ActorOptions {
   /** multiplies the clothes and skin: darkens someone into a shadow, or tells two people in one model apart */
   tint?: THREE.ColorRepresentation;
-  /** clothes in another colour: the model's violet cloth, or its dark cloth, becomes `to`, its folds kept */
-  dye?: Dye;
+  /** dark clothes in this colour instead, their folds kept (a dark suit becomes a white one) */
+  dye?: string;
   /** own copies of the materials, so this one can glow */
   ownMaterials?: boolean;
   /** 1 = as sculpted */
@@ -371,65 +364,6 @@ export class Actor {
           if (h > -0.012) {
             const room = 0.93 - 0.17 * THREE.MathUtils.clamp(h / 0.093, 0, 1), out = Math.hypot(x / hat.rx, z / hat.rz), k = out > room ? THREE.MathUtils.lerp(1, room / out, THREE.MathUtils.smoothstep(h, -0.012, 0.004)) : 1;
             p.set(c.x + x * k * size, c.y + up + (hat.base + Math.min(h, hat.room)) * size, c.z + fwd + z * k * size);
-          }
-          p.applyMatrix4(back).toArray(to, i * 3);
-        }
-        g.setAttribute('position', new THREE.BufferAttribute(to, 3));
-        tucked.set(key, g);
-      }
-      m.geometry = g;
-    }));
-  }
-
-  /** cut the hair away, to make room for `boyHair` worn `up` above the joint: a ponytail is drawn in to the nape, and all that
-   *  is above the new hairline is pressed inside the skull */
-  cropHair(up: number, size: number) {
-    this.whenReady(() => this.body.traverse(o => {
-      const m = o as THREE.SkinnedMesh;
-      if (!m.isSkinnedMesh || !['head', 'opacity'].includes((m.material as THREE.Material).name)) return;
-      const key = `${m.geometry.uuid}:crop`;
-      let g = tucked.get(key);
-      if (!g) {
-        g = m.geometry.clone();
-        const head = this.bones.get('Head')!, there = this.headRest.clone().multiply(m.skeleton.boneInverses[m.skeleton.bones.indexOf(head)]).multiply(m.bindMatrix), back = there.clone().invert();
-        const from = m.geometry.attributes.position, to = new Float32Array(from.count * 3), c = this.restP.get('Head')!, p = new THREE.Vector3(), k = this.headScale;
-        for (let i = 0; i < from.count; i++) {
-          p.fromBufferAttribute(from, i).applyMatrix4(there);
-          // (metres of a grown head) what stands out behind the skull, or behind the neck, is the ponytail: gone, into the head
-          if (p.z < c.z - 0.125 * k || (p.y < c.y + 0.02 * k && p.z < c.z - 0.072 * k)) p.set(c.x, c.y + 0.02 * k, c.z);
-          const x = p.x - c.x, y = p.y - c.y - up, z = p.z - c.z, over = y - hairline(Math.atan2(x, z)) * size;
-          // loose strands (not the lashes) go altogether
-          if ((m.material as THREE.Material).name === 'opacity' && (z < 0.03 * k || over > 0)) p.set(c.x, c.y + up, c.z);
-          else if (over > 0) {
-            const e = Math.hypot(x / MOP.rx, Math.max(0, y) / MOP.ry, z / MOP.rz) / size, f = e > 0.93 ? THREE.MathUtils.lerp(1, 0.93 / e, THREE.MathUtils.smoothstep(over, 0, 0.014)) : 1;
-            p.set(c.x + x * f, c.y + up + y * f, c.z + z * f);
-          }
-          p.applyMatrix4(back).toArray(to, i * 3);
-        }
-        g.setAttribute('position', new THREE.BufferAttribute(to, 3));
-        tucked.set(key, g);
-      }
-      m.geometry = g;
-    }));
-  }
-
-  /** a loose shirt: the waist is filled out to the width of the chest and hips */
-  loosen() {
-    this.whenReady(() => this.body.traverse(o => {
-      const m = o as THREE.SkinnedMesh;
-      if (!m.isSkinnedMesh || ['head', 'opacity'].includes((m.material as THREE.Material).name)) return;
-      const key = `${m.geometry.uuid}:loose`;
-      let g = tucked.get(key);
-      if (!g) {
-        g = m.geometry.clone();
-        const head = this.bones.get('Head')!, there = this.headRest.clone().multiply(m.skeleton.boneInverses[m.skeleton.bones.indexOf(head)]).multiply(m.bindMatrix), back = there.clone().invert();
-        const from = m.geometry.attributes.position, to = new Float32Array(from.count * 3), hips = this.restP.get('L_Thigh')!, chest = this.restP.get('Spine2')!, k = this.headScale, p = new THREE.Vector3();
-        for (let i = 0; i < from.count; i++) {
-          p.fromBufferAttribute(from, i).applyMatrix4(there);
-          const v = (p.y - hips.y) / (chest.y - hips.y), x = p.x - chest.x, z = p.z - chest.z;
-          if (v > 0.12 && v < 1.15 && Math.abs(x) < 0.17 * k) {
-            const r = Math.hypot(x / (0.15 * k), z / (0.108 * k)), w = THREE.MathUtils.smoothstep(v, 0.12, 0.3) * (1 - THREE.MathUtils.smoothstep(v, 0.85, 1.15));
-            if (r > 0.3 && r < 1) { const f = THREE.MathUtils.lerp(1, 1 / r, w); p.x = chest.x + x * f; p.z = chest.z + z * f; }
           }
           p.applyMatrix4(back).toArray(to, i * 3);
         }

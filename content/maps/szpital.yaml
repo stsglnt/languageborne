@@ -35,14 +35,14 @@ npcs:
     name: Doktor Lis
     at: [-0.66, -0.62]
     facing: 0.15
-    look: { model: lis, dye: { from: dark, to: "#d5dcde" } }
+    look: { model: lis, dye: "#d5dcde" }
     dialogue: lis
   - id: chlopiec
     name: Chłopiec
     at: [0.98, 0.55]
     facing: -0.62
     seat: 0.45
-    look: { model: zosia, boy: "#3a2618", dye: { from: violet, to: "#4d5f3a" } }
+    look: { model: kuba }
     dialogue: lis
 
 life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }
