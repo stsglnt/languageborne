@@ -150,6 +150,18 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
 
   for (const l of c.voices?.once ?? []) { flag('voices', l.flag); pl('voices', l.pl); pl('voices', l.woman); }
 
+  // everyone one can walk up to with the torch on has something to say about it (a machine doesn't mind, nor does the Voice)
+  if (c.voices?.torch) {
+    const { people, passers } = c.voices.torch;
+    for (const [id, l] of Object.entries(people)) {
+      if (!c.dialogues.has(id)) err('voices torch', `unknown dialogue "${id}"`);
+      if (!l.en) err('voices torch', `"${id}" has no English`);
+      pl('voices torch', l.pl);
+    }
+    passers.forEach(l => pl('voices torch', l.pl));
+    for (const m of maps) for (const n of m.npcs ?? []) if (n.kind !== 'terminal' && !people[n.dialogue]) warn(`map ${m.id}`, `npc ${n.id} doesn't notice the torch (voices.yaml, torch)`);
+  }
+
   const narrator = c.dialogues.get('narrator');
   if (c.secret) {
     dup('secret pages', c.secret.pages);

@@ -4,11 +4,12 @@ import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import { person, terminal, type Rig } from '../actors/models';
 import type { Content } from '../content';
+import type { Dialogue } from '../content/types';
 import type { Engine } from '../render/engine';
 import type { Occlusion } from '../render/occlusion';
 import { Enemy, makeEnemy, PLAYER_DAMAGE, STAMINA } from '../systems/combat';
 import { itemLabel, secretComplete } from '../content/collect';
-import { runDialogue } from '../systems/dialogue';
+import { runDialogue, wordsIn } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
@@ -62,6 +63,8 @@ export class World {
   private arriveT = 1;
   /** narration zones already spoken on this visit */
   private told = new Set<string>();
+  /** who has already said something about his torch on this visit (dialogue ids) */
+  private dazzled = new Set<string>();
   private lockedT = 0;
   /** called when the save should be written now (rest, death, important changes) */
   onSave: () => void = () => {};
@@ -415,7 +418,7 @@ export class World {
     if (t.kind === 'passer') {
       // a quick word in passing: no dialogue box, they answer and walk on
       const w = this.life.near(this.player.pos, TALK_RANGE);
-      if (w) { this.player.facing = Math.atan2(w.pos.x - this.player.pos.x, w.pos.z - this.player.pos.z); this.life.greet(w, this.player.pos); }
+      if (w) { this.player.facing = Math.atan2(w.pos.x - this.player.pos.x, w.pos.z - this.player.pos.z); this.life.greet(w, this.player.pos, this.player.model.torch.on); }
       return;
     }
     if (t.kind === 'pet') { await this.stroke(t.pet); return; }
@@ -449,7 +452,7 @@ export class World {
         if (!this.player.seated) this.player.facing = to + Math.PI;
         const d = this.c.dialogues.get(n.def.dialogue), round = to - (n.def.facing ?? 0);
         n.rig.talk?.(true, Math.atan2(Math.sin(round), Math.cos(round)));
-        try { if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id)); }
+        try { if (d) await this.byTorchlight(d, n.def.name, false, () => runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id))); }
         finally { n.rig.talk?.(false); if (n.def.busy) n.rig.root.rotation.y = n.def.facing ?? 0; }
         this.refreshGates();
         this.onSave();
@@ -465,7 +468,7 @@ export class World {
         this.player.facing = Math.atan2(e.pos.x - this.player.pos.x, e.pos.z - this.player.pos.z);
         const d = this.c.dialogues.get(p.dialogue);
         e.talk(true);
-        try { if (d) await runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id)); }
+        try { if (d) await this.byTorchlight(d, this.name(e.spawn.id), !this.state.has(p.restored), () => runDialogue(d, this.ui.dialogue, this.state, this.c, id => this.name(id))); }
         finally { e.talk(false); }
         // (once he remembers he turns back into himself while still speaking: see update)
         this.refreshGates();
@@ -486,6 +489,20 @@ export class World {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** he talks to somebody with his torch on: they say something about it (once a visit), he puts it out, and switches it on
+   *  again when they have finished. Whoever has lost their words says it `garbled` */
+  private async byTorchlight(d: Dialogue, name: string, garbled: boolean, talk: () => Promise<unknown>) {
+    const { torch } = this.player.model, line = this.c.voices?.torch?.people[d.id];
+    if (!torch.on || !line) { await talk(); return; }
+    if (!this.dazzled.has(d.id)) {
+      this.dazzled.add(d.id);
+      if (!garbled) this.state.meet(wordsIn(line.pl, this.c));
+      await this.ui.dialogue.line(name, line.pl, line.en, garbled ? 'garbled' : undefined);
+    }
+    this.player.switchTorch();
+    try { await talk(); } finally { if (!torch.on && !this.player.seated) this.player.switchTorch(); }
   }
 
   /** he goes up to a cat or a dog, gets down on one knee and strokes it a while; it holds still for him */

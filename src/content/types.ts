@@ -128,6 +128,7 @@ export interface VoiceLine { pl: string; en: string; min?: number }
 /** a passer-by's remark heard once in the whole game: `flag` remembers it; `woman` is the line in the feminine */
 export interface OnceLine extends VoiceLine { flag: string; woman?: string }
 /** voices from windows: his own life, and (rarely) a ward somewhere near; and what passers-by say when spoken to */
-export interface Voices { family: VoiceLine[]; hospital: VoiceLine[]; passers?: VoiceLine[]; dog?: VoiceLine[]; /** heard while he strokes an animal: a dog's owner, a cat */ pet?: { dog: VoiceLine[]; cat: VoiceLine[] }; once?: OnceLine[] }
+export interface Voices { family: VoiceLine[]; hospital: VoiceLine[]; passers?: VoiceLine[]; dog?: VoiceLine[]; /** heard while he strokes an animal: a dog's owner, a cat */ pet?: { dog: VoiceLine[]; cat: VoiceLine[] }; once?: OnceLine[];
+  /** what people say when he talks to them with his torch on: by dialogue id, and passers-by */ torch?: { people: Record<string, VoiceLine>; passers: VoiceLine[] } }
 
 export interface LangMeta { code: string; name: string; nameEn: string; diacritics: Record<string, string> }

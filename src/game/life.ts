@@ -41,7 +41,7 @@ function randomLook(): Look {
 type Way = 'stroll' | 'leave' | 'commute' | 'pace';
 /** taking the train: walking to the door and waiting beside it, stepping in, riding, stepping out */
 interface Trip { stage: 'wait' | 'in' | 'aboard' | 'out'; path: THREE.Vector3[]; /** which door they got on at */ door?: number; train?: THREE.Object3D }
-export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; /** has already stopped so he can greet the dog */ met?: boolean; way: Way; post?: THREE.Vector3; atPost?: boolean;
+export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; /** has already stopped so he can greet the dog */ met?: boolean; /** has already said something about his torch */ dazzled?: boolean; way: Way; post?: THREE.Vector3; atPost?: boolean;
   /** the pillar they are going to lean on, whether they lean already, and how much longer they talk while leaning */
   pillar?: Spot; leaning?: boolean; talkT?: number }
 interface Spot { at: THREE.Vector3; face: number }
@@ -453,8 +453,9 @@ export class Life {
     return best;
   }
 
-  /** spoken to: they stop and turn to the traveler, say one line (not the same twice in a row) and walk on */
-  greet(w: Walker, player: THREE.Vector3) {
+  /** spoken to: they stop and turn to the traveler, say one line (not the same twice in a row; the first time he comes
+   *  with his `torch` on, about that) and walk on */
+  greet(w: Walker, player: THREE.Vector3, torch = false) {
     const to = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
     if (w.leaning) {
       // they stay as they are and only look round
@@ -469,6 +470,12 @@ export class Life {
       w.face = to;
     }
     const v = this.c.voices, c = clarity();
+    if (torch && !w.dazzled && v?.torch?.passers.length) {
+      w.dazzled = true;
+      const l = pick(v.torch.passers);
+      this.say('przechodzień', l.pl, l.en);
+      return;
+    }
     const once = (v?.once ?? []).filter(l => c >= (l.min ?? 0) && !this.state.has(l.flag));
     if (once.length && Math.random() < ONCE_CHANCE) {
       const l = pick(once);
