@@ -79,6 +79,38 @@ nodes:
   far-bank:
     say: "Na drugim brzegu coś stoi. Wysokie jak wieża. Patrzy na mnie."
     en: "Something stands on the far bank. Tall as a tower. It's looking at me."
+    next: far-bank-bogdan
+  far-bank-bogdan:
+    by: bogdan
+    say: "Proszę nie patrzeć w okno. Ja nigdy nie patrzę."
+    en: "Please don't look out of the window. I never look."
+    end: true
+  # the bridge is open, but he won't walk it (srodmiescie.yaml, turnback)
+  bridge-walk:
+    branch:
+      - { when: { flags: [srodmiescie.tram-runs] }, next: bridge-tram }
+      - { next: bridge-far }
+  bridge-far:
+    say: "Długi most. Jest ciemno, a we mgle nic nie widać. Pieszo to nie jest bezpieczne."
+    en: "A long bridge. It's dark, and you can't see a thing in the fog. It isn't safe on foot."
+    next: bridge-better
+  bridge-better:
+    say: "Lepiej pojadę tramwajem. Tramwaj stoi na ulicy. Ale gdzie jest motorniczy?"
+    en: "Better to take the tram. There's one standing in the street. But where is the driver?"
+    effects: [{ set: srodmiescie.bridge-refused }]
+    end: true
+  bridge-tram:
+    say: "Pieszo? Nie. Tramwaj na Pragę już czeka."
+    en: "On foot? No. The tram to Praga is waiting."
+    end: true
+  tram-empty:
+    say: "Tramwaj. Światło się pali, ale w środku nikogo nie ma. Nie ma motorniczego."
+    en: "A tram. The light is on, but there's nobody inside. There's no driver."
+    end: true
+  tram-start:
+    by: bogdan
+    say: "Drzwi zamknięte. Hamulec… jest hamulec! Jedziemy prosto."
+    en: "Door closed. Brake… there's the brake! Straight on we go."
     end: true
   bridge-end:
     say: "Koniec mostu. Dalej jest Praga. Tam też ktoś jeszcze mówi po polsku. Szybciej i więcej."

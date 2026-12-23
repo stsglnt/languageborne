@@ -51,3 +51,30 @@
   hint: "It's night. Marek says “Good… evening?” Answer him."
   answers: ["dobry wieczór"]
   words: [dobry-wieczor]
+
+# Pan Bogdan and his tram: three things he has no words for
+- id: tram-brake
+  type: choice
+  prompt: "Czerwona rączka zatrzymuje tramwaj. Jak to się nazywa?"
+  hint: "A red handle stops the tram. What is it called?"
+  options: ["To jest hamulec.", "To jest bilet.", "To jest peron."]
+  words: [hamulec, tramwaj]
+  explain: "The brake is hamulec."
+
+- id: tram-door
+  type: choice
+  prompt: "Ludzie tędy wsiadają i wysiadają. Co to jest?"
+  hint: "People get on and off through it. What is it?"
+  options: ["To są drzwi.", "To jest most.", "To jest klucz."]
+  words: [drzwi]
+  explain: "drzwi (door) is always plural: to są drzwi."
+
+- id: tram-way
+  type: order
+  prompt: "Dokąd ma jechać tramwaj? Ułóż zdanie."
+  hint: "Where should the tram go? “Please go straight on, to Praga.”"
+  answer: "Proszę jechać prosto na Pragę."
+  extra: ["w lewo"]
+  also: ["Proszę jechać na Pragę prosto."]
+  words: [prosze, jechac, prosto]
+  explain: "proszę + infinitive makes a polite request: proszę jechać."

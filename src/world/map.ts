@@ -59,6 +59,10 @@ export interface MapDef {
   intro?: IntroDef;
   /** a train that leaves now and then and comes back */
   timetable?: TimetableDef;
+  /** a tram that takes you to another map, with a driver */
+  tram?: TramDef;
+  /** a way he won't go: he says why and walks back */
+  turnback?: TurnbackDef;
   /** somebody who brings what you ordered to your table */
   service?: ServiceDef;
   /** the street's own life: passers-by, dogs (some on a lead), cats, and voices now and then (from windows,
@@ -85,6 +89,32 @@ export interface ServiceDef {
   /** what she says: putting it down; he got up; he is leaving; he is back */
   lines: Record<'here' | 'up' | 'door' | 'back', { pl: string; en: string }>;
 }
+
+export interface TramDef {
+  /** the tram (a prop by id, along x) and who drives it (a person on this map) */
+  prop: string;
+  driver: string;
+  /** where you stand to get on */
+  door: [number, number];
+  /** it runs once this holds; until then trying the door reads the narrator node `locked` */
+  requires?: Condition;
+  locked?: string;
+  /** x where the ride ends, in the dark; it decides which way the tram goes */
+  end: number;
+  /** between these two x, in the order it passes them, the whole tram is seen from the side; before them, the window is */
+  wide?: [number, number];
+  /** what is said on the way: narrator nodes, each once the tram has come to `x` (in the order it passes them) */
+  lines: { x: number; node: string; when?: Condition }[];
+  /** flag set after a ride */
+  ridden?: string;
+  /** the map it goes to and where you get off */
+  to: string;
+  spawn: [number, number];
+  facing?: number;
+}
+
+/** a rectangle he turns back from: the narrator node he thinks, and where he walks back to */
+export interface TurnbackDef { at: [number, number]; size: [number, number]; node: string; to: [number, number] }
 
 export interface TimetableDef {
   /** the train (a prop by id) */

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { indexContent } from '../content';
 import type { Test } from '../content/types';
 import { runDialogue, wordsIn, type DialogueUI } from './dialogue';
-import { freshSave, GameState } from './state';
+import { tramSpeed } from '../game/tramspeed';
+import { beenAcross, freshSave, GameState } from './state';
 
 const c = indexContent();
 
@@ -133,6 +134,59 @@ describe('the bridge: Pani Halina and the terminal', () => {
     const path = await runDialogue(halina, scriptedUI({ 'bridge-where': false }), g, c, names);
     expect(path.at(-1)).toBe('stranger');
     expect(g.has('srodmiescie.code-known')).toBe(false);
+  });
+});
+
+describe('the tram to Praga', () => {
+  const bogdan = c.dialogues.get('bogdan')!, narrator = c.dialogues.get('narrator')!;
+  const names = (id: string) => id;
+  const tram = c.maps.get('srodmiescie')!.tram!;
+
+  it('he turns back from the bridge, Bogdan gets three words back, and the tram runs', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    // before he has seen the bridge there is no talk of driving
+    expect((await runDialogue(bogdan, scriptedUI({}), g, c, names)).at(-1)).toBe('worry');
+    expect((await runDialogue(narrator, scriptedUI({}), g, c, names, 'bridge-walk')).at(-1)).toBe('bridge-better');
+    expect(g.check(tram.requires)).toBe(false);
+    expect((await runDialogue(bogdan, scriptedUI({}), g, c, names)).at(-1)).toBe('tram-go');
+    expect(g.check(tram.requires)).toBe(true);
+    expect(g.s.learned).toEqual(expect.arrayContaining(['hamulec', 'drzwi', 'jechac']));
+    expect((await runDialogue(bogdan, scriptedUI({}), g, c, names))[1]).toBe('ready');
+    expect((await runDialogue(narrator, scriptedUI({}), g, c, names, 'bridge-walk')).at(-1)).toBe('bridge-tram');
+  });
+
+  it('a wrong word is asked again', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    g.set('srodmiescie.bridge-refused');
+    let tries = 0;
+    const path = await runDialogue(bogdan, { ...scriptedUI({}), async test(t: Test) { return t.id !== 'tram-brake' || ++tries > 1; } }, g, c, names);
+    expect(path).toContain('brake-no');
+    expect(path.at(-1)).toBe('tram-go');
+  });
+
+  it('with the cat home as well, he gives the brass ring first and then drives', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    g.set('srodmiescie.bridge-refused');
+    g.set('srodmiescie.zosia-done');
+    const path = await runDialogue(bogdan, scriptedUI({}), g, c, names);
+    expect(path).toContain('got-part');
+    expect(path.at(-1)).toBe('tram-go');
+  });
+
+  it('saves that have been across already find it running', () => {
+    const s = freshSave('srodmiescie', 0, 0);
+    expect(beenAcross(s)).toBe(false);
+    expect(beenAcross({ ...s, flags: ['srodmiescie.bridge-open'] })).toBe(false);
+    expect(beenAcross({ ...s, map: 'praga' })).toBe(true);
+    expect(beenAcross({ ...s, flags: ['praga.ryszard-done'] })).toBe(true);
+    expect(beenAcross({ ...s, taken: ['praga:page-market'] })).toBe(true);
+  });
+
+  it('the tram stops at the end of its way, however fast it came', () => {
+    let v = 0, x = 0;
+    for (let i = 0; i < 6000; i++) { v = tramSpeed(v, 1 / 60, 53 - x, i > 200 && i < 900); x += v / 60; }
+    expect(x).toBeGreaterThan(52);
+    expect(x).toBeLessThan(53.2);
   });
 });
 

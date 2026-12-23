@@ -12,7 +12,7 @@ import { Occlusion } from '../render/occlusion';
 import { movePuddles, setPuddles } from '../render/puddles';
 import { Rain } from '../render/rain';
 import { clarityOf, setClarity } from '../systems/aphasia';
-import { freshSave, GameState, migrate, type SaveState } from '../systems/state';
+import { beenAcross, freshSave, GameState, migrate, type SaveState } from '../systems/state';
 import { DialogueBox } from '../ui/dialogue';
 import { Hud } from '../ui/hud';
 import { PuzzleWindow } from '../ui/puzzle/window';
@@ -27,10 +27,12 @@ import { BEAT, type Colossus } from '../world/colossus';
 import type { Carriage } from '../world/models';
 import { prefetch, preload } from '../actors/people';
 import { settled } from '../platform/files';
+import { inArea } from '../world/collision';
 import { Arrival } from './arrival';
 import { Departure } from './departure';
 import type { Loading } from './boot';
 import { Player } from './player';
+import { TramRide } from './tramride';
 import { Vigil } from './vigil';
 import { World } from './world';
 
@@ -65,6 +67,8 @@ export async function boot(loading: Loading) {
   state.onEvent = e => events.push(e);
   // an older save that is already past what a puzzle opens is never sent back to it
   for (const p of c.puzzles.values()) if (!state.has(p.flag) && p.past?.some(k => state.check(k))) state.set(p.flag);
+  // (nor to the tram that now runs to where it already is)
+  if (!state.has('srodmiescie.tram-runs') && beenAcross(state.s)) state.set('srodmiescie.tram-runs');
   // how clear the world's words are follows the story (signs are drawn at it when a map is built)
   const updateClarity = () => setClarity(clarityOf(f => state.has(f), c.recovery));
   updateClarity();
@@ -131,10 +135,13 @@ export async function boot(loading: Loading) {
     world = new World(def, engine, occlusion, c, state, player, { dialogue, hud, puzzle });
     world.onSave = save;
     world.onRide = k => void ride(k);
+    world.onTram = () => void tramRide();
     world.onTravel = (to, tx, tz, tf) => void travel(to, tx, tz, tf);
     player.collision = world.map.collision;
     engine.rig.blocked = (x1, z1, x2, z2) => world.inTheWay(x1, z1, x2, z2);
     player.place(x ?? def.spawn.at[0], z ?? def.spawn.at[1], facing ?? def.spawn.facing ?? 0);
+    // saved where he no longer goes
+    if (def.turnback && inArea(def.turnback, player.pos.x, player.pos.z)) player.place(...def.turnback.to, Math.PI / 2);
     engine.rig.focus.copy(player.pos);
     fired.clear();
     state.s.map = def.id;
@@ -211,6 +218,7 @@ export async function boot(loading: Loading) {
   let arrival: Arrival | null = null;
   let departure: Departure | null = null;
   let vigil: Vigil | null = null;
+  let tram: TramRide | null = null;
   const clock = new THREE.Clock();
   let t = 0;
 
@@ -251,6 +259,7 @@ export async function boot(loading: Loading) {
     departure?.update(dt);
     arrival?.update(dt);
     vigil?.update(dt);
+    tram?.update(dt);
     // footsteps on the wet street, quicker the faster he walks
     if (player.model.pose === 'walk' && player.speed > 0.4 && player.model.root.visible) {
       stepT -= dt * player.speed;
@@ -289,7 +298,7 @@ export async function boot(loading: Loading) {
     // save changes at most once a second, and your position every 10 s
     saveTimer += dt;
     // (not from inside a moving train: he would wake up in the tunnel)
-    if (!arrival && !departure && ((dirty && saveTimer > 1) || saveTimer > 10)) { dirty = false; saveTimer = 0; save(); }
+    if (!arrival && !departure && !tram && ((dirty && saveTimer > 1) || saveTimer > 10)) { dirty = false; saveTimer = 0; save(); }
   };
   await page;
   // the first picture is drawn under the loading screen (every shader is compiled there), then the screen goes
@@ -307,9 +316,9 @@ export async function boot(loading: Loading) {
   if (newGame && world.map.def.intro) void arrive(world.map.def.intro);
 
   /** plays a scene to its end, with a button (or Escape) to skip it */
-  async function skippable(scene: { over: Promise<void>; skip: () => void }) {
+  async function skippable(scene: { over: Promise<void>; skip: () => void }, where = '') {
     const skip = document.createElement('button');
-    skip.className = 'skip';
+    skip.className = `skip ${where}`.trim();
     skip.innerHTML = 'pomiń <small lang="en">skip</small>';
     skip.onclick = () => scene.skip();
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Escape') { e.stopPropagation(); scene.skip(); } };
@@ -379,6 +388,40 @@ export async function boot(loading: Loading) {
     save();
   }
 
+  /** Pan Bogdan's tram: over the bridge, to the map on the other side */
+  async function tramRide() {
+    const { def } = world.map, ride = def.tram, prop = def.props.find(p => p.id === ride?.prop), parked = ride && world.map.named.get(ride.prop);
+    const driver = world.npcs.find(n => n.def.id === ride?.driver);
+    if (!ride || !prop || !parked || !driver || cinematic || traveling) return;
+    cinematic = true;
+    world.busy = true;
+    // to the door, and it goes dark
+    player.walkTo(new THREE.Vector3(ride.door[0], 0, ride.door[1]));
+    fade.classList.add('on');
+    await new Promise(r => setTimeout(r, 750));
+    player.walkTo(null);
+    if (engine.rig.thirdPerson) engine.rig.exitThirdPerson();
+    engine.rig.blend = 0;
+    hud.setVisible(false);
+    world.clearStreet();
+    driver.rig.root.visible = false;
+    tram = new TramRide(engine, player, world.map.root, prop, parked, driver.def.look!, { ...ride, lines: ride.lines.filter(l => state.check(l.when)) }, node => world.narrate(node));
+    await engine.warm();
+    fade.classList.remove('on');
+    await skippable(tram, 'high');
+    if (tram.skipped) dialogue.hurry(true);
+    fade.classList.add('on');
+    await new Promise(r => setTimeout(r, 650));
+    dialogue.hurry(false);
+    if (ride.ridden) state.set(ride.ridden);
+    tram.leave();
+    tram = null;
+    await travel(ride.to, ...ride.spawn, ride.facing ?? 0);
+    hud.setVisible(true);
+    cinematic = false;
+    save();
+  }
+
   const lines = (ids: string[]) => {
     const narrator = c.dialogues.get('narrator')!;
     return ids.filter(id => narrator.nodes[id]).map(id => ({ pl: narrator.nodes[id].say ?? '', en: narrator.nodes[id].en ?? '' }));
@@ -434,8 +477,8 @@ export async function boot(loading: Loading) {
   }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
-  setTimeout(() => prefetch([...new Set((world.map.def.exits ?? []).flatMap(e => peopleOf(e.to)))]), 12000);
+  setTimeout(() => prefetch([...new Set([...(world.map.def.exits ?? []), ...(world.map.def.tram ? [world.map.def.tram] : [])].flatMap(e => peopleOf(e.to)))]), 12000);
 }
 

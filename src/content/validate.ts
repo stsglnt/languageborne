@@ -248,6 +248,30 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       // you arrive somewhere: it must not be inside one of that map's exits, or you'd bounce straight back
       for (const back of to.exits ?? []) if (Math.hypot(back.at[0] - ex.spawn[0], back.at[1] - ex.spawn[1]) <= back.radius) err(where, `exit ${ex.id}: arrival is inside ${ex.to}'s exit ${back.id}`);
     }
+    if (m.tram) {
+      const v = m.tram, at = `${where} tram`, prop = m.props.find(p => p.id === v.prop), to = byId.get(v.to);
+      if (!prop) err(at, `no prop with id "${v.prop}"`);
+      if (!m.npcs?.some(n => n.id === v.driver && n.look)) err(at, `nobody called "${v.driver}" here to drive it`);
+      inside(v.door, 'tram door');
+      cond(at, v.requires);
+      if (v.ridden) flag(at, v.ridden);
+      if (v.locked && !narrator?.nodes[v.locked]) err(at, `no narrator node "${v.locked}"`);
+      let last = prop?.at[0] ?? 0;
+      const dir = Math.sign(v.end - last);
+      for (const l of v.lines) {
+        cond(at, l.when);
+        if (!narrator?.nodes[l.node]) err(at, `no narrator node "${l.node}"`);
+        if (dir * (l.x - last) < 0 || dir * (v.end - l.x) < 0) err(at, `"${l.node}" at ${l.x} is not on its way, or out of order`);
+        last = l.x;
+      }
+      if (!to) err(at, `no map "${v.to}"`);
+      else if (!within(to, v.spawn)) err(at, `arrival [${v.spawn}] is outside ${v.to}`);
+    }
+    if (m.turnback) {
+      if (!narrator?.nodes[m.turnback.node]) err(where, `turnback: no narrator node "${m.turnback.node}"`);
+      inside(m.turnback.to, 'turnback');
+      if (inArea(m.turnback, ...m.turnback.to)) err(where, 'turnback: he would walk back to where he turns back');
+    }
     for (const i of m.inspect ?? []) {
       inside(i.at, `inspect ${i.puzzle}`);
       if (!c.puzzles.has(i.puzzle)) err(where, `inspect: unknown puzzle "${i.puzzle}"`);

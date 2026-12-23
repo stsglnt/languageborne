@@ -1,0 +1,9 @@
+# Pan Bogdan at the Praga end of his line, beside his tram.
+id: bogdan-praga
+speaker: bogdan
+start: wait
+nodes:
+  wait:
+    say: "Czekam tutaj. Dalej nie jadę, nie pamiętam drogi. Chce pan wracać? Proszę wsiadać."
+    en: "I'm waiting here. I don't go any further, I don't remember the way. Do you want to go back? Get on."
+    end: true

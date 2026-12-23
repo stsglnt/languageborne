@@ -1,6 +1,7 @@
 # Map 2: Śródmieście at night, above the station. Fog instead of rain (rain comes further out).
 # A street corner with the tram, the milk bar, the Palace looming in the fog. West, the street runs down to the
 # Vistula: an embankment, a tram bridge shut by a terminal, and over it Praga (map 3), where something very tall waits.
+# He won't walk over the bridge: Pan Bogdan's tram takes him (`turnback`, `tram`).
 # Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
 id: srodmiescie
 name: Śródmieście
@@ -28,7 +29,7 @@ props:
   - { kind: slab, at: [0, 0], size: [26, 26, 2.4] }
   - { kind: road, at: [0, 2], size: [26, 7] }
   - { kind: tracks, at: [0, 2], size: [26] }
-  - { kind: tram, at: [-4, 2], size: [9, 2.3, 2.9], text: "CENTRUM" }
+  - { kind: tram, id: tramwaj, at: [-4, 2], size: [9, 2.3, 2.9], text: "CENTRUM" }
 
   # north side: blocks, the propaganda screen, the tram stop
   - { kind: block, at: [-8.5, -8], size: [8, 7, 15], seed: 11 }
@@ -110,11 +111,6 @@ props:
 
 triggers:
   - { id: river, kind: narrate, at: [-20.6, -5], radius: 1.4, node: river }
-  # halfway over the bridge: look across
-  - { id: far-bank, kind: camera, at: [-31, 2], radius: 1.6, lookAt: [-80, 30, -20], hold: 4.5 }
-  - { id: far-bank-line, kind: narrate, at: [-31, 2], radius: 1.6, node: far-bank }
-  - { id: echo-tickets, kind: narrate, at: [-35.5, 2], radius: 2.8, node: echo-tickets, when: { flags: [centralna.tickets-denied], notFlags: [srodmiescie.tickets-echo] } }
-  - { id: bridge-end, kind: narrate, at: [-39.2, 2], radius: 1.5, node: bridge-end }
   # walking up to the screen: the camera drops behind you and looks up at the Palace
   - { id: reveal-palace, kind: camera, at: [5.6, -1.7], radius: 1.4, lookAt: [8, 16, -8.5], hold: 4 }
 
@@ -164,7 +160,28 @@ checkpoints:
 exits:
   - { id: bar, at: [-7.75, -4.35], radius: 0.6, to: bar-mleczny, spawn: [-3.9, -1.9], facing: 1.57 }
   - { id: down, at: [1.0, 9.6], radius: 0.9, to: centralna, spawn: [7.4, 8], facing: -1.57 }
-  - { id: praga, at: [-41.0, 2], radius: 0.9, to: praga, spawn: [21, 2], facing: -1.57 }
+
+# he won't walk over the bridge: a few steps past the gate he thinks better of it and goes back
+turnback: { at: [-44, 2], size: [36, 8], node: bridge-walk, to: [-24.3, 2] }
+
+# Pan Bogdan's tram (game/tramride.ts): over the bridge to Praga once he has his words back
+tram:
+  prop: tramwaj
+  driver: bogdan
+  door: [-7.3, 0.35]
+  requires: { flags: [srodmiescie.tram-runs] }
+  locked: tram-empty
+  end: -57
+  wide: [-31, -42]
+  ridden: srodmiescie.tram-ridden
+  lines:
+    - { x: -10, node: tram-start }
+    - { x: -31.5, node: far-bank, when: { notFlags: [srodmiescie.tram-ridden] } }
+    - { x: -43, node: echo-tickets, when: { flags: [centralna.tickets-denied], notFlags: [srodmiescie.tickets-echo] } }
+    - { x: -47, node: bridge-end, when: { notFlags: [srodmiescie.tram-ridden] } }
+  to: praga
+  spawn: [21.6, 0.6]
+  facing: -1.57
 
 enemies:
   - { id: guard-yard, type: guard, at: [11, 1.5], facing: -1.57 }

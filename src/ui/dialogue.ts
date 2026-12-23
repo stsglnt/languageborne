@@ -18,6 +18,12 @@ export class DialogueBox implements DialogueUI {
   /** while a line is still settling into words: finishes it at once (the first key press does this) */
   private settling: (() => void) | null = null;
   open = false;
+  /** ends the wait for a key at once, as if it had been pressed */
+  private release: (() => void) | null = null;
+  private hurried = false;
+
+  /** the scene the lines belong to was skipped: the one on screen goes, and the rest of them are not shown, until `false` */
+  hurry(on: boolean) { this.hurried = on; if (on) { this.settling?.(); this.release?.(); } }
 
   constructor(host: HTMLElement, private c: Content) {
     this.el = document.createElement('div');
@@ -53,7 +59,8 @@ export class DialogueBox implements DialogueUI {
   /** resolve on click, Space, Enter or E; T toggles the translation */
   private waitKey(extra: (e: KeyboardEvent) => boolean = () => false): Promise<void> {
     return new Promise(resolve => {
-      const done = () => { removeEventListener('keydown', onKey, true); this.el.removeEventListener('click', onClick); audio.play('tick'); resolve(); };
+      let over = false;
+      const done = () => { over = true; this.release = null; removeEventListener('keydown', onKey, true); this.el.removeEventListener('click', onClick); audio.play('tick'); resolve(); };
       const go = () => { if (this.settling) this.settling(); else done(); };
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); this.toggleEn(); return; }
@@ -61,11 +68,13 @@ export class DialogueBox implements DialogueUI {
       };
       const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button')) go(); };
       // let the key that opened the dialogue go up first
-      setTimeout(() => { addEventListener('keydown', onKey, true); this.el.addEventListener('click', onClick); }, 120);
+      this.release = done;
+      setTimeout(() => { if (over) return; addEventListener('keydown', onKey, true); this.el.addEventListener('click', onClick); }, 120);
     });
   }
 
   async line(speaker: string, pl: string, en: string, script?: 'garbled') {
+    if (this.hurried) return;
     if (script === 'garbled') {
       // someone who has lost their words: fluent nonsense and one word they keep coming back to;
       // beneath, what the traveler makes of it, always shown

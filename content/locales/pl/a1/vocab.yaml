@@ -78,6 +78,10 @@ words:
   - { id: okulary, pl: okulary, en: glasses, topic: city, note: "noun, plural", ex: "Gdzie są moje okulary?", exEn: "Where are my glasses?" }
   - { id: kod, pl: kod, en: code, topic: city, note: "noun, m.", ex: "Podaj kod.", exEn: "Give the code." }
   - { id: tramwaj, pl: tramwaj, en: tram, topic: city, note: "noun, m.", ex: "Tramwaj nie jeździ.", exEn: "The tram isn't running." }
+  - { id: motorniczy, pl: motorniczy, en: tram driver, topic: city, note: "noun, m. (declines like an adjective)", ex: "Gdzie jest motorniczy?", exEn: "Where is the tram driver?" }
+  - { id: hamulec, pl: hamulec, en: brake, topic: city, note: "noun, m.", ex: "Hamulec zatrzymuje tramwaj.", exEn: "The brake stops the tram." }
+  - { id: drzwi, pl: drzwi, en: door, topic: city, note: "noun, always plural: te drzwi są otwarte", ex: "Drzwi są otwarte.", exEn: "The door is open." }
+  - { id: jechac, pl: jechać, en: "to go (by tram, train or car)", topic: city, note: "verb (ja: jadę, pan: jedzie)", ex: "Muszę jechać na Pragę.", exEn: "I have to go to Praga." }
   - { id: za, pl: za, en: "behind, beyond", topic: city, note: "za + instrumental: za mostem", ex: "Praga jest za mostem.", exEn: "Praga is beyond the bridge." }
 
   # time and days

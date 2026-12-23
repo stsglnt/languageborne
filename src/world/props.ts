@@ -255,18 +255,31 @@ const builders: Record<string, Builder> = {
     const a2 = box(0.05, 1.1, 0.05, M.darkMetal, 0.5, 0.5); a2.rotation.z = -0.6; panto.add(a2);
     panto.add(box(1.2, 0.04, 0.5, M.darkMetal, 0.2, 0.95));
     g.add(panto);
-    // headlights and the route sign
-    for (const z of [-0.7, 0.7]) {
-      const l = new THREE.Mesh(new THREE.CircleGeometry(0.13, 8), M.glow(0xfff2d0, 3));
-      l.position.set(len / 2 + 0.01, 0.75, z); l.rotation.y = Math.PI / 2;
-      g.add(l);
+    // a folding door at each end of both sides
+    for (const x of [-len / 2 + 1.15, len / 2 - 1.15]) for (const z of [-1, 1]) {
+      const d = box(0.92, h * 0.68, 0.05, M.darkMetal, x, 0.42, z * (wid / 2 + 0.02));
+      d.castShadow = false;
+      g.add(d);
+      for (const s of [-1, 1]) { const w = box(0.34, h * 0.5, 0.02, M.glow(0xffcf8a, 1.1), x + s * 0.21, 0.72, z * (wid / 2 + 0.05)); w.castShadow = false; g.add(w); }
     }
-    const route = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'CENTRUM'), 0xffb347), toneMapped: false }));
-    route.position.set(len / 2 + 0.01, 0.35 + h * 0.8, 0); route.rotation.y = Math.PI / 2;
-    g.add(route);
+    // it runs both ways: headlights and the route sign at either end
+    const sign = new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'CENTRUM'), 0xffb347), toneMapped: false });
+    for (const s of [-1, 1]) {
+      for (const z of [-0.7, 0.7]) {
+        const l = new THREE.Mesh(new THREE.CircleGeometry(0.13, 8), M.glow(0xfff2d0, 3));
+        l.position.set(s * (len / 2 + 0.01), 0.75, z); l.rotation.y = (s * Math.PI) / 2;
+        g.add(l);
+      }
+      const route = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), sign);
+      route.position.set(s * (len / 2 + 0.01), 0.35 + h * 0.8, 0); route.rotation.y = (s * Math.PI) / 2;
+      g.add(route);
+    }
+    const lights = [{ pos: local(def, len / 2 + 1.5, 1, 0), color: 0xfff0d0, intensity: 6, distance: 8 }, { pos: local(def, 0, 2.2, wid / 2 + 1.2), color: 0xffcf8a, intensity: 3, distance: 5 }];
+    g.userData.lights = lights;
+    g.userData.faded = 0.07;
     return {
       colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], len, wid, def.rot ?? 0)],
-      anchors: [{ pos: local(def, len / 2 + 1.5, 1, 0), color: 0xfff0d0, intensity: 6, distance: 8 }, { pos: local(def, 0, 2.2, wid / 2 + 1.2), color: 0xffcf8a, intensity: 3, distance: 5 }],
+      anchors: lights,
       occluder: def.occlude !== false,
     };
   },

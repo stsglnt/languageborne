@@ -70,6 +70,9 @@ flags:
   srodmiescie.halina-met: "Pani Halina asked you for the password"
   srodmiescie.code-known: "Pani Halina told you tonight's code"
   srodmiescie.bridge-open: "The terminal let you onto the bridge"
+  srodmiescie.bridge-refused: "You turned back from the bridge: too long and too dark to walk"
+  srodmiescie.tram-runs: "Pan Bogdan has his words back and his tram runs over the bridge"
+  srodmiescie.tram-ridden: "You rode Pan Bogdan's tram over the bridge"
   centralna.ola-asked: "Pani Ola asked for help with the announcement"
   centralna.ola-done: "The station's loudspeakers speak Polish again"
   srodmiescie.zosia-asked: "Zosia asked you to find her cat"
@@ -193,6 +196,15 @@ quests:
         note: "Pani Halina zna kod na dzisiaj: dziesięć. Trzeba go wpisać w terminalu przy moście."
     open: { flags: [srodmiescie.bridge-seen] }
     done: { flags: [srodmiescie.bridge-open] }
+  - id: tramwaj
+    pl: Tramwaj na Pragę
+    en: The tram to Praga
+    note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tramwaj stoi na ulicy, ale nie ma motorniczego. Ktoś na przystanku może coś wie."
+    notes:
+      - when: { flags: [srodmiescie.zosia-done] }
+        note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tata Zosi jest motorniczym. Stoi przy przystanku."
+    open: { flags: [srodmiescie.bridge-refused] }
+    done: { flags: [srodmiescie.tram-runs] }
   - id: komunikat
     pl: Komunikat
     en: The announcement

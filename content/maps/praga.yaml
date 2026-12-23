@@ -1,7 +1,7 @@
 # Map 3: Praga, over the river (A2). Rain, old tenements, a courtyard shrine where the society meets, a bazaar,
 # Kasia's garage with a home-made radio, and in the west the tram depot, shut, where the inspector Henryk
 # guards the antenna (the boss). Above the rooftops, the colossus from the far bank, close now.
-# You arrive over the bridge from the east. Coordinates: x to the right, z toward the camera, metres.
+# You arrive over the bridge from the east, on Pan Bogdan's tram, which waits there to take you back (`tram`). Coordinates: x to the right, z toward the camera, metres.
 id: praga
 name: Praga
 size: [50, 30]
@@ -31,10 +31,12 @@ props:
 
   # east: the river and the end of the bridge you came over
   - { kind: water, at: [55, 0], size: [60, 90] }
-  - { kind: bridge, at: [33, 2], size: [16, 8] }
-  - { kind: tracks, at: [33, 2], size: [16] }
-  - { kind: railing, at: [33, -2.05], size: [16], solid: false }
-  - { kind: railing, at: [33, 6.05], size: [16], solid: false }
+  - { kind: bridge, at: [45, 2], size: [40, 8] }
+  - { kind: tracks, at: [45, 2], size: [40] }
+  - { kind: railing, at: [45, -2.05], size: [40], solid: false }
+  - { kind: railing, at: [45, 6.05], size: [40], solid: false }
+  # (turned round: its headlights and its lit side are where he gets off)
+  - { kind: tram, id: tramwaj, at: [27.4, 2], rot: 180, size: [9, 2.3, 2.9], text: "CENTRUM" }
   - { kind: railing, at: [24.6, -8.5], rot: 90, size: [13] }
   - { kind: railing, at: [24.6, 10.5], rot: 90, size: [9] }
   - { kind: lamp, at: [22, -1.8], rot: 0 }
@@ -98,9 +100,9 @@ props:
   - { kind: colossus, at: [-15, -70], rot: 40, size: [58], pulse: 0.45 }
 
 triggers:
-  # stepping off the bridge: the camera looks up at the giant
-  - { id: arrive-shot, kind: camera, at: [18, 2], radius: 1.6, lookAt: [-15, 45, -70], hold: 4.5 }
-  - { id: arrive-line, kind: narrate, at: [18, 2], radius: 1.6, node: praga-arrive }
+  # walking on from the tram: the camera looks up at the giant
+  - { id: arrive-shot, kind: camera, at: [18, 1], radius: 2.6, lookAt: [-15, 45, -70], hold: 4.5 }
+  - { id: arrive-line, kind: narrate, at: [18, 1], radius: 2.6, node: praga-arrive }
   - { id: echo-kuba, kind: narrate, at: [-9, 2.5], radius: 3, node: echo-kuba, when: { flags: [praga.kasia-asked], notFlags: [praga.kuba-echo] } }
   - { id: depot-line, kind: narrate, at: [-16.4, 2], radius: 1.3, node: depot-boss, when: { notFlags: [praga.depot-boss-down] } }
 
@@ -135,14 +137,32 @@ npcs:
     facing: -2.6
     look: { model: basia, hat: kerchief, hatColor: "#8a2a2a" }
     dialogue: basia
+  - id: bogdan
+    name: Pan Bogdan
+    # his back against the side of his tram
+    at: [23.25, 3.47]
+    facing: 0
+    busy: lean
+    look: { model: bogdan, hat: cap, hatColor: "#1a2230" }
+    dialogue: bogdan-praga
 
 checkpoints:
   - { id: kapliczka, at: [-4.4, -8.6], name: Kapliczka, seat: { at: [-2.75, -9.95], facing: 0, h: 0.45 } }
 
 exits:
-  - { id: bridge, at: [24.3, 2], radius: 0.9, to: srodmiescie, spawn: [-38.5, 2], facing: 1.57 }
   # once Kasia's radio is on, the depot's tram runs again: to the Old Town
   - { id: tram, at: [-20.5, 3.75], radius: 0.8, to: stare-miasto, spawn: [20, 9], facing: -1.57, requires: { flags: [praga.radio-on] }, locked: tram-wait }
+
+# Pan Bogdan's tram, back over the bridge
+tram:
+  prop: tramwaj
+  driver: bogdan
+  door: [23.9, 0.35]
+  end: 60
+  lines: []
+  to: srodmiescie
+  spawn: [-7.3, 0.3]
+  facing: 3.14
 
 enemies:
   - { id: guard-market, type: guard, at: [11.5, 11], facing: 3.14 }

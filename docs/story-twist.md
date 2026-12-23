@@ -204,7 +204,7 @@ later something surfaces on its own: a detail, never the answer. Each denial is 
 
 | Someone says | He says | Later, elsewhere |
 |---|---|---|
-| Centralna, Krysia: three tickets on Sunday | „Jestem tu pierwszy raz.” | the bridge: a train window, someone small counting cows |
+| Centralna, Krysia: three tickets on Sunday | „Jestem tu pierwszy raz.” | the tram over the bridge: a train window, someone small counting cows |
 | (nobody: a name called from a window) | | Praga, before the depot: „Kuba!” „Skąd ja znam to imię?” |
 | Praga, Basia: sour apples, as always? | „Jestem tu pierwszy raz.” | Stare Miasto, by the café: apple cake, someone singing out of tune |
 | Stare Miasto, Tadeusz: a boy with his eyes, a dictionary for his dad | „Nie mam syna. Chyba.” | Plac Defilad, before the doors: a small hand. „Nie mam syna. Prawda?” |

@@ -1,5 +1,7 @@
 # Pan Bogdan, tram driver, Zosia's father. His tram stopped the day it happened. Once Zosia has her cat back
 # he tells you what he has heard about Praga across the river, the depot and his old colleague Henryk.
+# Once the traveler has turned back from the bridge, he gives Bogdan three words back and the tram runs again (Zosia's cat
+# doesn't matter for that). His line is only over the bridge: the other trams still wait for Kasia's radio.
 id: bogdan
 speaker: bogdan
 start: begin
@@ -7,8 +9,10 @@ nodes:
   begin:
     branch:
       - { when: { flags: [srodmiescie.bogdan-told], notFlags: [srodmiescie.bogdan-part] }, next: part }
+      - { when: { flags: [srodmiescie.zosia-done], notFlags: [srodmiescie.bogdan-told] }, next: grateful }
+      - { when: { flags: [srodmiescie.tram-runs] }, next: ready }
+      - { when: { flags: [srodmiescie.bridge-refused] }, next: tram-ask }
       - { when: { flags: [srodmiescie.bogdan-told] }, next: again }
-      - { when: { flags: [srodmiescie.zosia-done] }, next: grateful }
       - { next: hello }
   hello:
     say: "Dobry wieczór. Tramwaj nie jeździ. Ja też nie. Stoję i czekam."
@@ -48,7 +52,70 @@ nodes:
     by: narrator
     say: "Pan Bogdan daje mi mosiężne kółko. Jest na nim litera „A”."
     en: "Pan Bogdan hands me a brass ring. There's a letter “A” on it."
+    next: after-part
+  after-part:
+    branch:
+      - { when: { flags: [srodmiescie.bridge-refused], notFlags: [srodmiescie.tram-runs] }, next: tram-ask }
+      - { next: again }
+  # the tram: he drives by hand, but he has lost the names
+  tram-ask:
+    by: ty
+    say: "Muszę jechać na Pragę. Pieszo jest za daleko. Czy pan jest motorniczym?"
+    en: "I have to get to Praga. It's too far on foot. Are you a tram driver?"
+    next: tram-lost
+  tram-lost:
+    say: "Byłem. Siadam w kabinie i… pusto. Ręka pamięta, głowa nie. Bez słów nie jadę."
+    en: "I was. I sit down in the cab and… it's empty. My hand remembers, my head doesn't. Without the words I don't drive."
+    next: tram-red
+  tram-red:
+    say: "Jest tam taka czerwona rączka. Ona zatrzymuje tramwaj. Jak to się nazywa?"
+    en: "There's this red handle in there. It stops the tram. What is it called?"
+    next: q-brake
+  q-brake:
+    test: tram-brake
+    pass: tram-people
+    fail: brake-no
+  brake-no:
+    say: "Nie, to nie to. Ha… hamu…"
+    en: "No, that's not it. Bra… bra…"
+    next: q-brake
+  tram-people:
+    say: "Hamulec! Tak, hamulec! A tam, gdzie ludzie wsiadają? Otwieram je i zamykam."
+    en: "The brake! Yes, the brake! And the place where people get on? I open it and I close it."
+    next: q-door
+  q-door:
+    test: tram-door
+    pass: tram-where
+    fail: door-no
+  door-no:
+    say: "Nie, nie. Drz… drzw…"
+    en: "No, no. Do… doo…"
+    next: q-door
+  tram-where:
+    say: "Drzwi! Oczywiście, drzwi. Hamulec, drzwi… A dokąd jedziemy? Proszę mi powiedzieć."
+    en: "The door! Of course, the door. Brake, door… And where are we going? Please tell me."
+    next: q-way
+  q-way:
+    test: tram-way
+    pass: tram-go
+    fail: way-no
+  way-no:
+    say: "Nie rozumiem. Dokąd? Most jest tam, prosto."
+    en: "I don't understand. Where to? The bridge is over there, straight on."
+    next: q-way
+  tram-go:
+    say: "Prosto, na Pragę! Dobrze. Jadę tylko przez most i z powrotem. Dalej nie pamiętam drogi. Proszę wsiadać!"
+    en: "Straight on, to Praga! Good. I only go over the bridge and back. I don't remember the way any further. All aboard!"
+    effects: [{ set: srodmiescie.tram-runs }, { slowa: 20 }, { learn: [motorniczy] }]
     end: true
+  ready:
+    say: "Hamulec, drzwi, prosto. Pamiętam! Tramwaj jest gotowy. Proszę wsiadać."
+    en: "Brake, door, straight on. I remember! The tram is ready. All aboard."
+    next: ready-more
+  ready-more:
+    branch:
+      - { when: { flags: [srodmiescie.bogdan-told] }, next: again }
+      - { next: worry }
   again:
     say: "Na Pradze niech pan uważa przy zajezdni. Mój kolega Henryk był tam kontrolerem. Teraz… nie wiem, kim jest."
     en: "In Praga, be careful near the tram depot. My colleague Henryk was an inspector there. Now… I don't know what he is."

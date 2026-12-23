@@ -42,7 +42,8 @@ export class Occlusion {
       this.ray.far = far;
       for (const hit of this.ray.intersectObjects(this.meshes, false)) {
         const st = this.state.get(hit.object.userData.occRoot);
-        if (st) st.target = FADED;
+        // (many layers behind one another need to be clearer each: `faded` on the prop)
+        if (st) st.target = hit.object.userData.occRoot.userData.faded ?? FADED;
       }
     }
     for (const s of this.state.values()) {
