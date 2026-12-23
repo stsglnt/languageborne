@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 // The two pictures that come in pieces (docs/puzzles.md): the torn tram map and the skyline on the book spines.
 // Drawn once into a canvas; the puzzle window cuts it up, and the poster on the wall shows it torn.
 import { scramble } from '../systems/puzzles';
@@ -110,4 +111,48 @@ export function posterTexture(whole: boolean, cols = 4, rows = 3, seed = 11): HT
     g.restore();
   });
   return c;
+}
+
+/** what stands outside the hospital window: the Palace of Culture in grey morning rain; `draw` lets the drops run */
+export function wardView(): { texture: THREE.CanvasTexture; draw: (t: number) => void } {
+  const W = 1024, H = 624, c = document.createElement('canvas'), back = document.createElement('canvas');
+  c.width = back.width = W; c.height = back.height = H;
+  const b = back.getContext('2d')!, g = c.getContext('2d')!;
+  const sky = b.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#8796a6'); sky.addColorStop(0.65, '#b9c2c6'); sky.addColorStop(1, '#cfcdc4');
+  b.fillStyle = sky; b.fillRect(0, 0, W, H);
+  // the city, two rows deep in the haze
+  for (const [row, tone, low] of [[0, '#9aa5ad', 150], [1, '#7f8b95', 95]] as const) {
+    b.fillStyle = tone;
+    for (let x = -20, i = row * 7; x < W; i++) { const w = 50 + ((i * 37) % 60), h = low + ((i * 53) % 70); b.fillRect(x, H - h, w, h); x += w + 4; }
+  }
+  // the Palace: the wide foot with its wings, the tower stepping in, the clock's square, the spire
+  const x = 330;
+  b.fillStyle = '#5d6872';
+  const tier = (w: number, top: number, bottom: number) => b.fillRect(x - w / 2, top, w, bottom - top);
+  tier(300, 500, H); tier(230, 455, 500); tier(118, 235, 460); tier(92, 195, 240); tier(66, 160, 200); tier(42, 132, 165);
+  for (const s of [-1, 1]) { b.fillRect(x + s * 128 - 17, 430, 34, 80); b.fillRect(x + s * 52 - 6, 212, 12, 30); }
+  b.beginPath(); b.moveTo(x - 9, 134); b.lineTo(x, 28); b.lineTo(x + 9, 134); b.fill();
+  b.fillStyle = 'rgba(40,48,56,.35)';
+  for (let i = -4; i <= 4; i++) b.fillRect(x + i * 12 - 2, 250, 4, 200);
+  b.fillStyle = '#c9c4b2'; b.beginPath(); b.arc(x, 180, 10, 0, 7); b.fill();
+  b.fillStyle = '#d8483f'; b.beginPath(); b.arc(x, 28, 3.5, 0, 7); b.fill();
+  const haze = b.createLinearGradient(0, 300, 0, H);
+  haze.addColorStop(0, 'rgba(200,206,206,0)'); haze.addColorStop(1, 'rgba(200,206,206,.55)');
+  b.fillStyle = haze; b.fillRect(0, 300, W, H - 300);
+  const drops = Array.from({ length: 70 }, (_, i) => ({ x: (i * 397) % W, v: 26 + ((i * 71) % 90), o: (i * 211) % (H + 80), r: 1.6 + ((i * 13) % 20) / 10 }));
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const draw = (t: number) => {
+    g.drawImage(back, 0, 0);
+    for (const d of drops) {
+      const y = ((d.o + t * d.v) % (H + 80)) - 40, sway = d.x + Math.sin(y * 0.03 + d.o) * 4;
+      g.strokeStyle = 'rgba(235,242,246,.28)'; g.lineWidth = d.r * 0.9;
+      g.beginPath(); g.moveTo(sway, y - 34); g.lineTo(sway, y); g.stroke();
+      g.fillStyle = 'rgba(245,250,252,.75)'; g.beginPath(); g.arc(sway, y, d.r, 0, 7); g.fill();
+    }
+    texture.needsUpdate = true;
+  };
+  draw(0);
+  return { texture, draw };
 }

@@ -1,0 +1,9 @@
+/* the hospital room going dark as he slips: from the edges inward (--k: 0 clear … 1 gone) */
+.ward-shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(4,5,7, calc(var(--k, 0) * var(--k, 0) * .85)) calc(48% - var(--k, 0) * 40%), rgba(4,5,7, calc(var(--k, 0) * 1.1)) calc(112% - var(--k, 0) * 55%));
+  backdrop-filter: saturate(calc(1 - var(--k, 0) * .8)); }
+/* the two ways out of the dark */
+.ward-ask { position: fixed; inset: 0; z-index: 21; background: #000; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 24px; }
+.ward-ask button { min-width: min(320px, 86vw); min-height: 56px; padding: 12px 24px; border: 1px solid rgba(232,226,212,.28); background: none; color: var(--ink); font-family: var(--type); font-size: 19px; cursor: pointer; }
+.ward-ask button:hover, .ward-ask button:focus-visible { border-color: #e8b414; outline: none; }
+.ward-ask small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }

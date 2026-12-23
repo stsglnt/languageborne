@@ -12,6 +12,7 @@ function scriptedUI(answers: Record<string, boolean>): DialogueUI & { lines: str
   return {
     lines,
     async line(_s, pl) { lines.push(pl); },
+    async picture(_i, pl) { lines.push(pl); },
     async choose() { return 0; },
     async test(t: Test) { return answers[t.id] ?? true; },
     close() {},
@@ -262,26 +263,22 @@ describe('Pani Krysia and Pan Leszek', () => {
 
 describe('the roof', () => {
   const d = c.dialogues.get('glos')!;
-  const who: string[] = [];
-  const names = (id: string) => { who.push(id); return id; };
+  const names = (id: string) => id;
 
-  it('answering the Voice turns into the doctor, and her three questions wake him', async () => {
+  it('answering the Voice opens the way to the bed, and gives nothing away yet', async () => {
     const g = new GameState(freshSave('t', 0, 0));
     const ui = scriptedUI({});
     const visited = await runDialogue(d, ui, g, c, names);
-    expect(visited).toEqual(expect.arrayContaining(['mast', 'doctor', 'q-name', 'q-where', 'q-what', 'free']));
-    expect(who).toContain('lekarka');
+    expect(visited).toEqual(expect.arrayContaining(['mast', 'free', 'lights']));
     expect(g.has('palac.glos-restored')).toBe(true);
-    expect(g.s.learned).toEqual(expect.arrayContaining(['szpital', 'udar']));
+    expect(g.has('palac.exam-open')).toBe(true);
+    expect(ui.lines.join(' ')).not.toMatch(/szpital|udar|Kub/);
   });
 
-  it("a wrong answer to the doctor is asked again, not the end", async () => {
+  it('beating the Voice opens it too', async () => {
     const g = new GameState(freshSave('t', 0, 0));
-    let tries = 0;
-    const ui = { ...scriptedUI({}), async test(t: Test) { return t.id !== 'lis-where' || ++tries > 1; } };
-    const visited = await runDialogue(d, ui, g, c, () => '');
-    expect(visited).toContain('again-where');
-    expect(g.has('palac.glos-restored')).toBe(true);
+    await runDialogue(c.dialogues.get('narrator')!, scriptedUI({}), g, c, names, 'koniec-walka');
+    expect(g.has('palac.exam-open')).toBe(true);
   });
 
   it('a wrong answer to the Voice ends in its silence', async () => {
@@ -289,6 +286,36 @@ describe('the roof', () => {
     const visited = await runDialogue(d, scriptedUI({ 'glos-if': false }), g, c, () => '');
     expect(visited.at(-1)).toBe('silence');
     expect(g.has('palac.glos-restored')).toBe(false);
+  });
+});
+
+describe('the boy in the yellow hat (docs/story-twist.md, 9)', () => {
+  const names = (id: string) => id;
+  const talk = async (id: string, flags: string[], items: string[] = [], start?: string) => {
+    const g = new GameState(freshSave('t', 0, 0)), ui = scriptedUI({});
+    flags.forEach(f => g.set(f)); items.forEach(i => g.give(i));
+    return { path: await runDialogue(c.dialogues.get(id)!, ui, g, c, names, start), g, ui };
+  };
+  it('Zosia asks about his son once', async () => {
+    const { path, g } = await talk('zosia', ['srodmiescie.zosia-done']);
+    expect(path).toContain('son-me');
+    expect(await runDialogue(c.dialogues.get('zosia')!, scriptedUI({}), g, c, names)).toContain('again');
+  });
+  it('Pani Basia asks for her hat, or says at once that the one he has is not hers', async () => {
+    expect((await talk('basia', [])).path).toContain('hat-ask');
+    expect((await talk('basia', [], ['czapka'])).path).toContain('hat-not');
+    expect((await talk('basia', ['praga.basia-done', 'praga.hat-asked'], ['czapka'])).path).toContain('hat-not');
+    expect((await talk('basia', ['praga.basia-done', 'praga.hat-asked'])).path).toContain('again');
+  });
+  it('the hat and the archive each bring back one page of the comic, on the only way on', async () => {
+    const hat = await talk('narrator', [], [], 'hat-found'), seat = await talk('narrator', [], [], 'archive-lost');
+    expect(hat.path).toEqual(['hat-found', 'hat-found-alone', 'flash-cows', 'cows-after']);
+    expect(hat.g.has('praga.hat-found')).toBe(true);
+    expect(seat.path).toContain('flash-seat');
+    expect(c.maps.get('praga')!.exits!.find(e => e.id === 'tram')!.requires!.flags).toContain('praga.hat-found');
+  });
+  it('nobody says outright that he has a son called Kuba before the exam', () => {
+    for (const d of c.dialogues.values()) for (const [id, n] of Object.entries(d.nodes)) if (!id.startsWith('epilogue')) expect(n.say ?? '', `${d.id}:${id}`).not.toMatch(/Mam syna|mój syn Kuba|pana syn Kuba/);
   });
 });
 

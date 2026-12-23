@@ -181,6 +181,10 @@ export interface PickupDef {
   meet?: string[];
   /** narrator node read out when you pick it up (a note, a scribble) */
   note?: string;
+  /** it isn't there until this holds */
+  when?: Condition;
+  /** what it looks like, if not a parcel: a child's yellow hat */
+  look?: 'hat';
 }
 
 export interface InspectDef {

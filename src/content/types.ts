@@ -33,6 +33,8 @@ interface TestBase {
   words?: string[];
   /** a short line after a wrong answer (English), e.g. which form was needed */
   explain?: string;
+  /** no hint and no correction: he has to know it himself */
+  secret?: boolean;
 }
 /** pick one; the FIRST option is the correct one (options are shuffled on screen) */
 export interface ChoiceTest extends TestBase { type: 'choice'; options: string[] }
@@ -56,6 +58,8 @@ export interface DialogueNode {
   /** garbled: someone who has lost their words says this; shown as jargon with the English (what the traveler
    *  makes of it) beneath, and it doesn't count as reading the words */
   script?: 'garbled';
+  /** a comic page (a path under public/) shown full screen instead of the line: `say` is what is lettered in it */
+  image?: string;
   /** who speaks this line, if not the dialogue's NPC (e.g. "ty" for the player, "narrator") */
   by?: string;
   /** go here after the line */
@@ -130,5 +134,22 @@ export interface OnceLine extends VoiceLine { flag: string; woman?: string }
 /** voices from windows: his own life, and (rarely) a ward somewhere near; and what passers-by say when spoken to */
 export interface Voices { family: VoiceLine[]; hospital: VoiceLine[]; passers?: VoiceLine[]; dog?: VoiceLine[]; /** heard while he strokes an animal: a dog's owner, a cat */ pet?: { dog: VoiceLine[]; cat: VoiceLine[] }; once?: OnceLine[];
   /** what people say when he talks to them with his torch on: by dialogue id, and passers-by */ torch?: { people: Record<string, VoiceLine>; passers: VoiceLine[] } }
+
+/** the talk by the hospital bed (exam.yaml), run by systems/exam.ts */
+export interface ExamLine { by: string; pl: string; en: string }
+export interface ExamStep {
+  lines?: ExamLine[];
+  /** only the first time, not when he tries again */
+  once?: boolean;
+  /** these words reach him whole, whatever he got wrong: he must learn what happened */
+  whole?: boolean;
+  /** one question, in one or more versions (test ids) */
+  tests?: string[];
+  /** asked again until he gets it right (or is lost) */
+  must?: boolean;
+  /** said after a right answer */
+  right?: ExamLine[];
+}
+export interface ExamDef { mercy: number; pages: number; clarity: number[]; steps: ExamStep[]; early: ExamLine[]; slip: ExamLine[]; lost: ExamLine[] }
 
 export interface LangMeta { code: string; name: string; nameEn: string; diacritics: Record<string, string> }

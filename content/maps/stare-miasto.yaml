@@ -83,6 +83,8 @@ triggers:
   - { id: arrive-line, kind: narrate, at: [19, 9], radius: 1.6, node: stare-arrive }
   - { id: echo-apples, kind: narrate, at: [-9, -5.5], radius: 3, node: echo-apples, when: { flags: [praga.wife-denied], notFlags: [stare.apples-echo] } }
   - { id: archive-line, kind: narrate, at: [-18.4, -6], radius: 1.3, node: archive-boss, when: { notFlags: [stare.archive-down] } }
+  # on the way out through the archive: what the yellow hat brings back
+  - { id: archive-lost, kind: narrate, at: [-23, -6], radius: 1.4, node: archive-lost, when: { flags: [stare.archive-down, praga.hat-found], notFlags: [stare.seat-empty] } }
 
 pickups:
   - { id: page-nook, at: [13.4, 1.6], item: kartka-5, note: kartka-5 }

@@ -14,6 +14,7 @@ items:
   - { id: legitymacja, pl: legitymacja Henryka, en: Henryk's ID card, note: "Henryk Nowak. Kontroler biletów. Zajezdnia Praga." }
   - { id: antena, pl: antena, en: the antenna, note: "Długa, metalowa, trochę zgięta. Dla Kasi." }
   - { id: szkic, pl: szkic pani Ireny, en: Pani Irena's sketch, note: "Węglem na szarym papierze: młody mężczyzna w okularach, za nim regały pełne książek. Podpis: „Witold, archiwista, 1989”." }
+  - { id: czapka, pl: żółta czapka, en: a yellow hat, note: "Mała, dziecięca, z pomponem. Ciepła, jakby ktoś zdjął ją przed chwilą." }
   # the translator's diary, torn up and scattered (see `secret` below); the text is in the narrator node of the same id
   - { id: kartka-1, pl: kartka z dziennika, en: a diary page, note: "Strona pierwsza." }
   - { id: kartka-2, pl: kartka z dziennika, en: a diary page, note: "Strona druga." }
@@ -95,11 +96,12 @@ flags:
   defilad.wieslaw-asked: "Pan Wiesław can put the key together"
   defilad.key-made: "The key to the transmitter is whole"
   palac.voice-known: "Dr Lis warned you about the voice on the roof, or you heard it yourself"
-  palac.glos-restored: "You answered the Voice, and then the doctor: you woke up"
+  palac.glos-restored: "You talked the Voice down"
   palac.glos-down: "The Voice on the roof is silent"
   palac.stand-seen: "You looked again: the mast is a drip stand"
-  palac.awake: "You saw what the giant is, and heard the doctor to the end"
-  palac.false-end: "The Voice was only beaten: the flat tone, and the train again"
+  palac.exam-open: "The Voice is silent and it turns white: the lift now leads to the hospital bed"
+  palac.exam-passed: "You passed the exam by the bed and said his name"
+  palac.awake: "You woke up: nobody stands over the city any more"
   # the milk bar (an Easter egg)
   bar.ordered: "Naleśniki and kompot are paid for: sit down and Pani Jadzia brings them"
   bar.left: "He walked out of the milk bar before his food came"
@@ -114,6 +116,12 @@ flags:
   stare.apples-echo: "The apple cake: you remembered someone singing"
   stare.kuba-again: "Pan Tadeusz saw a boy with your eyes; you said you have no son, you think"
   defilad.hand-echo: "You remembered a small hand in yours"
+  # the boy in the yellow hat (docs/story-twist.md, 9)
+  srodmiescie.son-denied: "Zosia asked where your son is; you said you have none"
+  praga.hat-asked: "Pani Basia lost her hat and asked you to look for it"
+  praga.hat-found: "You found a child's yellow hat, and remembered a boy on a train"
+  praga.hat-shown: "The yellow hat isn't Pani Basia's; you kept it"
+  stare.seat-empty: "The archive's lost property: you remembered the seat beside you, empty"
 
   # said once by a passer-by (voices.yaml, once)
   przechodzien.kapelusz: "A passer-by once had a hat just like yours"
@@ -126,7 +134,7 @@ quests:
     en: "The case of the silence"
     note: "Ktoś mnie wezwał. Miasto zapomina słowa. Kto mnie wezwał? Dlaczego ja? I kim jest L.?"
     open: {}
-    done: { flags: [palac.glos-restored] }
+    done: { flags: [palac.exam-passed] }
     notes:
       - when: { flags: [centralna.boss-down] }
         note: "Ludzie nie są źli. Oni zapomnieli słowa. Dlaczego? I kim jest L.?"
@@ -138,10 +146,10 @@ quests:
         note: "Radio nadaje liczby: sto czterdzieści na dziewięćdziesiąt, siedemdziesiąt dwa. Szyfr? Wiadomość od L.?"
       # (the record card is only found when Witold remembers)
       - when: { flags: [stare.witold-restored] }
-        note: "W archiwum ktoś założył mi kartę. Numer 4471. „Przyjęty 14:37. Lewa półkula.” Ktoś mnie śledzi. Od kiedy?"
+        note: "W archiwum ktoś założył mi kartę. Numer 4471. „Przyjęty 14:37.” Ktoś mnie śledzi. Od kiedy?"
       - when: { flags: [defilad.lis-done] }
         note: "L. to Lis. Agnieszka Lis. Ona mnie wezwała, to pewne. Ale ona nie wygląda na kogoś, kto prosi o pomoc. Wygląda, jakby na coś czekała."
-      - when: { flags: [palac.glos-restored] }
+      - when: { flags: [palac.exam-passed] }
         note: "Sprawa zamknięta. Pacjent: Adam Wolski, sala trzecia. Wezwała mnie lekarka, a ja przyjechałem. Z daleka."
   # the people who take him for someone else: his theory explains it away, a little less each time
   - id: pomylka
@@ -149,7 +157,7 @@ quests:
     en: A case of mistaken identity
     note: "Ludzie mylą mnie z kimś. Ten ktoś mieszka w Warszawie i jest do mnie podobny. Kto to jest?"
     open: { flags: [pomylka.open] }
-    done: { flags: [palac.glos-restored] }
+    done: { flags: [palac.exam-passed] }
     notes:
       - when: { flags: [praga.kuba-echo] }
         note: "Znam imię Kuba i nie wiem skąd. Może to też czyjeś wspomnienie, nie moje?"
@@ -162,8 +170,22 @@ quests:
         note: "Jakiś chłopak szukał niemieckiego słownika dla taty. Autor dziennika znał dziesięć języków. Czy to z nim mnie mylą?"
       - when: { flags: [defilad.hand-echo] }
         note: "Pamiętam rzeczy, które się nie zdarzyły. Nie mnie. Więc komu?"
-      - when: { flags: [palac.glos-restored] }
+      - when: { flags: [palac.exam-passed] }
         note: "Nikt się nie pomylił. Tylko ja."
+  # what the player believes long before he does: he came with a son and lost him (docs/story-twist.md, 9)
+  - id: chlopiec
+    pl: Chłopiec w żółtej czapce
+    en: The boy in the yellow hat
+    note: "Mała żółta czapka. Pamiętam pociąg i chłopca, który liczył krowy. Ale to nie jest mój syn. Ja nie mam syna."
+    open: { flags: [praga.hat-found] }
+    done: { flags: [palac.exam-passed] }
+    notes:
+      - when: { flags: [stare.kuba-again] }
+        note: "Pan Tadeusz widział chłopca w żółtej czapce. Miał moje oczy i szukał słownika dla taty. Nie mam syna. Chyba."
+      - when: { flags: [stare.seat-empty] }
+        note: "Siedział obok mnie w pociągu, a potem miejsce było puste. Ma na imię Kuba. Skąd to wiem? I gdzie on teraz jest?"
+      - when: { flags: [palac.exam-passed] }
+        note: "Chłopiec się nie zgubił. To ja się zgubiłem."
   - id: wyjscie
     pl: Krata na schodach
     en: The grille on the stairs
@@ -287,7 +309,7 @@ quests:
     en: The Voice
     note: "Na górze Pałacu coś mówi moim głosem. Może to LEKSYKON. Jeśli będę wiedział, kim jestem, może nie będę musiał z nim walczyć."
     open: { flags: [palac.voice-known] }
-    done: { flags: [palac.glos-restored] }
+    done: { flags: [palac.glos-down] }
 
 # the story the player pieces together across the whole journey: eight pages, read in this order
 secret:

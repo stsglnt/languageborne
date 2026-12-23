@@ -74,6 +74,11 @@ nodes:
     by: narrator
     say: "Potem z głośników płynie inny głos. Nie jej. Cichy i spokojny: „Pani doktor, proszę na salę trzecią.” Pani Ola patrzy na mikrofon. Nie rozumie."
     en: "Then another voice comes out of the loudspeakers. Not hers. Quiet and calm: “Doctor, to room three, please.” Pani Ola looks at the microphone. She doesn't understand."
+    next: boy-voice
+  boy-voice:
+    by: narrator
+    say: "I jeszcze raz ten głos: „Chłopiec w żółtej czapce czeka na tatę.” Ktoś zgubił dziecko. Albo dziecko zgubiło tatę."
+    en: "And that voice once more: “A boy in a yellow hat is waiting for his dad.” Someone has lost a child. Or a child has lost his dad."
     next: thanks
   thanks:
     say: "Dziękuję panu. Pociąg nie odjedzie, ja wiem. Ale ludzie słyszą. Może słowa znikają, bo nikt ich nie mówi?"

@@ -23,7 +23,7 @@ export function ecg(ph: number): number {
 const POINTS = 360;
 
 /** a glowing line one unit wide, facing +z: flat it is the visor, with a pulse in it the trace on the monitor */
-class Trace {
+export class Trace {
   readonly mesh: THREE.Mesh;
   readonly mat = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
   private pos = new THREE.BufferAttribute(new Float32Array(POINTS * 6), 3);
@@ -57,7 +57,7 @@ class Trace {
 }
 
 /** the monitor's face: a dark case, black glass, and the numbers Kasia's radio read out */
-function monitorFace(): THREE.Texture {
+export function monitorFace(): THREE.Texture {
   const c = document.createElement('canvas');
   c.width = 1040; c.height = 780;
   const g = c.getContext('2d')!;

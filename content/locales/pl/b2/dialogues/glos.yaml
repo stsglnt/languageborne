@@ -1,6 +1,6 @@
 # The Voice under the mast on the Palace roof (the last boss). If you carry every page of your diary, you can
 # talk instead of fighting. It isn't a machine: it's the part of the traveler that wants to stay where it's quiet.
-# As he answers it, another voice comes through it (a doctor's, asking what doctors ask), and the roof gives way.
+# When it lets him go the roof gives way, and he is in the hospital bed (exam.yaml).
 id: glos
 speaker: glos
 start: begin
@@ -57,59 +57,18 @@ nodes:
     next: q-give
   q-give:
     test: glos-give
-    pass: doctor
-    fail: silence
-  doctor:
-    by: lekarka
-    say: "…Panie Adamie? Słyszy mnie pan? Proszę nie zasypiać. Proszę na mnie spojrzeć. Zadam panu trzy pytania."
-    en: "…Adam? Can you hear me? Please don't fall asleep. Please look at me. I'm going to ask you three questions."
-    next: q-name
-  q-name:
-    test: lis-name
-    pass: where
-    fail: again-name
-  again-name:
-    by: lekarka
-    say: "Spokojnie. Mamy czas. Proszę spróbować jeszcze raz."
-    en: "Easy. We have time. Please try again."
-    next: q-name
-  where:
-    by: lekarka
-    say: "Bardzo dobrze. Proszę się rozejrzeć. Białe światło, łóżko, ten dźwięk. Gdzie pan jest?"
-    en: "Very good. Please look around. The white light, the bed, that sound. Where are you?"
-    next: q-where
-  q-where:
-    test: lis-where
-    pass: what
-    fail: again-where
-  again-where:
-    by: lekarka
-    say: "Proszę się nie spieszyć. Ten worek z płynem, ten stojak. Gdzie takie rzeczy stoją?"
-    en: "Don't hurry. That bag of fluid, that stand. Where do things like that stand?"
-    next: q-where
-  what:
-    by: lekarka
-    say: "Tak. A pamięta pan, co się stało? O czternastej trzydzieści siedem?"
-    en: "Yes. And do you remember what happened? At 14:37?"
-    next: q-what
-  q-what:
-    test: lis-what
     pass: free
-    fail: again-what
-  again-what:
-    by: lekarka
-    say: "Lewa półkula. Każda minuta była ważna. Proszę spróbować jeszcze raz."
-    en: "The left hemisphere. Every minute counted. Please try again."
-    next: q-what
+    fail: silence
   free:
     say: "Dobrze. Idź. Ja tu zostanę, w ciszy. Może kiedyś mnie odwiedzisz."
     en: "All right. Go. I'll stay here, in the quiet. Maybe one day you'll visit me."
-    effects: [{ set: palac.glos-restored }, { set: palac.glos-down }, { slowa: 300 }, { learn: [tlumacz, ktory, odpowiedzialny, cisza, jezyk-za-zebami, wina, wolnosc, tozsamosc, zostanie-oddany, mowiacy, szpital, udar] }]
+    effects: [{ set: palac.glos-restored }, { set: palac.glos-down }, { slowa: 300 }, { learn: [tlumacz, ktory, odpowiedzialny, cisza, jezyk-za-zebami, wina, wolnosc, tozsamosc, zostanie-oddany, mowiacy] }]
     next: lights
   lights:
     by: narrator
     say: "Robi się biało. Miasto pode mną gaśnie, a potem zapala się całe naraz, jak lampa nad stołem. Ktoś trzyma mnie za rękę."
     en: "It turns white. The city below me goes out, and then lights up all at once, like a lamp over a table. Someone is holding my hand."
+    effects: [{ set: palac.exam-open }]
     end: true
   silence:
     script: garbled

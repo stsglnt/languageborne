@@ -107,6 +107,8 @@ triggers:
   - { id: depot-line, kind: narrate, at: [-16.4, 2], radius: 1.3, node: depot-boss, when: { notFlags: [praga.depot-boss-down] } }
 
 pickups:
+  # on the step of the depot's tram, the only way on: nobody misses it (docs/story-twist.md, 9)
+  - { id: hat, at: [-20.5, 4.2], item: czapka, look: hat, note: hat-found, when: { flags: [praga.depot-boss-down] } }
   - { id: stash-courtyard, at: [-2, -14.2], slowa: 30, meet: [mieszkalem, zapomnialem, pamietam], note: note-praga-letter }
   - { id: page-depot, at: [-24, 4.6], item: kartka-3, note: kartka-3 }
   - { id: page-market, at: [-2.6, 12.8], item: kartka-4, note: kartka-4 }
@@ -151,7 +153,7 @@ checkpoints:
 
 exits:
   # once Kasia's radio is on, the depot's tram runs again: to the Old Town
-  - { id: tram, at: [-20.5, 3.75], radius: 0.8, to: stare-miasto, spawn: [20, 9], facing: -1.57, requires: { flags: [praga.radio-on] }, locked: tram-wait }
+  - { id: tram, at: [-20.5, 3.75], radius: 0.8, to: stare-miasto, spawn: [20, 9], facing: -1.57, requires: { flags: [praga.radio-on, praga.hat-found] }, locked: tram-wait }
 
 # Pan Bogdan's tram, back over the bridge
 tram:

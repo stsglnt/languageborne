@@ -41,6 +41,7 @@ for (const lang of readdirSync(join(root, 'locales'))) {
     key: quests.key,
     recovery: quests.recovery,
     voices: existsSync(join(root, 'locales', lang, 'voices.yaml')) ? load(join(root, 'locales', lang, 'voices.yaml')) as Content['voices'] : undefined,
+    exam: levels.map(l => join(root, 'locales', lang, l, 'exam.yaml')).filter(existsSync).map(p => load(p) as Content['exam'])[0],
     puzzles: new Map((load(join(root, 'puzzles.yaml')) as PuzzleDef[]).map(p => [p.id, p])),
     enemies: new Map((load(join(root, 'enemies.yaml')) as EnemyType[]).map(e => [e.id, e])),
     maps: new Map(maps.map(m => [m.id, m])),

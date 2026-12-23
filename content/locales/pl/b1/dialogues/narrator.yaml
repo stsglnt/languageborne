@@ -24,6 +24,21 @@ nodes:
     en: "The café smells of apple cake. Sour apples, cinnamon. Someone used to bake one like that on Sundays and sing while doing it, a little out of tune. I know the melody. I just can't remember who was singing."
     effects: [{ set: stare.apples-echo }]
     end: true
+  # by the archive's way out: the second comic page (docs/story-twist.md, 9)
+  archive-lost:
+    say: "Na skrzyni przy wyjściu leży zeszyt: „Rzeczy znalezione”. Ostatni wpis: „Czapka dziecięca, żółta. Właściciel czeka.”"
+    en: "On a crate by the way out lies a ledger: “Lost property”. The last entry: “Child's hat, yellow. The owner is waiting.”"
+    effects: [{ set: stare.seat-empty }]
+    next: flash-seat
+  flash-seat:
+    image: /comic/seat.jpg
+    say: "Tunel. Światło. Miejsce obok mnie jest puste."
+    en: "A tunnel. Light. The seat next to me is empty."
+    next: seat-after
+  seat-after:
+    say: "Był tam, a potem już go nie było. Kuba. Mam to imię na końcu języka, jakbym wołał je tysiąc razy. Gdybym miał syna, przecież bym go nie zapomniał… Prawda?"
+    en: "He was there, and then he wasn't. Kuba. The name is on the tip of my tongue, as if I'd called it a thousand times. If I had a son, surely I wouldn't have forgotten him… Would I?"
+    end: true
   note-stare:
     say: "W skrzynce stary przewodnik po Warszawie. Na marginesie ktoś napisał moim pismem: „Gdybyś tu wrócił, idź do Pałacu.”"
     en: "In the crate, an old guidebook to Warsaw. In the margin someone wrote, in my handwriting: “If you ever come back here, go to the Palace.”"

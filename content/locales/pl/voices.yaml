@@ -16,11 +16,11 @@ family:
   - { pl: "Kocham cię. Wracaj szybko.", en: "I love you. Come back soon.", min: 0.6 }
   - { pl: "Tato, a ty znasz wszystkie słowa na świecie?", en: "Dad, do you know all the words in the world?", min: 0.4 }
 hospital:
-  - { pl: "Siostro, kroplówka na trójce się kończy.", en: "Nurse, the drip in room three is running out.", min: 0.3 }
-  - { pl: "Ciśnienie sto czterdzieści na dziewięćdziesiąt. Proszę zapisać.", en: "Blood pressure a hundred and forty over ninety. Write it down, please.", min: 0.45 }
-  - { pl: "Proszę do niego mówić. On słyszy więcej, niż myślimy.", en: "Please talk to him. He hears more than we think.", min: 0.55 }
-  - { pl: "Pani doktor, rodzina czeka na korytarzu.", en: "Doctor, the family is waiting in the corridor.", min: 0.65 }
-  - { pl: "Następne ćwiczenia jutro o dziesiątej.", en: "The next exercises are tomorrow at ten.", min: 0.75 }
+  - { pl: "Siostro, kroplówka na trójce się kończy.", en: "Nurse, the drip in room three is running out.", min: 0.8 }
+  - { pl: "Ciśnienie sto czterdzieści na dziewięćdziesiąt. Proszę zapisać.", en: "Blood pressure a hundred and forty over ninety. Write it down, please.", min: 0.8 }
+  - { pl: "Proszę do niego mówić. On słyszy więcej, niż myślimy.", en: "Please talk to him. He hears more than we think.", min: 0.85 }
+  - { pl: "Pani doktor, rodzina czeka na korytarzu.", en: "Doctor, the family is waiting in the corridor.", min: 0.85 }
+  - { pl: "Następne ćwiczenia jutro o dziesiątej.", en: "The next exercises are tomorrow at ten.", min: 0.9 }
 # What a passer-by says when you speak to them: one short line, and they walk on. Everyday ways to end a talk
 # (A1–A2), through the same clarity; `dog` lines only from people walking a dog. A few, late, sound like a ward.
 passers:

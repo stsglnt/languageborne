@@ -51,8 +51,8 @@ nodes:
     next: card
   card:
     by: narrator
-    say: "Między książkami leży karta z kartoteki. „Nr 4471. Wolski A. Przyjęty 14:37. Lewa półkula.” Ktoś założył mi teczkę. Ktoś mnie śledził. Tylko czego jest ta lewa półkula? Miasta? Pałacu?"
-    en: "Among the books lies a record card. “No. 4471. Wolski A. Admitted 14:37. Left hemisphere.” Someone opened a file on me. Someone has been following me. But the left half of what? The city? The Palace?"
+    say: "Między książkami leży karta z kartoteki. „Nr 4471. Wolski A. Przyjęty 14:37.” Ktoś założył mi teczkę. Ktoś mnie śledził. Tylko kto? I dokąd mnie przyjęto?"
+    en: "Among the books lies a record card. “No. 4471. Wolski A. Admitted 14:37.” Someone opened a file on me. Someone has been following me. But who? And admitted where?"
     end: true
   lost:
     script: garbled

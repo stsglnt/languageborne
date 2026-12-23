@@ -2,8 +2,8 @@
 // who wander the streets, the bosses, and the terminal that talks. The people are sculpted models (people.ts) with
 // hats, scarves and glasses on top (wear.ts).
 import * as THREE from 'three';
-import { Actor, type ActorOptions } from './people';
-import { FEDORA, glasses, hat, mesh as put, scarf, solid, type HatKind } from './wear';
+import { type Dye, Actor, type ActorOptions } from './people';
+import { BOBBLE, boyHair, FEDORA, glasses, hat, mesh as put, scarf, solid, type HatKind } from './wear';
 
 const std = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...extra });
@@ -30,6 +30,10 @@ export interface Look {
   height?: number;
   /** multiplies the clothes' colours, to tell two people in one model apart */
   tint?: string;
+  /** clothes in another colour (see people.ts) */
+  dye?: Dye;
+  /** a boy played by a girl's model: her hair cut away, his own short hair in this colour, a loose shirt */
+  boy?: string;
 }
 
 export interface Rig {
@@ -67,13 +71,19 @@ function wearGlasses(a: Actor): THREE.Group {
 }
 
 function dress(a: Actor, look: Look) {
+  if (look.boy) a.loosen();
   a.whenReady(() => {
     const k = a.headScale;
+    if (look.boy) { const h = boyHair(look.boy); h.scale.setScalar(k); a.wear('Head', h, 0.08 * k, 0); a.cropHair(0.08 * k, k); }
     if (look.hat && look.hat !== 'none') {
       const h = hat(look.hat, look.hatColor ?? '#2a2622');
       h.scale.setScalar(k * (a.female ? 1.04 : 1));
-      a.wear('Head', h, 0.08 * k, a.female ? 0 : 0.012);
+      // (a bobble hat sits further back, off the brow)
+      const [up, fwd] = look.hat === 'bobble' ? [0.1 * k, -0.012] : [0.08 * k, a.female ? 0 : 0.012];
+      if (look.hat === 'bobble') h.rotation.x = -0.14;
+      a.wear('Head', h, up, fwd);
       if (look.hat === 'fedora') a.tuckHair(FEDORA, 0.08 * k, a.female ? 0 : 0.012, h.scale.x);
+      if (look.hat === 'bobble') a.tuckHair(BOBBLE, up, fwd, h.scale.x);
     }
     if (look.scarf) { const s = scarf(look.scarf); s.scale.setScalar(a.female ? 0.88 : 1); a.wear('Neck', s, 0.01, 0.01); }
   });
@@ -126,7 +136,7 @@ function paintOn(a: Actor, brush: THREE.Object3D, t: number, k: number) {
 
 /** a townsperson; with `seat` (its height in metres) they sit */
 export function person(look: Look, seat = 0, busy?: Busy): Rig {
-  const a = new Actor(look.model, { height: look.height, stoop: look.stoop, tint: look.tint });
+  const a = new Actor(look.model, { height: look.height, stoop: look.stoop, tint: look.tint, dye: look.dye });
   dress(a, look);
   const speed = pace(a.root);
   let brush: THREE.Group | null = null;

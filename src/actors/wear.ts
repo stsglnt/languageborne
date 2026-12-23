@@ -109,7 +109,9 @@ export function limb(len: number, r0: number, r1: number, bulge = 1.04, sz = 1):
 
 // ---------- headwear ----------
 
-export type HatKind = 'none' | 'fedora' | 'cap' | 'beret' | 'scarf' | 'hood' | 'kerchief';
+export type HatKind = 'none' | 'fedora' | 'cap' | 'beret' | 'scarf' | 'hood' | 'kerchief' | 'bobble';
+/** the yellow of Kuba's hat: nothing else in the story has it (docs/story-twist.md, 9) */
+export const KUBA = '#d9a30f';
 
 /** a lathe from a 2-D (radius, height) profile */
 const lathe = (pts: [number, number][], segs = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), segs);
@@ -138,6 +140,41 @@ function round(rows: number, cols: number, at: (v: number, a: number) => [number
 
 /** a fedora's opening (half its width and length), how far above the hat's origin it sits, and how high there is room inside, under the crease */
 export const FEDORA = { rx: 0.107, rz: 0.12, base: 0.04, room: 0.066 };
+
+/** the same of the bobble hat */
+export const BOBBLE = { rx: 0.107, rz: 0.123, base: 0.03, room: 0.1 };
+
+/** a boy's hair as a shell round the skull: half its width, height and length, above the same origin as a hat's */
+export const MOP = { rx: 0.092, ry: 0.126, rz: 0.112 };
+/** how high the boy's hair ends, `a` round the head from the front: over the brow, clear of the ears, down to the nape */
+export function hairline(a: number) {
+  const front = Math.max(0, Math.cos(a)), back = Math.max(0, -Math.cos(a)), side = Math.abs(Math.sin(a));
+  return 0.044 * front ** 1.3 + 0.004 * side ** 8 - 0.075 * back ** 0.7;
+}
+
+/** a boy's short dark hair, uncombed: strands from the crown, a fringe pushed to one side.
+ *  Worn like a hat, over a head whose own hair is cut away (Actor.cropHair) */
+export function boyHair(color: string): THREE.Group {
+  const ROWS = 48, COLS = 260, pos: number[] = [], col: number[] = [], idx: number[] = [], w = COLS + 1, base = new THREE.Color(color), c = new THREE.Color();
+  const noise = (a: number, f: number, s: number) => Math.sin(a * f + s) * Math.sin(a * Math.round(f * 0.61 + 1) - s * 2.3);
+  for (let i = 0; i <= ROWS; i++) for (let j = 0; j <= COLS; j++) {
+    const v = i / ROWS, a = (j / COLS) * Math.PI * 2;
+    // strands swirl out from the crown and lean to one side; they end in uneven tufts
+    const s = a + 0.55 * (1 - v), strand = (0.0022 * Math.sin(s * 41) + 0.003 * noise(s, 19, 2) + 0.0045 * noise(s, 8, 5)) * THREE.MathUtils.smoothstep(v, 0.02, 0.4);
+    const end = hairline(a) + 0.009 * noise(a, 11, 1) + 0.005 * noise(a, 27, 4), up = Math.cos(v * Math.PI / 2), y = end + (MOP.ry - end) * up;
+    const h = Math.min(1, Math.max(0, y / MOP.ry)), skull = Math.sqrt(Math.max(0, 1 - h * h)), neck = y < 0 ? 1 + y * 3 : 1, tip = v > 0.93 ? (1 - v) / 0.07 : 1;
+    const out = 0.004 * tip + strand * (0.35 + 0.65 * v) * tip + 0.004 * Math.max(0, Math.cos(a)) * v;
+    pos.push(Math.sin(a) * (MOP.rx * skull * neck + out), y + (strand + 0.004) * up, Math.cos(a) * (MOP.rz * skull * neck + out));
+    c.copy(base).multiplyScalar(Math.max(0.45, 0.85 + 60 * strand + 0.2 * up));
+    col.push(c.r, c.g, c.b);
+    if (i < ROWS && j < COLS) { const k = i * w + j; idx.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const out = new THREE.Group();
+  out.add(mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide })));
+  return out;
+}
 
 /** a felt fedora: a crown that narrows upward, creased along the top like a drop and pinched at the front, a broad ribbon
  *  with a flat bow, and a brim snapped down over the eyes and up at the back */
@@ -236,6 +273,20 @@ export function hat(kind: HatKind, color: string, band = '#6a2a22'): THREE.Group
       tail.rotation.set(0.3, 0, Math.PI + s * 0.3);
       g.add(tail);
     }
+  } else if (kind === 'bobble') {
+    // a knitted hat: ribs running up to the crown, a thick turned-up edge, a woollen pompom
+    const wool = cloth(color, 0.95, true), RIBS = 30;
+    const rib = (a: number, deep: number) => 1 + deep * Math.abs(Math.sin((a * RIBS) / 2));
+    g.add(mesh(round(18, 180, (v, a) => { const k = v * Math.PI / 2, r = Math.cos(k) ** 0.8 * rib(a, 0.07 * (1 - v * 0.8)); return [Math.sin(a) * 0.119 * r, 0.03 + 0.135 * Math.sin(k), Math.cos(a) * 0.137 * r]; }), wool));
+    g.add(mesh(round(10, 180, (v, a) => { const k = v * Math.PI * 2, r = rib(a, 0.06); return [Math.sin(a) * (0.121 + 0.011 * Math.cos(k)) * r, 0.032 + 0.026 * Math.sin(k), Math.cos(a) * (0.139 + 0.011 * Math.cos(k)) * r]; }), wool));
+    const pom = new THREE.SphereGeometry(0.043, 40, 28), p = pom.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      // tufts: the same point always gets the same length, so the ball stays closed
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = Math.sin(x * 420 + y * 260) * Math.sin(z * 390 - y * 310), k = 1 + 0.12 * n;
+      p.setXYZ(i, x * k, y * k, z * k);
+    }
+    pom.computeVertexNormals();
+    g.add(mesh(pom, wool, 0, 0.196, 0));
   } else if (kind === 'hood') {
     g.add(mesh(new THREE.SphereGeometry(0.165, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.65), cloth(color, 0.9, true), 0, 0, -0.025));
   }

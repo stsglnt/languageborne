@@ -1,4 +1,4 @@
-// The opening comic: one panel at a time over black, the Polish lettered in the art, the English beneath.
+// The comic pages (the opening, and what comes back to him later): one panel at a time over black, the Polish lettered in the art, the English beneath.
 // A click or Space/Enter/E turns the page; Escape skips the rest.
 import { audio } from '../audio/audio';
 
@@ -21,10 +21,11 @@ export function comic(host: HTMLElement, pages: { image: string; pl: string; en:
         img.src = p.image;
         img.alt = p.pl;
         cap.textContent = p.en;
-        count.textContent = `${i + 1} / ${pages.length}`;
+        count.textContent = pages.length > 1 ? `${i + 1} / ${pages.length}` : '';
         page.classList.add('on');
         audio.play('type', 0.5);
-        busy = false;
+        // the key that brought the page up, pressed once more, doesn't turn it unseen
+        setTimeout(() => { busy = false; }, 500);
       }, i === 0 ? 50 : 380);
     };
     const finish = () => {

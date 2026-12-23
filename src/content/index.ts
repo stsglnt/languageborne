@@ -1,6 +1,6 @@
 // Loads every content file at build time (YAML → JSON by the Vite plugin) and indexes it by id.
 import type { MapDef } from '../world/map';
-import type { Dialogue, EnemyType, ItemDef, KeyDef, QuestDef, LangMeta, QuestData, SecretDef, Test, Vocab, Word, RecoveryDef, Voices } from './types';
+import type { Dialogue, EnemyType, ItemDef, KeyDef, QuestDef, LangMeta, QuestData, SecretDef, Test, Vocab, Word, RecoveryDef, Voices, ExamDef } from './types';
 import { mergeDialogues } from './merge';
 import type { PuzzleDef } from '../systems/puzzles';
 
@@ -27,6 +27,8 @@ export interface Content {
   recovery?: RecoveryDef;
   /** voices from windows (locales/<lang>/voices.yaml) */
   voices?: Voices;
+  /** the last boss: the talk by the hospital bed (the last level's exam.yaml) */
+  exam?: ExamDef;
   /** things to inspect (puzzles.yaml); where they stand is on the maps */
   puzzles: Map<string, PuzzleDef>;
   enemies: Map<string, EnemyType>;
@@ -70,6 +72,7 @@ export function indexContent(lang = 'pl'): Content {
     key: quests.key,
     recovery: quests.recovery,
     voices: files(base + 'voices.yaml')[0] as Voices | undefined,
+    exam: (Object.entries(yaml).find(([p]) => p.includes(base) && p.endsWith('/exam.yaml'))?.[1].default as ExamDef | undefined),
     puzzles: new Map((files('/puzzles.yaml')[0] as PuzzleDef[]).map(p => [p.id, p])),
     enemies: new Map(enemies.map(e => [e.id, e])),
     maps: new Map((files('/maps/') as MapDef[]).map(m => [m.id, m])),

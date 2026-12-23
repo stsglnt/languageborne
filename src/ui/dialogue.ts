@@ -7,6 +7,7 @@ import type { Test } from '../content/types';
 import type { DialogueUI } from '../systems/dialogue';
 import { gradeOrder, gradeTyped, shuffle, tiles } from '../systems/grading';
 import { clarity, forgotten, garble, hash, jargon } from '../systems/aphasia';
+import { comic } from './comic';
 import { esc } from './format';
 import './dialogue.css';
 
@@ -94,6 +95,16 @@ export class DialogueBox implements DialogueUI {
     this.settling?.();
   }
 
+  /** a flashback: the page is fetched first, so it never opens on an empty frame (but nobody waits for it for ever) */
+  async picture(image: string, pl: string, en: string) {
+    if (this.hurried) return;
+    const img = Object.assign(new Image(), { src: image });
+    await Promise.race([img.decode().catch(() => {}), new Promise(r => setTimeout(r, 6000))]);
+    this.el.hidden = true;
+    this.open = true;
+    await comic(document.body, [{ image, pl, en }]);
+  }
+
   /** people's words arrive broken and settle into Polish, word by word; the lower the clarity, the longer it takes */
   private settle(el: HTMLElement, pl: string, c: number, salt: string) {
     if (c >= 0.85) return;
@@ -150,7 +161,7 @@ export class DialogueBox implements DialogueUI {
   }
 
   async test(t: Test): Promise<boolean> {
-    const foot = '<button class="dlg-hint" data-hint>podpowiedź</button>';
+    const foot = t.secret ? '' : '<button class="dlg-hint" data-hint>podpowiedź</button>';
     let ok: boolean, expected: string, exact = true;
     if (t.type === 'choice') {
       const order = shuffle(t.options.map((o, i) => ({ o, i })));
@@ -166,7 +177,7 @@ export class DialogueBox implements DialogueUI {
       const r = await this.typedTest(t, foot);
       ok = r.ok; expected = r.expected; exact = r.exact;
     }
-    await this.verdict(ok, exact, expected, t.explain);
+    await this.verdict(ok, exact, t.secret && !ok ? null : expected, t.explain);
     return ok;
   }
 
@@ -230,11 +241,11 @@ export class DialogueBox implements DialogueUI {
     });
   }
 
-  private async verdict(ok: boolean, exact: boolean, expected: string, explain?: string) {
+  private async verdict(ok: boolean, exact: boolean, expected: string | null, explain?: string) {
     audio.play(ok ? 'good' : 'bad');
     const body = ok
-      ? `<div class="stamp good">Zgadza się</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected)}</b></div>`}`
-      : `<div class="stamp bad">Błąd</div><div class="note">Poprawnie: <b>${esc(expected)}</b></div>${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
+      ? `<div class="stamp good">Zgadza się</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected ?? '')}</b></div>`}`
+      : `<div class="stamp bad">Błąd</div>${expected === null ? '' : `<div class="note">Poprawnie: <b>${esc(expected)}</b></div>`}${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
     this.frame('Sprawdzian', body, '<span class="dlg-next">▸</span>', 'slip');
     await this.waitKey();
   }

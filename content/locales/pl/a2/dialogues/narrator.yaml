@@ -18,7 +18,39 @@ nodes:
     en: "Someone calls from a window: “Kuba!” Where do I know that name from? I think I once knew someone called that. Knew him well."
     effects: [{ set: praga.kuba-echo }]
     end: true
+  # the hat on the depot tram's step, and the first of the two comic pages (docs/story-twist.md, 9)
+  hat-found:
+    branch:
+      - { when: { flags: [praga.hat-asked] }, next: hat-found-asked }
+      - { next: hat-found-alone }
+  hat-found-asked:
+    say: "Na stopniu tramwaju leży czapka. Mała, żółta, z pomponem. To chyba nie jest czapka pani Basi."
+    en: "On the step of the tram lies a hat. Small, yellow, with a pompom. I don't think it's Pani Basia's."
+    effects: [{ set: praga.hat-found }]
+    next: flash-cows
+  hat-found-alone:
+    say: "Na stopniu tramwaju leży czapka. Mała, żółta, z pomponem. Czyja ona jest?"
+    en: "On the step of the tram lies a hat. Small, yellow, with a pompom. Whose is it?"
+    effects: [{ set: praga.hat-found }]
+    next: flash-cows
+  flash-cows:
+    image: /comic/cows.jpg
+    say: "– Tato, siedem krów! – Osiem. Jedna śpi."
+    en: "“Dad, seven cows!” “Eight. One's asleep.”"
+    next: cows-after
+  cows-after:
+    say: "Znam ten pociąg. Znam ten głos. Ale to nie byłem ja. Ja nie mam syna."
+    en: "I know that train. I know that voice. But it wasn't me. I don't have a son."
+    end: true
+  tram-step:
+    say: "Tramwaj już jeździ. Na jego stopniu leży coś żółtego."
+    en: "The tram is running again. Something yellow is lying on its step."
+    end: true
   tram-wait:
+    branch:
+      - { when: { flags: [praga.radio-on] }, next: tram-step }
+      - { next: tram-silent }
+  tram-silent:
     say: "Tramwaj stoi z otwartymi drzwiami. Motorniczego nie ma. Jest cicho i nikt nie wie, dokąd jechać."
     en: "The tram stands with its doors open. No driver. It's quiet, and nobody knows where to go."
     end: true

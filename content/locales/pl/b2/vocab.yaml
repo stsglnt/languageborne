@@ -36,6 +36,9 @@ words:
   - { id: tworca, pl: twórca, en: "maker, creator", topic: abstract }
   - { id: szpital, pl: szpital, en: hospital, topic: abstract, note: "noun, m.; w szpitalu (locative)", ex: "Jestem w szpitalu.", exEn: "I'm in hospital." }
   - { id: udar, pl: udar, en: a stroke, topic: abstract, note: "noun, m.; udar mózgu", ex: "Miałem udar.", exEn: "I had a stroke." }
+  - { id: karetka, pl: karetka, en: an ambulance, topic: abstract, note: "noun, f.; wezwać karetkę: to call an ambulance", ex: "Mama zadzwoniła po karetkę.", exEn: "Mum called an ambulance." }
+  - { id: wieszak, pl: wieszak, en: a coat stand, topic: abstract, note: "noun, m.; also a coat hanger or hook" }
+  - { id: trzymac-kciuki, pl: trzymać kciuki, en: to keep your fingers crossed, topic: idioms, note: "za kogoś: for somebody" }
   - { id: slusarz, pl: ślusarz, en: locksmith, topic: craft }
   - { id: zlozyc, pl: złożyć, en: "to put together, assemble", topic: craft }
   - { id: rozlozony, pl: rozłożony, en: taken apart, topic: craft }

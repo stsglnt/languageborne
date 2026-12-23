@@ -22,6 +22,7 @@ import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
 import { comic } from '../ui/comic';
 import { beeps, flatline } from '../ui/monitor';
+import { runExam } from '../systems/exam';
 import type { IntroDef } from '../world/map';
 import { BEAT, type Colossus } from '../world/colossus';
 import type { Carriage } from '../world/models';
@@ -34,6 +35,7 @@ import type { Loading } from './boot';
 import { Player } from './player';
 import { TramRide } from './tramride';
 import { Vigil } from './vigil';
+import { Ward } from './ward';
 import { World } from './world';
 
 const params = new URLSearchParams(location.search);
@@ -69,8 +71,12 @@ export async function boot(loading: Loading) {
   for (const p of c.puzzles.values()) if (!state.has(p.flag) && p.past?.some(k => state.check(k))) state.set(p.flag);
   // (nor to the tram that now runs to where it already is)
   if (!state.has('srodmiescie.tram-runs') && beenAcross(state.s)) state.set('srodmiescie.tram-runs');
+  // whoever woke up before there was an exam by the bed has been through the ending: nobody examines them again
+  if (state.has('palac.awake') || (state.has('palac.glos-restored') && state.marked('taken', 'epilogue'))) { state.set('palac.awake'); state.set('palac.exam-passed'); }
   // how clear the world's words are follows the story (signs are drawn at it when a map is built)
-  const updateClarity = () => setClarity(clarityOf(f => state.has(f), c.recovery));
+  // (by the bed he hears people as they are: there only the exam breaks their words)
+  let inWard = state.s.map === 'szpital';
+  const updateClarity = () => setClarity(inWard ? 1 : clarityOf(f => state.has(f), c.recovery));
   updateClarity();
 
   // signs are drawn into canvases: their font must be ready first
@@ -219,6 +225,7 @@ export async function boot(loading: Loading) {
   let departure: Departure | null = null;
   let vigil: Vigil | null = null;
   let tram: TramRide | null = null;
+  let ward: Ward | null = null;
   const clock = new THREE.Clock();
   let t = 0;
 
@@ -260,6 +267,7 @@ export async function boot(loading: Loading) {
     arrival?.update(dt);
     vigil?.update(dt);
     tram?.update(dt);
+    ward?.update(dt);
     // footsteps on the wet street, quicker the faster he walks
     if (player.model.pose === 'walk' && player.speed > 0.4 && player.model.root.visible) {
       stepT -= dt * player.speed;
@@ -274,11 +282,9 @@ export async function boot(loading: Loading) {
     const mm = marker.material as THREE.MeshBasicMaterial;
     mm.opacity = Math.max(0, mm.opacity - dt * 1.2);
 
-    // the endings: the true one once the Voice is talked down, the loop once it is only beaten
-    if (!cinematic && !traveling && !world.busy && !world.dead) {
-      if (state.has('palac.glos-restored') && !state.marked('taken', 'epilogue')) { state.mark('taken', 'epilogue'); void awaken(); }
-      else if (state.has('palac.false-end')) void loop();
-    }
+    // the Voice is silent, talked down or beaten: the roof gives way to the hospital bed
+    if (!cinematic && !traveling && !world.busy && !world.dead && world.id === 'palac' && !state.has('palac.exam-passed')
+      && (state.has('palac.exam-open') || state.has('palac.glos-restored'))) void wake();
 
     hud.update(dt, state.hp, state.stamina, state.s.slowa);
     const dark = !blocked && !player.model.torch.on && lightAt(player.pos.x, player.pos.z) < 0.5;
@@ -286,7 +292,7 @@ export async function boot(loading: Loading) {
 
     // keep the tilt-shift's sharp band on the player
     const sp = player.pos.clone().setY(1).project(engine.rig.active);
-    engine.focusY = vigil?.focusY ?? THREE.MathUtils.clamp((sp.y + 1) / 2, 0.15, 0.85);
+    engine.focusY = vigil?.focusY ?? (ward ? 0.52 : null) ?? THREE.MathUtils.clamp((sp.y + 1) / 2, 0.15, 0.85);
 
     occlusion.update(dt, player.pos, engine.rig.active);
     movePuddles(t);
@@ -298,7 +304,7 @@ export async function boot(loading: Loading) {
     // save changes at most once a second, and your position every 10 s
     saveTimer += dt;
     // (not from inside a moving train: he would wake up in the tunnel)
-    if (!arrival && !departure && !tram && ((dirty && saveTimer > 1) || saveTimer > 10)) { dirty = false; saveTimer = 0; save(); }
+    if (!arrival && !departure && !tram && !ward && ((dirty && saveTimer > 1) || saveTimer > 10)) { dirty = false; saveTimer = 0; save(); }
   };
   await page;
   // the first picture is drawn under the loading screen (every shader is compiled there), then the screen goes
@@ -314,6 +320,8 @@ export async function boot(loading: Loading) {
   audio.attach();
   save();
   if (newGame && world.map.def.intro) void arrive(world.map.def.intro);
+  // the page was closed at the bedside: he is still lying there (or has woken up since)
+  else if (world.id === 'szpital') { if (state.has('palac.exam-passed')) void home(); else void bedside(); }
 
   /** plays a scene to its end, with a button (or Escape) to skip it */
   async function skippable(scene: { over: Promise<void>; skip: () => void }, where = '') {
@@ -428,56 +436,106 @@ export async function boot(loading: Loading) {
   };
   const nodesFrom = (prefix: string) => [...(c.dialogues.get('narrator')?.nodes ? Object.keys(c.dialogues.get('narrator')!.nodes) : [])].filter(id => id.startsWith(prefix)).sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)));
 
-  /** the giant's last scene (vigil.ts), then the ending's lines over white */
-  async function ending(prefix: string, awake: boolean) {
+  /** from the roof to the hospital bed: the giant turns out to be the monitor (once), then white, then the room */
+  async function wake() {
     const giant = world.map.named.get('olbrzym')?.userData.colossus as Colossus | undefined;
+    cinematic = true;
+    world.busy = true;
+    player.walkTo(null);
     audio.hush(true);
-    if (giant) {
-      hud.setVisible(false);
-      vigil = new Vigil(engine, player, giant, awake);
+    hud.setVisible(false);
+    const people = preload(peopleOf('szpital'));
+    if (giant && !state.marked('taken', 'giant')) {
+      state.mark('taken', 'giant');
+      vigil = new Vigil(engine, player, giant, true);
       await skippable(vigil);
     }
-    if (awake) beeps(6, giant ? BEAT : 0); else if (!giant) flatline(2.4);
-    const read = prologue(document.body, lines(nodesFrom(prefix)), { white: true });
+    beeps(6, BEAT);
+    // the room is set up behind the white
+    const white = document.createElement('div');
+    white.className = 'whiteout on';
+    white.style.transition = 'none';
+    document.body.append(white);
+    const read = prologue(document.body, lines(nodesFrom('budzenie-')), { white: true });
     vigil?.leave();
     vigil = null;
-    hud.setVisible(true);
-    await read;
-    audio.hush(false);
+    enter('szpital');
+    ward = new Ward(engine);
+    await Promise.all([read, Promise.race([people.then(() => settled(20000)), new Promise(r => setTimeout(r, 20000))]).then(() => engine.warm())]);
+    white.style.transition = '';
+    white.classList.remove('on');
+    setTimeout(() => white.remove(), 1600);
+    save();
+    await bedside();
   }
 
-  /** the true ending: the giant is a monitor by a bed, white light, the beep settling into a rhythm, a voice that isn't the Voice */
-  async function awaken() {
+  /** the exam, again and again until he is awake or goes back to the city */
+  async function bedside() {
+    const exam = c.exam!, whole = (c.secret?.pages ?? []).every(p => state.count(p) > 0), mercy = whole ? exam.pages : exam.mercy;
+    const names: Record<string, string> = { lekarka: 'Doktor Lis', chlopiec: 'Chłopiec', kuba: 'Kuba' };
+    inWard = true;
+    updateClarity();
     cinematic = true;
     world.busy = true;
-    player.walkTo(null);
-    await ending('epilogue-', true);
+    audio.hush(true);
+    hud.setVisible(false);
+    player.model.root.visible = player.model.fx.visible = false;
+    for (let attempt = 0; ; attempt++) {
+      ward ??= new Ward(engine);
+      const room = ward;
+      const awake = await runExam(exam, dialogue, state, c, {
+        mercy, attempt, names: id => names[id] ?? id,
+        speaks: by => {
+          for (const n of world.npcs) n.rig.talk?.(by === n.def.id || (by === 'kuba' && n.def.id === 'chlopiec'), n.def.seat ? -0.2 : 0);
+          if (by === 'lekarka') room.look(-0.45);
+          else if (by === 'chlopiec' || by === 'kuba') room.look(1.05);
+        },
+        slipped: n => room.slip(n / (mercy + 1)),
+      });
+      if (awake) { state.set('palac.exam-passed'); break; }
+      // lost: the dark, a flat tone, and somebody far away calling the name he could not find
+      flatline(3);
+      fade.classList.add('on');
+      await new Promise(r => setTimeout(r, 900));
+      ward.leave();
+      ward = null;
+      await prologue(document.body, exam.lost);
+      const way = await Ward.ask();
+      if (way === 'city') { await leaveBed('plac-defilad'); return; }
+      ward = new Ward(engine);
+      await new Promise(r => setTimeout(r, 300));
+      fade.classList.remove('on');
+    }
+    ward?.slip(0);
+    await new Promise(r => setTimeout(r, 900));
+    await prologue(document.body, lines(nodesFrom('epilogue-')), { white: true });
     // nobody stands over the city any more
     state.set('palac.awake');
+    await leaveBed('palac');
+  }
+
+  /** back into the city he made up: to the lift's door on the square, or (awake) to the roof */
+  async function leaveBed(to: string) {
+    fade.classList.add('on');
+    await new Promise(r => setTimeout(r, 650));
+    inWard = false;
+    updateClarity();
+    ward?.leave();
+    ward = null;
+    player.model.root.visible = player.model.fx.visible = true;
+    const lift = c.maps.get('palac')!.exits!.find(e => e.to === 'plac-defilad')!, roof = c.maps.get('palac')!.spawn;
+    if (to === 'palac') await travel(to, ...roof.at, roof.facing ?? 0); else await travel(to, ...lift.spawn, lift.facing ?? 0);
+    hud.setVisible(true);
+    audio.hush(false);
     world.busy = false;
     cinematic = false;
     save();
   }
 
-  /** the Voice only beaten: a flat tone, white, and the train pulls into Centralna again. The Voice waits on the
-   *  roof for a traveler who knows who he is (everything learned is kept) */
-  async function loop() {
-    cinematic = true;
-    world.busy = true;
-    state.unset('palac.false-end');
-    state.unset('palac.glos-down');
-    player.walkTo(null);
-    await ending('petla-', false);
-    await travel(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
-    cinematic = false;
-    world.busy = true;
-    await world.narrate('intro-arrive');
-    world.busy = false;
-    save();
-  }
+  async function home() { cinematic = true; world.busy = true; state.set('palac.awake'); await leaveBed('palac'); }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get ward() { return ward; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
   setTimeout(() => prefetch([...new Set([...(world.map.def.exits ?? []), ...(world.map.def.tram ? [world.map.def.tram] : [])].flatMap(e => peopleOf(e.to)))]), 12000);
 }

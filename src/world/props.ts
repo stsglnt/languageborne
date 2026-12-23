@@ -8,9 +8,10 @@ import type { LightAnchor } from '../render/engine';
 import { pooled } from '../render/puddles';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
-import { BEAT, Colossus, heartbeat } from './colossus';
+import { BEAT, Colossus, heartbeat, monitorFace, Trace } from './colossus';
 import { bench, Carriage, thing } from './models';
-import { posterTexture } from './pictures';
+import { posterTexture, wardView } from './pictures';
+import { hat, KUBA } from '../actors/wear';
 import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
 /** public signs are Polish, read through the traveler's mind at the current clarity (see systems/aphasia);
@@ -1290,6 +1291,94 @@ const builders: Record<string, Builder> = {
       },
     };
   },
+  // ---------- the hospital room (content/maps/szpital.yaml) ----------
+  /** his bed, the pillow at +z: someone lies under the blanket, his feet toward the window */
+  sickbed(_def, g) {
+    const steel = M.metal, linen = new THREE.MeshStandardMaterial({ color: 0x9aa2a5, roughness: 0.95 }), wool = new THREE.MeshStandardMaterial({ color: 0x5f7680, roughness: 1 });
+    g.add(box(0.96, 0.1, 2.1, steel, 0, 0.42, 0), box(0.94, 0.16, 2.06, linen, 0, 0.52, 0));
+    for (const x of [-0.44, 0.44]) for (const z of [-0.98, 0.98]) g.add(box(0.05, 0.42, 0.05, steel, x, 0, z));
+    // the rail at his feet
+    for (const y of [0.62, 0.78, 0.94]) { const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.94, 12), steel); rail.rotation.z = Math.PI / 2; rail.position.set(0, y, -1.05); g.add(rail); }
+    for (const x of [-0.47, 0.47]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 12), steel); post.position.set(x, 0.67, -1.05); g.add(post); }
+    // the blanket, over two legs and two feet
+    const geo = new THREE.PlaneGeometry(1.06, 1.75, 60, 90).rotateX(-Math.PI / 2), p = geo.attributes.position as THREE.BufferAttribute;
+    const lump = (x: number, z: number, cx: number, cz: number, w: number, l: number) => Math.exp(-(((x - cx) / w) ** 2) - ((z - cz) / l) ** 2);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), side = THREE.MathUtils.smoothstep(Math.abs(x), 0.42, 0.53);
+      const legs = 0.09 * (Math.exp(-(((x + 0.13) / 0.1) ** 2)) + Math.exp(-(((x - 0.13) / 0.1) ** 2)));
+      const feet = 0.075 * (lump(x, z, -0.12, -0.66, 0.095, 0.15) + lump(x, z, 0.12, -0.66, 0.095, 0.15)), folds = 0.007 * Math.sin(x * 21 + z * 9) + 0.005 * Math.sin(z * 31 - x * 12);
+      p.setY(i, 0.705 + (legs + feet + folds) * (1 - side) - side * 0.22);
+    }
+    geo.computeVertexNormals();
+    wool.side = THREE.DoubleSide;
+    const blanket = new THREE.Mesh(geo, wool);
+    blanket.position.z = -0.12;
+    blanket.castShadow = blanket.receiveShadow = true;
+    g.add(blanket);
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a coat stand with a child's jacket and his yellow hat on it; faces +z */
+  coatstand(_def, g) {
+    const wood = new THREE.MeshStandardMaterial({ color: 0x4a3324, roughness: 0.6 });
+    const rod = (r: number, l: number, x: number, y: number, z: number, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 16), wood); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true; g.add(m); };
+    rod(0.022, 1.7, 0, 0.87, 0);
+    rod(0.19, 0.035, 0, 0.018, 0);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.034, 20, 14), wood); knob.position.y = 1.74; g.add(knob);
+    // four arms, each tipped up at the end
+    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { rod(0.012, 0.17, x * 0.08, 1.6, z * 0.08, z * 1.05, -x * 1.05); rod(0.012, 0.07, x * 0.155, 1.665, z * 0.155); }
+    // the jacket hangs from the front arm by its loop: narrow at the collar, shoulders falling away, open folds at the hem
+    const cloth = new THREE.MeshStandardMaterial({ color: 0x33475a, roughness: 0.95, side: THREE.DoubleSide }), lining = new THREE.MeshStandardMaterial({ color: 0x9a3b34, roughness: 0.95, side: THREE.DoubleSide });
+    const hung = (top: number, long: number, w: (v: number) => number, d: (v: number) => number, folds: number, m: THREE.Material, x = 0, z = 0.15, tilt = 0) => {
+      const N = 72, R = 30, pos: number[] = [], ix: number[] = [];
+      for (let j = 0; j <= R; j++) for (let i = 0; i <= N; i++) {
+        const v = j / R, a = i / N * Math.PI * 2, f = 1 + folds * v * Math.sin(a * 7 + v * 2) + folds * 0.5 * v * Math.sin(a * 11 - 1);
+        pos.push(Math.sin(a) * w(v) * f, -v * long + 0.006 * Math.sin(a * 5) * v, Math.cos(a) * d(v) * f);
+        if (j < R && i < N) { const p = j * (N + 1) + i; ix.push(p, p + N + 1, p + 1, p + 1, p + N + 1, p + N + 2); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(ix); geo.computeVertexNormals();
+      const o = new THREE.Mesh(geo, m); o.position.set(x, top, z); o.rotation.z = tilt; o.castShadow = o.receiveShadow = true; g.add(o);
+    };
+    const ease = THREE.MathUtils.smoothstep;
+    hung(1.6, 0.56, v => 0.05 + 0.125 * ease(v, 0, 0.22) + 0.02 * v, v => 0.035 + 0.045 * ease(v, 0, 0.3), 0.09, cloth);
+    hung(1.625, 0.09, v => 0.062 + 0.02 * v, v => 0.05 + 0.012 * v, 0.02, lining);
+    for (const s of [-1, 1]) hung(1.5, 0.45, v => 0.045 - 0.008 * v, v => 0.05 - 0.01 * v, 0.06, cloth, s * 0.155, 0.15, s * 0.09);
+    // the zip and two buttons of light on it
+    g.add(box(0.012, 0.44, 0.008, M.metal, 0, 1.06, 0.236));
+    // the hat, on the side arm nearer the bed
+    const h = hat('bobble', KUBA);
+    h.position.set(-0.165, 1.62, 0.01); h.rotation.set(0.12, 0.3, 0.22); h.scale.multiplyScalar(1.05);
+    g.add(h);
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** the giant, as it really is: a small screen on a pole, one red line (see world/colossus) */
+  monitor(_def, g) {
+    const trace = new Trace(), it = new THREE.Group();
+    g.add(box(0.05, 1.2, 0.05, M.metal), box(0.5, 0.04, 0.5, M.darkMetal), box(0.66, 0.5, 0.1, M.paint(0x6b7076), 0, 1.12, -0.06));
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 0.93), new THREE.MeshBasicMaterial({ map: monitorFace(), fog: false }));
+    face.position.set(0, -0.1, -0.02);
+    it.add(face, trace.mesh);
+    it.scale.setScalar(0.5);
+    it.position.set(0, 1.42, 0.01);
+    g.add(it);
+    return { colliders: [], anchors: [], occluder: false, update: t => { trace.draw(0.016, 0.2, t / BEAT); trace.light(1 + heartbeat(t) * 0.7); } };
+  },
+
+  /** the window of the room: the Palace in the rain, early in the morning; size [width, height]; faces +z */
+  wardwindow(def, g) {
+    const [w, h] = def.size ?? [2.8, 1.7], view = wardView(), frame = M.paint(0x8d9694);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: view.texture, color: 0xb4b4b4, fog: false }));
+    glass.position.y = h / 2;
+    g.add(glass);
+    for (const x of [-w / 2, 0, w / 2]) g.add(box(0.07, h, 0.08, frame, x, 0, 0.02));
+    for (const y of [-0.035, h - 0.035]) g.add(box(w + 0.07, 0.07, 0.08, frame, 0, y, 0.02));
+    g.add(box(w + 0.3, 0.05, 0.26, frame, 0, -0.09, 0.1));
+    let next = 0;
+    return { colliders: [], anchors: [], occluder: false, update: t => { if (t > next) { next = t + 0.05; view.draw(t); } } };
+  },
+
   // ---------- things to inspect (content/puzzles.yaml). `mended`: how it looks once solved ----------
   /** a steel locker with a lock; size [width, depth, height]; faces +z */
   locker(def, g) {

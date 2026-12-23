@@ -6,6 +6,8 @@ start: begin
 nodes:
   begin:
     branch:
+      - { when: { flags: [praga.basia-done], items: [czapka], notFlags: [praga.hat-shown] }, next: hat-me }
+      - { when: { flags: [praga.basia-done], notFlags: [praga.hat-asked, praga.hat-found] }, next: hat-ask }
       - { when: { flags: [praga.basia-done] }, next: again }
       - { next: hello }
   hello:
@@ -68,6 +70,36 @@ nodes:
     say: "Tak? To przepraszam. Ktoś zawsze brał u mnie kwaśne. Widocznie ktoś podobny."
     en: "Really? Sorry, then. Someone always bought the sour ones from me. Someone who looks like you, I suppose."
     effects: [{ set: praga.wife-denied }, { set: pomylka.open }]
+    next: hat
+  # she has lost a hat; the one he finds isn't hers (docs/story-twist.md, 9)
+  hat:
+    branch:
+      - { when: { items: [czapka] }, next: hat-me }
+      - { next: hat-ask }
+  hat-ask:
+    say: "I jeszcze jedno. Zgubiłam czapkę! Wiatr ją zabrał, chyba w stronę zajezdni. Dlatego noszę tę chustkę. Znajdzie ją pan?"
+    en: "And one more thing. I've lost my hat! The wind took it, towards the depot, I think. That's why I'm wearing this headscarf. Will you find it?"
+    effects: [{ set: praga.hat-asked }]
+    next: hat-ask-me
+  hat-ask-me:
+    by: ty
+    say: "Poszukam jej."
+    en: "I'll look for it."
+    end: true
+  hat-me:
+    by: ty
+    say: "Znalazłem czapkę przy tramwaju. To pani czapka?"
+    en: "I found a hat by the tram. Is it yours?"
+    next: hat-not
+  hat-not:
+    say: "Moja jest brązowa i duża. A ta jest dziecka. Niech pan ją zatrzyma. Jakieś dziecko na pewno jej szuka."
+    en: "Mine is brown and big. This one is a child's. You keep it. Some child must be looking for it."
+    effects: [{ set: praga.hat-shown }]
+    next: hat-warm
+  hat-warm:
+    by: narrator
+    say: "Chowam czapkę do kieszeni. Jest ciepła. Jakby ktoś zdjął ją przed chwilą."
+    en: "I put the hat in my pocket. It's warm. As if someone took it off a moment ago."
     end: true
   confused:
     say: "Słucham? Nie rozumiem. Na bazarze trzeba mówić jasno!"

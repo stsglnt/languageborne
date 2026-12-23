@@ -162,6 +162,13 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const m of maps) for (const n of m.npcs ?? []) if (n.kind !== 'terminal' && !people[n.dialogue]) warn(`map ${m.id}`, `npc ${n.id} doesn't notice the torch (voices.yaml, torch)`);
   }
 
+  if (c.exam) {
+    const { steps, early, slip, lost, clarity, mercy, pages } = c.exam;
+    for (const t of steps.flatMap(s => s.tests ?? [])) if (!c.tests.has(t)) err('exam', `unknown test "${t}"`);
+    for (const l of [...steps.flatMap(s => [...(s.lines ?? []), ...(s.right ?? [])]), ...early, ...slip, ...lost]) { pl('exam', l.pl); if (!l.en) err('exam', `"${l.pl}" has no English`); }
+    if (clarity.length < Math.max(mercy, pages) || slip.length < Math.max(mercy, pages)) err('exam', 'every mistake he survives needs its `clarity` and its `slip` line');
+  }
+
   const narrator = c.dialogues.get('narrator');
   if (c.secret) {
     dup('secret pages', c.secret.pages);
@@ -294,6 +301,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const p of m.pickups ?? []) {
       inside(p.at, `pickup ${p.id}`);
       if (p.item) item(`${where} pickup ${p.id}`, p.item);
+      cond(`${where} pickup ${p.id}`, p.when);
       p.meet?.forEach(w => { if (!c.words.has(w)) err(where, `pickup ${p.id}: unknown word "${w}"`); });
       if (p.note && !narrator?.nodes[p.note]) err(where, `pickup ${p.id}: no narrator node "${p.note}"`);
     }

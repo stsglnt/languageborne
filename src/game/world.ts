@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import { person, terminal, type Rig } from '../actors/models';
+import { hat, KUBA } from '../actors/wear';
 import type { Content } from '../content';
 import type { Dialogue } from '../content/types';
 import type { Engine } from '../render/engine';
@@ -104,7 +105,7 @@ export class World {
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
       if (state.marked('taken', this.key(p.id))) continue;
-      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : makeParcel();
+      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : makeParcel();
       root.position.set(p.at[0], 0, p.at[1]);
       this.map.root.add(root);
       this.pickups.push({ def: p, root });
@@ -713,6 +714,7 @@ export class World {
       break;
     }
     for (const p of this.pickups) {
+      if (!(p.root.visible = s.check(p.def.when))) continue;
       p.root.children[0].position.y = 0.55 + Math.sin(t * 2.2) * 0.07;
       p.root.children[0].rotation.y = t * 0.8;
       if (!this.dead && !this.busy && Math.hypot(p.def.at[0] - this.player.pos.x, p.def.at[1] - this.player.pos.z) < PICKUP_RANGE) void this.takePickup(p);
@@ -741,6 +743,23 @@ function makeParcel(): THREE.Group {
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = 0.03;
   g.add(parcel, glow);
+  return g;
+}
+
+/** a child's knitted hat, yellow in a grey city */
+function makeHat(): THREE.Group {
+  const g = new THREE.Group(), it = new THREE.Group(), h = hat('bobble', KUBA);
+  h.scale.multiplyScalar(1.35);
+  h.position.y = -0.1;
+  it.add(h);
+  const c = document.createElement('canvas'), x = c.getContext('2d')!;
+  c.width = c.height = 128;
+  const soft = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  soft.addColorStop(0, '#fff'); soft.addColorStop(0.35, '#666'); soft.addColorStop(1, '#000');
+  x.fillStyle = soft; x.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: 0xffc93a, map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
+  g.add(it, glow);
   return g;
 }
 

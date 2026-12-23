@@ -8,6 +8,8 @@ import { itemLabel } from '../content/collect';
 
 export interface DialogueUI {
   line(speaker: string, pl: string, en: string, script?: 'garbled'): Promise<void>;
+  /** a comic page, full screen, until it is turned */
+  picture(image: string, pl: string, en: string): Promise<void>;
   choose(options: { pl: string; en: string }[]): Promise<number>;
   /** runs a test, returns whether it was passed */
   test(test: Test): Promise<boolean>;
@@ -37,7 +39,8 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
     state.apply(n.effects, label);
     if (n.say) {
       if (n.script !== 'garbled') state.meet(wordsIn(n.say, c));
-      await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '', n.script);
+      if (n.image) await ui.picture(n.image, n.say, n.en ?? '');
+      else await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '', n.script);
     }
     if (n.test) {
       const t = c.tests.get(n.test);

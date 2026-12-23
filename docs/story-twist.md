@@ -1,6 +1,7 @@
 # Sprawa: Cisza — the hidden story (design plan)
 
 Status: built, 2026-12-21 (branch `twist`). Replaces "an occupier came from the sky" as the world's premise.
+Section 9 (the boy in the yellow hat, the hospital exam): built, 2026-12-23. Where it differs from sections 3, 6 and 7b, section 9 wins.
 
 ## 0. The secret (never stated before the roof)
 
@@ -104,7 +105,7 @@ Each one has an innocent reading. They get more frequent and more explicit with 
 | Centralna | Pani Ola's PA, once fixed, reads a train list **and** one line that doesn't fit: „Pani doktor, proszę na salę trzecią.” (no name: L. stays open until Plac Defilad) | odd announcement | hospital paging |
 | Śródmieście | Pani Krysia mops the same tile and says "Musi być czysto. Tu wszystko musi być czyste." | cleaner | sterile ward |
 | Praga | Radio Praga, once on, hisses numbers between songs: „…ciśnienie sto czterdzieści na dziewięćdziesiąt…” | a code broadcast (he writes it down as a clue!) | vitals |
-| Stare Miasto | Witold's archive holds a card: „Karta nr 4471. Wolski A. Przyjęty 14:37. Lewa półkula.” | a police record, a file on him: the case gets personal | patient chart |
+| Stare Miasto | Witold's archive holds a card: „Karta nr 4471. Wolski A. Przyjęty 14:37.” | a police record, a file on him: the case gets personal | patient chart |
 | Stare Miasto | Pani Irena once drew him too: „Narysowałam pana wczoraj. Leżał pan i patrzył w sufit.” | she's confused | she's a visitor? A nurse? |
 | Plac Defilad | Dr Lis asks him orientation questions as small talk: „Jaki mamy dzień? A rok?” | eccentric | she is his neurologist |
 | The cigar | he smokes when idle; at the end: „I żadnych cygar.” | noir prop | a risk factor |
@@ -237,3 +238,135 @@ Content:
 
 Order of work: aphasia filter + tests → signs → dialogue rendering → removing the occupier → content pass by district →
 the roof and the epilogue → the death flash → checks, build, deploy to languageborne.pages.dev.
+
+## 9. The boy in the yellow hat (built, 2026-12-23)
+
+### 9.1 The idea
+
+The player is led to a wrong theory of their own, one step ahead of the hero:
+
+- **What the player should believe:** he came to Warsaw by train with his son, the boy got lost, and he has forgotten
+  him. "Come on, it's your son, you have to save him!" The hero doesn't see it.
+- **What is true:** the boy was never lost. The father was. Kuba (8) sits by the bed every day and calls him.
+
+Every clue has to be true on a second run:
+
+| Clue | Truth |
+|---|---|
+| Three tickets for Sunday | the family's trip to grandma, planned and never taken: the stroke came first |
+| The train with the boy | that trip, made up by a mind filling a gap (like the diary's machine), out of older trips |
+| The yellow knitted hat | Kuba's: it hangs with his jacket on the stand in the corner of the hospital room |
+| The seat beside him, empty | nobody was ever lost on a train: it's his own fall into the dark |
+| A boy waits for his dad | he does, in the corridor |
+
+**Yellow belongs to the hat.** Nothing else in the story scenes and comic pages uses that yellow; red stays the monitor's.
+
+### 9.2 The trail
+
+Each step makes the player surer and the hero less sure of his denial. The two flashbacks are on the only way forward,
+so nobody can miss them; the rest are extra.
+
+| # | Where | What happens | He says |
+|---|---|---|---|
+| 1 | Centralna, Krysia (exists) | three tickets on Sunday | „Jestem tu pierwszy raz.” |
+| 2 | Centralna, Ola's loudspeaker, after „Pani doktor, proszę na salę trzecią.” | „Chłopiec w żółtej czapce czeka na tatę.” (*A boy in a yellow hat is waiting for his dad.*) | „Ktoś zgubił dziecko.” |
+| 3 | Śródmieście, Zosia, once the cat is home | „A gdzie jest pana syn?” (*And where is your son?*) | „Nie mam syna.” Flat, no doubt |
+| 4 | the ride over the bridge (exists) | someone small counting cows | „Nie wiem kto.” |
+| 5 | Praga, before the depot (exists) | „Kuba!” from a window | „Skąd ja znam to imię?” |
+| 6 | Praga, Basia, after the apples | „Zgubiłam czapkę. Wiatr ją zabrał. Znajdzie ją pan?” (*I've lost my hat. The wind took it. Will you find it?*) | „Poszukam.” |
+| 7 | **Praga, the step of the depot's tram** | a child's yellow hat. **Flashback 1** | „Znam ten głos. Ale to nie byłem ja. Ja nie mam syna.” |
+| 8 | Praga, back to Basia (optional) | „Moja jest brązowa i duża. A ta jest dziecka. Niech pan ją zatrzyma.” (*Mine is brown and big. This one is a child's. Keep it.*) | „Jest ciepła.” |
+| 9 | Stare Miasto, Tadeusz (exists; the hat is added) | a boy with his eyes, in a yellow hat | „Nie mam syna. Chyba.” |
+| 10 | **Stare Miasto, the archive's way out, once the archivist is dealt with** | the lost-property ledger: „Czapka dziecięca, żółta. Właściciel czeka.” (*Child's hat, yellow. The owner is waiting.*) **Flashback 2** | „Gdybym miał syna, przecież bym go nie zapomniał… Prawda?” |
+| 11 | Plac Defilad, before the doors (exists) | a small hand in his | „Nie mam syna. Prawda?” |
+
+- Step 7: the tram to the Old Town also needs `praga.hat-found`. Until then its step says that something yellow lies there.
+  The hat's line has two versions (asked by Basia or not), like Zenon's glasses.
+- Step 10: on the way to the west exit, whether the archivist was fought or remembered.
+- Saves already past Praga have no hat: flashback 2 is skipped for them (`when: { flags: [praga.hat-found] }`).
+
+**Flashback 1, one comic page** (`public/comic/cows.jpg`). He and a boy at the carriage window, cows outside, faces turned away.
+„— Tato, siedem krów! — Osiem. Jedna śpi.” (*“Dad, seven cows!” “Eight. One's asleep.”*)
+
+**Flashback 2, one comic page** (`public/comic/seat.jpg`). The same man alone in a tunnel, the yellow hat on the seat beside him.
+„Tunel. Światło. Miejsce obok mnie jest puste.” (*A tunnel. Light. The seat next to me is empty.*)
+
+There are only these two pages; he never wears the hat himself.
+
+**The notebook** gets a case, **Chłopiec w żółtej czapce** (*The boy in the yellow hat*), opened by the hat:
+1. the hat: „Mała żółta czapka. Pamiętam pociąg i chłopca. Ale to nie jest mój syn. Ja nie mam syna.”
+2. after Tadeusz: „Ktoś widział chłopca w żółtej czapce. Miał moje oczy. Szukał słownika dla taty.”
+3. after flashback 2: „Siedział obok mnie w pociągu, a potem miejsce było puste. Ma na imię Kuba. Skąd to wiem?”
+4. done (the exam): „Chłopiec się nie zgubił. To ja się zgubiłem.” (*The boy wasn't lost. I was.*)
+
+### 9.3 Quieter hospital clues
+
+They would answer the question before the wrong theory has had its time:
+
+- The archive card loses „Lewa półkula”, in Witold's scene and in the case Cisza: „Nr 4471. Wolski A. Przyjęty 14:37.”
+- `voices.yaml`, `hospital`: each line's `min` goes up to 0.8 or more, so the ward is only heard late.
+- Kept: 14:37, the beep, Kasia's numbers, Irena's „patrzył w sufit”. They're odd without explaining anything.
+- The roof no longer names the hospital or the stroke. The drip stand stays: it's the first crack.
+
+### 9.4 The roof leads to the bed, for everyone
+
+- **With all eight pages:** the Voice is talked down (`glos-who` … `glos-give`), then `free`. The doctor's three
+  questions leave this dialogue.
+- **Without them:** the Voice is beaten.
+- **Both** go on to the giant turning into the monitor (`vigil.ts`, its awake version), then white, then the hospital room.
+  The loop back to the train (`petla-*`, `loop()`) goes away.
+- The pages still count: with all eight, the exam forgives one more mistake.
+
+### 9.5 The hospital room and the exam
+
+**The scene.** Room three. The bed, the drip, the monitor with its red line, the Palace in the window, rain. The camera is
+his, from the pillow. Dr Lis stands at the foot of the bed. A boy sits beside it, bareheaded; his jacket and the
+yellow hat hang on a stand in the corner.
+The boy's label is „Chłopiec” until the last answer. **Nobody says his name here.**
+
+**The course.** Three questions from Lis (who, where, what). Then the boy explains, in his own words:
+„Miałeś udar, tato. Byłeś tu cały czas. Ja też. Codziennie.” (*You had a stroke, Dad. You were here the whole time. So
+was I. Every day.*) „Pani doktor mówi, że musisz mówić. Spróbuj. Proszę.” Then he reads from the therapist's cards.
+
+| # | Who | Practises | Question → answer |
+|---|---|---|---|
+| 1 | Lis | typed | „Jak się pan nazywa?” → *Adam Wolski* (`lis-name`, moved) |
+| 2 | Lis | typed, locative | „Gdzie pan jest?” → *w szpitalu* (`lis-where`, moved) |
+| 3 | Lis | choice, close words | „Co się stało?” → *Miałem udar.* (`lis-what`, moved) |
+| 4 | boy | choice, conditional | „Gdyby mama nie zadzwoniła po karetkę…” → *…nie byłoby mnie tutaj.* |
+| 5 | boy | typed, passive | „Karetka została ___ od razu.” (wezwać) → *wezwana* |
+| 6 | boy | order, reported speech | „Co powiedziała pani doktor?” → *Pani doktor powiedziała, żebym dużo mówił.* |
+| 7 | boy | choice, aspect | „Codziennie ___ mi książkę.” → *czytałeś* (not *przeczytałeś*) |
+| 8 | boy | choice, idiom | „Cała klasa trzymała za ciebie ___.” → *kciuki* |
+| 9 | boy | typed, participle | „___ tutaj, słyszałem każde słowo.” (leżeć) → *leżąc* |
+| 10 | Lis | choice, dative | Thank the doctor → *Chciałbym pani podziękować.* |
+| 11 | boy | typed, **no hint** | „Tato… a jak ja mam na imię?” → ***Kuba*** (also *Jakub*, *Kubuś*, whole sentences) |
+
+Questions 4–10 get a second version each, so that trying again isn't only remembering the answers.
+
+**Mistakes.** He slips a little with each one: the room darkens from the edges, the beep slows, and what people say goes
+through `garble` at a lower clarity (`clarity` in `exam.yaml`). The question itself always stays readable, and so does the
+boy's explanation of the stroke. A right answer doesn't win any of it back, except the last one: the name makes every word whole.
+Until the boy has spoken, only the doctor comments on mistakes. The **fourth** mistake (the fifth with all eight pages) drops him into the void.
+
+**The void (lost).** The boy's words become pure jargon, then a flat tone and black. The twist has been seen, but he can't answer.
+- One line, far away: „Jeszcze nie.” (*Not yet.*) Then somebody calls „Kuba!” from a window: the last answer, for those who missed it.
+- **Spróbuj jeszcze raz** (*Try again*): the exam from question 1, without the roof and without the boy's explanation.
+- **Wróć do miasta** (*Back to the city*): to Plac Defilad, to practise or look for pages. The lift leads back to the bed.
+
+**Awake (won).** The label changes from „Chłopiec” to **Kuba**, the room is bright, then the epilogue's six lines over white: Kuba,
+the giant (the monitor), the letter from L., the tickets and „żadnych cygar”, the Palace without rain, and
+„Nazywam się Adam Wolski. Jestem tłumaczem. Szukałem chłopca w żółtej czapce. A to on szukał mnie. Sprawa zamknięta.”
+(*…I was looking for a boy in a yellow hat. And it was he who was looking for me. Case closed.*)
+
+### 9.6 Where it is
+
+- **Flags:** `srodmiescie.son-denied`, `praga.hat-asked`, `praga.hat-found`, `praga.hat-shown`, `stare.seat-empty`,
+  `palac.exam-open`, `palac.exam-passed`. **Item:** `czapka`. A save that already has `palac.awake` counts as passed.
+- **The exam:** the course, the lines and the mercy in `locales/pl/b2/exam.yaml`, the questions in `b2/tests/palac.yaml`, the rules in
+  `systems/exam.ts` (tests beside it), the room's camera, darkness and beep in `game/ward.ts`.
+- **The room:** `maps/szpital.yaml`; its things (`sickbed`, `monitor`, `wardwindow`, `coatstand`) in `world/props.ts`. A page reload there
+  goes straight back to the bed.
+- **The way there and back:** `wake()`, `bedside()` and `leaveBed()` in `game/main.ts`.
+- **Comic pages mid-game:** a narrator node with `image:`.
+- **Kuba** is the child model Zosia uses, with a boy's own hair and a loose shirt (`boy`) in another colour (`dye`).

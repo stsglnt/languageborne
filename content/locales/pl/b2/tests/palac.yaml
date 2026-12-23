@@ -54,7 +54,7 @@
   words: [pasowac]
   explain: "pasować: pasuje (one), pasują (they)."
 
-# the Voice, on the roof (the last boss, if you have every page); then the doctor's three questions
+# the Voice, on the roof (if you have every page); then the doctor's three questions by the bed (exam.yaml)
 - id: glos-who
   type: choice
   prompt: "Głos mówi twoim głosem: „Kim jesteś?”"
@@ -115,3 +115,104 @@
   options: ["Miałem udar.", "Miałem urlop.", "Miałem uraz.", "Miałem upał."]
   words: [udar]
   explain: "udar (mózgu): a stroke. Urlop is a holiday, uraz an injury, upał a heatwave."
+
+# the exam by the bed (exam.yaml): each in two versions, so that a second try isn't only remembering the answers
+- id: exam-if-1
+  type: choice
+  prompt: "„Mama zadzwoniła po karetkę. Gdyby nie zadzwoniła…”"
+  hint: "“Mum called an ambulance. If she hadn't called…” …I wouldn't be here."
+  options: ["…nie byłoby mnie tutaj.", "…nie będzie mnie tutaj.", "…nie było mnie tutaj.", "…nie byłbym mnie tutaj."]
+  words: [gdyby, karetka]
+  explain: "The conditional, impersonal: nie byłoby + genitive (mnie)."
+- id: exam-if-2
+  type: choice
+  prompt: "„Nie wiedziałem, co się ze mną dzieje. Gdybym wiedział…”"
+  hint: "“I didn't know what was happening to me. If I had known…” …I would have called for help."
+  options: ["…zadzwoniłbym po pomoc.", "…zadzwonię po pomoc.", "…zadzwoniłem po pomoc.", "…zadzwonić bym po pomoc."]
+  words: [gdybym]
+  explain: "gdybym + past form, then the conditional: zadzwoniłbym."
+- id: exam-passive-1
+  type: typed
+  prompt: "„Karetka została ___ od razu.” (wezwać)"
+  hint: "“The ambulance was called at once.” The passive participle of wezwać, feminine."
+  answers: ["wezwana"]
+  words: [karetka]
+  explain: "wezwać → wezwany; karetka is feminine: wezwana."
+- id: exam-passive-2
+  type: typed
+  prompt: "„Wszystkie ćwiczenia zostały ___.” (zrobić)"
+  hint: "“All the exercises have been done.” The passive participle of zrobić, plural."
+  answers: ["zrobione"]
+  explain: "zrobić → zrobiony; ćwiczenia (plural, things): zrobione."
+- id: exam-reported-1
+  type: order
+  prompt: "Pani doktor powiedziała: „Proszę dużo mówić!” Co powiedziała?"
+  hint: "The doctor said: “Please talk a lot!” Report it: “The doctor told me to talk a lot.”"
+  answer: "Pani doktor powiedziała, żebym dużo mówił."
+  also: ["Pani doktor powiedziała, żebym mówił dużo."]
+  extra: ["mówić", "że"]
+  explain: "Reporting a request: żebym + the past form (mówił)."
+- id: exam-reported-2
+  type: order
+  prompt: "Pani doktor prosiła: „Proszę nie palić!” O co prosiła?"
+  hint: "The doctor asked: “Please don't smoke!” Report it: “The doctor asked me not to smoke.”"
+  answer: "Pani doktor prosiła, żebym nie palił."
+  extra: ["palić", "że"]
+  explain: "Reporting a request: żebym + the past form (palił)."
+- id: exam-aspect-1
+  type: choice
+  prompt: "„Przez czterdzieści jeden dni codziennie ___ mi książkę.”"
+  hint: "“For forty-one days you read to me every day.” Something repeated: which aspect?"
+  options: ["czytałeś", "przeczytałeś", "przeczytasz", "przeczytaj"]
+  explain: "Repeated, codziennie: the imperfective, czytałeś."
+- id: exam-aspect-2
+  type: choice
+  prompt: "„A wczoraj wreszcie ___ ją do końca.”"
+  hint: "“And yesterday you finally read it to the end.” Something finished: which aspect?"
+  options: ["przeczytałeś", "czytałeś", "czytasz", "będziesz czytać"]
+  explain: "Finished, do końca: the perfective, przeczytałeś."
+- id: exam-idiom-1
+  type: choice
+  prompt: "„Cała klasa trzymała za ciebie ___.”"
+  hint: "“The whole class kept their fingers crossed for you.” In Polish you hold something else."
+  options: ["kciuki", "palce", "ręce", "słowa"]
+  words: [trzymac-kciuki]
+  explain: "trzymać za kogoś kciuki: literally, to hold your thumbs for somebody."
+- id: exam-idiom-2
+  type: choice
+  prompt: "„Wszyscy mówili mi: weź się w ___!”"
+  hint: "“Everyone told me: pull yourself together!”"
+  options: ["garść", "ręce", "kciuki", "kieszeń"]
+  words: [wziac-sie-w-garsc]
+  explain: "wziąć się w garść: literally, to take yourself into your fist."
+- id: exam-participle-1
+  type: typed
+  prompt: "„___ tutaj, słyszałem każde twoje słowo.” (leżeć)"
+  hint: "“Lying here, I heard your every word.” One word that means “while lying”."
+  answers: ["leżąc"]
+  explain: "leżą + c: leżąc. Two things at once, the same person."
+- id: exam-participle-2
+  type: typed
+  prompt: "„___ twój głos, próbowałem wrócić.” (słyszeć)"
+  hint: "“Hearing your voice, I tried to come back.” One word that means “while hearing”."
+  answers: ["słysząc"]
+  explain: "słyszą + c: słysząc. Two things at once, the same person."
+- id: exam-formal-1
+  type: choice
+  prompt: "Podziękuj pani doktor. Oficjalnie."
+  hint: "Thank the doctor, formally: “I would like to thank you.”"
+  options: ["Chciałbym pani podziękować.", "Chciałbym panią podziękować.", "Chciałbym pani podziękował.", "Chciałbym ci podziękować."]
+  words: [chcialbym]
+  explain: "dziękować + dative: pani (not panią)."
+- id: exam-formal-2
+  type: choice
+  prompt: "Poproś panią doktor o wodę. Oficjalnie."
+  hint: "Ask the doctor for water, formally: “Could you pass me the water?”"
+  options: ["Czy mogłaby pani podać mi wodę?", "Czy mogłabyś podać mi wodę?", "Czy mógłby pani podać mi wodę?", "Czy mogłaby pani podała mi wodę?"]
+  explain: "To a woman: mogłaby pani + the infinitive (podać)."
+- id: exam-son
+  type: typed
+  secret: true
+  prompt: "„Tato… a jak ja mam na imię?”"
+  hint: "“Dad… and what's my name?”"
+  answers: ["kuba", "jakub", "kubuś", "masz na imię kuba", "masz na imię jakub", "nazywasz się kuba", "kuba wolski", "jakub wolski", "ty jesteś kuba", "jesteś kuba"]

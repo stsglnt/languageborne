@@ -26,9 +26,9 @@ nodes:
     effects: [{ set: palac.voice-known }]
     end: true
   koniec-walka:
-    say: "Głos milknie. Pierścienie gasną. Na dole zapalają się okna. Wygrałem. Sprawa zamknięta. A potem słyszę dźwięk: jeden, długi, płaski."
-    en: "The Voice falls silent. The rings go dark. Down below, windows light up. I've won. Case closed. And then I hear a sound: one, long, flat."
-    effects: [{ set: palac.false-end }]
+    say: "Głos milknie. Pierścienie gasną. Wygrałem. Sprawa zamknięta. Więc dlaczego to wciąż piszczy, równo, tuż przy moim uchu?"
+    en: "The Voice falls silent. The rings go dark. I've won. Case closed. So why is it still beeping, steady, right by my ear?"
+    effects: [{ set: palac.exam-open }]
     end: true
   kartka-7:
     by: dziennik
@@ -45,50 +45,34 @@ nodes:
     en: "The pages fit together like the parts of the key. Seven pages are my handwriting, the eighth isn't. Someone read what I wrote, and answered. A.L. Agnieszka Lis. “Day 41.” Not twenty years. Forty-one days. But forty-one days of what?"
     end: true
 
-  # the true ending, typed over white (main.ts plays epilogue-1, -2, … once the Voice is talked down)
-  epilogue-1:
+  # typed over white between the roof and the hospital bed (main.ts, wake), then the exam (exam.yaml)
+  budzenie-1:
     say: "Biało. Coś piszczy, równo: raz, dwa, raz, dwa. Pachnie czymś czystym."
     en: "White. Something beeps, steady: one, two, one, two. It smells of something clean."
     end: true
+
+  # the ending, typed over white once he has said the boy's name (main.ts plays epilogue-1, -2, …)
+  epilogue-1:
+    say: "Kuba. Ma osiem lat i moje oczy. Żółta czapka na wieszaku jest jego. Trzyma mnie za rękę tak mocno, jakbym mógł znowu odjechać."
+    en: "Kuba. He is eight and he has my eyes. The yellow hat on the stand is his. He holds my hand so tightly, as if I might leave again."
+    end: true
   epilogue-2:
-    say: "„Czterdzieści jeden dni temu, o czternastej trzydzieści siedem, miał pan udar. Lewa półkula. Stracił pan mowę.”"
-    en: "“Forty-one days ago, at 14:37, you had a stroke. The left hemisphere. You lost your speech.”"
+    say: "Doktor Agnieszka Lis stoi przy łóżku. Obok niej monitor z jednym czerwonym światłem. Olbrzym nad rzeką. Czuwał nade mną czterdzieści jeden nocy."
+    en: "Doctor Agnieszka Lis is standing by the bed. Beside her, a monitor with one red light. The giant by the river. It watched over me for forty-one nights."
     end: true
   epilogue-3:
-    say: "„Od tamtej pory ćwiczyliśmy codziennie. Najpierw pojedyncze słowa. Potem zdania. Dzisiaj pierwszy raz powiedział pan, kim pan jest.”"
-    en: "“We've practised every day since. Single words first. Then sentences. Today, for the first time, you said who you are.”"
-    end: true
-  epilogue-4:
-    say: "Doktor Agnieszka Lis siedzi przy łóżku. Obok niej stoi monitor z jednym czerwonym światłem. Olbrzym nad rzeką. Czuwał nade mną czterdzieści jeden nocy."
-    en: "Doctor Agnieszka Lis is sitting by the bed. Beside her stands a monitor with one red light. The giant by the river. It watched over me for forty-one nights."
-    end: true
-  epilogue-5:
     say: "„Codziennie mówiłam panu to samo: proszę wrócić. Czekamy na pana.” Więc to był ten list. Bez znaczka, bez adresu. Podpis: jedna litera. L."
     en: "“Every day I told you the same thing: please come back. We're waiting for you.” So that was the letter. No stamp, no address. Signed with one letter. L."
     end: true
+  epilogue-4:
+    say: "Trzy bilety na niedzielę wciąż leżą w szufladzie. „Pojedziemy, tato? Policzymy krowy?” „Pojedziemy.” „I żadnych cygar, panie Adamie” — dodaje doktor Lis."
+    en: "Three tickets for Sunday are still lying in a drawer. “Will we go, Dad? Will we count the cows?” “We'll go.” “And no cigars, Adam,” adds Doctor Lis."
+    end: true
+  epilogue-5:
+    say: "Za oknem stoi Pałac Kultury. Przestało padać. Na korytarzu ktoś rozmawia przez telefon po ukraińsku. Rozumiem każde słowo."
+    en: "Outside the window stands the Palace of Culture. It has stopped raining. In the corridor someone is on the phone in Ukrainian. I understand every word."
+    end: true
   epilogue-6:
-    say: "Za oknem stoi Pałac Kultury. Pada deszcz. Na korytarzu ktoś rozmawia przez telefon po ukraińsku. Rozumiem każde słowo."
-    en: "Outside the window stands the Palace of Culture. It's raining. In the corridor someone is on the phone in Ukrainian. I understand every word."
-    end: true
-  epilogue-7:
-    say: "„Jutro przyjdzie żona z synem. Proszę dużo mówić. I żadnych cygar, panie Adamie.”"
-    en: "“Tomorrow your wife is coming with your son. Talk a lot, please. And no cigars, Adam.”"
-    end: true
-  epilogue-8:
-    say: "Nazywam się Adam Wolski. Jestem tłumaczem. Mam syna. Ma na imię Kuba. Sprawa zamknięta."
-    en: "My name is Adam Wolski. I am a translator. I have a son. His name is Kuba. Case closed."
-    end: true
-
-  # the Voice only beaten: a flat tone, white, and the train again (main.ts plays petla-1, -2, …)
-  petla-1:
-    say: "Jeden długi dźwięk. Płaski jak linia."
-    en: "One long sound. Flat as a line."
-    end: true
-  petla-2:
-    say: "Ktoś mówi bardzo daleko: „Jeszcze raz. Jeszcze nie.”"
-    en: "Someone very far away says: “Once more. Not yet.”"
-    end: true
-  petla-3:
-    say: "Pociąg. Tunel. Światło. Znowu jadę do Warszawy, i znowu nie pamiętam, jak wsiadłem."
-    en: "A train. A tunnel. Light. I'm going to Warsaw again, and again I don't remember getting on."
+    say: "Nazywam się Adam Wolski. Jestem tłumaczem. Szukałem chłopca w żółtej czapce. A to on szukał mnie. Sprawa zamknięta."
+    en: "My name is Adam Wolski. I am a translator. I was looking for a boy in a yellow hat. And it was he who was looking for me. Case closed."
     end: true

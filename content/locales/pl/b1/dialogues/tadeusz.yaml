@@ -63,8 +63,8 @@ nodes:
     next: son
   # the one time someone speaks of a son: he denies it, not quite sure (docs/story-twist.md, 7b)
   son:
-    say: "Niedawno był tu jakiś chłopak. Pytał o słownik niemiecki, na prezent dla taty. Miał pana oczy."
-    en: "There was a boy here not long ago. He asked about a German dictionary, as a present for his dad. He had your eyes."
+    say: "Niedawno był tu jakiś chłopak w żółtej czapce. Pytał o słownik niemiecki, na prezent dla taty. Mówił, że tata wszystko zapomniał. Miał pana oczy."
+    en: "There was a boy in a yellow hat here not long ago. He asked about a German dictionary, as a present for his dad. He said his dad had forgotten everything. He had your eyes."
     next: son-me
   son-me:
     by: ty

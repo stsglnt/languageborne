@@ -59,9 +59,9 @@ props:
   - { kind: colossus, id: olbrzym, at: [-40, -62, -36], rot: 35, size: [58], color: "#3a2b34", pulse: 0.8, shown: { notFlags: [palac.awake] } }
 
 triggers:
-  - { id: arrive-shot, kind: camera, at: [0, 7.4], radius: 1.4, lookAt: [0, 18, -5], hold: 4 }
-  - { id: arrive-line, kind: narrate, at: [0, 7.4], radius: 1.4, node: taras-arrive }
-  - { id: after-fight, kind: narrate, at: [0, 0], radius: 12, node: koniec-walka, when: { flags: [palac.glos-down], notFlags: [palac.glos-restored] } }
+  - { id: arrive-shot, kind: camera, at: [0, 7.4], radius: 1.4, lookAt: [0, 18, -5], hold: 4, when: { notFlags: [palac.exam-open] } }
+  - { id: arrive-line, kind: narrate, at: [0, 7.4], radius: 1.4, node: taras-arrive, when: { notFlags: [palac.exam-open] } }
+  - { id: after-fight, kind: narrate, at: [0, 0], radius: 12, node: koniec-walka, when: { flags: [palac.glos-down], notFlags: [palac.glos-restored, palac.exam-open] } }
 
 # a panel on the lift's side; the last diary page is behind it
 inspect:

@@ -1,0 +1,48 @@
+# The last map: room three of a Warsaw hospital, seen from the pillow (src/game/ward.ts keeps the camera there).
+# Nobody walks here: it is only the exam (locales/<lang>/b2/exam.yaml), and then he wakes up.
+# Coordinates: x to the right, z toward the camera, metres. His head is at the +z end, the window straight ahead.
+id: szpital
+name: Sala trzecia
+size: [8, 8]
+center: [0, 0]
+spawn: { at: [0, 2.4], facing: 3.14 }
+
+env:
+  sky: none
+  fog: { color: "#c4ccd0", near: 14, far: 60 }
+  ambient: { sky: "#e4ecf4", ground: "#8a8c90", intensity: 1.7 }
+  key: { color: "#fff2e0", intensity: 0.9 }
+  reflections: 0.2
+  exposure: 0.85
+
+props:
+  - { kind: floor, at: [0, 0], size: [8, 8], color: "#9aa4a2", seed: 31 }
+  - { kind: wall, at: [0, -3.4], size: [8, 0.2, 3.2], color: "#b9c4c2", occlude: false }
+  - { kind: wall, at: [-3.4, 0], size: [0.2, 8, 3.2], color: "#aebab8", occlude: false }
+  - { kind: wall, at: [2.75, 0], size: [0.2, 8, 3.2], color: "#aebab8", occlude: false }
+  - { kind: wardwindow, id: okno, at: [0.15, -3.28, 0.95], size: [2.9, 1.75] }
+  - { kind: sickbed, at: [0, 1.1] }
+  - { kind: monitor, id: monitor, at: [-1.25, 0.35], rot: 34 }
+  - { kind: dripstand, at: [-1.75, 1.0], size: [2] }
+  - { kind: chair, at: [0.98, 0.55], rot: -42 }
+  # his jacket and the yellow hat, in the corner: the hat he has been looking for all along
+  - { kind: coatstand, at: [2.08, -2.8], rot: -20 }
+  - { kind: tube, at: [0, -0.4, 3.1], glow: "#eef4ff" }
+
+# (they have nothing to say on their own here: the exam speaks for them)
+npcs:
+  - id: lekarka
+    name: Doktor Lis
+    at: [-0.66, -0.62]
+    facing: 0.15
+    look: { model: lis, dye: { from: dark, to: "#d5dcde" } }
+    dialogue: lis
+  - id: chlopiec
+    name: Chłopiec
+    at: [0.98, 0.55]
+    facing: -0.62
+    seat: 0.45
+    look: { model: zosia, boy: "#3a2618", dye: { from: violet, to: "#4d5f3a" } }
+    dialogue: lis
+
+life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }
