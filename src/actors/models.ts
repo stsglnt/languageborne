@@ -30,6 +30,8 @@ export interface Look {
   height?: number;
   /** multiplies the clothes' colours, to tell two people in one model apart */
   tint?: string;
+  /** a younger child than the model: how much larger the head is for the body (see people.ts) */
+  young?: number;
   /** dark clothes in this colour instead (see people.ts) */
   dye?: string;
 }
@@ -83,8 +85,8 @@ function dress(a: Actor, look: Look) {
 
 /** how far someone who sits or leans looks round to you */
 const TURN_HEAD = 1.15;
-/** hands held this much higher in the lap: a skirt is thicker than trousers */
-const LAP: Record<string, number> = { halina: 0.06 };
+/** hands held this much higher in the lap: a skirt is thicker than trousers, and a child's knees stay up on the chair */
+const LAP: Record<string, number> = { halina: 0.06, kuba: 0.05 };
 /** someone leaning stands with their heels this far from the wall */
 export const LEAN_GAP = 0.32;
 
@@ -128,7 +130,7 @@ function paintOn(a: Actor, brush: THREE.Object3D, t: number, k: number) {
 
 /** a townsperson; with `seat` (its height in metres) they sit */
 export function person(look: Look, seat = 0, busy?: Busy): Rig {
-  const a = new Actor(look.model, { height: look.height, stoop: look.stoop, tint: look.tint, dye: look.dye });
+  const a = new Actor(look.model, { height: look.height, stoop: look.stoop, tint: look.tint, dye: look.dye, young: look.young });
   dress(a, look);
   const speed = pace(a.root);
   let brush: THREE.Group | null = null;

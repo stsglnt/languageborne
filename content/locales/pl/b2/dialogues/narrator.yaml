@@ -53,8 +53,8 @@ nodes:
 
   # the ending, typed over white once he has said the boy's name (main.ts plays epilogue-1, -2, …)
   epilogue-1:
-    say: "Kuba. Ma jedenaście lat i moje oczy. Żółta czapka na wieszaku jest jego. Trzyma mnie za rękę tak mocno, jakbym mógł znowu odjechać."
-    en: "Kuba. He is eleven and he has my eyes. The yellow hat on the stand is his. He holds my hand so tightly, as if I might leave again."
+    say: "Kuba. Ma dziesięć lat i moje oczy. Żółta czapka na wieszaku jest jego. Trzyma mnie za rękę tak mocno, jakbym mógł znowu odjechać."
+    en: "Kuba. He is ten and he has my eyes. The yellow hat on the stand is his. He holds my hand so tightly, as if I might leave again."
     end: true
   epilogue-2:
     say: "Doktor Agnieszka Lis stoi przy łóżku. Obok niej monitor z jednym czerwonym światłem. Olbrzym nad rzeką. Czuwał nade mną czterdzieści jeden nocy."

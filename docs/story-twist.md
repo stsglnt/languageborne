@@ -247,7 +247,7 @@ The player is led to a wrong theory of their own, one step ahead of the hero:
 
 - **What the player should believe:** he came to Warsaw by train with his son, the boy got lost, and he has forgotten
   him. "Come on, it's your son, you have to save him!" The hero doesn't see it.
-- **What is true:** the boy was never lost. The father was. Kuba (11) sits by the bed every day and calls him.
+- **What is true:** the boy was never lost. The father was. Kuba (10) sits by the bed every day and calls him.
 
 Every clue has to be true on a second run:
 

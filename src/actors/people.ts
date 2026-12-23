@@ -121,6 +121,8 @@ export interface ActorOptions {
   height?: number;
   /** a bent back, radians */
   stoop?: number;
+  /** a younger child than the model: the head this much larger for the body, rounder in the cheeks */
+  young?: number;
 }
 
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
@@ -183,6 +185,7 @@ export class Actor {
       this.materials.push(k.material as THREE.MeshStandardMaterial);
     });
     this.hip = m.hip;
+    if (this.o.young) this.younger(s, this.o.young);
     this.mixer = new THREE.AnimationMixer(s);
     const g = this.female ? 'f' : 'm';
     const slots = { idle: `${g}.idle`, walk: `${g}.walk`, stride: 'm.stride', run: 'm.run', sit: 'm.sit', talk: `${g}.talk` };
@@ -307,6 +310,8 @@ export class Actor {
     const legs = (['L', 'R'] as const).map(s => ({ s, foot: this.at(`${s}_Foot`), knee: this.at(`${s}_Calf`), hip: this.at(`${s}_Thigh`), sole: this.bones.get(`${s}_Foot`)!.getWorldQuaternion(new THREE.Quaternion()) }));
     this.shift(0, (lift * w) / size, 0);
     for (const { s, foot, knee, hip, sole } of legs) {
+      // a child's feet don't reach the floor: the knees rest at the chair's edge and the feet dangle
+      if (this.o.young) { foot.y += Math.max(0, h + 0.075 - foot.y - knee.distanceTo(foot)) * w; foot.z -= 0.03 * w; }
       this.bend(`${s}_Thigh`, `${s}_Calf`, `${s}_Foot`, foot, knee.sub(hip.lerp(foot, 0.5)), 1);
       // the sole stays as flat as it was
       const b = this.bones.get(`${s}_Foot`)!;
@@ -372,6 +377,37 @@ export class Actor {
       }
       m.geometry = g;
     }));
+  }
+
+  /** see ActorOptions.young: reshaped in the rest pose, so every clip still fits */
+  private younger(figure: THREE.Group, size: number) {
+    const neck = this.restP.get('Neck')!, head = this.restP.get('Head')!;
+    figure.traverse(o => {
+      const m = o as THREE.SkinnedMesh;
+      if (!m.isSkinnedMesh) return;
+      const key = `${m.geometry.uuid}:young${size}`;
+      let g = tucked.get(key);
+      if (!g) {
+        g = m.geometry.clone();
+        const bone = this.bones.get('Head')!, there = this.headRest.clone().multiply(m.skeleton.boneInverses[m.skeleton.bones.indexOf(bone)]).multiply(m.bindMatrix), back = there.clone().invert();
+        const from = m.geometry.attributes.position, to = new Float32Array(from.count * 3), p = new THREE.Vector3(), isHead = (m.material as THREE.Material).name !== 'body';
+        for (let i = 0; i < from.count; i++) {
+          p.fromBufferAttribute(from, i).applyMatrix4(there);
+          if (isHead) {
+            // grows from the neck up; the lower face a little shorter and rounder than an older boy's
+            const k = THREE.MathUtils.smoothstep(p.y, neck.y + 0.01, head.y + 0.02), f = 1 + (size - 1) * k;
+            const cheek = Math.exp(-(((p.y - head.y - 0.035) / 0.035) ** 2)) * k;
+            p.x = head.x + (p.x - head.x) * f * (1 + 0.045 * cheek);
+            p.z = head.z + (p.z - head.z) * f;
+            p.y = head.y + (p.y - head.y) * f;
+          }
+          p.applyMatrix4(back).toArray(to, i * 3);
+        }
+        g.setAttribute('position', new THREE.BufferAttribute(to, 3));
+        tucked.set(key, g);
+      }
+      m.geometry = g;
+    });
   }
 
   /** how tall the head is compared with a grown man's (hats are made for him) */

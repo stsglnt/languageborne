@@ -42,7 +42,7 @@ npcs:
     at: [0.98, 0.55]
     facing: -0.62
     seat: 0.45
-    look: { model: kuba }
+    look: { model: kuba, height: 0.86, young: 1.13 }
     dialogue: lis
 
 life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }
