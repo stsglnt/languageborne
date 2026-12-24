@@ -19,8 +19,8 @@ nodes:
     effects: [{ set: centralna.gate-open }]
     end: true
   too-early:
-    say: "Za wcześnie. Nie powinno mnie tu być. Oni już to wiedzą."
-    en: "Too early. I shouldn't be here. They already know."
+    say: "Idzie prosto na mnie. Czego on chce? Muszę stąd uciekać."
+    en: "He's coming straight at me. What does he want? I have to get away from here."
     end: true
   rested:
     say: "Siadam na chwilę. Neon brzęczy. Gdzieś coś piszczy, równo, jak zegar. Oddech wraca."
