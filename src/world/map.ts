@@ -61,6 +61,8 @@ export interface MapDef {
   timetable?: TimetableDef;
   /** trams that take you to another map */
   trams?: TramDef[];
+  /** a place without a plan, built as he walks (game/maze.ts) */
+  maze?: MazeDef;
   /** a way he won't go: he says why and walks back */
   turnback?: TurnbackDef;
   /** somebody who brings what you ordered to your table */
@@ -90,6 +92,27 @@ export interface ServiceDef {
   treat?: { ordered: string; served: string; meal: string; chair: [number, number]; line: { pl: string; en: string } };
   /** what she says: putting it down; he got up; he is leaving; he is back */
   lines: Record<'here' | 'up' | 'door' | 'back', { pl: string; en: string }>;
+}
+
+export interface MazeDef {
+  /** where he comes out once he has jumped, and the narrator node read there */
+  to: string;
+  spawn: [number, number];
+  facing?: number;
+  landed: string;
+  /** the door he came in by, for as long as he has not turned a corner */
+  back: { to: string; spawn: [number, number]; facing?: number };
+  /** what he thinks as he walks, after so many turns: narrator nodes (only `say` and `en` are used: he doesn't stop for them) */
+  thoughts: Record<number, string>;
+  /** the sign on the books at the end of a corridor, by how many turns he has made */
+  signs: string[];
+  /** narrator node read at the edge, before he jumps */
+  edge: string;
+  /** set once he has jumped */
+  flag: string;
+  /** who stands at the end of a corridor and is gone, and what they call */
+  boy?: Look;
+  call?: { from: string; pl: string; en: string };
 }
 
 export interface TramDef {

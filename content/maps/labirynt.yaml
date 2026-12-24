@@ -1,0 +1,35 @@
+# The library without a plan, behind the archive's door in the Old Town (B1). Nothing of it is written down here: its corridors
+# are built as he walks and are gone behind him (`maze`, game/maze.ts). After six turns, whichever they were, a corridor
+# ends where the map does; far below lies Plac Defilad, small as a model, and he jumps. Another way there than the tram.
+id: labirynt
+name: Archiwum
+size: [12, 12]
+center: [0, 0]
+spawn: { at: [0, 2.4], facing: 0 }
+
+env:
+  # (seen only where the last corridor ends)
+  sky: ["#04050a", "#0c1220", "#33405a", "#8a93a4"]
+  fog: { color: "#0b0606", near: -11, far: 12 }
+  ambient: { sky: "#8a6a5a", ground: "#2a1410", intensity: 0.75 }
+  key: { color: "#b8c8f0", intensity: 0 }
+  reflections: 0.06
+  exposure: 1.1
+
+props: []
+
+maze:
+  to: plac-defilad
+  spawn: [1.5, 6]
+  facing: 3.14
+  landed: maze-landed
+  back: { to: stare-miasto, spawn: [-22, -6], facing: 1.57 }
+  thoughts: { 2: maze-2, 3: maze-3, 5: maze-5, 6: maze-6 }
+  signs: ["WYJŚCIE", "WYJŚCIE", "WYJŚCIE", "WYJŚCIE?", "NIE MA WYJŚCIA", "OBUDŹ SIĘ"]
+  edge: maze-edge
+  flag: stare.maze-done
+  # Kuba, in his hat (docs/story-twist.md, 9)
+  boy: { model: kuba, height: 0.86, young: 1.13, hat: bobble, hatColor: "#d9a30f" }
+  call: { from: "Ktoś, daleko", pl: "Tato? Obudź się!", en: "Dad? Wake up!" }
+
+life: { people: 0, sitters: 0, chats: false, dogs: 0, cats: 0, rats: 0, voices: false }

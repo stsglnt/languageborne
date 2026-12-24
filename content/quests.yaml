@@ -115,7 +115,8 @@ flags:
   stare.wall-found: "You took the page of words from under the north wall"
   stare.witold-restored: "You showed Witold the sketch and he remembered"
   stare.archive-down: "The archivist of the Barbakan is past: beaten or restored"
-  stare.way-known: "You saw that the archive door leads to Plac Defilad"
+  stare.way-known: "You saw the two ways on from the archive"
+  stare.maze-done: "You walked the library behind the archive's door to its edge, and jumped"
   stare.tram-ridden: "You rode the tram from under the old wall to Plac Defilad"
   defilad.lis-done: "Prof. Lis recognised you and gave back a page"
   defilad.wieslaw-asked: "Pan Wiesław can put the key together"
@@ -394,7 +395,7 @@ quests:
   - id: palac
     pl: Pałac
     en: The Palace
-    note: "Za drzwiami archiwum, na Podwalu, stoi tramwaj na plac Defilad. Tam jest Pałac. Może tam ktoś wie, skąd przyszła cisza."
+    note: "Za bramą w murze, na Podwalu, stoi tramwaj na plac Defilad. Tam jest Pałac. Może tam ktoś wie, skąd przyszła cisza."
     open: { flags: [stare.archive-down] }
     done: { flags: [palac.glos-down] }
     notes:

@@ -26,7 +26,7 @@ import { sheet } from '../ui/sheet';
 import { kept } from '../ui/words';
 import { beeps, flatline } from '../ui/monitor';
 import { runExam } from '../systems/exam';
-import type { IntroDef, TramDef } from '../world/map';
+import type { IntroDef, MazeDef, TramDef } from '../world/map';
 import { BEAT, type Colossus } from '../world/colossus';
 import type { Carriage } from '../world/models';
 import { find } from '../world/finds';
@@ -36,6 +36,7 @@ import { inArea } from '../world/collision';
 import { Arrival } from './arrival';
 import { Departure } from './departure';
 import type { Loading } from './boot';
+import { Maze } from './maze';
 import { Player } from './player';
 import { TramRide } from './tramride';
 import { Vigil } from './vigil';
@@ -96,7 +97,7 @@ export async function boot(loading: Loading) {
   await loading.fonts;
 
   // the people of the first map: the game waits only for the traveler
-  const peopleOf = (id: string) => [...new Set([...(c.maps.get(id)?.npcs ?? []).map(n => n.look), ...(c.maps.get(id)?.enemies ?? []).map(e => e.boss?.peace?.human)].flatMap(l => (l ? [l.model] : [])))];
+  const peopleOf = (id: string) => [...new Set([...(c.maps.get(id)?.npcs ?? []).map(n => n.look), ...(c.maps.get(id)?.enemies ?? []).map(e => e.boss?.peace?.human), c.maps.get(id)?.maze?.boy].flatMap(l => (l ? [l.model] : [])))];
   await here;
   // everyone else waits until the first picture has all it needs, so they don't slow it down
   void (page ?? Promise.resolve()).then(() => preload(peopleOf(loaded.map)));
@@ -141,7 +142,13 @@ export async function boot(loading: Loading) {
     requestAnimationFrame(next);
   });
 
+  /** the props that make the district a model of itself, seen from far above */
+  const MODEL = ['slab', 'floor', 'spire', 'wall', 'doors', 'pillar', 'lamp', 'tram', 'tracks', 'stop', 'kiosk', 'bench', 'block'];
+  let maze: Maze | null = null;
+
   const enter = (id: string, x?: number, z?: number, facing?: number) => {
+    maze?.leave();
+    maze = null;
     world?.dispose();
     const def = c.maps.get(id) ?? start;
     engine.setEnv(def.env);
@@ -164,6 +171,15 @@ export async function boot(loading: Loading) {
     player.place(x ?? def.spawn.at[0], z ?? def.spawn.at[1], facing ?? def.spawn.facing ?? 0);
     // saved where he no longer goes
     if (def.turnback && inArea(def.turnback, player.pos.x, player.pos.z)) player.place(...def.turnback.to, Math.PI / 2);
+    if (def.maze) {
+      const m = def.maze, think = (node?: string) => { const n = node && c.dialogues.get('narrator')?.nodes[node]; if (n) hud.thought(n.say ?? '', n.en ?? ''); };
+      maze = new Maze(engine, player, world.map.root, world.map.collision, m, (c.maps.get(m.to)?.props ?? []).filter(p => MODEL.includes(p.kind)), {
+        turn: n => think(m.thoughts[n]),
+        call: () => { if (m.call) hud.voice(m.call.from, m.call.pl, m.call.en, true); },
+        back: () => void travel(m.back.to, ...m.back.spawn, m.back.facing ?? 0),
+        edge: () => void leap(m),
+      });
+    }
     engine.rig.focus.copy(player.pos);
     fired.clear();
     state.s.map = def.id;
@@ -292,6 +308,7 @@ export async function boot(loading: Loading) {
     vigil?.update(dt);
     tram?.update(dt);
     ward?.update(dt);
+    maze?.update(dt);
     // footsteps on the wet street, quicker the faster he walks
     if (player.model.pose === 'walk' && player.speed > 0.4 && player.model.root.visible) {
       stepT -= dt * player.speed;
@@ -415,6 +432,33 @@ export async function boot(loading: Loading) {
     arrival = null;
     hud.setVisible(true);
     await world.narrate(timetable.back);
+    world.busy = false;
+    cinematic = false;
+    save();
+  }
+
+  /** the library's corridor has ended: what he thinks there, the jump, and the square he saw below him */
+  async function leap(def: MazeDef) {
+    const from = maze;
+    if (!from || cinematic || traveling) return;
+    cinematic = true;
+    world.busy = true;
+    hud.setVisible(false);
+    hud.hushThought();
+    await new Promise(r => setTimeout(r, 1600));
+    await world.narrate(def.edge);
+    from.leap();
+    await from.over;
+    state.set(def.flag);
+    const white = from.leave();
+    await travel(def.to, ...def.spawn, def.facing ?? 0);
+    world.busy = true;
+    // it was white, and it is the square
+    white?.classList.remove('on');
+    await new Promise(r => setTimeout(r, 1500));
+    white?.remove();
+    hud.setVisible(true);
+    await world.narrate(def.landed);
     world.busy = false;
     cinematic = false;
     save();
@@ -560,8 +604,8 @@ export async function boot(loading: Loading) {
   async function home() { cinematic = true; world.busy = true; state.set('palac.awake'); await leaveBed('palac'); }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, hud, reveal, find, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get ward() { return ward; }, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, hud, reveal, find, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get maze() { return maze; }, get ward() { return ward; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
-  setTimeout(() => prefetch([...new Set([...(world.map.def.exits ?? []), ...(world.map.def.trams ?? [])].flatMap(e => peopleOf(e.to)))]), 12000);
+  setTimeout(() => prefetch([...new Set([...(world.map.def.exits ?? []), ...(world.map.def.trams ?? []), ...(world.map.def.maze ? [world.map.def.maze] : [])].flatMap(e => peopleOf(e.to)))]), 12000);
 }
 

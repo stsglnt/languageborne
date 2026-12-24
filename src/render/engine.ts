@@ -199,6 +199,11 @@ export class Engine {
     this.renderer.toneMappingExposure = env.exposure ?? 1.15;
   }
 
+  /** where the fog starts and closes, past what the camera looks at (setEnv sets it for a whole map) */
+  setFog(near: number, far: number) { this.fogNear = near; this.fogFar = far; }
+  /** 0 awake … 1 the picture swims and doubles (game/maze) */
+  dream = 0;
+
   addAnchors(list: LightAnchor[]) { this.anchors.push(...list); this.poolTimer = 0; }
   dropAnchor(a: LightAnchor) { this.anchors = this.anchors.filter(x => x !== a); this.poolTimer = 0; }
   /** a lamp has moved: place the lights anew this frame */
@@ -264,6 +269,7 @@ export class Engine {
       // the third-person view keeps a softer, real-lens depth of field
       p.uniforms.strength.value = THREE.MathUtils.lerp(1, 0.45, tp);
       p.uniforms.time.value = time;
+      p.uniforms.dream.value = this.dream;
     }
     this.composer.render(dt);
     this.overlay?.(dt);

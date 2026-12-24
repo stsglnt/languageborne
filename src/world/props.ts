@@ -139,7 +139,7 @@ export function bottle(color: number): THREE.Group {
 }
 
 /** rows of books `w` wide on `rows` boards, `h` high in all, their backs to +z: one mesh, however many books */
-function bookRows(w: number, h: number, d: number, rows: number, seed: number): THREE.Mesh {
+export function bookRows(w: number, h: number, d: number, rows: number, seed: number): THREE.Mesh {
   const r = rng(seed), gap = h / rows, parts: THREE.BufferGeometry[] = [], c = new THREE.Color();
   const add = (bw: number, bh: number, bd: number, x: number, y: number, z: number, color: number, tilt = 0) => {
     const b = new THREE.BoxGeometry(bw, bh, bd).rotateZ(tilt).translate(x, y + bh / 2, z), n = b.attributes.position.count;
@@ -1736,6 +1736,28 @@ const builders: Record<string, Builder> = {
       ],
       occluder: false,
     };
+  },
+  /** a stretch of the city wall with an open gateway in the middle, looking to +z; `text` over the arch; size [width, height].
+   *  The way through is an exit on the map */
+  gateway(def, g) {
+    const [w, h] = def.size ?? [5, 4.2], T = 0.45, brick = M.paint(0x7a3a2a), stone = M.paint(0x9a8468), a = 1.3, top = 3.05;
+    const arch = <P extends THREE.Path>(p: P, r: number, y: number) => { p.moveTo(-r, y); p.lineTo(-r, top - a); p.absarc(0, top - a, r, Math.PI, 0, true); p.lineTo(r, y); p.closePath(); return p; };
+    const face = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].map(([x, y]) => new THREE.Vector2(x, y)));
+    face.holes.push(arch(new THREE.Path(), a, 0.01));
+    const rim = arch(new THREE.Shape(), a + 0.18, 0);
+    rim.holes.push(arch(new THREE.Path(), a, 0.01));
+    const cut = (s: THREE.Shape, depth: number, m: THREE.Material, z: number) => { const x = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 12 }), m); x.position.z = z; x.castShadow = x.receiveShadow = true; g.add(x); };
+    cut(face, T, brick, -T); cut(rim, 0.08, stone, 0);
+    // the passage under the wall, and the night at its other end
+    g.add(box(0.3, top, 2.6, brick, -a - 0.15, 0, -T - 1.3), box(0.3, top, 2.6, brick, a + 0.15, 0, -T - 1.3), box(2 * a + 0.6, 0.2, 2.6, brick, 0, top, -T - 1.3), box(2 * a, 0.02, 2.6 + T, M.rock, 0, 0, -T / 2 - 1.3));
+    const night = new THREE.Mesh(new THREE.PlaneGeometry(2 * a, top), new THREE.MeshBasicMaterial({ color: 0x2c3444 }));
+    night.position.set(0, top / 2, -T - 2.55); g.add(night);
+    for (let x = -w / 2 + 0.45; x <= w / 2 - 0.4; x += 1.3) g.add(box(0.75, 0.6, T, brick, x, h, -T / 2));
+    if (def.text) {
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.6), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text), 0xffdca0, { width: 768, height: 164 }), toneMapped: false }));
+      sign.position.set(0, 3.68, 0.09); g.add(sign, box(2.94, 0.72, 0.06, M.woodDark, 0, 3.32, 0.03));
+    }
+    return { colliders: [], anchors: [{ pos: local(def, 0, 2.4, 1), color: 0xffb060, intensity: 6, distance: 8 }], occluder: false };
   },
   /** a post with a wooden finger board that points along +x; `text` is where to */
   signpost(def, g) {

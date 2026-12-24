@@ -317,6 +317,16 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       // you arrive somewhere: it must not be inside one of that map's exits, or you'd bounce straight back
       for (const back of to.exits ?? []) if (Math.hypot(back.at[0] - ex.spawn[0], back.at[1] - ex.spawn[1]) <= back.radius) err(where, `exit ${ex.id}: arrival is inside ${ex.to}'s exit ${back.id}`);
     }
+    if (m.maze) {
+      const v = m.maze, at = `${where} maze`;
+      for (const n of [v.landed, v.edge, ...Object.values(v.thoughts)]) if (!narrator?.nodes[n]) err(at, `no narrator node "${n}"`);
+      flag(at, v.flag);
+      for (const e of [v, v.back]) {
+        const to = byId.get(e.to);
+        if (!to) err(at, `no map "${e.to}"`);
+        else if (!within(to, e.spawn)) err(at, `arrival [${e.spawn}] is outside ${e.to}`);
+      }
+    }
     for (const v of m.trams ?? []) {
       const at = `${where} tram ${v.prop}`, prop = m.props.find(p => p.id === v.prop), to = byId.get(v.to);
       if (!prop) err(at, `no prop with id "${v.prop}"`);

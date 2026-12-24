@@ -16,19 +16,69 @@ nodes:
     en: "The archivist. A long coat, glasses with no lenses, red light instead of eyes. Around him, books nobody can read any more."
     end: true
   west-locked:
-    say: "Za tymi drzwiami jest droga na plac Defilad. Archiwista stoi mi na drodze."
-    en: "Through this door is the road to Plac Defilad. The archivist is standing in my way."
+    say: "Za tą bramą jest droga na plac Defilad. Ale archiwista mnie nie przepuści."
+    en: "Through this gateway is the road to Plac Defilad. But the archivist won't let me past."
     end: true
   # the archivist no longer stands in the way
   archive-way:
-    say: "Droga jest wolna. Za drzwiami archiwum jest światło, a na drogowskazie napis: „plac Defilad”. Tam stoi Pałac. Muszę przejść przez te drzwi."
-    en: "The way is clear. There's light behind the archive door, and the signpost says “Plac Defilad”. That's where the Palace stands. I have to go through that door."
+    say: "Droga jest wolna. Drogowskaz przy bramie w murze mówi: „plac Defilad”. Tam stoi Pałac. A drzwi archiwum są otwarte. W środku pali się światło, chociaż nikogo tam nie ma."
+    en: "The way is clear. The signpost by the gateway in the wall says “Plac Defilad”. That's where the Palace stands. And the archive door is open. There's a light on inside, although nobody is there."
     effects: [{ set: stare.way-known }]
     end: true
-  # the street behind the archive, and the first ride from there
+  archive-locked:
+    say: "Archiwista stoi przed drzwiami archiwum. Dopóki tu jest, nikt nie wejdzie do środka."
+    en: "The archivist is standing in front of the archive door. As long as he's here, nobody gets in."
+    end: true
+  # the library without a plan (map labirynt): said while he walks, after so many turns
+  maze-2:
+    say: "Znowu książki. Przecież już tędy szedłem."
+    en: "Books again. But I've already been this way."
+    end: true
+  maze-3:
+    say: "Skręciłem trzy razy i ciągle jestem w tym samym miejscu. Jakby ktoś przestawiał regały, kiedy nie patrzę."
+    en: "I've turned three times and I'm still in the same place. As if someone were moving the shelves when I'm not looking."
+    end: true
+  maze-5:
+    say: "Na każdej książce ten sam tytuł: „Obudź się”. Tracę rozum. A może to wszystko mi się śni? Gdybym spał, czy wiedziałbym o tym?"
+    en: "The same title on every book: “Wake up”. I'm losing my mind. Or am I dreaming all of this? If I were asleep, would I know?"
+    end: true
+  maze-6:
+    say: "Światło. Tam, gdzie powinna być ściana."
+    en: "Light. Where there should be a wall."
+    end: true
+  # at the edge, before he jumps
+  maze-edge:
+    branch:
+      - { when: { flags: [stare.maze-done] }, next: maze-again }
+      - { next: maze-end }
+  maze-again:
+    say: "Znowu ta krawędź. I znowu plac w dole. Już wiem, co trzeba zrobić."
+    en: "This edge again. And the square below again. I know what to do now."
+    end: true
+  maze-end:
+    say: "Tu kończy się podłoga. I miasto też się kończy. Dalej nie ma nic, nawet mgły."
+    en: "This is where the floor ends. And the city ends too. Beyond it there's nothing, not even fog."
+    next: maze-model
+  maze-model:
+    say: "A w dole plac Defilad. Mały jak model na stole. Jakby ktoś zbudował to wszystko: ulice, tramwaje, deszcz. A mnie? Mnie też ktoś wymyślił?"
+    en: "And down there, Plac Defilad. Small as a model on a table. As if someone had built it all: the streets, the trams, the rain. And me? Did someone make me up too?"
+    next: maze-dream
+  maze-dream:
+    say: "Albo tracę rozum, albo śpię. Jeśli to sen, wystarczy się obudzić. Kiedy człowiek spada we śnie, zawsze budzi się, zanim uderzy o ziemię."
+    en: "Either I'm losing my mind or I'm asleep. If this is a dream, I only have to wake up. When you fall in a dream, you always wake before you hit the ground."
+    next: maze-jump
+  maze-jump:
+    say: "Więc skoczę."
+    en: "So I'll jump."
+    end: true
+  maze-landed:
+    say: "Stoję na placu Defilad. Nic mnie nie boli, tylko serce mi wali. Nie obudziłem się. Albo obudziłem się właśnie tutaj."
+    en: "I'm standing on Plac Defilad. Nothing hurts, only my heart is pounding. I didn't wake up. Or this is where I woke up."
+    end: true
+  # the street behind the wall, and the first ride from there
   podwale-arrive:
-    say: "Podwale. Ulica pod starym murem, po drugiej stronie archiwum. Na przystanku stoi tramwaj, jakby na kogoś czekał."
-    en: "Podwale. The street under the old wall, on the other side of the archive. A tram is standing at the stop, as if it were waiting for someone."
+    say: "Podwale. Ulica pod starym murem, po drugiej stronie bramy. Na przystanku stoi tramwaj, jakby na kogoś czekał."
+    en: "Podwale. The street under the old wall, on the other side of the gateway. A tram is standing at the stop, as if it were waiting for someone."
     end: true
   tram-palace:
     say: "Znowu nikt nie prowadzi. Gdybym szedł pieszo, byłbym na placu dopiero rano. A tak tramwaj zawiezie mnie tam i z powrotem."

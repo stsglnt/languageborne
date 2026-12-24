@@ -6,7 +6,7 @@ import { freshSave, GameState } from './state';
 
 const c = indexContent();
 interface Way { from: string; to: string; requires?: Condition; spawn: [number, number] }
-const ways: Way[] = [...c.maps.values()].flatMap(m => [...(m.exits ?? []), ...(m.trams ?? [])].map(e => ({ from: m.id, to: e.to, requires: e.requires, spawn: e.spawn })));
+const ways: Way[] = [...c.maps.values()].flatMap(m => [...(m.exits ?? []), ...(m.trams ?? []), ...(m.maze ? [m.maze, m.maze.back] : [])].map((e: { to: string; spawn: [number, number]; requires?: Condition }) => ({ from: m.id, to: e.to, requires: e.requires, spawn: e.spawn })));
 
 /** what must have been done to stand in each place at all: all that the way there from the station asked for */
 const opened = new Map<string, Condition[]>([['centralna', []]]);
@@ -19,7 +19,10 @@ describe('going back', () => {
       for (const f of k.flags ?? []) g.set(f);
       for (const i of k.items ?? []) g.give(i);
     }
-    expect(ways.some(b => b.from === w.to && b.to === w.from && g.check(b.requires))).toBe(true);
+    // (not always by the same door: out of the library he falls onto the square, and takes the tram back)
+    const seen = new Set([w.to]);
+    for (const at of seen) for (const b of ways) if (b.from === at && g.check(b.requires)) seen.add(b.to);
+    expect([...seen]).toContain(w.from);
   });
 
   it('every district is joined to the station, there and back', () => {

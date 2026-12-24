@@ -1,4 +1,4 @@
-# Podwale: the street under the old city wall, on the far side of the archive (B1). Through the archive's door you come out here,
+# Podwale: the street under the old city wall, on its far side (B1). Through the gateway in the wall you come out here,
 # and the tram that stands at the stop takes you to Plac Defilad, and back again (`trams`).
 # Coordinates: x to the right, z toward the camera, metres.
 id: podwale
@@ -20,8 +20,8 @@ props:
   - { kind: slab, at: [0, 0], size: [36, 20, 2.4] }
   - { kind: floor, at: [0, 0], size: [36, 20], color: "#5e5248", seed: 9 }
 
-  # north: the city wall between its towers, and the archive's other door, the way back to the Old Town
-  - { kind: archive, at: [8, -9.65], size: [12, 3.4, 4.6], text: "STARE MIASTO", script: pl, seed: 6 }
+  # north: the city wall between its towers, and the gateway, the way back to the Old Town
+  - { kind: gateway, at: [8, -9.65], size: [12, 4.4], text: "STARE MIASTO", script: pl }
   - { kind: wall, at: [-8.5, -9.9], size: [19, 0.6, 4], color: "#7a3a2a" }
   - { kind: wall, at: [16.4, -9.9], size: [3.2, 0.6, 4], color: "#7a3a2a" }
   - { kind: wall, at: [1.2, -9.5], size: [1.8, 1.8, 5.4], color: "#6a3024" }
@@ -59,7 +59,7 @@ checkpoints:
   - { id: przystanek-podwale, at: [4.6, 1.6], name: Podwale, seat: { at: [4.6, -0.15], facing: 0, h: 0.45 } }
 
 exits:
-  - { id: archiwum, at: [8, -9.6], radius: 0.9, to: stare-miasto, spawn: [-22, -6], facing: 1.57 }
+  - { id: brama, at: [8, -9.6], radius: 0.9, to: stare-miasto, spawn: [-22, 6], facing: 1.57 }
 
 trams:
   # nobody in its cab here either

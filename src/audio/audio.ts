@@ -326,6 +326,28 @@ class GameAudio {
     this.fan.hum.gain.setTargetAtTime((1 - rough) * 0.12, now, 0.8);
   }
 
+  // ---------- the library ----------
+  private dream: { out: GainNode; tone: BiquadFilterNode } | null = null;
+  /** a low, sour chord that never settles, with air moving behind it; `level` 0..1 is also how far it opens */
+  setDream(level: number) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running' || (!this.dream && !level)) return;
+    if (!this.dream) {
+      const out = ctx.createGain(), tone = ctx.createBiquadFilter();
+      out.gain.value = 0; tone.type = 'lowpass'; tone.frequency.value = 160; tone.Q.value = 3;
+      const osc = (type: OscillatorType, hz: number, to: AudioNode | AudioParam, vol: number) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = hz; g.gain.value = vol; o.connect(g); if (to instanceof AudioParam) g.connect(to); else g.connect(to); o.start(); return o; };
+      for (const hz of [41.2, 43.9, 61.9, 87.8]) { const o = osc('sawtooth', hz, tone, 0.13); osc('sine', 0.05 + hz / 900, o.detune, 38); }
+      const air = ctx.createBufferSource(), pipe = ctx.createBiquadFilter(), breath = ctx.createGain();
+      air.buffer = this.noiseBuf; air.loop = true; pipe.type = 'bandpass'; pipe.frequency.value = 520; pipe.Q.value = 9; breath.gain.value = 0.22;
+      osc('sine', 0.11, pipe.frequency, 260); osc('sine', 0.17, breath.gain, 0.16);
+      air.connect(pipe).connect(breath).connect(out); air.start();
+      tone.connect(out); out.connect(this.sfxVol);
+      this.dream = { out, tone };
+    }
+    this.dream.out.gain.setTargetAtTime(level * 0.2, ctx.currentTime, 0.9);
+    this.dream.tone.frequency.setTargetAtTime(140 + level * 420, ctx.currentTime, 1.5);
+  }
+
   // ---------- effects ----------
   play(name: Sfx, level = 1) {
     const ctx = this.ctx;

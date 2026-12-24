@@ -19,6 +19,8 @@ export class Hud {
   private voiceEl: HTMLElement;
   private voiceT = 0;
   private eventEl: HTMLElement;
+  private thoughtEl: HTMLElement;
+  private thoughtT = 0;
   private eventT = 0;
   private foundEl: HTMLElement;
   private lag = 1;
@@ -40,6 +42,7 @@ export class Hud {
     this.notices = el(host, 'notices');
     this.voiceEl = el(host, 'voice');
     this.eventEl = el(host, 'event');
+    this.thoughtEl = el(host, 'thought');
     this.foundEl = el(host, 'found');
     this.prompt = el(host, 'prompt');
     // (on the way down: the row may be written anew before the finger is up)
@@ -112,6 +115,15 @@ export class Hud {
     clearTimeout(this.voiceT);
     this.voiceT = window.setTimeout(() => this.voiceEl.classList.remove('on'), 5200);
   }
+
+  /** what he thinks while he walks on: it stays as long as it takes to read */
+  thought(pl: string, en: string) {
+    this.thoughtEl.innerHTML = `<span lang="pl">${esc(pl)}</span><em lang="en">${esc(en)}</em>`;
+    this.thoughtEl.classList.add('on');
+    clearTimeout(this.thoughtT);
+    this.thoughtT = window.setTimeout(() => this.thoughtEl.classList.remove('on'), 3200 + pl.length * 60);
+  }
+  hushThought() { clearTimeout(this.thoughtT); this.thoughtEl.classList.remove('on'); }
 
   /** one of the things to do in the prompt was clicked or tapped */
   onAction: (k: number) => void = () => {};
