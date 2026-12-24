@@ -37,7 +37,6 @@ props:
   - { kind: wall, at: [2.2, 8.8], size: [0.3, 1.6, 3], color: "#4a4650", occlude: false }
   - { kind: screen, at: [0, 9.38, 2.4], size: [1.4, 0.5], script: pl, lines: ["30"] }
   - { kind: lamppanel, id: lampki, at: [2.36, 8.6, 1.1], rot: 90 }
-  - { kind: bench, at: [-5, 8.6] }
 
   # the transmitter
   - { kind: mast, at: [0, -5], size: [16], requires: { flags: [palac.glos-down] }, shown: { notFlags: [palac.stand-seen] } }
@@ -66,9 +65,6 @@ triggers:
 # a panel on the lift's side; the last diary page is behind it
 inspect:
   - { puzzle: lampki, at: [2.75, 8.6], h: 1.95 }
-
-checkpoints:
-  - { id: winda, at: [-5, 7.4], name: Winda, seat: { at: [-5, 8.6], facing: 0, h: 0.45 } }
 
 exits:
   - { id: lift, at: [0, 9.1], radius: 0.6, to: plac-defilad, spawn: [0, -13.4], facing: 0 }
