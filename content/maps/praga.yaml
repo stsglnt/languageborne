@@ -184,7 +184,5 @@ tram:
   facing: 0
 
 enemies:
-  - { id: guard-market, type: guard, at: [11.5, 11], facing: 3.14 }
   - { id: heavy-street, type: guard-heavy, at: [-8, 4.6], facing: 1.57 }
-  - { id: heavy-depot, type: guard-heavy, at: [-23, 5.6], facing: 1.57 }
   - { id: kontroler, type: kontroler, at: [-19, -3], facing: 1.57, boss: { arena: { at: [-20, 0.8], size: [10, 13.2] }, flag: praga.depot-boss-down, drop: antena, peace: { requires: { items: [legitymacja] }, dialogue: henryk, name: Henryk, restored: praga.henryk-restored, human: { model: sweater, hat: cap, hatColor: "#1c2436" } } } }

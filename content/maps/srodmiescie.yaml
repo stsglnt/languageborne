@@ -213,4 +213,3 @@ tram:
 
 enemies:
   - { id: guard-yard, type: guard, at: [11, 1.5], facing: -1.57 }
-  - { id: guard-embankment, type: guard, at: [-17.5, 6.5], facing: 1.57 }

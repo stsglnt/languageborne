@@ -173,7 +173,7 @@ It's a Shutter Island-style loop that hints there's more to find (the save keeps
 
 ## 7. The streets: who can hurt you, and who just lives there
 
-- **Only bosses fight.** The Silent (the old guards: they hum and beep like the machines by a bed) just wander the
+- **Only bosses fight.** The Silent (the old guards: they hum and beep like the machines by a bed), never more than one to a district, just wander the
   streets and stop to stare when you come close; there are no drones or machines, only people. They can't hurt you
   and can't be hurt. Losing a boss fight is a white flash, a flat tone
   and a thump ("Zamilkłeś."), and the fight starts again from where it began. Nothing is dropped.

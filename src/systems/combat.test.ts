@@ -21,6 +21,10 @@ describe('enemy strikes', () => {
     expect(strikes('guard-elite', new THREE.Vector3(0, 0, 1.2), 5)).toBe(0);
   });
 
+  it('no more than one of the Silent walks a district', () => {
+    for (const m of c.maps.values()) expect((m.enemies ?? []).filter(e => !c.enemies.get(e.type)!.boss).length, m.id).toBeLessThanOrEqual(1);
+  });
+
   it('a guard cannot be hurt', () => {
     const e = makeEnemy({ id: 'x', type: 'guard', at: [0, 0] }, c.enemies);
     expect(e.hurt(999, new THREE.Vector3(0, 0, 1))).toBe(false);
