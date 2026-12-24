@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { itemLabel, itemName, keyKnown, pagesHeld, secretComplete } from './collect';
+import { itemLabel, itemName, keyKnown, pagesByPlace, pagesHeld, secretComplete } from './collect';
+import { indexContent } from './index';
 import { mergeDialogues } from './merge';
 import type { Condition, ItemDef } from './types';
 
@@ -31,6 +32,12 @@ describe('collectibles', () => {
     expect(pagesHeld(c, i => (i === 'p2' ? 1 : 0))).toEqual(['p2']);
     expect(secretComplete(c, i => (i === 'p2' ? 1 : 0))).toBe(false);
     expect(secretComplete(c, () => 1)).toBe(true);
+  });
+  it('says which place each diary page is from, and which are missing', () => {
+    const held = ['kartka-1', 'kartka-4'];
+    expect(pagesByPlace(indexContent(), i => Number(held.includes(i))).map(g => [g.place, ...g.pages.map(p => (p.got ? p.no : -p.no))])).toEqual([
+      ['Warszawa Centralna', 1], ['Śródmieście', -2], ['Praga', -3, 4], ['Stare Miasto', -5, -6], ['Plac Defilad', -7], ['Pałac · 30. piętro', -8],
+    ]);
   });
   it('merges same-id dialogues and reports repeated nodes', () => {
     const a = { id: 'narrator', speaker: 'narrator', start: 'a', nodes: { a: { say: 'A', end: true } } };

@@ -9,7 +9,7 @@ import { esc } from './format';
 import { kept } from './words';
 import { same } from '../systems/kept';
 import { slowaWord } from './hud';
-import { itemName, keyKnown, knownAs, pagesHeld, secretComplete } from '../content/collect';
+import { itemName, keyKnown, knownAs, pagesByPlace, pagesHeld, placeOf, secretComplete } from '../content/collect';
 
 export class Journal {
   private el: HTMLDivElement;
@@ -56,28 +56,35 @@ export class Journal {
     const narrator = this.c.dialogues.get('narrator');
     const sec = this.c.secret, key = this.c.key;
     const held = sec ? pagesHeld(this.c, has) : [];
+    // how many pages, and from where: near the top, so it is plain which ones are still out there
+    const pagesHtml = sec && held.length ? `<section class="tally"><h3>${esc(knownAs(sec, holds).pl)} <small lang="en">${esc(knownAs(sec, holds).en)}</small><b>${held.length} / ${sec.pages.length}</b></h3><ul>${pagesByPlace(this.c, has).map(({ place, pages }) => {
+      const n = pages.filter(p => p.got).length;
+      return `<li class="${n === pages.length ? 'all' : ''}"><span>${esc(place)}</span><span class="nos">${pages.map(p => `<i class="${p.got ? 'got' : ''}" aria-label="kartka ${p.no}: ${p.got ? 'jest' : 'brakuje'}">${p.no}</i>`).join('')}</span><em>${n === pages.length ? '✓' : `brakuje: ${pages.length - n} <small lang="en">missing</small>`}</em></li>`;
+    }).join('')}</ul></section>` : '';
     const diaryHtml = sec && held.length ? `<h3>${esc(knownAs(sec, holds).pl)}<small>${held.length}/${sec.pages.length}</small></h3><div class="diary">${sec.pages.map((p, i) => {
       const n = narrator?.nodes[p];
-      return has(p) && n ? `<div class="page"><span class="no">${i + 1}</span><p class="pl">${esc(n.say ?? '')}</p><p class="tr" lang="en">${esc(n.en ?? '')}</p></div>` : `<div class="page missing"><span class="no">${i + 1}</span><p>· · ·</p></div>`;
+      return has(p) && n ? `<div class="page"><span class="no">${i + 1}</span><p class="place">${esc(placeOf(this.c, p) ?? '')}</p><p class="pl">${esc(n.say ?? '')}</p><p class="tr" lang="en">${esc(n.en ?? '')}</p></div>` : `<div class="page missing"><span class="no">${i + 1}</span><p class="place">${esc(placeOf(this.c, p) ?? '')}</p><p class="gap">· · ·</p></div>`;
     }).join('')}${secretComplete(this.c, has) && sec.complete && narrator?.nodes[sec.complete] ? `<div class="page whole"><p class="pl">${esc(narrator.nodes[sec.complete].say ?? '')}</p><p class="tr" lang="en">${esc(narrator.nodes[sec.complete].en ?? '')}</p></div>` : ''}</div>` : '';
     const keyHtml = key && keyKnown(this.c, holds) && (has(key.item) || key.parts.some(has)) ? `<h3>${esc(itemName(this.c, key.item, holds))}<small>${has(key.item) ? '✓' : `${key.parts.filter(has).length}/${key.parts.length}`}</small></h3><div class="keyparts">${key.parts.map(p => `<span class="${has(p) || has(key.item) ? 'got' : ''}">${has(p) || has(key.item) ? esc(itemName(this.c, p, holds)) : '· · ·'}</span>`).join('')}</div>` : '';
-    const items = Object.entries(s.items).map(([id, n]) => `${esc(itemName(this.c, id, holds))}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
+    const items = Object.entries(s.items).filter(([id]) => !sec?.pages.includes(id)).map(([id, n]) => `${esc(itemName(this.c, id, holds))}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
     // a second coat, once he has one; and after the ending, what he finished and what not
     const coats = COATS.filter(has);
     const coatsHtml = coats.length ? `<h3>Płaszcz <small lang="en">coat</small></h3><div class="coats">${['', ...coats].map(id => `<button type="button" data-coat="${id}" aria-pressed="${(s.coat ?? '') === id}">${id ? esc(itemName(this.c, id, holds)) : 'mój stary płaszcz'} <small lang="en">${id ? esc(this.c.items.get(id)?.en ?? '') : 'my old coat'}</small></button>`).join('')}</div>` : '';
     const sideHtml = s.flags.includes('palac.awake') ? sideCasesHtml(this.c, new GameState(s)) : '';
-    this.el.innerHTML = `<div class="journal-card">
+    this.el.innerHTML = `<div class="journal-card" tabindex="-1">
       <button class="btn ghost close" data-close>zamknij</button>
       ${enButton()}<h2>Notatnik</h2>
       <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
         <span>Sprawdziany: <b>${s.passed.length}</b></span>
         <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>
-      ${coatsHtml}<section data-mine></section>${sideHtml}${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
+      ${pagesHtml}${coatsHtml}<section data-mine></section>${sideHtml}${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
     this.mine();
     const buttons = this.el.querySelectorAll<HTMLButtonElement>('[data-coat]');
     buttons.forEach(b => { b.onclick = () => { this.onCoat(b.dataset.coat || undefined); buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
     this.el.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => this.close();
     this.el.hidden = false;
+    // the arrow keys and Page Down turn the notebook, too
+    this.el.querySelector<HTMLElement>('.journal-card')!.focus({ preventScroll: true });
   }
 
   /** the words the player clicked in a line: the sentence each stood in, and its English on a press */

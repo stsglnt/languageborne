@@ -31,6 +31,27 @@ export function foundName(c: C, id: string, has: Has, check: Check): { pl: strin
   return { pl: itemLabel(c, id, has, check), en: d ? knownAs(d, check).en : id };
 }
 
+/** where a thing is to be had: the map it lies on, or where the one who gives it stands, or the puzzle that hides it.
+ *  (Somebody met on two maps counts where the journey meets them first: the bedside comes last) */
+export function placeOf(c: Pick<Content, 'maps' | 'dialogues' | 'puzzles'>, id: string): string | undefined {
+  const maps = [...c.maps.values()].sort((a, b) => Number(a.id === 'szpital') - Number(b.id === 'szpital'));
+  const gives = (effects?: { give?: string }[]) => !!effects?.some(e => e.give === id);
+  return maps.find(m => m.pickups?.some(p => p.item === id)
+    || m.enemies?.some(e => e.boss?.drop === id)
+    || m.inspect?.some(i => gives(c.puzzles.get(i.puzzle)?.reward))
+    || m.npcs?.some(n => Object.values(c.dialogues.get(n.dialogue)?.nodes ?? {}).some(d => gives(d.effects))))?.name;
+}
+
+/** the diary by place, in story order: the numbers of the pages each place has, and which of them he holds */
+export function pagesByPlace(c: Pick<Content, 'maps' | 'dialogues' | 'puzzles' | 'secret'>, has: Has): { place: string; pages: { no: number; got: boolean }[] }[] {
+  const out = new Map<string, { no: number; got: boolean }[]>();
+  (c.secret?.pages ?? []).forEach((p, i) => {
+    const place = placeOf(c, p) ?? '?';
+    out.set(place, [...(out.get(place) ?? []), { no: i + 1, got: has(p) > 0 }]);
+  });
+  return [...out].map(([place, pages]) => ({ place, pages }));
+}
+
 /** pages held, in story order */
 export const pagesHeld = (c: C, has: Has) => (c.secret?.pages ?? []).filter(p => has(p) > 0);
 export const secretComplete = (c: C, has: Has) => !!c.secret && c.secret.pages.every(p => has(p) > 0);

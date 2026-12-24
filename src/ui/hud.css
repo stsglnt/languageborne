@@ -85,9 +85,9 @@
 @media (max-width: 640px) { .bossbar { bottom: calc(226px + env(safe-area-inset-bottom)); width: calc(100vw - 44px); } }
 
 /* the notebook: words collected, on paper */
-.journal { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(0,0,0,.78); }
+.journal { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; pointer-events: auto; background: rgba(0,0,0,.78); }
 .journal[hidden] { display: none; }
-.journal-card { width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 48px); overflow: auto; padding: 28px 34px 28px 74px;
+.journal-card { width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); box-sizing: border-box; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; outline: none; padding: 28px 34px 28px 74px;
   background: var(--paper); color: var(--paper-ink); box-shadow: 0 20px 60px rgba(0,0,0,.7); font-family: var(--type);
   background-image: linear-gradient(90deg, transparent 52px, rgba(176,55,44,.35) 52px 53px, transparent 53px),
     repeating-linear-gradient(180deg, transparent 0 29px, rgba(60,70,90,.13) 29px 30px); }
@@ -132,7 +132,20 @@
 .journal .diary .page .pl { font-family: var(--speech); font-size: 18px; color: var(--paper-ink); margin: 0 0 4px; font-style: italic; }
 .journal .diary .page .tr { font-family: var(--type); font-size: 12px; color: #7a7364; margin: 0; }
 .journal .diary .page.missing { background: transparent; border-style: dashed; color: #b0a890; }
-.journal .diary .page.missing p { margin: 0; letter-spacing: .4em; }
+.journal .diary .page.missing .gap { margin: 0; letter-spacing: .4em; }
+.journal .diary .page .place { margin: 0 0 4px; font-family: var(--type); font-size: 13px; color: #6a665c; }
+/* how many pages, by the place each is from */
+.journal .tally { margin: 14px 0 18px; padding: 12px 16px; background: #f3eedf; border: 1px solid #d8cfb6; }
+.journal .tally h3 { display: flex; align-items: baseline; margin: 0 0 6px; }
+.journal .tally h3 b { margin-left: auto; font-size: 22px; white-space: nowrap; }
+.journal .tally ul { display: block; }
+.journal .tally li { display: grid; grid-template-columns: 1fr auto 150px; gap: 4px 14px; align-items: center; padding: 6px 0; border-top: 1px dashed #c8bfa8; font-size: 16px; }
+.journal .tally .nos { display: flex; gap: 6px; }
+.journal .tally i { display: grid; place-content: center; box-sizing: border-box; width: 26px; height: 30px; border: 1px dashed #7a7364; color: #6a665c; font-size: 14px; font-style: normal; }
+.journal .tally i.got { border: 1px solid #24304a; background: #24304a; color: #f3eedf; }
+.journal .tally em { font-style: normal; font-size: 14px; text-align: right; color: #a02c22; }
+.journal .tally li.all em { color: #5e584d; }
+@media (max-width: 560px) { .journal-card { padding: 20px 16px 24px 30px; background-position: -34px 0, 0 0; } .journal .tally { padding: 10px 12px; } .journal .tally li { grid-template-columns: 1fr auto; } .journal .tally em { grid-column: 1 / -1; text-align: left; } .journal .tally li.all em { display: none; } }
 .journal .diary .page.whole { background: #24304a; border-color: #24304a; padding-left: 14px; transform: none; }
 .journal .diary .page.whole .pl { color: #e8e2d0; }
 .journal .diary .page.whole .tr { color: #a8b4c8; }
