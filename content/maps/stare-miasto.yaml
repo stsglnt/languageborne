@@ -1,4 +1,4 @@
-# Map 4: the Old Town (B1). The tram from Praga stops in the east. The Market Square in the middle with the
+# Map 4: the Old Town (B1). The tram from Praga stops in the east, and takes you back (`trams`). The Market Square in the middle with the
 # Mermaid, painted houses rebuilt from paintings, Pani Irena at her easel, Pan Tadeusz's shut bookshop with a
 # boarded nook beside it. In the west the brick Barbakan, its gate shut, and in it the archive and Witold,
 # the archivist (the boss). Past him, the road to Plac Defilad. Coordinates: x to the right, z toward the camera.
@@ -26,10 +26,21 @@ props:
   - { kind: slab, at: [0, 0], size: [48, 32, 2.4] }
   - { kind: floor, at: [0, 0], size: [48, 32], color: "#5e5248", seed: 4 }
 
-  # east: the tram stop where you get off
-  - { kind: tracks, at: [16, 11], size: [16] }
+  # east: the tram stop where you get off, and the tram, its front to the east
+  - { kind: tracks, at: [15, 11.8], size: [18] }
+  # (far enough back that it doesn't hide him as he gets off, and its door isn't the first thing he can use)
+  - { kind: tram, id: tramwaj, at: [11.5, 11.8], size: [8, 2.3, 2.9], text: "PRAGA" }
   - { kind: stop, at: [18, 7.6], size: [3.4, 1.4, 2.5] }
   - { kind: lantern, at: [13, 8.6], rot: 0, glow: amber }
+
+  # the street it leaves by, beyond the edge of the map
+  - { kind: floor, at: [53, 8], size: [58, 24], color: "#5e5248", seed: 6 }
+  - { kind: tracks, at: [53, 11.8], size: [58] }
+  - { kind: railing, at: [24.2, 3], rot: 90, size: [13] }
+  - { kind: townhouse, at: [38, 3], size: [12, 6, 9], seed: 17 }
+  - { kind: townhouse, at: [53, 3], size: [14, 6, 11], seed: 23 }
+  - { kind: lantern, at: [30.5, 8.2], rot: 0, glow: amber }
+  - { kind: lantern, at: [45, 8.2], rot: 0, glow: amber }
 
   # the Market Square: painted houses on three sides, the Mermaid in the middle
   - { kind: townhouse, at: [-1, -12.5], size: [22, 6, 11], seed: 3 }
@@ -134,8 +145,20 @@ grounds:
 
 exits:
   - { id: kawiarnia, at: [-1, -9.3], radius: 0.6, to: kawiarnia, spawn: [-3.9, 0.4], facing: 1.57 }
-  - { id: tram, at: [23.4, 11], radius: 0.9, to: praga, spawn: [-20.5, 5.2], facing: 0 }
   - { id: west, at: [-23.6, -6], radius: 0.9, to: plac-defilad, spawn: [23, 4], facing: -1.57, requires: { flags: [stare.archive-down] }, locked: west-locked }
+
+trams:
+  # the depot's tram from Praga, back again, with nobody in its cab
+  - prop: tramwaj
+    # (on the near side, where he can be seen getting on)
+    door: [14.35, 13.45]
+    end: 50
+    # (seen from the side until it goes dark)
+    wide: [36, 50]
+    lines: []
+    to: praga
+    spawn: [-20.5, 5.2]
+    facing: 0
 
 enemies:
   - { id: heavy-wall, type: guard-heavy, at: [-14.3, -11], facing: 1.57 }
