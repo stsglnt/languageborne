@@ -76,6 +76,8 @@ enemies:
     facing: 0
     boss:
       arena: { at: [0, 0], size: [20, 20] }
+      # it waits: the lift and the lamps beside it can be reached in peace
+      wakes: 5
       flag: palac.glos-down
       peace:
         requires: { items: [kartka-1, kartka-2, kartka-3, kartka-4, kartka-5, kartka-6, kartka-7, kartka-8] }

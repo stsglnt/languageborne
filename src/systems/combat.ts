@@ -26,6 +26,8 @@ export interface EnemySpawn {
     /** the ground it fights for, the whole of its arena: outside it a boss neither follows nor strikes (default: the
      *  map's ground its post stands in) */
     arena?: Area;
+    /** it lets you be until you come this near (metres) or hit it (default: as far as it notices you) */
+    wakes?: number;
     /** a way past without a fight: while `requires` holds it won't attack and you can talk to it (`dialogue`);
      *  once `restored` is set it stands down for good, goes by `name` and turns back into the person it was (`human`) */
     peace?: { requires: import('../content/types').Condition; dialogue: string; name: string; restored: string; human?: Look };
@@ -280,7 +282,7 @@ export class Enemy {
         if (this.harmless) this.rig.charge(0);
         const pace = T.speed * (back ? 0.6 : 0.3) * dt;
         if (w.length() > 0.3) { w.normalize(); dx = w.x * pace; dz = w.z * pace; face(w, 4); }
-        if (here && sees && dist < T.notice && !this.harmless) this.phase = 'chase';
+        if (here && sees && dist < (this.spawn.boss?.wakes ?? T.notice) && !this.harmless) this.phase = 'chase';
         break;
       }
       case 'chase': {

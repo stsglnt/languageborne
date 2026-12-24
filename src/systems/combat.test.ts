@@ -53,6 +53,25 @@ describe('enemy strikes', () => {
     expect(e.provoked).toBe(false);
   });
 
+  it('the Voice leaves you alone by the lift and at the lamps, until you come near or hit it', () => {
+    const roof = c.maps.get('palac')!, col = new Collision(), spawn = roof.enemies!.find(e => e.id === 'glos')!;
+    const run = (e: ReturnType<typeof makeEnemy>, x: number, z: number, secs: number) => { for (let t = 0; t < secs; t += 1 / 60) e.update(1 / 60, t, new THREE.Vector3(x, 0, z), true, col); };
+    for (const [x, z] of [roof.spawn.at, roof.inspect![0].at, [2.75, 7.2]]) {
+      const e = makeEnemy(spawn, c.enemies);
+      run(e, x, z, 60);
+      expect(e.engaged).toBe(false);
+      e.hurt(1, new THREE.Vector3(x, 0, z));
+      run(e, x, z, 1);
+      expect(e.engaged).toBe(true);
+    }
+    const e = makeEnemy(spawn, c.enemies);
+    run(e, 0, 1.4, 1);
+    expect(e.engaged).toBe(true);
+    // once awake it does not give up just because you step back to the lift
+    run(e, ...(roof.spawn.at as [number, number]), 1);
+    expect(e.engaged).toBe(true);
+  });
+
   it('the station boss chains up to three swings in a row', () => {
     // wind-up 1.15, then two quick follow-ups (0.63 each) with 0.18 strikes between: three within 3 s
     expect(strikes('station-guard', new THREE.Vector3(0, 0, 1.5), 3)).toBe(3);
