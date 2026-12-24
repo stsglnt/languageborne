@@ -1,7 +1,7 @@
 # Map 4: the Old Town (B1). The tram from Praga stops in the east, and takes you back (`trams`). The Market Square in the middle with the
 # Mermaid, painted houses rebuilt from paintings, Pani Irena at her easel, Pan Tadeusz's shut bookshop with a
 # boarded nook beside it. In the west the brick Barbakan, its gate shut, and in it the archive and Witold,
-# the archivist (the boss). Through the archive's door behind him, the road to Plac Defilad. Coordinates: x to the right, z toward the camera.
+# the archivist (the boss). Through the archive's door behind him, Podwale, and the tram to Plac Defilad. Coordinates: x to the right, z toward the camera.
 id: stare-miasto
 name: Stare Miasto
 size: [48, 32]
@@ -175,7 +175,7 @@ grounds:
 
 exits:
   - { id: kawiarnia, at: [-1, -9.3], radius: 0.6, to: kawiarnia, spawn: [-3.9, 0.4], facing: 1.57 }
-  - { id: west, at: [-23.6, -6], radius: 0.9, to: plac-defilad, spawn: [23, 4], facing: -1.57, requires: { flags: [stare.archive-down] }, locked: west-locked }
+  - { id: west, at: [-23.6, -6], radius: 0.9, to: podwale, spawn: [8, -7.6], facing: 0, requires: { flags: [stare.archive-down] }, locked: west-locked }
 
 trams:
   # the depot's tram from Praga, back again, with nobody in its cab

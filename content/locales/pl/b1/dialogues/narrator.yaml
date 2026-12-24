@@ -25,6 +25,15 @@ nodes:
     en: "The way is clear. There's light behind the archive door, and the signpost says “Plac Defilad”. That's where the Palace stands. I have to go through that door."
     effects: [{ set: stare.way-known }]
     end: true
+  # the street behind the archive, and the first ride from there
+  podwale-arrive:
+    say: "Podwale. Ulica pod starym murem, po drugiej stronie archiwum. Na przystanku stoi tramwaj, jakby na kogoś czekał."
+    en: "Podwale. The street under the old wall, on the other side of the archive. A tram is standing at the stop, as if it were waiting for someone."
+    end: true
+  tram-palace:
+    say: "Znowu nikt nie prowadzi. Gdybym szedł pieszo, byłbym na placu dopiero rano. A tak tramwaj zawiezie mnie tam i z powrotem."
+    en: "Nobody is driving this one either. If I were walking, I wouldn't reach the square until morning. This way the tram will take me there and back."
+    end: true
   echo-apples:
     say: "Z kawiarni pachnie szarlotką. Kwaśne jabłka, cynamon. Ktoś piekł taką w niedziele i śpiewał przy tym, trochę fałszywie. Znam tę melodię. Nie pamiętam tylko, kto śpiewał."
     en: "The café smells of apple cake. Sour apples, cinnamon. Someone used to bake one like that on Sundays and sing while doing it, a little out of tune. I know the melody. I just can't remember who was singing."

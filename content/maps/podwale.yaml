@@ -1,0 +1,78 @@
+# Podwale: the street under the old city wall, on the far side of the archive (B1). Through the archive's door you come out here,
+# and the tram that stands at the stop takes you to Plac Defilad, and back again (`trams`).
+# Coordinates: x to the right, z toward the camera, metres.
+id: podwale
+name: Podwale
+size: [36, 20]
+center: [0, 0]
+spawn: { at: [8, -7.6], facing: 0 }
+
+env:
+  sky: ["#14141e", "#201c28", "#2c2630", "#2c2630"]
+  fog: { color: "#2a2430", near: -8, far: 28 }
+  ambient: { sky: "#9a90a0", ground: "#241c20", intensity: 1.85 }
+  key: { color: "#e8d0c0", intensity: 0.85 }
+  reflections: 0.25
+  exposure: 1.1
+  puddles: 0.5
+
+props:
+  - { kind: slab, at: [0, 0], size: [36, 20, 2.4] }
+  - { kind: floor, at: [0, 0], size: [36, 20], color: "#5e5248", seed: 9 }
+
+  # north: the city wall between its towers, and the archive's other door, the way back to the Old Town
+  - { kind: archive, at: [8, -9.65], size: [12, 3.4, 4.6], text: "STARE MIASTO", script: pl, seed: 6 }
+  - { kind: wall, at: [-8.5, -9.9], size: [19, 0.6, 4], color: "#7a3a2a" }
+  - { kind: wall, at: [16.4, -9.9], size: [3.2, 0.6, 4], color: "#7a3a2a" }
+  - { kind: wall, at: [1.2, -9.5], size: [1.8, 1.8, 5.4], color: "#6a3024" }
+  - { kind: wall, at: [14.8, -9.5], size: [1.8, 1.8, 5.4], color: "#6a3024" }
+  - { kind: wall, at: [-11, -9.5], size: [2.2, 1.8, 5.4], color: "#6a3024" }
+  - { kind: chalk, at: [-4.6, -9.58, 0.8], size: [1.7, 0.9], mark: swan, lines: ["Gdzie mur,", "tam i brama."], seed: 47 }
+  - { kind: bench, at: [-7.4, -9] }
+  - { kind: crate, id: crate-podwale, at: [16.2, -8.4], rot: 12, breakable: { drop: 4 } }
+  - { kind: lantern, at: [4.4, -6.4], rot: 0, glow: amber }
+  - { kind: lantern, at: [-8.6, -5.6], rot: 0, glow: amber }
+  - { kind: lantern, at: [12.4, 1], rot: 0, glow: amber }
+
+  # the stop, and the tram, its front to the west
+  - { kind: tracks, at: [0, 4], size: [36] }
+  - { kind: tram, id: tramwaj, at: [0, 4], rot: 180, size: [8, 2.3, 2.9], text: "PLAC DEFILAD", script: pl }
+  - { kind: stop, at: [4.6, 0.2], size: [3.4, 1.4, 2.5] }
+  - { kind: railing, at: [0, 9.4], size: [36] }
+
+  # the street it leaves by, beyond the edge of the map
+  - { kind: floor, at: [-47, 1], size: [58, 24], color: "#5e5248", seed: 11 }
+  - { kind: tracks, at: [-47, 4], size: [58] }
+  - { kind: railing, at: [-17.8, -3.5], rot: 90, size: [12] }
+  - { kind: townhouse, at: [-30, -5], size: [14, 6, 10], seed: 27 }
+  - { kind: townhouse, at: [-46, -5], size: [12, 6, 8], seed: 31 }
+  - { kind: lantern, at: [-24.5, 0.4], rot: 0, glow: amber }
+  - { kind: lantern, at: [-38, 0.4], rot: 0, glow: amber }
+
+  # where it goes: the Palace, nearer now
+  - { kind: spire, at: [-52, -62], size: [1.6] }
+
+triggers:
+  - { id: arrive-line, kind: narrate, at: [8, -7], radius: 1.6, node: podwale-arrive, when: { notFlags: [stare.tram-ridden] } }
+
+checkpoints:
+  - { id: przystanek-podwale, at: [4.6, 1.6], name: Podwale, seat: { at: [4.6, -0.15], facing: 0, h: 0.45 } }
+
+exits:
+  - { id: archiwum, at: [8, -9.6], radius: 0.9, to: stare-miasto, spawn: [-22, -6], facing: 1.57 }
+
+trams:
+  # nobody in its cab here either
+  - prop: tramwaj
+    door: [2.85, 5.65]
+    end: -45
+    # (seen from the side until it goes dark)
+    wide: [-31, -45]
+    ridden: stare.tram-ridden
+    lines:
+      - { x: -20, node: tram-palace, when: { notFlags: [stare.tram-ridden] } }
+    to: plac-defilad
+    spawn: [22, 10.9]
+    facing: -1.57
+
+life: { people: 2, sitters: 0, chats: false, dogs: 0, cats: 1 }

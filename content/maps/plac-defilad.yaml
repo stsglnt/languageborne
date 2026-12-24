@@ -1,11 +1,11 @@
 # Map 5: Plac Defilad (B2). A wide, empty parade square under the Palace of Culture. You come in from the
-# east (from the Old Town). Prof. Agnieszka Lis on a bench in the east, Pan Wiesław's locksmith booth in the west,
+# east, on the tram from the Old Town's wall (Podwale), which waits there to take you back (`trams`). Prof. Agnieszka Lis on a bench in the east, Pan Wiesław's locksmith booth in the west,
 # and in the north the Palace's great doors, which only the whole key opens. One of the Silent stands before them.
 id: plac-defilad
 name: Plac Defilad
 size: [52, 34]
 center: [0, 0]
-spawn: { at: [23, 4], facing: -1.57 }
+spawn: { at: [22, 10.9], facing: -1.57 }
 
 env:
   sky: ["#0e1018", "#161a26", "#1e2432", "#1e2432"]
@@ -67,13 +67,23 @@ props:
   - { kind: crate, id: crate-defilad-w, at: [-21.5, 9], breakable: { drop: 5 } }
   - { kind: chalk, at: [-19.6, 7.02, 0.6], size: [1.4, 0.7], mark: swan, lines: ["Co rozłożone,", "da się złożyć."], seed: 51 }
 
-  # east edge: the tram stop
-  - { kind: tracks, at: [20, 12], size: [12] }
+  # east edge: the tram stop where you get off, and the tram, its front to the east
+  - { kind: tracks, at: [17, 12], size: [18] }
+  - { kind: tram, id: tramwaj, at: [13.5, 12], size: [8, 2.3, 2.9], text: "STARE MIASTO", script: pl }
   - { kind: stop, at: [20, 9.5], size: [3.4, 1.4, 2.5] }
 
+  # the street it leaves by, beyond the edge of the map
+  - { kind: floor, at: [55, 8], size: [58, 24], color: "#5e5c58", seed: 14 }
+  - { kind: tracks, at: [55, 12], size: [58] }
+  - { kind: railing, at: [25.8, 0], rot: 90, size: [20] }
+  - { kind: block, at: [40, 2], size: [12, 7, 14], seed: 91 }
+  - { kind: block, at: [56, 2], size: [14, 7, 18], seed: 93 }
+  - { kind: lamp, at: [32, 8], rot: 0, glow: "#d8e8ff" }
+  - { kind: lamp, at: [47, 8], rot: 0, glow: "#d8e8ff" }
+
 triggers:
-  - { id: arrive-shot, kind: camera, at: [21.5, 4], radius: 1.6, lookAt: [0, 55, -40], hold: 5 }
-  - { id: arrive-line, kind: narrate, at: [21.5, 4], radius: 1.6, node: defilad-arrive }
+  - { id: arrive-shot, kind: camera, at: [21, 10.9], radius: 1.6, lookAt: [0, 55, -40], hold: 5 }
+  - { id: arrive-line, kind: narrate, at: [21, 10.9], radius: 1.6, node: defilad-arrive }
   - { id: echo-hand, kind: narrate, at: [0, -8.5], radius: 3, node: echo-hand, when: { flags: [stare.kuba-again], notFlags: [defilad.hand-echo] } }
 
 pickups:
@@ -117,8 +127,19 @@ grounds:
 
 exits:
   - { id: szatnia, at: [10.6, -15.05], radius: 0.6, to: szatnia, spawn: [-4.3, 1.6], facing: 1.57 }
-  - { id: east, at: [25.3, 4], radius: 0.9, to: stare-miasto, spawn: [-22, -6], facing: 1.57 }
   - { id: palace, at: [0, -16.2], radius: 1.0, to: palac, spawn: [0, 7.4], facing: 3.14, requires: { flags: [defilad.doors-open] } }
+
+trams:
+  # back to the street under the Old Town's wall
+  - prop: tramwaj
+    door: [16.35, 13.65]
+    end: 52
+    # (seen from the side until it goes dark)
+    wide: [38, 52]
+    lines: []
+    to: podwale
+    spawn: [6.4, 1.8]
+    facing: 0
 
 enemies:
   - { id: elite-door-w, type: guard-elite, at: [-3, -12.6], facing: 0 }
