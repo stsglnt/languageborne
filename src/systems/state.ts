@@ -2,6 +2,7 @@
 // is reported (for the save, the stats and the HUD) through `onChange` and `onEvent`.
 import type { Condition, Effect } from '../content/types';
 import type { LbEvent } from '../platform/api';
+import type { Kept } from './kept';
 import { slowaWord } from './plural';
 
 export const MAX_HP = 100;
@@ -33,6 +34,8 @@ export interface SaveState {
   /** "map:id" of things smashed and pickups taken: they stay that way */
   broken: string[];
   taken: string[];
+  /** words the player clicked to keep (systems/kept); missing in saves from before there were any */
+  words?: Kept[];
 }
 
 export function freshSave(map: string, x: number, z: number, facing = 0): SaveState {

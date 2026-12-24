@@ -5,6 +5,7 @@
 import { audio } from '../../audio/audio';
 import type { Content } from '../../content';
 import type { PuzzleDef } from '../../systems/puzzles';
+import { enButton } from '../english';
 import { esc } from '../format';
 import { views } from './views';
 import './puzzle.css';
@@ -72,7 +73,7 @@ export class PuzzleWindow {
     const how = p.type === 'pieces' && p.turn ? ['Dotknij, żeby obrócić. Przeciągnij, żeby zamienić.', 'Tap to turn. Drag to swap.'] : HOW[p.type];
     this.el.innerHTML = `
       <section class="pz-card pz-${p.type}" role="dialog" aria-modal="true" aria-label="${esc(p.title)}">
-        <header><h2>${esc(p.title)} <small lang="en">${esc(p.en)}</small></h2><button class="pz-x" data-x aria-label="Zamknij (Esc)">✕</button></header>
+        <header><h2>${esc(p.title)} <small lang="en">${esc(p.en)}</small></h2>${enButton()}<button class="pz-x" data-x aria-label="Zamknij (Esc)">✕</button></header>
         ${p.clue ? `<p class="pz-clue">${esc(p.clue)} <small lang="en">${esc(p.clueEn ?? '')}</small></p>` : ''}
         <div class="pz-host" data-host></div>
         <div class="pz-hints" data-hints aria-live="polite"></div>
@@ -150,7 +151,7 @@ export class PuzzleWindow {
     // a thing matters more than the words that came with it
     const cards = (items.length ? items : words).map(x => ({ pl: x.pl, en: x.en }));
     this.el.innerHTML = `<section class="pz-found" role="dialog" aria-modal="true">
-      <h2>${items.length ? 'Znalezione' : 'Znalezione słowa'} <small lang="en">${items.length ? 'found' : 'words found'}</small></h2>
+      <h2>${items.length ? 'Znalezione' : 'Znalezione słowa'} <small lang="en">${items.length ? 'found' : 'words found'}</small> ${enButton()}</h2>
       <div class="pz-cards">${cards.map((w, i) => `<div class="pz-word" style="--i:${i}"><b>${esc(w.pl)}</b><span lang="en">${esc(w.en)}</span></div>`).join('')}</div>
       <button class="btn primary" data-go>dalej</button></section>`;
     cards.forEach((_, i) => setTimeout(() => audio.play('type'), 250 + i * 420));

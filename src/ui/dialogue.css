@@ -26,15 +26,14 @@
 .thought .en { font-size: 14px; color: #665e4a; margin-top: 5px; }
 .thought .dlg-foot { margin-top: 2px; }
 .thought .dlg-foot button, .thought .dlg-next { color: #7d7358; }
-.thought .dlg-foot button:hover, .thought .dlg-foot button.on { color: #1b1814; }
-.dlg .en { display: none; font-family: var(--type); color: var(--muted); font-size: 15px; margin-top: 8px; }
-.dlg .en.shown { display: block; }
+.thought .dlg-foot button:not([aria-pressed="true"]):hover { color: #1b1814; }
+.dlg .en { font-family: var(--type); color: var(--muted); font-size: 15px; margin-top: 8px; }
 .dlg .hint[hidden] { display: none; }
 .dlg-foot { max-width: 860px; margin: 10px auto 0; display: flex; justify-content: flex-end; align-items: center; gap: 18px; }
 .dlg-foot button, .dlg-next { font-family: var(--type); font-size: 14px; color: var(--muted); }
-.dlg-foot button { background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.dlg-foot button:not(.en-btn) { background: none; border: 0; padding: 4px 0; cursor: pointer; }
 .dlg-foot button:hover { color: var(--ink); }
-.dlg-foot button.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+.dlg-foot .en-btn[aria-pressed="true"] { color: #fff; }
 .dlg-foot button:disabled { opacity: .35; cursor: default; }
 .dlg-check { color: var(--ink) !important; }
 .dlg-check::after { content: ' →'; color: var(--red); }

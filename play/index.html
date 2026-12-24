@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#0b0b0c">
+  <script>try { if (localStorage.getItem('lb-english') === '1') document.documentElement.classList.add('en-on'); } catch { /* ok */ }</script>
   <title>Languageborne · Gra</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
@@ -19,6 +20,7 @@
     #boot .foot { position: absolute; left: 50%; top: 50%; width: min(420px, 84vw); transform: translateX(-50%); text-align: center; }
     #boot .say { margin: 0; font-size: 18px; min-height: 1.3em; }
     #boot .en { margin: 4px 0 20px; font-size: 14px; color: #8b867b; min-height: 1.3em; }
+    html:not(.en-on) #boot:not(.stuck) .en { visibility: hidden; }
     /* the line to Centralna: it fills as things arrive */
     #boot .line { position: relative; height: 2px; background: #34322e; }
     #boot .line i { position: absolute; inset: 0; background: #b0372c; transform-origin: 0 50%; transform: scaleX(var(--line)); transition: transform .5s ease-out; }

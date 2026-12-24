@@ -21,7 +21,8 @@ import { Journal } from '../ui/journal';
 import { Settings } from '../ui/settings';
 import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
-import { comic } from '../ui/comic';
+import { sheet } from '../ui/sheet';
+import { kept } from '../ui/words';
 import { beeps, flatline } from '../ui/monitor';
 import { runExam } from '../systems/exam';
 import type { IntroDef } from '../world/map';
@@ -70,6 +71,7 @@ export async function boot(loading: Loading) {
   if (!c.maps.has(loaded.map)) loaded = { ...loaded, map: start.id, pos: { x: start.spawn.at[0], z: start.spawn.at[1], facing: start.spawn.facing ?? 0 }, checkpoint: null, echo: null };
   if (loaded.checkpoint && !c.maps.has(loaded.checkpoint.map)) loaded.checkpoint = null;
   const state = new GameState(loaded);
+  kept.adopt(loaded.words);
   state.onEvent = e => events.push(e);
   // an older save that is already past what a puzzle opens is never sent back to it
   for (const p of c.puzzles.values()) if (!state.has(p.flag) && p.past?.some(k => state.check(k))) state.set(p.flag);
@@ -118,12 +120,14 @@ export async function boot(loading: Loading) {
 
   // saving: what changed is written at once locally and a few seconds later to the server
   let world!: World;
-  const snapshot = (): SaveState => ({ ...state.s, map: world.id, pos: { x: player.pos.x, z: player.pos.z, facing: player.facing } });
+  const snapshot = (): SaveState => ({ ...state.s, map: world.id, pos: { x: player.pos.x, z: player.pos.z, facing: player.facing }, words: kept.list });
   /** a new game was asked for: nothing of this one may be written any more */
   let leaving = false;
   const save = () => { if (!leaving) saves.save(snapshot()); };
   let dirty = false, saveTimer = 0, traveling = false, cinematic = false;
   state.onChange = () => { dirty = true; updateClarity(); };
+  // (in a moving train it waits, like every other save)
+  kept.onChange = () => { if (arrival || departure || tram || ward) dirty = true; else save(); };
   const fired = new Set<string>();
 
   /** waits until the engine has found how sharp a picture this device can draw quickly (or `cap` ms have gone by) */
@@ -353,7 +357,7 @@ export async function boot(loading: Loading) {
     hud.setVisible(false);
     const narrator = c.dialogues.get('narrator')!;
     const opening = intro.prologue.map(id => ({ pl: narrator.nodes[id]?.say ?? '', en: narrator.nodes[id]?.en ?? '' }));
-    const read = intro.comic?.length ? comic(document.body, opening.map((l, k) => ({ ...l, image: intro.comic![k] }))) : prologue(document.body, opening);
+    const read = intro.comic?.length ? sheet(document.body, opening.map((l, k) => ({ ...l, image: intro.comic![k] }))) : prologue(document.body, opening);
     reading = true;
     void read.then(() => { reading = false; });
     const here = car && await Promise.all([Promise.race([car.ready, read.then(() => new Promise<boolean>(r => setTimeout(() => r(false), 6000)))]), read]).then(r => r[0]);

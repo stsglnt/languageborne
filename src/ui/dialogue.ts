@@ -7,15 +7,16 @@ import type { Test } from '../content/types';
 import type { DialogueUI } from '../systems/dialogue';
 import { gradeOrder, gradeTyped, shuffle, tiles } from '../systems/grading';
 import { clarity, forgotten, garble, hash, jargon } from '../systems/aphasia';
-import { comic } from './comic';
+import { enButton, toggleEnglish } from './english';
 import { esc } from './format';
+import { sheet } from './sheet';
+import { clickable, pressWord } from './words';
 import './dialogue.css';
-
-const SHOW_EN_KEY = 'lb-show-translation';
 
 export class DialogueBox implements DialogueUI {
   private el: HTMLDivElement;
-  private showEn: boolean;
+  /** the line on screen, for a click on one of its words */
+  private said = { pl: '', en: '' };
   /** while a line is still settling into words: finishes it at once (the first key press does this) */
   private settling: (() => void) | null = null;
   open = false;
@@ -31,7 +32,6 @@ export class DialogueBox implements DialogueUI {
     this.el.className = 'dlg';
     this.el.hidden = true;
     host.append(this.el);
-    try { this.showEn = localStorage.getItem(SHOW_EN_KEY) === '1'; } catch { this.showEn = false; }
   }
 
   private frame(speaker: string, body: string, foot = '', kind: '' | 'slip' | 'thought' = '') {
@@ -43,19 +43,10 @@ export class DialogueBox implements DialogueUI {
         <div class="dlg-who">${esc(speaker)}</div>
         ${body}
       </div>
-      <div class="dlg-foot">${foot}<button class="dlg-en ${this.showEn ? 'on' : ''}" data-en title="T">en</button></div>`;
-    const enBtn = this.el.querySelector<HTMLButtonElement>('[data-en]')!;
-    enBtn.onclick = e => { e.stopPropagation(); this.toggleEn(); };
+      <div class="dlg-foot">${foot}${enButton()}</div>`;
   }
 
-  private toggleEn() {
-    this.showEn = !this.showEn;
-    try { localStorage.setItem(SHOW_EN_KEY, this.showEn ? '1' : '0'); } catch { /* ok */ }
-    this.el.querySelectorAll('.en').forEach(e => e.classList.toggle('shown', this.showEn));
-    this.el.querySelector('[data-en]')?.classList.toggle('on', this.showEn);
-  }
-
-  private en(text: string) { return text ? `<div class="en ${this.showEn ? 'shown' : ''}">${esc(text)}</div>` : ''; }
+  private en(text: string) { return text ? `<div class="en" lang="en">${esc(text)}</div>` : ''; }
 
   /** resolve on click, Space, Enter or E; T toggles the translation */
   private waitKey(extra: (e: KeyboardEvent) => boolean = () => false): Promise<void> {
@@ -64,10 +55,10 @@ export class DialogueBox implements DialogueUI {
       const done = () => { over = true; this.release = null; removeEventListener('keydown', onKey, true); this.el.removeEventListener('click', onClick); audio.play('tick'); resolve(); };
       const go = () => { if (this.settling) this.settling(); else done(); };
       const onKey = (e: KeyboardEvent) => {
-        if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); this.toggleEn(); return; }
+        if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); toggleEnglish(); return; }
         if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code) || extra(e)) { e.preventDefault(); e.stopPropagation(); go(); }
       };
-      const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button')) go(); };
+      const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button') && !pressWord(e.target, this.said.pl, this.said.en)) go(); };
       // let the key that opened the dialogue go up first
       this.release = done;
       setTimeout(() => { if (over) return; addEventListener('keydown', onKey, true); this.el.addEventListener('click', onClick); }, 120);
@@ -78,8 +69,8 @@ export class DialogueBox implements DialogueUI {
     if (this.hurried) return;
     if (script === 'garbled') {
       // someone who has lost their words: fluent nonsense and one word they keep coming back to;
-      // beneath, what the traveler makes of it, always shown
-      this.frame(speaker, `<div class="pl jargon">${esc(forgotten(pl, speaker))}</div><div class="gloss">${esc(en)}</div>`, '<span class="dlg-next">▸</span>');
+      // beneath, in English, what the traveler makes of it
+      this.frame(speaker, `<div class="pl jargon">${esc(forgotten(pl, speaker))}</div><div class="gloss" lang="en">${esc(en)}</div>`, '<span class="dlg-next">▸</span>');
       await this.waitKey();
       return;
     }
@@ -87,7 +78,8 @@ export class DialogueBox implements DialogueUI {
     const thought = !speaker, own = thought || speaker === 'Ty';
     this.frame(thought ? 'w myślach' : speaker, `<div class="pl"></div>${this.en(en)}`, '<span class="dlg-next">▸</span>', thought ? 'thought' : '');
     const el = this.el.querySelector<HTMLElement>('.pl')!;
-    el.textContent = pl;
+    this.said = { pl, en };
+    el.innerHTML = clickable(pl);
     const c = clarity();
     if (own) this.slip(el, pl, c);
     else if (speaker !== 'Kartka z dziennika') this.settle(el, pl, c, speaker);
@@ -102,7 +94,7 @@ export class DialogueBox implements DialogueUI {
     await Promise.race([img.decode().catch(() => {}), new Promise(r => setTimeout(r, 6000))]);
     this.el.hidden = true;
     this.open = true;
-    await comic(document.body, [{ image, pl, en }]);
+    await sheet(document.body, [{ image, pl, en }]);
   }
 
   /** people's words arrive broken and settle into Polish, word by word; the lower the clarity, the longer it takes */
@@ -110,7 +102,7 @@ export class DialogueBox implements DialogueUI {
     if (c >= 0.85) return;
     const from = Math.max(0, c - 0.2), ms = 350 + 1300 * ((0.85 - c) / 0.85), t0 = performance.now();
     let raf = 0;
-    const stop = () => { cancelAnimationFrame(raf); el.textContent = pl; this.settling = null; };
+    const stop = () => { cancelAnimationFrame(raf); el.innerHTML = clickable(pl); this.settling = null; };
     const step = () => {
       const k = Math.min(1, (performance.now() - t0) / ms);
       el.textContent = garble(pl, k >= 1 ? 1 : from + (1 - from) * k * k, salt);
@@ -128,7 +120,7 @@ export class DialogueBox implements DialogueUI {
     const at = w.index!, wrong = jargon(w[0], hash(w[0]));
     el.innerHTML = `${esc(pl.slice(0, at))}<span class="slip">${esc(wrong)}</span>${esc(pl.slice(at + w[0].length))}`;
     const timer = setTimeout(() => stop(), 900);
-    const stop = () => { clearTimeout(timer); el.textContent = pl; this.settling = null; };
+    const stop = () => { clearTimeout(timer); el.innerHTML = clickable(pl); this.settling = null; };
     this.settling = stop;
   }
 
@@ -143,7 +135,7 @@ export class DialogueBox implements DialogueUI {
       const onKey = (e: KeyboardEvent) => {
         const k = Number(e.key);
         if (k >= 1 && k <= n) { e.preventDefault(); e.stopPropagation(); finish(k - 1); }
-        if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); this.toggleEn(); }
+        if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); toggleEnglish(); }
       };
       addEventListener('keydown', onKey, true);
       this.el.querySelectorAll<HTMLButtonElement>('.opt').forEach(b => { b.onclick = () => finish(Number(b.dataset.i)); });
@@ -151,7 +143,7 @@ export class DialogueBox implements DialogueUI {
   }
 
   private head(t: Test) {
-    return `<div class="pl">${esc(t.prompt)}</div><div class="en shown hint" hidden>${esc(t.hint)}</div>`;
+    return `<div class="pl">${esc(t.prompt)}</div><div class="en hint" hidden>${esc(t.hint)}</div>`;
   }
 
   private hintButton() {

@@ -1,12 +1,13 @@
-// The prologue: a few lines typed out over black, the traveler's own voice, each with its English beneath.
+// The prologue: a few lines typed out over black, the traveler's own voice, each with its English beneath (while it is on).
 // `white`: the same over white light (the endings), with the monitor's steady beep under it.
 // A click or a key shows the whole line at once, or moves on to the next.
 import { audio } from '../audio/audio';
+import { enButton, toggleEnglish } from './english';
 
 export function prologue(host: HTMLElement, lines: { pl: string; en: string }[], opts: { white?: boolean } = {}): Promise<void> {
   const el = document.createElement('div');
   el.className = opts.white ? 'prologue white' : 'prologue';
-  el.innerHTML = '<div class="prologue-text"><p class="pl"></p><p class="en"></p></div><span class="prologue-next">▸</span>';
+  el.innerHTML = `<div class="prologue-text"><p class="pl"></p><p class="en" lang="en"></p></div>${enButton()}<span class="prologue-next">▸</span>`;
   host.append(el);
   const pl = el.querySelector<HTMLElement>('.pl')!, en = el.querySelector<HTMLElement>('.en')!;
   return new Promise(resolve => {
@@ -30,7 +31,7 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[],
       clearInterval(timer);
       clearTimeout(auto);
       removeEventListener('keydown', onKey, true);
-      el.removeEventListener('pointerdown', next);
+      el.removeEventListener('click', next);
       el.classList.add('out');
       setTimeout(() => el.remove(), 1600);
       resolve();
@@ -44,9 +45,9 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[],
       i++;
       if (i >= lines.length) finish(); else show();
     }
-    const onKey = (e: KeyboardEvent) => { if (['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') finish(); else next(); } };
+    const onKey = (e: KeyboardEvent) => { if (['Space', 'Enter', 'KeyE', 'KeyT', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') finish(); else if (e.code === 'KeyT') toggleEnglish(); else next(); } };
     addEventListener('keydown', onKey, true);
-    el.addEventListener('pointerdown', next);
+    el.addEventListener('click', next);
     if (lines.length) show(); else finish();
   });
 }

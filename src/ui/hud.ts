@@ -100,7 +100,7 @@ export class Hud {
   /** someone's voice from a window (or behind a wall), not to him: as much of it as he can make out */
   voice(from: string, pl: string, en: string, clear = false) {
     const c = clear ? 1 : clarity();
-    this.voiceEl.innerHTML = `<small>${esc(from)}</small><span lang="pl">${esc(garble(pl, c, 'voice'))}</span>${c >= 0.5 ? `<em>${esc(en)}</em>` : ''}`;
+    this.voiceEl.innerHTML = `<small>${esc(from)}</small><span lang="pl">${esc(garble(pl, c, 'voice'))}</span>${c >= 0.5 ? `<em lang="en">${esc(en)}</em>` : ''}`;
     this.voiceEl.classList.add('on');
     clearTimeout(this.voiceT);
     this.voiceT = window.setTimeout(() => this.voiceEl.classList.remove('on'), 5200);

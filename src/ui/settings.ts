@@ -1,4 +1,6 @@
 // Settings (ustawienia): the one button on the picture. Behind it the sound, the keys, the notebook and a new game.
+import { enButton } from './english';
+
 const KEYS: [keys: string[], also: string, pl: string, en: string][] = [
   [['W', 'A', 'S', 'D'], 'klik', 'idź', 'walk'],
   [['Spacja'], 'trzymaj', 'biegnij', 'run'],
@@ -37,6 +39,7 @@ export class Settings {
       <label>${two('muzyka', 'music')}<input type="range" min="0" max="100" data-vol="music"></label>
       <label>${two('efekty', 'effects')}<input type="range" min="0" max="100" data-vol="sfx"></label>
       <button data-mute></button>
+      <div class="lang">tłumaczenie / English ${enButton()}</div>
       ${touch ? '' : `<dl>${KEYS.map(([k, also, pl, en]) => `<dt>${k.map(x => `<kbd>${x}</kbd>`).join('')}${also ? `<i>/ ${also}</i>` : ''}</dt><dd>${two(pl, en)}</dd>`).join('')}</dl>`}
       <button data-journal>${two('notatnik', 'notebook')}</button>
       <button class="new" data-new></button>

@@ -1,9 +1,12 @@
 // The notebook (notatnik): every word by topic. Learned words (passed in a test) are bright with a mark,
-// words you have only met are dim, the rest are hidden so you can see how much is left.
+// words you have only met are dim, the rest are hidden so you can see how much is left. On top, the words the player kept.
 import type { Content } from '../content';
 import type { SaveState } from '../systems/state';
 import type { Condition } from '../content/types';
+import { enButton } from './english';
 import { esc } from './format';
+import { kept } from './words';
+import { same } from '../systems/kept';
 import { slowaWord } from './hud';
 import { itemName, keyKnown, knownAs, pagesHeld, secretComplete } from '../content/collect';
 
@@ -31,8 +34,8 @@ export class Journal {
       const words = this.c.vocab.words.filter(w => w.topic === key && (w.level ?? '') === l);
       const n = words.filter(w => learned.has(w.id)).length;
       return `<h3>${esc(t.pl)}<small>${n}/${words.length}</small></h3><ul>${words.map(w => {
-        if (learned.has(w.id)) return `<li class="learned"><span class="pl">${esc(w.pl)}</span><span class="mark">✓</span> <span class="tr">${esc(w.en)}</span>${w.ex ? `<span class="ex">${esc(w.ex)} — ${esc(w.exEn ?? '')}</span>` : ''}</li>`;
-        if (met.has(w.id)) return `<li class="met"><span class="pl">${esc(w.pl)}</span> <span class="tr">${esc(w.en)}</span></li>`;
+        if (learned.has(w.id)) return `<li class="learned"><span class="pl">${esc(w.pl)}</span><span class="mark">✓</span> <span class="tr" lang="en">${esc(w.en)}</span>${w.ex ? `<span class="ex">${esc(w.ex)} <span lang="en">— ${esc(w.exEn ?? '')}</span></span>` : ''}</li>`;
+        if (met.has(w.id)) return `<li class="met"><span class="pl">${esc(w.pl)}</span> <span class="tr" lang="en">${esc(w.en)}</span></li>`;
         return '<li class="unknown"><span class="pl">· · ·</span></li>';
       }).join('')}</ul>`;
     }).join('');
@@ -52,19 +55,37 @@ export class Journal {
     const held = sec ? pagesHeld(this.c, has) : [];
     const diaryHtml = sec && held.length ? `<h3>${esc(knownAs(sec, holds).pl)}<small>${held.length}/${sec.pages.length}</small></h3><div class="diary">${sec.pages.map((p, i) => {
       const n = narrator?.nodes[p];
-      return has(p) && n ? `<div class="page"><span class="no">${i + 1}</span><p class="pl">${esc(n.say ?? '')}</p><p class="tr">${esc(n.en ?? '')}</p></div>` : `<div class="page missing"><span class="no">${i + 1}</span><p>· · ·</p></div>`;
-    }).join('')}${secretComplete(this.c, has) && sec.complete && narrator?.nodes[sec.complete] ? `<div class="page whole"><p class="pl">${esc(narrator.nodes[sec.complete].say ?? '')}</p><p class="tr">${esc(narrator.nodes[sec.complete].en ?? '')}</p></div>` : ''}</div>` : '';
+      return has(p) && n ? `<div class="page"><span class="no">${i + 1}</span><p class="pl">${esc(n.say ?? '')}</p><p class="tr" lang="en">${esc(n.en ?? '')}</p></div>` : `<div class="page missing"><span class="no">${i + 1}</span><p>· · ·</p></div>`;
+    }).join('')}${secretComplete(this.c, has) && sec.complete && narrator?.nodes[sec.complete] ? `<div class="page whole"><p class="pl">${esc(narrator.nodes[sec.complete].say ?? '')}</p><p class="tr" lang="en">${esc(narrator.nodes[sec.complete].en ?? '')}</p></div>` : ''}</div>` : '';
     const keyHtml = key && keyKnown(this.c, holds) && (has(key.item) || key.parts.some(has)) ? `<h3>${esc(itemName(this.c, key.item, holds))}<small>${has(key.item) ? '✓' : `${key.parts.filter(has).length}/${key.parts.length}`}</small></h3><div class="keyparts">${key.parts.map(p => `<span class="${has(p) || has(key.item) ? 'got' : ''}">${has(p) || has(key.item) ? esc(itemName(this.c, p, holds)) : '· · ·'}</span>`).join('')}</div>` : '';
     const items = Object.entries(s.items).map(([id, n]) => `${esc(itemName(this.c, id, holds))}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
     this.el.innerHTML = `<div class="journal-card">
       <button class="btn ghost close" data-close>zamknij</button>
-      <h2>Notatnik</h2>
+      ${enButton()}<h2>Notatnik</h2>
       <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
         <span>Sprawdziany: <b>${s.passed.length}</b></span>
         <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>
-      ${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
+      <section data-mine></section>${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
+    this.mine();
     this.el.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => this.close();
     this.el.hidden = false;
+  }
+
+  /** the words the player clicked in a line: the sentence each stood in, and its English on a press */
+  private mine() {
+    const host = this.el.querySelector<HTMLElement>('[data-mine]')!;
+    const bold = (say: string, w: string) => { const at = say.search(new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, 'iu')); return at < 0 ? esc(say) : `${esc(say.slice(0, at))}<b>${esc(say.slice(at, at + w.length))}</b>${esc(say.slice(at + w.length))}`; };
+    host.innerHTML = `<h3>Moje słowa <small lang="en">my words</small><small>${kept.list.length}</small></h3>
+      <p class="tip">${kept.list.length ? 'Dotknij słowa, żeby zobaczyć tłumaczenie. <span lang="en">Press a word to see the English.</span>' : 'Kliknij słowo w rozmowie, a zapisze się tutaj. <span lang="en">Click a word in a conversation and it is kept here.</span>'}</p>
+      <ul class="mine">${kept.list.map((k, i) => {
+        const known = this.c.vocab.words.find(v => same(v.pl) === same(k.w));
+        return `<li data-i="${i}"><span class="pl">${esc(k.w)}</span><span class="say">${bold(k.say, k.w)}</span><span class="tr" lang="en">${known ? `<b>${esc(known.en)}</b> · ` : ''}${esc(k.en)}</span><button data-drop aria-label="Skreśl: ${esc(k.w)}">✕</button></li>`;
+      }).join('')}</ul>`;
+    host.querySelectorAll<HTMLLIElement>('li').forEach(li => {
+      li.onclick = e => {
+        if ((e.target as Element).closest('[data-drop]')) { kept.remove(kept.list[Number(li.dataset.i)].w); this.mine(); } else li.classList.toggle('peek');
+      };
+    });
   }
 
   close() { this.el.hidden = true; }
