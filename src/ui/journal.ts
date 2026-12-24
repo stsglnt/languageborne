@@ -1,7 +1,8 @@
 // The notebook (notatnik): every word by topic. Learned words (passed in a test) are bright with a mark,
 // words you have only met are dim, the rest are hidden so you can see how much is left. On top, the words the player kept.
 import type { Content } from '../content';
-import type { SaveState } from '../systems/state';
+import { COATS, GameState, type SaveState } from '../systems/state';
+import { sideCasesHtml } from './ending';
 import type { Condition } from '../content/types';
 import { enButton } from './english';
 import { esc } from './format';
@@ -12,6 +13,8 @@ import { itemName, keyKnown, knownAs, pagesHeld, secretComplete } from '../conte
 
 export class Journal {
   private el: HTMLDivElement;
+  /** he changes his coat (none: his own) */
+  onCoat: (coat?: string) => void = () => {};
   get open() { return !this.el.hidden; }
 
   constructor(host: HTMLElement, private c: Content) {
@@ -59,14 +62,20 @@ export class Journal {
     }).join('')}${secretComplete(this.c, has) && sec.complete && narrator?.nodes[sec.complete] ? `<div class="page whole"><p class="pl">${esc(narrator.nodes[sec.complete].say ?? '')}</p><p class="tr" lang="en">${esc(narrator.nodes[sec.complete].en ?? '')}</p></div>` : ''}</div>` : '';
     const keyHtml = key && keyKnown(this.c, holds) && (has(key.item) || key.parts.some(has)) ? `<h3>${esc(itemName(this.c, key.item, holds))}<small>${has(key.item) ? '✓' : `${key.parts.filter(has).length}/${key.parts.length}`}</small></h3><div class="keyparts">${key.parts.map(p => `<span class="${has(p) || has(key.item) ? 'got' : ''}">${has(p) || has(key.item) ? esc(itemName(this.c, p, holds)) : '· · ·'}</span>`).join('')}</div>` : '';
     const items = Object.entries(s.items).map(([id, n]) => `${esc(itemName(this.c, id, holds))}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
+    // a second coat, once he has one; and after the ending, what he finished and what not
+    const coats = COATS.filter(has);
+    const coatsHtml = coats.length ? `<h3>Płaszcz <small lang="en">coat</small></h3><div class="coats">${['', ...coats].map(id => `<button type="button" data-coat="${id}" aria-pressed="${(s.coat ?? '') === id}">${id ? esc(itemName(this.c, id, holds)) : 'mój stary płaszcz'} <small lang="en">${id ? esc(this.c.items.get(id)?.en ?? '') : 'my old coat'}</small></button>`).join('')}</div>` : '';
+    const sideHtml = s.flags.includes('palac.awake') ? sideCasesHtml(this.c, new GameState(s)) : '';
     this.el.innerHTML = `<div class="journal-card">
       <button class="btn ghost close" data-close>zamknij</button>
       ${enButton()}<h2>Notatnik</h2>
       <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
         <span>Sprawdziany: <b>${s.passed.length}</b></span>
         <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>
-      <section data-mine></section>${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
+      ${coatsHtml}<section data-mine></section>${sideHtml}${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
     this.mine();
+    const buttons = this.el.querySelectorAll<HTMLButtonElement>('[data-coat]');
+    buttons.forEach(b => { b.onclick = () => { this.onCoat(b.dataset.coat || undefined); buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
     this.el.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => this.close();
     this.el.hidden = false;
   }

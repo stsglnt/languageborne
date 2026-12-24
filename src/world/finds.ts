@@ -362,9 +362,30 @@ function chalk(): Find {
   return { root: group(g) };
 }
 
+/** the railwayman's watch, open at the dial: it stopped at 14:37. A bow for a chain, and no chain */
+function watch(): Find {
+  const silver = solid(0xb4b7bd, 0.28, 0.85), dial = picture('dial', 512, 512, (x, w) => {
+    const c = w / 2;
+    x.fillStyle = '#e9e3d2'; x.fillRect(0, 0, w, w);
+    x.strokeStyle = x.fillStyle = '#1c1a17'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r = i % 5 ? 226 : 216; x.lineWidth = i % 5 ? 2 : 6; x.beginPath(); x.moveTo(c + Math.sin(a) * r, c - Math.cos(a) * r); x.lineTo(c + Math.sin(a) * 236, c - Math.cos(a) * 236); x.stroke(); }
+    x.font = "600 50px 'Oswald', sans-serif";
+    for (let i = 1; i <= 12; i++) { const a = (i / 12) * Math.PI * 2; x.fillText(String(i), c + Math.sin(a) * 180, c - Math.cos(a) * 180 + 3); }
+    const hand = (a: number, len: number, wide: number) => { x.save(); x.translate(c, c); x.rotate(a); x.beginPath(); x.moveTo(-wide, 26); x.lineTo(-wide * 0.6, -len); x.lineTo(0, -len - 20); x.lineTo(wide * 0.6, -len); x.lineTo(wide, 26); x.fill(); x.restore(); };
+    hand(((2 + 37 / 60) / 12) * Math.PI * 2, 104, 9); hand((37 / 60) * Math.PI * 2, 168, 6);
+    x.beginPath(); x.arc(c, c, 13, 0, Math.PI * 2); x.fill();
+  });
+  const profile = [[0, -0.007], [0.018, -0.0065], [0.0235, -0.003], [0.025, 0.001], [0.0245, 0.004], [0.0225, 0.0055], [0.0218, 0.0045]].map(([x, y]) => new THREE.Vector2(x, y));
+  const face = mesh(new THREE.CircleGeometry(0.0222, 64), new THREE.MeshStandardMaterial({ map: dial, roughness: 0.5 }), 0, 0, 0.0043);
+  const g = group(mesh(new THREE.LatheGeometry(profile, 72).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb4b7bd, roughness: 0.28, metalness: 0.85, side: THREE.DoubleSide })), face);
+  g.add(rod(0.0032, 0.007, silver, 0, 0.028), rod(0.0046, 0.005, silver, 0, 0.0335), mesh(new THREE.TorusGeometry(0.0085, 0.0013, 10, 36), silver, 0, 0.0405));
+  g.rotation.set(-0.12, 0.25, 0.1);
+  return { root: group(g) };
+}
+
 /** by item id; the finds that are no item (a few words and something to read) name theirs on the map (`thing:`) */
 const MODELS: Record<string, () => Find> = {
-  okulary: spectacles, klucz: oldKey, syrop: syrup, 'notes-marka': notebook, kot: cat, antena: antenna, czapka: bobbleHat, parasol: umbrella, silnik: numbered, welna: wool,
+  zegarek: watch, okulary: spectacles, klucz: oldKey, syrop: syrup, 'notes-marka': notebook, kot: cat, antena: antenna, czapka: bobbleHat, parasol: umbrella, silnik: numbered, welna: wool,
   strona: () => handwritten('wet', 55, { color: '#cfcab8', wet: true }),
   'list-edmunda': envelope,
   'klucz-pioro': keyPlate,

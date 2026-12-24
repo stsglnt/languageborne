@@ -108,6 +108,20 @@ function local(def: PropDef, x: number, y: number, z: number): THREE.Vector3 {
   return new THREE.Vector3(ax + x * Math.cos(r) + z * Math.sin(r), ay + y, az - x * Math.sin(r) + z * Math.cos(r));
 }
 
+/** cloth hanging from `top`, `long` metres down: an open tube, `w` and `d` its half width and depth from top (0) to hem (1) */
+function hungCloth(g: THREE.Group, top: number, long: number, w: (v: number) => number, d: (v: number) => number, folds: number, m: THREE.Material, x = 0, z = 0.15, tilt = 0) {
+  const N = 72, R = 30, pos: number[] = [], ix: number[] = [];
+  for (let j = 0; j <= R; j++) for (let i = 0; i <= N; i++) {
+    const v = j / R, a = i / N * Math.PI * 2, f = 1 + folds * v * Math.sin(a * 7 + v * 2) + folds * 0.5 * v * Math.sin(a * 11 - 1);
+    pos.push(Math.sin(a) * w(v) * f, -v * long + 0.006 * Math.sin(a * 5) * v, Math.cos(a) * d(v) * f);
+    if (j < R && i < N) { const p = j * (N + 1) + i; ix.push(p, p + N + 1, p + 1, p + 1, p + N + 1, p + N + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(ix); geo.computeVertexNormals();
+  const o = new THREE.Mesh(geo, m); o.position.set(x, top, z); o.rotation.z = tilt; o.castShadow = o.receiveShadow = true; g.add(o);
+}
+type HungArgs = [top: number, long: number, w: (v: number) => number, d: (v: number) => number, folds: number, m: THREE.Material, x?: number, z?: number, tilt?: number];
+
 // ---------- builders ----------
 type Builder = (def: PropDef, g: THREE.Group) => Omit<BuiltProp, 'root'>;
 
@@ -1545,6 +1559,19 @@ const builders: Record<string, Builder> = {
     return { colliders: [], anchors: [], occluder: false };
   },
 
+  /** a long black coat on a peg, on whatever is behind it; faces +z */
+  hungcoat(_def, g) {
+    const cloth = new THREE.MeshStandardMaterial({ color: 0x1b1c22, roughness: 0.9, side: THREE.DoubleSide }), lining = new THREE.MeshStandardMaterial({ color: 0x3a2a2c, roughness: 0.95, side: THREE.DoubleSide }), brass = new THREE.MeshStandardMaterial({ color: 0xb98a3c, roughness: 0.35, metalness: 0.8 });
+    const ease = THREE.MathUtils.smoothstep, hung = (...a: HungArgs) => hungCloth(g, ...a);
+    g.add(box(0.12, 0.05, 0.02, M.darkMetal, 0, 1.83, 0.01), box(0.02, 0.02, 0.1, M.darkMetal, 0, 1.845, 0.05));
+    hung(1.82, 1.2, v => 0.06 + 0.15 * ease(v, 0, 0.13) + 0.05 * v, v => 0.035 + 0.05 * ease(v, 0, 0.2) + 0.02 * v, 0.1, cloth, 0, 0.11);
+    hung(1.845, 0.1, v => 0.07 + 0.03 * v, v => 0.05 + 0.015 * v, 0.02, lining, 0, 0.11);
+    for (const s of [-1, 1]) hung(1.7, 0.66, v => 0.055 - 0.008 * v, v => 0.058 - 0.01 * v, 0.06, cloth, s * 0.2, 0.12, s * 0.06);
+    // two rows of railway buttons
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 8), brass); b.position.set(s * 0.05, 1.6 - i * 0.13, 0.205); g.add(b); }
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
   /** a coat stand with a child's jacket and his yellow hat on it; faces +z */
   coatstand(_def, g) {
     const wood = new THREE.MeshStandardMaterial({ color: 0x4a3324, roughness: 0.6 });
@@ -1556,17 +1583,7 @@ const builders: Record<string, Builder> = {
     for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { rod(0.012, 0.17, x * 0.08, 1.6, z * 0.08, z * 1.05, -x * 1.05); rod(0.012, 0.07, x * 0.155, 1.665, z * 0.155); }
     // the jacket hangs from the front arm by its loop: narrow at the collar, shoulders falling away, open folds at the hem
     const cloth = new THREE.MeshStandardMaterial({ color: 0x33475a, roughness: 0.95, side: THREE.DoubleSide }), lining = new THREE.MeshStandardMaterial({ color: 0x9a3b34, roughness: 0.95, side: THREE.DoubleSide });
-    const hung = (top: number, long: number, w: (v: number) => number, d: (v: number) => number, folds: number, m: THREE.Material, x = 0, z = 0.15, tilt = 0) => {
-      const N = 72, R = 30, pos: number[] = [], ix: number[] = [];
-      for (let j = 0; j <= R; j++) for (let i = 0; i <= N; i++) {
-        const v = j / R, a = i / N * Math.PI * 2, f = 1 + folds * v * Math.sin(a * 7 + v * 2) + folds * 0.5 * v * Math.sin(a * 11 - 1);
-        pos.push(Math.sin(a) * w(v) * f, -v * long + 0.006 * Math.sin(a * 5) * v, Math.cos(a) * d(v) * f);
-        if (j < R && i < N) { const p = j * (N + 1) + i; ix.push(p, p + N + 1, p + 1, p + 1, p + N + 1, p + N + 2); }
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(ix); geo.computeVertexNormals();
-      const o = new THREE.Mesh(geo, m); o.position.set(x, top, z); o.rotation.z = tilt; o.castShadow = o.receiveShadow = true; g.add(o);
-    };
+    const hung = (...a: HungArgs) => hungCloth(g, ...a);
     const ease = THREE.MathUtils.smoothstep;
     hung(1.6, 0.56, v => 0.05 + 0.125 * ease(v, 0, 0.22) + 0.02 * v, v => 0.035 + 0.045 * ease(v, 0, 0.3), 0.09, cloth);
     hung(1.625, 0.09, v => 0.062 + 0.02 * v, v => 0.05 + 0.012 * v, 0.02, lining);

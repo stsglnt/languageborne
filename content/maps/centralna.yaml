@@ -79,6 +79,9 @@ props:
   - { kind: tube, at: [2, -0.6] }
   - { kind: tube, at: [11, -0.6], seed: 13 }
 
+  # Pan Bronisław's coat waits on his pillar until his shift is over
+  - { kind: hungcoat, at: [5, -3.18], shown: { notFlags: [centralna.watch-done] } }
+
   # the wall between platform and ticket hall, one way through in the west
   - { kind: tilewall, at: [-11, 2], size: [8, 0.4, 2.8], glow: "#7a2a24" }
   - { kind: tilewall, at: [6, 2], size: [18, 0.4, 2.8], glow: "#7a2a24" }
@@ -170,6 +173,16 @@ npcs:
     look: { model: zenon, hat: cap, hatColor: "#2e3036", stoop: 0.12 }
     glasses: { pickup: zenon-glasses, flag: centralna.zenon-done }
     dialogue: zenon
+  - id: bronislaw
+    name: Pan Bronisław
+    # beside his coat, his hand going to an empty pocket; with the watch back he goes home up the stairs
+    when: { notFlags: [centralna.watch-done] }
+    at: [4.05, -2.7]
+    facing: 0.5
+    busy: pocket
+    look: { model: tadeusz, hat: cap, hatColor: "#1c2230", tint: "#a8b0c4", stoop: 0.09 }
+    dialogue: bronislaw
+    leaves: { when: { flags: [centralna.watch-done] }, path: [[0.8, -2.5], [-2.6, 0.5], [-4.6, 0.8], [-4.8, 3.4], [-3.6, 9.2], [2.6, 9.25], [6, 9.25], [8.6, 8]] }
   - id: ola
     name: Pani Ola
     at: [1.7, 3.2]

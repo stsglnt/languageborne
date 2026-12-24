@@ -120,6 +120,8 @@ pickups:
   - { id: strona, at: [1.35, -0.9], item: strona, note: note-strona, when: { flags: [stare.page-asked] } }
   # what the one by the north wall stands guard over
   - { id: wall-words, at: [-16, -12], thing: { model: karteczka, pl: kartka ze słowami, en: "a page of words" }, slowa: 40, meet: [pilnowac, tajemnica, obietnica, skarb], note: note-wall }
+  # in the dark yard behind the houses, on the archivist's side: whose it is, he has to remember (docs/story-twist.md, 11)
+  - { id: zegarek, at: [-21.6, 13.6], item: zegarek, meet: [zegarek], note: note-zegarek }
   - { id: page-nook, at: [13.4, 1.6], item: kartka-5, note: kartka-5 }
   - { id: note-guide, at: [7.6, -8.4], thing: { model: przewodnik, pl: stary przewodnik, en: "an old guidebook" }, slowa: 25, meet: [gdyby, ksiazka], note: note-stare }
 

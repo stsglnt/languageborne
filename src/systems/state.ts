@@ -10,6 +10,9 @@ export const MAX_STAMINA = 100;
 /** słowa lost when a language test is failed (never below zero) */
 export const FAIL_COST = 3;
 
+/** the coats he can be given, by item id; without one he wears his own */
+export const COATS = ['czarny-plaszcz'];
+
 export interface Echo { map: string; x: number; z: number; slowa: number }
 
 /** the question (`at`), the line that led to it, and where the talk would begin otherwise: once that changes, it begins there */
@@ -41,6 +44,8 @@ export interface SaveState {
   words?: Kept[];
   /** talks he left at a question he got wrong, by dialogue id: they go on from there (systems/dialogue) */
   resume?: Record<string, Resume>;
+  /** the coat he has on (an item id of COATS); missing: his own */
+  coat?: string;
 }
 
 export function freshSave(map: string, x: number, z: number, facing = 0): SaveState {
@@ -97,6 +102,15 @@ export class GameState {
   take(item: string) {
     if (this.count(item) > 0) this.s.items[item] = this.count(item) - 1;
     if (this.s.items[item] === 0) delete this.s.items[item];
+    this.onChange();
+  }
+
+  /** the coat he has on, if it is not his own */
+  get coat() { const c = this.s.coat; return c && COATS.includes(c) && this.count(c) > 0 ? c : undefined; }
+  /** puts on a coat he has been given, or (without one) his own again */
+  wear(coat?: string) {
+    if (coat && !(COATS.includes(coat) && this.count(coat) > 0)) return;
+    this.s.coat = coat;
     this.onChange();
   }
 
@@ -159,6 +173,7 @@ export class GameState {
       if (e.unset) this.unset(e.unset);
       if (e.give) this.give(e.give, labels(e.give));
       if (e.take) this.take(e.take);
+      if (e.wear) this.wear(e.wear);
       if (e.slowa) this.addSlowa(e.slowa);
       if (e.learn) this.learn(e.learn);
       if (e.heal) { this.hp = e.heal === true ? MAX_HP : Math.min(MAX_HP, this.hp + e.heal); this.onChange(); }

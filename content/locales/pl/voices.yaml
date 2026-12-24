@@ -85,6 +85,7 @@ torch:
       - { pl: "O, światło! Czy to pociąg?", en: "Oh, a light! Is it the train?" }
       - { pl: "Oj, jak jasno! Czy mogę prosić, żeby pan to zgasił?", en: "Oh, how bright! Can I ask you to turn that off?" }
     ola: { pl: "Uwaga, uwaga… Proszę zgasić latarkę. O! To był prawie komunikat.", en: "Attention, attention… Please turn off the torch. Oh! That was almost an announcement." }
+    bronislaw: { pl: "O, światło! Pociąg? Nie. Pociąg nie ma kapelusza.", en: "Oh, a light! The train? No. A train doesn't wear a hat." }
     feliks: { pl: "Ktoś zgubił latarkę? Nie? To proszę ją zgasić.", en: "Has someone lost a torch? No? Then please turn it off." }
     waclaw: { pl: "Oj! Słońce? Nie, to pan.", en: "Oh! The sun? No, it's you." }
     roza: { pl: "Proszę nie świecić na moją rękę.", en: "Please don't shine that on my hand." }

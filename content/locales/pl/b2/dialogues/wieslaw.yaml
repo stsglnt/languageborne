@@ -5,9 +5,12 @@ start: begin
 nodes:
   begin:
     branch:
+      - { when: { items: [zegarek], flags: [defilad.fuses-done, defilad.wieslaw-asked, defilad.key-made], notFlags: [defilad.watch-opened] }, next: watch }
       - { when: { flags: [defilad.key-made] }, next: again }
       - { when: { items: [klucz-uchwyt, klucz-trzon, klucz-pioro], flags: [defilad.fuses-done] }, next: ready }
       - { when: { items: [klucz-uchwyt, klucz-trzon, klucz-pioro] }, next: dark }
+      - { when: { items: [zegarek], flags: [defilad.fuses-done, defilad.wieslaw-asked], notFlags: [defilad.watch-opened] }, next: watch }
+      - { when: { items: [zegarek], flags: [defilad.wieslaw-asked], notFlags: [defilad.fuses-done] }, next: watch-dark }
       - { when: { flags: [defilad.wieslaw-asked] }, next: missing }
       - { next: hello }
   hello:
@@ -68,6 +71,45 @@ nodes:
   theory:
     say: "A co do pańskiego śledztwa: moim zdaniem zamek jest cały. Słowa nadal są w środku. To tylko klucz się zgubił."
     en: "And as for your investigation: in my opinion the lock is intact. The words are still inside. It's only the key that got lost."
+    end: true
+  # the stopped watch from the archive (docs/story-twist.md, 11): he can say what its owner is like, not who it is
+  watch-dark:
+    say: "Zegarek? Proszę mi wybaczyć, ale po ciemku żadnej koperty nie otworzę. Najpierw bezpieczniki."
+    en: "A watch? Forgive me, but I won't open any watch case in the dark. The fuses first."
+    next: missing
+  watch:
+    say: "Kieszonkowy? No proszę. Kolejowy, stara robota. Pozwoli pan, że go otworzę."
+    en: "A pocket watch? Well, well. A railway one, old workmanship. Allow me to open it."
+    next: watch-in
+  watch-in:
+    by: narrator
+    say: "Koperta puszcza z cichym trzaskiem. W środku, drobnymi literami: „Wróć na czas. H.”"
+    en: "The case gives way with a quiet snap. Inside, in tiny letters: “Come back on time. H.”"
+    next: watch-2
+  watch-2:
+    say: "Mechanizm jest zdrowy. Nikt go nie zepsuł, tylko od dawna nikt go nie nakręcał."
+    en: "The movement is sound. Nobody broke it, it's just that nobody has wound it for a long time."
+    next: q-watch
+  q-watch:
+    test: zegarek-zepsuty
+    pass: watch-key
+    fail: watch-key
+  watch-key:
+    say: "Ja go nie nakręcę. Do tego służy mały kluczyk, a taki kluczyk nosi się na łańcuszku, przy kamizelce. Zegarek można komuś dać. Łańcuszka się nie oddaje."
+    en: "I can't wind it. That takes a little key, and a key like that is worn on the chain, on one's waistcoat. A watch you may give to somebody. The chain you keep."
+    next: q-owner
+  q-owner:
+    test: zegarek-wniosek
+    pass: watch-end
+    fail: watch-no
+  watch-no:
+    say: "Niezupełnie, szanowny panie. Proszę pomyśleć, co zostało przy kamizelce."
+    en: "Not quite, my dear sir. Think about what stayed on the waistcoat."
+    retry: true
+  watch-end:
+    say: "Otóż to. Taki człowiek co chwilę sięga do pustej kieszeni. Mija się go raz, na samym początku drogi, i zaraz się o nim zapomina. A szkoda."
+    en: "Precisely. A man like that keeps reaching into an empty pocket. You pass him once, at the very start of the road, and forget him at once. A pity."
+    effects: [{ set: defilad.watch-opened }, { slowa: 40 }, { learn: [nakrecic, zepsuty] }]
     end: true
   again:
     say: "Klucz działa, ręczę za to. Gdzie go użyć, to już pan wie."

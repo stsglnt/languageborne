@@ -159,3 +159,38 @@
 .found.on { opacity: 1; transform: translate(-50%, 0); transition: opacity .5s .2s, transform .5s .2s; }
 .found span { display: block; font-family: var(--speech); font-weight: 500; font-size: clamp(32px, 3.4vw, 50px); line-height: 1.1; color: var(--ink); text-shadow: 0 2px 10px #000; }
 .found em { display: block; margin-top: 6px; font-family: var(--type); font-style: normal; font-size: 16px; color: #a8a295; text-shadow: 0 1px 3px #000; }
+
+/* which coat he has on */
+.journal .coats { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.journal .coats button { min-height: 40px; padding: 6px 14px; border: 1px solid #b0a890; background: none; color: #5e584d; font: 15px var(--type); cursor: pointer; }
+.journal .coats button:hover { color: var(--paper-ink); border-color: #7a7364; }
+.journal .coats button[aria-pressed="true"] { background: #24201c; border-color: #24201c; color: #f3eedf; cursor: default; }
+
+/* the optional cases: after the ending, and in the notebook from then on */
+.side-cases, .journal .side-cases { display: block; list-style: none; margin: 0; padding: 0; font-family: var(--type); }
+.side-cases li, .journal .side-cases li { display: grid; grid-template-columns: 22px 1fr auto; gap: 4px 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed rgba(60,56,48,.25); font-size: 16px; }
+.side-cases li i, .side-cases li em { font-style: normal; }
+.side-cases li em { font-size: 14px; text-align: right; }
+.side-cases li small { font-size: 13px; color: #6a665c; }
+.side-cases li.done i { color: var(--red); font-weight: 700; }
+.side-cases li.open, .side-cases li.unknown { color: #6a665c; }
+
+.ending { position: fixed; inset: 0; z-index: 15; overflow: auto; display: grid; place-items: center; padding: 24px 16px; background: #f2f4f0; color: #1c1e22; font-family: var(--type); pointer-events: auto; transition: opacity 1s; animation: lbFade 1.2s; }
+.ending.out { opacity: 0; pointer-events: none; }
+.ending-card { width: min(620px, 100%); }
+.ending h2 { margin: 0; font-size: 26px; font-weight: 700; }
+.ending h3, .ending .totals p { display: flex; gap: 8px; align-items: baseline; }
+.ending h3 { margin: 26px 0 6px; font-size: 18px; font-weight: 700; }
+.ending h3 .count { margin-left: auto; white-space: nowrap; font-size: 18px; color: #1c1e22; }
+.ending small { font-size: 14px; font-weight: 400; color: #5c6066; }
+.ending .sub { margin: 6px 0 0; font-size: 16px; line-height: 1.5; }
+.ending .totals { margin: 16px 0; }
+.ending .totals p { margin: 0; padding: 6px 0; font-size: 16px; }
+.ending .totals b { margin-left: auto; }
+.ending .en-btn { float: right; color: #5c6066; }
+.ending .en-btn[aria-pressed="true"] { color: #fff; }
+.ending-next { margin-top: 20px; min-height: 44px; padding: 8px 20px; border: 1px solid #1c1e22; background: none; color: #1c1e22; font: 16px var(--type); cursor: pointer; }
+.ending-next:hover { background: #1c1e22; color: #f2f4f0; }
+.ending-next:hover small { color: #c8ccd0; }
+@keyframes lbFade { from { opacity: 0; } }
+@media (max-width: 480px) { .side-cases li, .journal .side-cases li { grid-template-columns: 18px 1fr; } .side-cases li em { grid-column: 2; text-align: left; } }

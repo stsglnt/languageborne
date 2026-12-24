@@ -1,6 +1,7 @@
 // Checks content for mistakes the game would only show at runtime: duplicate ids, references to tests, words,
 // flags, items, dialogue nodes or enemy types that don't exist, unreachable dialogue nodes, and Polish text
 // that looks like it lost its diacritics. Used by `npm run check` and the tests.
+import { COATS } from '../systems/state';
 import { normalize } from '../systems/grading';
 import type { Content } from './index';
 import type { Condition, DialogueNode, Effect } from './types';
@@ -111,6 +112,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     if (e.unset) flag(where, e.unset);
     if (e.give) item(where, e.give);
     if (e.take) item(where, e.take);
+    if (e.wear && !COATS.includes(e.wear)) err(where, `"${e.wear}" is no coat he can wear`);
     e.learn?.forEach(w => { if (!c.words.has(w)) err(where, `unknown word "${w}"`); });
   };
 

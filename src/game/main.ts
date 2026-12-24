@@ -21,6 +21,7 @@ import { Journal } from '../ui/journal';
 import { Settings } from '../ui/settings';
 import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
+import { ending } from '../ui/ending';
 import { sheet } from '../ui/sheet';
 import { kept } from '../ui/words';
 import { beeps, flatline } from '../ui/monitor';
@@ -125,7 +126,10 @@ export async function boot(loading: Loading) {
   let leaving = false;
   const save = () => { if (!leaving) saves.save(snapshot()); };
   let dirty = false, saveTimer = 0, traveling = false, cinematic = false;
-  state.onChange = () => { dirty = true; updateClarity(); };
+  const dress = () => { player.model.black = state.coat === 'czarny-plaszcz'; };
+  dress();
+  state.onChange = () => { dirty = true; updateClarity(); dress(); };
+  journal.onCoat = coat => { state.wear(coat); audio.play('page'); save(); };
   // (in a moving train it waits, like every other save)
   kept.onChange = () => { if (arrival || departure || tram || ward) dirty = true; else save(); };
   const fired = new Set<string>();
@@ -531,6 +535,7 @@ export async function boot(loading: Loading) {
     await prologue(document.body, lines(nodesFrom('epilogue-')), { white: true });
     // nobody stands over the city any more
     state.set('palac.awake');
+    await ending(document.body, c, state);
     await leaveBed('palac');
   }
 

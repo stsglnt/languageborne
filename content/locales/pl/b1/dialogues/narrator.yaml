@@ -80,6 +80,12 @@ nodes:
     effects: [{ set: stare.wall-found }]
     end: true
 
+  # in the darkest corner of the archive (docs/story-twist.md, 11)
+  note-zegarek:
+    say: "Srebrny zegarek kieszonkowy, bez łańcuszka. Stoi na 14:37, jak wszystko w tym mieście. Na kopercie ktoś wyrył semafor i dwie litery: „B.K.” Gdybym był jego właścicielem, tęskniłbym za nim."
+    en: "A silver pocket watch without its chain. It stopped at 14:37, like everything in this city. On the case someone engraved a railway signal and two letters: “B.K.” If I were its owner, I'd miss it."
+    end: true
+
   # Pan Konstanty's last page, at the Mermaid's feet
   note-strona:
     say: "Pod Syrenką leży zapisana kartka. Deszcz rozmazał litery, ale jedno zdanie jeszcze widać: gdyby wróciła, powiedziałby jej wszystko."

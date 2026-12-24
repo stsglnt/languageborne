@@ -400,3 +400,28 @@ the radio plays → the café, until the archive is down → a bench on Plac Def
 
 **How people talk.** Nobody says "go there" or "talk to X". They say what a place or a person is *like* ("Behind this wall someone has a
 thousand bottles and a good heart"). A clue must still be solvable from what stands on the map. Keep new lines that way.
+
+## 11. The watch that stopped (the way back underground; built, 2026-12-24)
+
+The one big case that can only be closed by going back to where the game began. Optional like the glove: no gate, no `recovery` flag and
+no item of the main story depends on it. **Nothing in the game says "go back to Centralna".** The player has to remember a man they
+passed at the start, or work out who he must be.
+
+**The truth.** Pan Bronisław Kos, an old railwayman on the platform of Centralna, lent his pocket watch to a man in a hurry and has waited for
+it since; it stopped at 14:37. His black coat hangs on the pillar
+beside him: he puts it on when work is over, and with no watch to say so, work is never over.
+
+| Where | Clue | Flag |
+|---|---|---|
+| Centralna, platform | he keeps reaching into an empty pocket, the chain still on his waistcoat; asked, he tells of the watch | `centralna.watch-told` |
+| Stare Miasto, a dark corner on the archivist's side | the watch itself, hands at 14:37 (item `zegarek`) | |
+| Plac Defilad, Pan Wiesław | opens the case: "Come back on time. H."; the key to wind it is on the owner's chain | `defilad.watch-opened` |
+| Centralna, Pan Feliks | one remark, if he is met with the watch | `centralna.watch-feliks` |
+| Centralna, Pan Bronisław | what is written inside (only if it was opened), what time it shows, and the coat | `centralna.watch-done` |
+
+Wiesław is a help, not a step: whoever remembers by himself can go straight back. Afterwards Pan Bronisław winds the watch and goes home.
+
+**The reward** is the black coat (item `czarny-plaszcz`), worn at once or changed later in the notebook. It is only a look.
+
+**The end of the game** lists every optional case (`optional: true` in `quests.yaml`) as closed, still open or never found, and the
+same list stands in the notebook from then on. Before the end the notebook doesn't count them, so nobody learns there that something is missing.

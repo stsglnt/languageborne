@@ -26,6 +26,27 @@ const STRIKE: { t: number; upper: THREE.Vector3; fore: THREE.Vector3; torch: THR
   { t: 1, upper: V(-0.2, -0.9, 0.3), fore: V(0.05, -0.75, 0.65), torch: V(0, -0.2, 1), twist: 0 },
 ];
 
+/** the coat dyed black while `on` is 1, its folds kept. The coat is the one olive cloth in his texture: greener than the
+ *  trousers, shoes and skin, yellower than the shirt, darker than the brass buttons */
+function blacken(m: THREE.MeshStandardMaterial, on: { value: number }) {
+  const before = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    before.call(m, sh, r);
+    sh.uniforms.blackCoat = on;
+    sh.fragmentShader = 'uniform float blackCoat;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 own = diffuseColor.rgb;
+        float coatK = blackCoat * smoothstep(0.62, 0.68, own.g / max(own.r, 1e-4)) * (1.0 - smoothstep(0.86, 0.94, own.g / max(own.r, 1e-4)))
+          * (1.0 - smoothstep(0.5, 0.6, own.b / max(own.r, 1e-4))) * (1.0 - smoothstep(0.24, 0.32, own.r));
+        vec3 dyed = vec3(0.13, 0.14, 0.17) * (0.012 + dot(own, vec3(0.3, 0.6, 0.1)) * 1.4);
+        diffuseColor.rgb = mix(own, dyed, coatK);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance = mix(totalEmissiveRadiance, dyed * 0.16, coatK);`);
+  };
+  m.customProgramCacheKey = () => 'person-coat';
+  m.needsUpdate = true;
+}
+
 export class Traveler {
   readonly root: THREE.Group;
   readonly actor = new Actor('traveler');
@@ -55,6 +76,10 @@ export class Traveler {
   private petAt = V(0.05, 0.5, 0.55);
   private fork = mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.17, 8), solid(0xa8aab0, 0.35), 0, 0, 0);
   pose: Pose = 'idle';
+  /** the railwayman's black coat instead of his own */
+  private coat = { value: 0 };
+  set black(on: boolean) { this.coat.value = on ? 1 : 0; }
+  get black() { return this.coat.value > 0; }
   /** 0..1 progress through the current attack */
   action = 0;
   /** height of the seat while sitting (the hips come down onto it) */
@@ -88,7 +113,7 @@ export class Traveler {
     this.fx.add(this.torch.light);
     this.actor.wear('Head', hat('fedora', '#3b322b', '#17120f'), 0.078, 0.008);
     this.actor.tuckHair(FEDORA, 0.078, 0.008);
-
+    this.actor.whenReady(() => this.actor.materials.filter(m => m.name === 'body').forEach(m => blacken(m, this.coat)));
   }
 
   /** advance the animation; `speed` is ground speed in m/s */

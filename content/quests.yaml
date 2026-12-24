@@ -25,6 +25,9 @@ items:
   - { id: list-edmunda, pl: list dla Róży, en: a letter for Róża, note: "„Dopóki ich tam nie ma, oboje wiemy.” Leżał za ramą. Nikt go nie przeczytał." }
   - { id: plaszcz, pl: granatowy płaszcz, en: a navy blue coat, note: "W kieszeni bilet, który nigdy nie został skasowany." }
   - { id: numerek, pl: numerek 7, en: cloakroom number 7, note: "Mosiężny, wytarty od trzymania w dłoni." }
+  # the stopped watch, and what its owner gives for it (docs/story-twist.md, 11)
+  - { id: zegarek, pl: srebrny zegarek, en: a silver watch, note: "Kieszonkowy, bez łańcuszka. Stoi na 14:37. Na kopercie semafor i litery „B.K.”" }
+  - { id: czarny-plaszcz, pl: czarny płaszcz, en: a black coat, note: "Płaszcz kolejarza. Ciężki, ciepły i bardzo dobry." }
   # the translator's diary, torn up and scattered (see `secret` below); the text is in the narrator node of the same id
   - { id: kartka-1, pl: kartka z dziennika, en: a diary page, note: "Strona pierwsza." }
   - { id: kartka-2, pl: kartka z dziennika, en: a diary page, note: "Strona druga." }
@@ -187,9 +190,16 @@ flags:
   roza.told: "Pani Róża has read the letter"
   roza.done: "The two red gloves are a pair again"
 
+  # the stopped watch (docs/story-twist.md, 11): not needed for anything else
+  centralna.watch-told: "Pan Bronisław lent his watch to a man who looked like you"
+  centralna.watch-feliks: "Pan Feliks has no watch in his ledger: its owner only asks what time it is"
+  defilad.watch-opened: "Pan Wiesław opened the stopped watch: its owner still wears the chain"
+  centralna.watch-done: "Pan Bronisław has his watch, his shift is over, and his black coat is yours"
+
   # said once by a passer-by (voices.yaml, once)
   przechodzien.kapelusz: "A passer-by once had a hat just like yours"
 
+# `optional`: the story can be finished without it; the ending counts these (systems/cases.ts)
 quests:
   # the detective's own case, open from the first minute; its note is his running theory (the last `notes`
   # entry whose condition holds). It closes only on the roof.
@@ -266,6 +276,7 @@ quests:
   - id: okulary
     pl: Okulary pana Zenona
     en: Pan Zenon's glasses
+    optional: true
     note: "Zgubił je tam, gdzie jest ciemno i skąd przyjeżdża pociąg."
     open: { flags: [centralna.zenon-asked] }
     done: { flags: [centralna.zenon-done] }
@@ -302,6 +313,7 @@ quests:
   - id: komunikat
     pl: Komunikat
     en: The announcement
+    optional: true
     note: "Pani Ola chce znowu czytać komunikaty. Pamięta mikrofon, ale nie pamięta słów."
     open: { flags: [centralna.ola-asked] }
     done: { flags: [centralna.ola-done] }
@@ -320,6 +332,7 @@ quests:
   - id: kaszel
     pl: Kaszel pana Ryszarda
     en: Pan Ryszard's cough
+    optional: true
     note: "Pan Ryszard kaszle i nie może odejść od świeczek. Za jego ścianą ktoś ma tysiąc butelek."
     open: { flags: [praga.cough-asked] }
     done: { flags: [praga.syrup-done] }
@@ -400,6 +413,7 @@ quests:
   - id: parasol
     pl: Rzecz bez nazwy
     en: The thing without a name
+    optional: true
     note: "Pan Wacław coś zgubił i zapomniał słowa. Długie i czarne. Kiedy jest słońce, śpi. Kiedy pada, pracuje."
     open: { flags: [centralna.umbrella-asked] }
     done: { flags: [centralna.umbrella-done] }
@@ -411,12 +425,14 @@ quests:
   - id: pokoj
     pl: Zmęczony gość
     en: The tired guest
+    optional: true
     note: "Gość w hotelu nie wie, gdzie śpi. Pięć to za mało, siedem to za dużo. Pan Hubert nie zgaduje."
     open: { flags: [srodmiescie.room-asked] }
     done: { flags: [srodmiescie.room-done] }
   - id: wentylator
     pl: Za głośno
     en: Too loud
+    optional: true
     note: "Pani Jola nie śpi, bo wentylator na ścianie jest za głośny. Trzeba zobaczyć, co ma w środku."
     open: { flags: [srodmiescie.fan-asked] }
     done: { flags: [srodmiescie.fan-done] }
@@ -432,25 +448,40 @@ quests:
   - id: klebek
     pl: Uciekł kłębek
     en: The wool that ran away
+    optional: true
     note: "Kot zabrał czerwoną wełnę pani Teresy. Stary kot. Lubi małe światło i ludzi, którzy mówią szeptem."
     open: { flags: [praga.wool-asked] }
     done: { flags: [praga.wool-done] }
   - id: zdanie
     pl: Ostatnie zdanie
     en: The last sentence
+    optional: true
     note: "Wiatr zabrał panu Konstantemu ostatnie zdanie i rzucił je pod nogi damie, która nosi miecz, a nie nosi butów."
     open: { flags: [stare.page-asked] }
     done: { flags: [stare.page-done] }
   - id: plaszcz
     pl: Płaszcz bez numerka
     en: The coat without a number
+    optional: true
     note: "Granatowy, w kieszeni nieskasowany bilet. Szatniarz zwraca rzeczy tylko temu, kto umie o nie poprosić."
     open: { flags: [defilad.coat-asked] }
     done: { flags: [defilad.coat-done] }
+  # the long way back: found in the Old Town, its owner stands on the very first platform. The notes never say where
+  - id: zegarek
+    pl: Czternasta trzydzieści siedem
+    en: The watch that stopped
+    optional: true
+    note: "Srebrny zegarek bez łańcuszka leżał w ciemności. Na kopercie jest semafor i litery „B.K.” Ktoś za nim tęskni."
+    open: { items: [zegarek] }
+    done: { flags: [centralna.watch-done] }
+    notes:
+      - when: { flags: [defilad.watch-opened] }
+        note: "„Wróć na czas. H.” Łańcuszek i kluczyk zostały u właściciela. Kto wciąż sięga do pustej kieszeni? Chyba już go kiedyś minąłem."
   # the second mystery: small, somebody else's, and nobody has to solve it (docs/story-twist.md, 10)
   - id: rekawiczka
     pl: Czerwona rękawiczka
     en: The red glove
+    optional: true
     note: "Pani w jednej czerwonej rękawiczce pyta o drugą. Kiedy słyszy „nie ma”, jest szczęśliwa. Dlaczego?"
     open: { flags: [roza.open] }
     done: { flags: [roza.done] }

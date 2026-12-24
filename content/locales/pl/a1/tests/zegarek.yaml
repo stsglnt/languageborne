@@ -1,0 +1,16 @@
+# A1 tests for Pan Bronisław's watch: what he remembers of the inscription, and telling the time.
+- id: zegarek-napis
+  type: choice
+  prompt: "Co jest napisane w środku zegarka?"
+  hint: "What is written inside the watch?"
+  options: ["„Wróć na czas. H.”", "„Masz dużo czasu. H.”", "„Nie ma czasu. H.”", "„Czekaj na mnie. H.”"]
+  words: [na-czas]
+  explain: "The inscription asks him to come back: wróć! na czas: on time."
+- id: zegarek-godzina
+  type: typed
+  prompt: "Było 14:37. Minęła jedna minuta. Która jest godzina? Napisz słowami."
+  hint: "It was 14:37. One minute has gone by. What time is it? Write it in words."
+  answers: ["czternasta trzydzieści osiem", "jest czternasta trzydzieści osiem", "jest godzina czternasta trzydzieści osiem", "godzina czternasta trzydzieści osiem", "teraz jest czternasta trzydzieści osiem"]
+  use: ["czternaście", "trzydzieści", "osiem"]
+  words: [ktora-godzina, czternasta, osiem, minuta]
+  explain: "The hour is an ordinal (czternaście → czternasta), the minutes are plain numbers."

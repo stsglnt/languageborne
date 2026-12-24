@@ -6,6 +6,7 @@ start: begin
 nodes:
   begin:
     branch:
+      - { when: { items: [zegarek], notFlags: [centralna.watch-feliks] }, next: watch }
       - { when: { flags: [roza.ledger] }, next: again }
       - { when: { flags: [centralna.umbrella-done] }, next: book }
       - { when: { items: [parasol] }, next: not-mine }
@@ -19,6 +20,16 @@ nodes:
   hello-2:
     say: "Jeden pan też tu czeka. On nie wie, co zgubił. A ja nie wiem, co mam mu dać. I tak siedzimy."
     en: "A gentleman is waiting here too. He doesn't know what he lost. And I don't know what to give him. So here we sit."
+    end: true
+  # the stopped watch: the first place one would think of, but nobody has reported it here
+  watch:
+    say: "Zegarek? Ładny. Ale w mojej książce nie ma zegarka. Nikt o niego nie pyta."
+    en: "A watch? A nice one. But there's no watch in my ledger. Nobody is asking about it."
+    next: watch-2
+  watch-2:
+    say: "Bo on nie jest zgubiony. Ktoś go komuś dał. Ten ktoś nie pyta o zegarek. Pyta o godzinę."
+    en: "Because it isn't lost. Somebody gave it to somebody. That person doesn't ask about a watch. He asks what time it is."
+    effects: [{ set: centralna.watch-feliks }]
     end: true
   what:
     say: "Bez słowa nic nie daję. Więc co to jest?"

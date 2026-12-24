@@ -51,7 +51,8 @@ export type Test = ChoiceTest | OrderTest | TypedTest;
 export interface Condition { flags?: string[]; notFlags?: string[]; items?: string[]; slowa?: number }
 
 /** what happens: set/unset flags, give/take items, add or remove słowa, teach words, heal (true: to full) */
-export interface Effect { set?: string; unset?: string; give?: string; take?: string; slowa?: number; learn?: string[]; heal?: true | number }
+export interface Effect { set?: string; unset?: string; give?: string; take?: string; slowa?: number; learn?: string[]; heal?: true | number;
+  /** put on a coat he has (an item id, one of COATS in systems/state) */ wear?: string }
 
 export interface DialogueNode {
   /** a line spoken in Polish, with its English translation (shown on demand) */
@@ -99,6 +100,8 @@ export interface QuestDef {
   id: string; pl: string; en: string; note: string; open: Condition; done: Condition;
   /** the note as the case moves on: the last one whose condition holds replaces `note` (a detective's running theory) */
   notes?: { when: Condition; note: string; /** a new title for the case, too */ pl?: string }[];
+  /** the story can be finished without it: the ending counts these (systems/cases.ts) */
+  optional?: boolean;
 }
 /** how clear the world's words are: `start` at the beginning, rising evenly with each of `flags` (systems/aphasia) */
 export interface RecoveryDef { start: number; flags: string[] }

@@ -1,0 +1,132 @@
+# Pan Bronisław, an old railwayman on the platform. He lent his watch to somebody in a hurry and can't tell when his shift is over.
+# The watch lies four districts away (stare-miasto, zegarek). Nobody sends the traveler back here: he has to remember the man
+# with the empty pocket himself (docs/story-twist.md, 11). For the watch he gives his black coat, and goes home.
+id: bronislaw
+speaker: bronislaw
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [centralna.watch-done] }, next: bye }
+      - { when: { items: [zegarek] }, next: back }
+      - { when: { flags: [centralna.watch-told] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Bronisław Kos, kolejarz. Pracuję na tym peronie od czterdziestu lat."
+    en: "Good evening. Bronisław Kos, railwayman. I've worked on this platform for forty years."
+    next: hello-2
+  hello-2:
+    say: "Pan patrzy na moją kieszeń? Tak, jest pusta. Mam łańcuszek, ale nie mam zegarka."
+    en: "You're looking at my pocket? Yes, it's empty. I have the chain, but I don't have the watch."
+    next: hello-3
+  hello-3:
+    say: "Jeden pan bardzo się spieszył. Dałem mu swój zegarek. Pojechał daleko i nie wrócił. Był podobny do pana."
+    en: "One gentleman was in a great hurry. I gave him my watch. He went far away and never came back. He looked like you."
+    effects: [{ set: pomylka.open }]
+    next: hello-me
+  hello-me:
+    by: ty
+    say: "To nie byłem ja."
+    en: "It wasn't me."
+    next: hello-4
+  hello-4:
+    say: "Kiedy kończę pracę, biorę swój czarny płaszcz i idę do domu. Ale kiedy kończę? Zegary na dworcu stoją."
+    en: "When I finish work, I take my black coat and go home. But when do I finish? The station clocks have stopped."
+    effects: [{ set: centralna.watch-told }, { learn: [zegarek, kieszen, lancuszek] }]
+    end: true
+  again:
+    say: "Która jest godzina? Nie, proszę nie mówić. Tutaj zawsze jest ta sama."
+    en: "What time is it? No, please don't tell me. Here it's always the same."
+    end: true
+
+  # he has the watch with him
+  back:
+    say: "Dobry wieczór. Co pan tam ma? Coś małego. Coś srebrnego…"
+    en: "Good evening. What have you got there? Something small. Something silver…"
+    effects: [{ set: centralna.watch-told }]
+    next: back-2
+  back-2:
+    say: "To mój zegarek! Skąd pan go ma?"
+    en: "That's my watch! Where did you get it?"
+    next: back-me
+  back-me:
+    by: ty
+    say: "Leżał w ciemności. Bardzo daleko stąd."
+    en: "It was lying in the dark. Very far from here."
+    next: back-3
+  back-3:
+    branch:
+      - { when: { flags: [defilad.watch-opened] }, next: ask }
+      - { next: inside }
+  ask:
+    say: "A co jest napisane w środku? Ja wiem. A pan?"
+    en: "And what is written inside? I know. Do you?"
+    next: q-inside
+  q-inside:
+    test: zegarek-napis
+    pass: wife
+    fail: ask-no
+  ask-no:
+    say: "Nie, nie. Moja żona tak nie mówi."
+    en: "No, no. My wife doesn't talk like that."
+    retry: true
+  inside:
+    by: narrator
+    say: "Otwiera zegarek małym kluczem. W środku jest napis: „Wróć na czas. H.”"
+    en: "He opens the watch with a small key. Inside there is an inscription: “Come back on time. H.”"
+    next: wife
+  wife:
+    say: "„Wróć na czas. H.” H to Helena, moja żona. Ona czeka."
+    en: "“Come back on time. H.” H is Helena, my wife. She's waiting."
+    next: wind
+  wind:
+    by: narrator
+    say: "Mały klucz jest na łańcuszku. Raz, dwa, trzy. Zegarek pracuje! Pierwszy w tym mieście."
+    en: "The small key is on the chain. One, two, three. The watch is running! The first one in this city."
+    next: wind-2
+  wind-2:
+    by: narrator
+    say: "Jest czternasta trzydzieści siedem. Cisza. I nagle duża wskazówka idzie dalej. Jedna minuta."
+    en: "It's 14:37. Silence. And suddenly the big hand moves on. One minute."
+    next: time
+  time:
+    say: "Nie mam okularów. Proszę mi powiedzieć: która jest godzina?"
+    en: "I don't have my glasses. Please tell me: what time is it?"
+    next: q-time
+  q-time:
+    test: zegarek-godzina
+    pass: free
+    fail: time-no
+  time-no:
+    say: "Nie, tak było wczoraj. I przedwczoraj. Proszę popatrzeć jeszcze raz."
+    en: "No, that's how it was yesterday. And the day before. Please look again."
+    retry: true
+  free:
+    say: "Czternasta trzydzieści osiem! Koniec pracy. Po czterdziestu latach idę do domu."
+    en: "14:38! The end of my shift. After forty years I'm going home."
+    effects: [{ take: zegarek }, { slowa: 100 }, { learn: [ktora-godzina, godzina, minuta, czternasta, na-czas, zegarek, lancuszek] }]
+    next: coat
+  coat:
+    say: "W domu jest ciepło, a na górze pada. Proszę wziąć mój płaszcz. Jest czarny, stary i bardzo dobry."
+    en: "It's warm at home, and it's raining up there. Please take my coat. It's black, old and very good."
+    effects: [{ give: czarny-plaszcz }, { set: centralna.watch-done }, { learn: [plaszcz, czarny] }]
+    next: coat-choice
+  coat-choice:
+    choices:
+      - { pl: "Dziękuję. Założę go teraz.", en: "Thank you. I'll put it on now.", next: worn }
+      - { pl: "Dziękuję. Założę go później.", en: "Thank you. I'll put it on later.", next: kept }
+  worn:
+    by: narrator
+    say: "Jest ciężki i ciepły. Mój stary płaszcz mam w torbie. W notatniku mogę wybrać płaszcz."
+    en: "It's heavy and warm. My old coat is in my bag. I can choose a coat in the notebook."
+    effects: [{ wear: czarny-plaszcz }]
+    next: bye
+  kept:
+    by: narrator
+    say: "Mam teraz dwa płaszcze. W notatniku mogę wybrać płaszcz."
+    en: "I have two coats now. I can choose one in the notebook."
+    next: bye
+  bye:
+    say: "Do widzenia panu. I proszę wrócić na czas. Na pana też ktoś czeka."
+    en: "Goodbye, sir. And please come back on time. Somebody is waiting for you, too."
+    end: true

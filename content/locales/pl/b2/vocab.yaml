@@ -45,6 +45,10 @@ words:
   - { id: czesc-klucza, pl: część / części, en: "part / parts", topic: craft }
   - { id: pasowac, pl: pasować, en: "to fit", topic: craft, note: "pasuje, pasują" }
 
+  # a watch that has stopped
+  - { id: nakrecic, pl: nakręcić, en: "to wind up (a watch)", topic: craft, note: "nakręcać (impf.); nakręcony: wound up" }
+  - { id: zepsuty, pl: zepsuty, en: broken, topic: passive, note: "zepsuć: to break", ex: "Zegarek nie został zepsuty.", exEn: "The watch hasn't been broken." }
+
   # the cloakroom
   - { id: szatnia, pl: szatnia, en: cloakroom, topic: formal, note: "noun, f.; oddać do szatni, odebrać z szatni" }
   - { id: numerek, pl: numerek, en: cloakroom ticket, topic: formal, note: "noun, m.; literally: a little number" }

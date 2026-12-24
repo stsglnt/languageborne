@@ -126,4 +126,11 @@ words:
   - { id: spac, pl: spać, en: to sleep, topic: time, note: "śpię, śpisz, śpi; idę spać: I'm going to bed" }
   - { id: wylaczyc, pl: wyłączyć, en: to switch off, topic: city, note: "wyłączam: I switch off; włączam: I switch on" }
   - { id: za-drogo, pl: za drogo, en: too expensive, topic: ordering }
+  # Pan Bronisław's watch
+  - { id: zegarek, pl: zegarek, en: a watch, topic: time, note: "noun, m.; zegar: a clock" }
+  - { id: minuta, pl: minuta, en: minute, topic: time, note: "noun, f." }
+  - { id: czternasta, pl: czternasta, en: "fourteen hours, 2 p.m.", topic: time, note: "czternaście: fourteen", ex: "Jest czternasta trzydzieści.", exEn: "It's half past two." }
+  - { id: na-czas, pl: na czas, en: on time, topic: time, ex: "Wróć na czas!", exEn: "Come back on time!" }
+  - { id: kieszen, pl: kieszeń, en: pocket, topic: city, note: "noun, f." }
+  - { id: lancuszek, pl: łańcuszek, en: a small chain, topic: city, note: "noun, m." }
   - { id: dwadziescia, pl: dwadzieścia, en: twenty, topic: numbers, note: "trzydzieści: thirty" }

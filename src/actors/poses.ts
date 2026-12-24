@@ -114,6 +114,11 @@ export function toolFor(kind: Work, female: boolean): THREE.Group {
     // along -y from the upper hand
     const stick = mesh(new THREE.CylinderGeometry(0.013, 0.013, 1.25, 8), solid(0x7a5a34, 0.7), 0, -0.5, 0), head = mesh(new THREE.BoxGeometry(0.3, 0.05, 0.06), solid(0x4a3524, 0.8), 0, -1.13, 0), hair = mesh(new THREE.BoxGeometry(0.29, 0.1, 0.05), solid(0x6a5538, 1), 0, -1.2, 0);
     g.add(stick, head, hair);
+  } else if (kind === 'pocket') {
+    // the end of a watch chain, hanging down from his fingers with nothing on it
+    const steel = solid(0xb9bcc4, 0.3, 0.8), ring = new THREE.TorusGeometry(0.0055, 0.0014, 6, 12);
+    for (let i = 0; i < 13; i++) { const l = mesh(ring, steel, 0, -0.008 * i, 0); l.rotation.y = i % 2 ? Math.PI / 2 : 0; g.add(l); }
+    g.add(mesh(new THREE.TorusGeometry(0.011, 0.002, 8, 18), steel, 0, -0.115, 0));
   } else if (kind === 'ears') {
     // both hands are the tool
   } else if (kind === 'phone') {
@@ -195,6 +200,18 @@ export function work(a: Actor, kind: Work, tool: THREE.Object3D, t: number, k: n
       a.reach(s, head.clone().add(V(o * 0.13, -0.03, 0.02)), V(o, -0.5, 0.35), k);
       a.aim(`${s}_Hand`, `${s}_Finger2`, V(-o * 0.12, 1, -0.25), k);
     }
+  } else if (kind === 'pocket') {
+    // the hand goes into the waistcoat pocket, brings out the chain, he looks at it a while and puts it back
+    const c = t % 8, up = ease((c - 1.2) / 0.9) * (1 - ease((c - 5.2) / 0.9)), into = ease(c / 0.8) * (1 - ease((c - 6.6) / 0.9));
+    const pocket = V(-0.09, chest.y - 0.24, chest.z + 0.15), shown = V(-0.05, chest.y - 0.1, chest.z + 0.3);
+    a.turn('Neck', SIDE, 0.3 * up * k);
+    a.turn('Head', SIDE, 0.12 * up * k);
+    a.turn('Head', UP, Math.sin(t * 5) * 0.07 * up * ease((c - 3.6) / 0.4) * k);
+    a.reach('R', pocket.lerp(shown, up), V(-1, -0.7, -0.2), into * k);
+    a.grip('R', 0.6 * into * k);
+    tool.visible = tool.visible && up > 0.25;
+    tool.position.copy(a.at('R_Finger11')).lerp(a.at('R_Finger1'), 0.2);
+    tool.rotation.set(Math.sin(t * 2.1) * 0.12, 0, Math.sin(t * 1.7) * 0.1);
   } else if (kind === 'phone') {
     const ear = a.at('Head').add(V(-0.105, 0.03, 0.035));
     a.reach('R', ear.clone().add(V(-0.035, -0.09, 0.02)), V(-0.8, -1, 0.25), k);

@@ -1,0 +1,20 @@
+# B2 tests for the stopped watch in Pan Wiesław's workshop: the passive, and drawing a conclusion.
+- id: zegarek-zepsuty
+  type: typed
+  prompt: "Powiedz to w stronie biernej: „Nikt nie zepsuł zegarka.” → „Zegarek nie został ___.”"
+  hint: "Put it in the passive: “The watch has not been broken.” (zepsuć)"
+  answers: ["zepsuty", "zegarek nie został zepsuty", "nie został zepsuty"]
+  use: ["zepsuć"]
+  words: [zepsuty]
+  explain: "zepsuć → zepsuty: verbs in -uć take -ty in the passive."
+- id: zegarek-wniosek
+  type: choice
+  prompt: "Jaki z tego wniosek?"
+  hint: "What follows from that?"
+  options:
+    - "Właściciel wciąż nosi łańcuszek, na którym nic już nie wisi."
+    - "Łańcuszek został sprzedany razem z zegarkiem."
+    - "Zegarek został porzucony, bo nie dało się go nakręcić."
+    - "Kluczyk leży tam, gdzie leżał zegarek."
+  words: [nakrecic, lancuszek]
+  explain: "na którym nic nie wisi: from which nothing hangs. The key stayed on the chain, and the chain on its owner."
