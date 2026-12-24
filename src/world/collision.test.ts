@@ -54,8 +54,14 @@ describe('a place on a bench', () => {
   it('is never in anybody\'s lap', () => {
     for (const taken of [-0.42, 0, 0.42]) for (let want = -0.5; want <= 0.5; want += 0.1) {
       const at = freeSpot(want, 0.5, [taken]);
-      expect(Math.abs(at)).toBeLessThanOrEqual(0.5);
-      if (taken) expect(Math.abs(at - taken)).toBeGreaterThanOrEqual(0.79);
+      if (!taken) { expect(at).toBeNull(); continue; }
+      expect(Math.abs(at!)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(at! - taken)).toBeGreaterThanOrEqual(0.79);
     }
+  });
+  it('is nowhere when the chair is taken, or both ends of the bench are', () => {
+    expect(freeSpot(0, 0, [0])).toBeNull();
+    expect(freeSpot(0, 0, [0.02])).toBeNull();
+    expect(freeSpot(0.1, 0.5, [-0.45, 0.45])).toBeNull();
   });
 });

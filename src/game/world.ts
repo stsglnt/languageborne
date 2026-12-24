@@ -309,10 +309,11 @@ export class World {
   }
 
   // ---------- interaction ----------
-  private nearest<T>(list: T[], pos: (x: T) => THREE.Vector3 | [number, number], range: number): T | null {
+  private nearest<T>(list: T[], pos: (x: T) => THREE.Vector3 | [number, number] | null, range: number): T | null {
     let best: T | null = null, bd = range;
     for (const x of list) {
       const p = pos(x);
+      if (!p) continue;
       const [px, pz] = Array.isArray(p) ? p : [p.x, p.z];
       const d = Math.hypot(px - this.player.pos.x, pz - this.player.pos.z);
       if (d < bd) { bd = d; best = x; }
@@ -320,13 +321,15 @@ export class World {
     return best;
   }
 
-  /** the place along a bench (or a gate) nearest to him: not over its ends, and not in anybody's lap */
-  private spotOn(b: PropDef): [number, number] {
+  /** the place along a bench (or a gate) nearest to him: not over its ends, and not in anybody's lap (null when it is
+   *  taken) */
+  private spotOn(b: PropDef): [number, number] | null {
     const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? (b.kind === 'chair' ? 0.4 : 1.8)) / 2 - 0.4);
     const on = (x: number, z: number) => (x - b.at[0]) * c - (z - b.at[1]) * s;
-    const seated = this.npcs.filter(n => n.def.seat && Math.hypot(n.pos.x - b.at[0], n.pos.z - b.at[1]) < half + 0.4).map(n => on(n.pos.x, n.pos.z));
+    const seated = this.npcs.filter(n => n.def.seat && !n.path && Math.hypot(n.pos.x - b.at[0], n.pos.z - b.at[1]) < half + 0.4).map(n => on(n.pos.x, n.pos.z));
     for (const p of this.life.seats) if (Math.hypot(p.x - b.at[0], p.z - b.at[1]) < half + 0.4) seated.push(on(p.x, p.z));
     const along = freeSpot(THREE.MathUtils.clamp(on(this.player.pos.x, this.player.pos.z), -half, half), half, seated);
+    if (along === null) return null;
     return [b.at[0] + along * c, b.at[1] - along * s];
   }
 
@@ -402,7 +405,8 @@ export class World {
     if (npc?.def.seat && !this.player.seated) {
       const near = far(npc.pos.x, npc.pos.z), cp = this.restSpot(), bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
       if (cp?.seat && far(...cp.seat.at) < near) return { kind: 'rest', cp };
-      if (!cp && bench && far(...this.spotOn(bench)) < near) return { kind: 'bench', bench };
+      const free = bench && this.spotOn(bench);
+      if (!cp && free && far(...free) < near) return { kind: 'bench', bench };
     }
     // an animal, when it is nearer than anybody to talk to
     const passer = this.life.near(this.player.pos, TALK_RANGE), pet = this.player.seated ? null : this.life.nearPet(this.player.pos, PET_RANGE);
@@ -421,7 +425,7 @@ export class World {
     if (cp) return { kind: 'rest', cp };
     const bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
     if (bench) return { kind: 'bench', bench };
-    const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => this.spotOn(g.def), GATE_RANGE);
+    const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => this.spotOn(g.def) ?? [g.def.at[0], g.def.at[1]], GATE_RANGE);
     if (gate) return { kind: 'gate', gate };
     return null;
   }
@@ -489,8 +493,9 @@ export class World {
     if (t.kind === 'bench') {
       // just a seat: resting (which saves, heals and brings the Silent back) is for the checkpoints
       if (this.player.seated) { this.player.stand(); return; }
-      const [x, z] = this.spotOn(t.bench);
-      this.player.sit([x, z], ((t.bench.rot ?? 0) * Math.PI) / 180, 0.45);
+      const free = this.spotOn(t.bench);
+      if (!free) return;
+      this.player.sit(free, ((t.bench.rot ?? 0) * Math.PI) / 180, 0.45);
       if (this.waitress?.servedAt(t.bench)) await this.eat(this.map.def.service!.eat);
       return;
     }

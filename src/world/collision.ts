@@ -28,11 +28,12 @@ function pushOut(b: Box, x: number, z: number, r: number): [number, number] {
 
 /** how much room somebody takes on a bench */
 const ELBOWS = 0.8;
-/** the place on a bench nearest to `want` (metres from its middle, at most `half`) that keeps clear of who sits there already */
-export function freeSpot(want: number, half: number, taken: number[]): number {
+/** the place on a bench nearest to `want` (metres from its middle, at most `half`) that keeps clear of who sits there already;
+ *  null when there is no room left */
+export function freeSpot(want: number, half: number, taken: number[]): number | null {
   const free = (x: number) => Math.abs(x) <= half + 1e-6 && taken.every(t => Math.abs(x - t) >= ELBOWS - 1e-6);
   const tries = [want, -half, half, ...taken.flatMap(t => [t - ELBOWS, t + ELBOWS])].filter(free);
-  return tries.length ? tries.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a)) : want;
+  return tries.length ? tries.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a)) : null;
 }
 
 export class Collision {
