@@ -109,3 +109,38 @@
   answers: ["nie mam biletu", "przepraszam, nie mam biletu"]
   words: [nie-mam, bilet]
   explain: "nie mam + genitive: biletu."
+
+# the pharmacy (Pani Wanda) and Pan Ryszard's cough
+- id: wanda-ask
+  type: choice
+  prompt: "Pan Ryszard kaszle. O co prosisz w aptece?"
+  hint: "Pan Ryszard is coughing. What do you ask for? “Something for a cough” takes na + accusative."
+  options: ["Poproszę syrop na kaszel.", "Poproszę syrop dla kaszlu.", "Poproszę kaszel na syrop."]
+  words: [syrop, kaszel]
+  explain: "Medicine is na + accusative of what is wrong: syrop na kaszel, coś na gardło."
+
+- id: wanda-where
+  type: choice
+  prompt: "Pani Wanda mówi: „Stoi w rogu, na półce za krzesłami.” Gdzie jest syrop?"
+  hint: "Pani Wanda says where the syrup stands. Where is it?"
+  options: ["W rogu, za krzesłami.", "Przy drzwiach.", "Na stoliku."]
+  words: [syrop]
+  explain: "Where? w rogu, na półce (locative), za krzesłami (instrumental)."
+
+- id: wanda-dose
+  type: typed
+  prompt: "Ile razy dziennie pan Ryszard ma brać syrop? Dokończ: „___ razy dziennie.”"
+  hint: "How many times a day should Pan Ryszard take the syrup? “Three times a day.”"
+  answers: ["trzy", "trzy razy", "trzy razy dziennie"]
+  words: [razy-dziennie]
+  explain: "raz dziennie, dwa razy dziennie, trzy razy dziennie."
+
+- id: ryszard-dose
+  type: order
+  prompt: "Powiedz panu Ryszardowi, jak brać syrop. Ułóż zdanie."
+  hint: "Tell Pan Ryszard how to take it: “Please take one spoonful three times a day.”"
+  answer: "Proszę brać jedną łyżkę trzy razy dziennie."
+  also: ["Proszę brać trzy razy dziennie jedną łyżkę."]
+  extra: ["łyżka"]
+  words: [lyzka, razy-dziennie]
+  explain: "brać + accusative: jedna łyżka → jedną łyżkę."

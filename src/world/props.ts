@@ -107,6 +107,19 @@ function local(def: PropDef, x: number, y: number, z: number): THREE.Vector3 {
 // ---------- builders ----------
 type Builder = (def: PropDef, g: THREE.Group) => Omit<BuiltProp, 'root'>;
 
+const BOTTLE = new THREE.CylinderGeometry(0.036, 0.038, 0.11, 14), NECK = new THREE.CylinderGeometry(0.015, 0.022, 0.03, 12), CAP = new THREE.CylinderGeometry(0.02, 0.02, 0.022, 12), LABEL = new THREE.CylinderGeometry(0.0385, 0.0395, 0.05, 14, 1, true, -1.1, 2.2);
+
+/** a medicine bottle standing on its base: tinted glass, a white cap, a pale label (its front on +z) */
+export function bottle(color: number): THREE.Group {
+  const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color, roughness: 0.15, emissive: color, emissiveIntensity: 0.18 });
+  const part = (geo: THREE.BufferGeometry, mat: THREE.Material, y: number) => { const m = new THREE.Mesh(geo.clone(), mat); m.position.y = y; g.add(m); return m; };
+  part(BOTTLE, glass, 0.055).castShadow = true;
+  part(NECK, glass, 0.123);
+  part(CAP, M.paint(0xd8d4c8), 0.147);
+  part(LABEL, M.paint(0xd8ceb0), 0.055);
+  return g;
+}
+
 const builders: Record<string, Builder> = {
   /** the diorama base: a thick slab with a wet top and earth layers on the sides */
   slab(def, g) {
@@ -1429,6 +1442,30 @@ const builders: Record<string, Builder> = {
       x += t + 0.008;
     }
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [{ pos: local(def, 0, h, 0.8), color: 0xffb060, intensity: 5, distance: 5 }], occluder: false };
+  },
+
+  /** a pharmacy cabinet, white, its open shelves full of bottles and boxes; size [width, depth, height]; faces +z */
+  medshelf(def, g) {
+    const [w, d, h] = def.size ?? [1.6, 0.36, 2], r = rng(def.seed ?? 5), white = M.paint(0x6f8a80), rows = 5, gap = (h - 0.1) / rows;
+    g.add(box(w, h, 0.04, M.paint(0x3a4a45), 0, 0, -d / 2 + 0.02));
+    for (const x of [-w / 2 + 0.025, w / 2 - 0.025]) g.add(box(0.05, h, d, white, x, 0, 0));
+    for (let k = 0; k <= rows; k++) g.add(box(w, 0.035, d, white, 0, k * gap + 0.02, 0));
+    const colors = [0x7a3a14, 0x7a3a14, 0x8a5a24, 0x3a6a8a, 0x5a7a3a, 0xb8b4a4];
+    for (let k = 0; k < rows; k++) for (let x = -w / 2 + 0.12; x < w / 2 - 0.1; x += 0.13 + r() * 0.05) {
+      const y = k * gap + 0.055;
+      if (r() < 0.14) continue;
+      if (r() < 0.25) { g.add(box(0.11, 0.1 + r() * 0.08, 0.12, M.paint([0xc9c4b4, 0x9ab4aa, 0xb86a5a][Math.floor(r() * 3)]), x, y, 0.02)); continue; }
+      const b = bottle(colors[Math.floor(r() * colors.length)]);
+      b.position.set(x, y, 0.02 + r() * 0.05); b.scale.setScalar(0.85 + r() * 0.4);
+      g.add(b);
+    }
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** a medicine bottle; `at` y is the height of what it stands on; `color` tints the glass */
+  bottle(def, g) {
+    g.add(bottle(new THREE.Color(def.color ?? '#7a3a14').getHex()));
+    return { colliders: [], anchors: [], occluder: false };
   },
 
   /** two stone rings with letters, set in a wall; size [across]; faces +z, `at` y is its middle */

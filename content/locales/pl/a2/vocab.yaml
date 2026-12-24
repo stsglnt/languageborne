@@ -9,6 +9,7 @@ topics:
   market: { pl: Na bazarze, en: At the market (genitive) }
   places: { pl: Gdzie? (miejscownik), en: Where? (locative) }
   work: { pl: Ludzie i praca, en: People and work }
+  health: { pl: W aptece, en: At the pharmacy }
 
 words:
   # the past
@@ -51,6 +52,14 @@ words:
   - { id: na-bazarze, pl: na bazarze, en: at the market, topic: places, note: "bazar → na bazarze" }
   - { id: w-zajezdni, pl: w zajezdni, en: at the tram depot, topic: places, note: "zajezdnia → w zajezdni" }
   - { id: kapliczka, pl: kapliczka, en: wayside shrine, topic: places, note: "noun, f.; przy kapliczce" }
+
+  # at the pharmacy
+  - { id: w-aptece, pl: apteka / w aptece, en: "pharmacy / at the pharmacy", topic: health, note: "apteka → w aptece" }
+  - { id: syrop, pl: syrop, en: syrup, topic: health, note: "noun, m.; syrop na kaszel" }
+  - { id: kaszel, pl: kaszel, en: a cough, topic: health, note: "noun, m.; coś na kaszel (na + accusative)", ex: "Poproszę syrop na kaszel.", exEn: "Some cough syrup, please." }
+  - { id: boli-mnie, pl: boli mnie, en: "my … hurts", topic: health, note: "+ nominative: boli mnie gardło, boli mnie głowa", ex: "Boli mnie gardło.", exEn: "My throat hurts." }
+  - { id: lyzka, pl: łyżka, en: "a spoon, a spoonful", topic: health, note: "noun, f.; accusative: jedną łyżkę" }
+  - { id: razy-dziennie, pl: razy dziennie, en: times a day, topic: health, note: "raz, dwa razy, trzy razy dziennie" }
 
   # people and work
   - { id: nauczyciel, pl: nauczyciel, en: teacher, topic: work, note: "byłem nauczycielem (instrumental)" }

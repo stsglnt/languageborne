@@ -54,3 +54,17 @@ nodes:
     say: "Tramwaj stoi z otwartymi drzwiami. Motorniczego nie ma. Jest cicho i nikt nie wie, dokąd jechać."
     en: "The tram stands with its doors open. No driver. It's quiet, and nobody knows where to go."
     end: true
+  # the pharmacy: looking for the cough syrup
+  syrup-found:
+    say: "Brązowa butelka stoi w rogu, za krzesłami. Litery na etykiecie tańczą. Pokażę ją pani Wandzie."
+    en: "A brown bottle stands in the corner, behind the chairs. The letters on the label are dancing. I'll show it to Pani Wanda."
+    effects: [{ set: praga.syrup-found }]
+    end: true
+  apteka-shelf-door:
+    say: "Półka przy drzwiach. Tu są tylko bandaże i plastry. Syropu nie ma."
+    en: "The shelf by the door. Only bandages and plasters here. No syrup."
+    end: true
+  apteka-table:
+    say: "Na stoliku stoją dwie butelki. Niebieska i zielona. Żadna nie jest brązowa."
+    en: "Two bottles stand on the little table. A blue one and a green one. Neither is brown."
+    end: true

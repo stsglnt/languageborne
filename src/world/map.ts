@@ -185,8 +185,8 @@ export interface PickupDef {
   note?: string;
   /** it isn't there until this holds */
   when?: Condition;
-  /** what it looks like, if not a parcel: a child's yellow hat */
-  look?: 'hat';
+  /** what it looks like, if not a parcel: a child's yellow hat, a bottle of syrup */
+  look?: 'hat' | 'bottle';
 }
 
 export interface InspectDef {

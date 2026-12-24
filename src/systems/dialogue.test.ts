@@ -227,6 +227,30 @@ describe('the tram to Praga', () => {
   });
 });
 
+describe("Pan Ryszard's cough", () => {
+  it('from the shrine to the pharmacy and back', async () => {
+    const ryszard = c.dialogues.get('ryszard')!, wanda = c.dialogues.get('wanda')!, names = (id: string) => id;
+    const g = new GameState(freshSave('t', 0, 0));
+    const talk = async (d: typeof ryszard) => (await runDialogue(d, scriptedUI({}), g, c, names)).at(-1);
+    g.set('praga.ryszard-done'); g.set('praga.ryszard-part');
+    expect(await talk(wanda)).toBe('nothing');
+    expect(await talk(ryszard)).toBe('cough-yes');
+    expect(await talk(ryszard)).toBe('cough-waiting');
+    expect(await talk(wanda)).toBe('look');
+    const p = c.maps.get('apteka')!.pickups![0];
+    expect(g.check(p.when)).toBe(true);
+    g.give(p.item!, 'syrop');
+    await runDialogue(c.dialogues.get('narrator')!, scriptedUI({}), g, c, names, p.note);
+    expect(await talk(ryszard)).toBe('how-much');
+    expect(await talk(wanda)).toBe('free');
+    expect(await talk(ryszard)).toBe('syrup-bed');
+    expect(g.count('syrop')).toBe(0);
+    expect(g.has('praga.syrup-done')).toBe(true);
+    expect(await talk(ryszard)).toBe('again');
+    expect(await talk(wanda)).toBe('again');
+  });
+});
+
 describe('the ticket barrier', () => {
   const d = c.dialogues.get('narrator')!;
   const pick = async (n: number) => {
@@ -389,6 +413,6 @@ describe('missing words: a puzzle gives them back (content/puzzles.yaml)', () =>
 
   it('older saves that are already past it are let through', async () => {
     const past: [string, string][] = [['ola', 'centralna.ola-done'], ['halina', 'srodmiescie.code-known'], ['ryszard', 'praga.ryszard-part'], ['kasia', 'praga.radio-on'], ['marta', 'stare.marta-done'], ['wieslaw', 'defilad.key-made']];
-    for (const [id, flag] of past) expect((await talk(id, [flag, 'praga.ryszard-done'])).path).toContain('again');
+    for (const [id, flag] of past) expect((await talk(id, [flag, 'praga.ryszard-done', 'praga.syrup-done'])).path).toContain('again');
   });
 });

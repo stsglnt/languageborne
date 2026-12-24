@@ -14,6 +14,7 @@ items:
   - { id: legitymacja, pl: legitymacja Henryka, en: Henryk's ID card, note: "Henryk Nowak. Kontroler biletów. Zajezdnia Praga." }
   - { id: antena, pl: antena, en: the antenna, note: "Długa, metalowa, trochę zgięta. Dla Kasi." }
   - { id: szkic, pl: szkic pani Ireny, en: Pani Irena's sketch, note: "Węglem na szarym papierze: młody mężczyzna w okularach, za nim regały pełne książek. Podpis: „Witold, archiwista, 1989”." }
+  - { id: syrop, pl: syrop na kaszel, en: cough syrup, note: "Mała, brązowa butelka. Dla pana Ryszarda." }
   - { id: czapka, pl: żółta czapka, en: a yellow hat, note: "Mała, dziecięca, z pomponem. Ciepła, jakby ktoś zdjął ją przed chwilą." }
   # the translator's diary, torn up and scattered (see `secret` below); the text is in the narrator node of the same id
   - { id: kartka-1, pl: kartka z dziennika, en: a diary page, note: "Strona pierwsza." }
@@ -82,6 +83,11 @@ flags:
   srodmiescie.zosia-done: "Węgiel the cat is home"
   srodmiescie.bogdan-told: "Pan Bogdan told you about Praga and Pan Ryszard"
   praga.ryszard-done: "Pan Ryszard trusts you and sent you to Kasia"
+  praga.cough-asked: "Pan Ryszard has a cough; you promised him syrup"
+  praga.syrup-asked: "Pani Wanda told you where the cough syrup stands"
+  praga.syrup-found: "You found the cough syrup in the pharmacy"
+  praga.dose-known: "Pani Wanda told you how to take the syrup"
+  praga.syrup-done: "Pan Ryszard has his cough syrup"
   praga.kasia-asked: "Kasia needs the antenna from the depot"
   praga.basia-done: "Pani Basia gave you Henryk's ID card"
   praga.henryk-restored: "You read Henryk his ID card and he remembered"
@@ -258,6 +264,19 @@ quests:
     note: "Za mostem jest Praga. Bogdan słyszał o nauczycielu, panu Ryszardzie. Mieszka chyba przy kapliczce i podobno pamięta tamten dzień."
     open: { flags: [srodmiescie.bogdan-told] }
     done: { flags: [praga.ryszard-done] }
+  - id: kaszel
+    pl: Kaszel pana Ryszarda
+    en: Pan Ryszard's cough
+    note: "Pan Ryszard kaszle i nie może odejść od świeczek. Apteka jest obok, od ulicy."
+    open: { flags: [praga.cough-asked] }
+    done: { flags: [praga.syrup-done] }
+    notes:
+      - when: { flags: [praga.syrup-asked] }
+        note: "Syrop stoi w aptece, w rogu, na półce za krzesłami. Brązowa butelka."
+      - when: { flags: [praga.syrup-found] }
+        note: "Mam syrop. Trzeba zapytać panią Wandę, jak go brać."
+      - when: { flags: [praga.dose-known] }
+        note: "Jedna łyżka, trzy razy dziennie, po jedzeniu. Pan Ryszard czeka przy kapliczce."
   - id: antena
     pl: Antena
     en: The antenna

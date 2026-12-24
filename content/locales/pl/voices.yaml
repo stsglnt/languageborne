@@ -104,6 +104,7 @@ torch:
     basia:
       - { pl: "Niech pan świeci na jabłka, nie na mnie! Jabłka są ładniejsze.", en: "Shine it on the apples, not on me! The apples are prettier." }
       - { pl: "Za jasno! Czy może pan to zgasić? Nie widzę jabłek.", en: "Too bright! Could you turn that off? I can't see the apples." }
+    wanda: { pl: "Proszę zgasić latarkę. Lekarstwa nie lubią światła.", en: "Please turn the torch off. Medicine doesn't like light." }
     henryk: { pl: "Tylko ja mam latarkę. Tylko ja sprawdzam.", en: "Only I have a torch. Only I do the checking." }
     # Stare Miasto
     irena: { pl: "Niech pan to zgasi, bardzo proszę. W takim świetle wszystkie kolory kłamią.", en: "Put that out, I beg you. In light like that every colour lies." }

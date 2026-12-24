@@ -46,6 +46,8 @@ props:
   - { kind: block, at: [6.5, -10], size: [9, 8, 8], seed: 93 }
   - { kind: neon, at: [-17, -5.95, 4.0], size: [5, 1.0], text: "SKLEP", glow: magenta, seed: 9 }
   - { kind: neon, at: [6.5, -5.95, 3.4], size: [4.2, 0.9], text: "APTEKA", glow: cyan, seed: 15 }
+  # its door is open (map apteka)
+  - { kind: shopdoor, at: [6.5, -5.97] }
   - { kind: chalk, at: [-12.2, -5.98, 0.8], size: [1.6, 0.9], mark: swan, lines: ["Pan Ryszard", "przy kapliczce."], seed: 31 }
   - { kind: chalk, at: [9.6, -5.98, 0.8], size: [1.5, 0.8], lines: ["Radio?", "Garaż obok."], seed: 33 }
 
@@ -152,6 +154,7 @@ checkpoints:
   - { id: kapliczka, at: [-4.4, -8.6], name: Kapliczka, seat: { at: [-2.75, -9.95], facing: 0, h: 0.45 } }
 
 exits:
+  - { id: apteka, at: [6.5, -5.85], radius: 0.6, to: apteka, spawn: [-2.9, 1.8], facing: 1.57 }
   # once Kasia's radio is on, the depot's tram runs again: to the Old Town
   - { id: tram, at: [-20.5, 3.75], radius: 0.8, to: stare-miasto, spawn: [20, 9], facing: -1.57, requires: { flags: [praga.radio-on, praga.hat-found] }, locked: tram-wait }
 

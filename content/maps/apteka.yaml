@@ -1,0 +1,61 @@
+# The pharmacy in Praga, beside Pan Ryszard's courtyard: he coughs, and here is his syrup. Pani Wanda has all her bottles,
+# but the labels have lost their letters; she only remembers where things stand.
+# Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
+id: apteka
+name: Apteka
+size: [9, 8]
+center: [0, 0]
+spawn: { at: [-2.9, 1.8], facing: 1.57 }
+
+env:
+  sky: none
+  fog: { color: "#070a0a", near: 2, far: 34 }
+  ambient: { sky: "#c4dcd4", ground: "#26302e", intensity: 1.0 }
+  key: { color: "#e4f4ee", intensity: 0.7 }
+  reflections: 0.3
+  exposure: 1.0
+
+props:
+  - { kind: floor, at: [0, 0], size: [9, 8], color: "#6f7f7a", seed: 33 }
+  - { kind: tilewall, at: [0, -3.8], size: [9, 0.4, 3], color: "#a9b8b0", glow: "#2a6a5a", occlude: false, seed: 14 }
+  - { kind: tilewall, at: [-4.3, 0], size: [0.4, 8, 3], color: "#a9b8b0", glow: "#2a6a5a", occlude: false, seed: 15 }
+  - { kind: wall, at: [0, 3.9], size: [9, 0.2, 0.5], color: "#33423e", occlude: false }
+  - { kind: wall, at: [4.4, 0], size: [0.2, 8, 0.5], color: "#33423e", occlude: false }
+  - { kind: shopdoor, at: [-4.07, 1.8], rot: 90, text: "WYJŚCIE" }
+
+  # the counter, and the big shelf Pani Wanda stands before
+  - { kind: counter, at: [2, -1.9], size: [4, 0.7, 1.02] }
+  - { kind: medshelf, at: [2, -3.4], size: [3.4, 0.36, 2.2], seed: 3 }
+  # by the door: not here
+  - { kind: medshelf, at: [-3.9, -0.1], rot: 90, size: [1.5, 0.36, 2], seed: 8 }
+  # in the corner, behind the chairs: here
+  - { kind: medshelf, at: [-2.9, -3.4], size: [1.7, 0.36, 2], seed: 12 }
+  - { kind: chair, at: [-2.9, -1.9] }
+  - { kind: chair, at: [-2.1, -1.9] }
+  # a little table: not here either
+  - { kind: table, at: [2.4, 1.7] }
+  - { kind: chair, at: [2.4, 2.45], rot: 180 }
+  - { kind: bottle, at: [2.2, 1.65, 0.74], color: "#3a6a8a" }
+  - { kind: bottle, at: [2.6, 1.8, 0.74], color: "#5a7a3a" }
+  - { kind: tube, at: [2, -1, 3.7], glow: "#a8c8b8" }
+  - { kind: tube, at: [-1.6, 1, 3.9], glow: "#a8c8b8" }
+
+triggers:
+  - { id: shelf-door, kind: narrate, at: [-3.1, -0.1], radius: 0.8, node: apteka-shelf-door, when: { flags: [praga.syrup-asked], notFlags: [praga.syrup-found] } }
+  - { id: little-table, kind: narrate, at: [2.4, 0.9], radius: 0.9, node: apteka-table, when: { flags: [praga.syrup-asked], notFlags: [praga.syrup-found] } }
+
+pickups:
+  - { id: syrop, at: [-2.9, -2.75], item: syrop, look: bottle, note: syrup-found, when: { flags: [praga.syrup-asked] } }
+
+npcs:
+  - id: wanda
+    name: Pani Wanda
+    at: [1.9, -2.7]
+    facing: 0
+    look: { model: brown, glasses: true, height: 0.97 }
+    dialogue: wanda
+
+exits:
+  - { id: street, at: [-3.85, 1.8], radius: 0.6, to: praga, spawn: [6.5, -4.85], facing: 0 }
+
+life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }

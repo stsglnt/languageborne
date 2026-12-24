@@ -1,5 +1,6 @@
 # Pan Ryszard, a retired teacher who keeps the candles at the courtyard shrine: the society's elder in Praga.
 # He talks about what was (the past tense) and sends you to Kasia, who needs an antenna for her radio.
+# He coughs, too: the syrup is in the pharmacy next door (maps/apteka.yaml, dialogue wanda).
 id: ryszard
 speaker: ryszard
 start: begin
@@ -7,7 +8,11 @@ nodes:
   begin:
     branch:
       - { when: { flags: [praga.ryszard-done], notFlags: [praga.ryszard-part] }, next: part }
-      - { when: { flags: [praga.ryszard-done] }, next: again }
+      - { when: { flags: [praga.ryszard-done, praga.syrup-done] }, next: again }
+      - { when: { flags: [praga.ryszard-done, praga.dose-known] }, next: syrup-me }
+      - { when: { flags: [praga.ryszard-done, praga.syrup-found] }, next: how-much }
+      - { when: { flags: [praga.ryszard-done, praga.cough-asked] }, next: cough-waiting }
+      - { when: { flags: [praga.ryszard-done] }, next: cough }
       - { next: hello }
   hello:
     say: "Dobry wieczór. Słyszałem, że ktoś chodzi po mieście i pyta o słowa. To pan? Kto panu o mnie mówił?"
@@ -76,6 +81,52 @@ nodes:
     by: narrator
     say: "Pan Ryszard daje mi mosiężny pręt. Dobrze leży w dłoni. Jakbym już go kiedyś trzymał."
     en: "Pan Ryszard hands me a brass rod. It sits well in my hand. As if I'd held it before."
+    next: cough
+  # the cough syrup
+  cough:
+    say: "Khe, khe! Przepraszam. Ciągle pada, a ja siedzę tu dzień i noc. Mam okropny kaszel i boli mnie gardło."
+    en: "Cough, cough! Excuse me. It keeps raining, and I sit here day and night. I have an awful cough and my throat hurts."
+    choices:
+      - { pl: "Pójdę do apteki. Kupię panu syrop.", en: "I'll go to the pharmacy. I'll buy you some syrup.", next: cough-yes }
+      - { pl: "Przykro mi. Teraz nie mogę pomóc.", en: "I'm sorry. I can't help right now.", next: again }
+  cough-yes:
+    say: "Naprawdę? Ja nie mogę iść, muszę pilnować świeczek. Apteka jest obok, od ulicy. Pani Wanda na pewno coś ma."
+    en: "Really? I can't go, I have to watch the candles. The pharmacy is next door, on the street side. Pani Wanda is sure to have something."
+    effects: [{ set: praga.cough-asked }]
+    end: true
+  cough-waiting:
+    say: "Khe, khe… Był pan w aptece? Jest obok, od ulicy. Potrzebuję czegoś na kaszel."
+    en: "Cough, cough… Have you been to the pharmacy? It's next door, on the street side. I need something for my cough."
+    end: true
+  how-much:
+    say: "Ma pan syrop! Ale ile mam brać? Lepiej zapytać panią Wandę."
+    en: "You have the syrup! But how much should I take? Better ask Pani Wanda."
+    end: true
+  syrup-me:
+    by: ty
+    say: "Proszę, to syrop na kaszel. Od pani Wandy."
+    en: "Here, it's cough syrup. From Pani Wanda."
+    next: syrup-ask
+  syrup-ask:
+    say: "Dziękuję panu! A jak mam go brać?"
+    en: "Thank you! And how should I take it?"
+    next: q-dose
+  q-dose:
+    test: ryszard-dose
+    pass: syrup-thanks
+    fail: dose-wrong
+  dose-wrong:
+    say: "Zaraz, zaraz. Pewnie jedną łyżkę, trzy razy dziennie. Pani Wanda zawsze tak mówi."
+    en: "Wait a moment. Probably one spoonful, three times a day. That's what Pani Wanda always says."
+    next: syrup-thanks
+  syrup-thanks:
+    say: "Mmm. Malinowy. Kiedy byłem mały, mama dawała mi taki sam. Siedziała przy łóżku i czekała, aż zasnę."
+    en: "Mmm. Raspberry. When I was little, my mum gave me the same kind. She sat by the bed and waited until I fell asleep."
+    effects: [{ take: syrop }, { set: praga.syrup-done }, { heal: true }, { slowa: 35 }, { learn: [boli-mnie, lyzka, razy-dziennie] }]
+    next: syrup-bed
+  syrup-bed:
+    say: "Dobrze jest, kiedy ktoś siedzi przy łóżku. Człowiek śpi i wie, że nie jest sam."
+    en: "It's good to have someone sitting by the bed. You sleep, and you know you're not alone."
     end: true
   wrong:
     say: "Hm. Jeszcze pan nie pamięta. Niech pan wróci, jak pan sobie przypomni."

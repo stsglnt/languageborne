@@ -16,7 +16,7 @@ import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
 import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef, type TurnbackDef } from '../world/map';
 import { Collision, freeSpot, inArea, territoryOf, type Box } from '../world/collision';
-import type { PropDef } from '../world/props';
+import { bottle, type PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life, NOTICE_TORCH, type Pet } from './life';
 import { Trains } from './trains';
@@ -115,7 +115,7 @@ export class World {
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
       if (state.marked('taken', this.key(p.id))) continue;
-      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : makeParcel();
+      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : p.look === 'bottle' ? makeBottle() : makeParcel();
       root.position.set(p.at[0], 0, p.at[1]);
       this.map.root.add(root);
       this.pickups.push({ def: p, root });
@@ -829,6 +829,16 @@ function makeHat(): THREE.Group {
   soft.addColorStop(0, '#fff'); soft.addColorStop(0.35, '#666'); soft.addColorStop(1, '#000');
   x.fillStyle = soft; x.fillRect(0, 0, 128, 128);
   const glow = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: 0xffc93a, map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
+  g.add(it, glow);
+  return g;
+}
+
+/** a brown medicine bottle with a warm glow under it */
+function makeBottle(): THREE.Group {
+  const g = new THREE.Group(), it = bottle(0x7a3a14);
+  it.scale.setScalar(1.7);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
   g.add(it, glow);
   return g;

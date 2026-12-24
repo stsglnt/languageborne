@@ -1,0 +1,87 @@
+# Pani Wanda, the pharmacist in Praga: syrop na kaszel, where things stand (the locative), how often to take them.
+# The letters on her labels got mixed up that day. She finds things by where they stand (maps/apteka.yaml).
+id: wanda
+speaker: wanda
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [praga.syrup-done] }, next: again }
+      - { when: { flags: [praga.dose-known] }, next: remind }
+      - { when: { flags: [praga.syrup-found] }, next: right-one }
+      - { when: { flags: [praga.syrup-asked] }, next: where-again }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Proszę wejść, tutaj nie pada. Apteka jest otwarta, ale mam problem. Tamtego dnia litery na butelkach się pomieszały."
+    en: "Good evening. Come in, it's not raining in here. The pharmacy is open, but I have a problem. That day the letters on the bottles got mixed up."
+    next: hello-why
+  hello-why:
+    say: "Ludzie mówią, że to woda albo radio. A ja myślę, że to był szok. Po szoku człowiek też czasem nie może mówić."
+    en: "People say it was the water, or the radio. But I think it was a shock. After a shock a person sometimes can't speak either."
+    next: hello-need
+  hello-need:
+    branch:
+      - { when: { flags: [praga.cough-asked] }, next: what }
+      - { next: nothing }
+  nothing:
+    say: "Pan jest zdrowy? To dobrze. Gdyby ktoś chorował, ja tu jestem. Całą noc."
+    en: "Are you well? Good. If anyone falls ill, I'm here. All night."
+    end: true
+  what:
+    say: "Czego pan potrzebuje?"
+    en: "What do you need?"
+    next: q-ask
+  q-ask:
+    test: wanda-ask
+    pass: where
+    fail: ask-right
+  ask-right:
+    say: "Na kaszel, tak? „Syrop na kaszel.” Rozumiem."
+    en: "For a cough, yes? “Syrop na kaszel.” I see."
+    next: where
+  where:
+    say: "To dla pana Ryszarda? Słyszę go przez ścianę. Syrop na kaszel… Napisu nie przeczytam, ale pamiętam miejsce. Stoi w rogu, na półce za krzesłami."
+    en: "Is it for Pan Ryszard? I can hear him through the wall. Cough syrup… I can't read the label, but I remember the place. It's in the corner, on the shelf behind the chairs."
+    next: q-where
+  q-where:
+    test: wanda-where
+    pass: look
+    fail: where-wrong
+  where-wrong:
+    say: "Nie, nie. W rogu. Za krzesłami."
+    en: "No, no. In the corner. Behind the chairs."
+    next: look
+  look:
+    say: "Właśnie tam. Proszę poszukać. Brązowa butelka."
+    en: "That's the place. Please have a look. A brown bottle."
+    effects: [{ set: praga.syrup-asked }]
+    end: true
+  where-again:
+    say: "Syrop stoi w rogu, na półce za krzesłami. Brązowa butelka."
+    en: "The syrup is in the corner, on the shelf behind the chairs. A brown bottle."
+    end: true
+  right-one:
+    say: "Tak, to ten! Pan Ryszard musi brać jedną łyżkę trzy razy dziennie, po jedzeniu. Zapamięta pan?"
+    en: "Yes, that's the one! Pan Ryszard has to take one spoonful three times a day, after meals. Will you remember?"
+    next: q-dose
+  q-dose:
+    test: wanda-dose
+    pass: free
+    fail: dose-wrong
+  dose-wrong:
+    say: "Trzy razy dziennie. To ważne. Rano, po południu i wieczorem."
+    en: "Three times a day. It matters. In the morning, in the afternoon and in the evening."
+    next: free
+  free:
+    say: "Nic pan nie płaci. Pan Ryszard uczył mojego syna czytać. Teraz ja mogę mu pomóc."
+    en: "You don't pay anything. Pan Ryszard taught my son to read. Now I can help him."
+    effects: [{ set: praga.dose-known }, { learn: [syrop, kaszel, w-aptece] }]
+    end: true
+  remind:
+    say: "Jedna łyżka, trzy razy dziennie, po jedzeniu. Pan Ryszard czeka przy kapliczce."
+    en: "One spoonful, three times a day, after meals. Pan Ryszard is waiting by the shrine."
+    end: true
+  again:
+    say: "Cisza za ścianą! Pan Ryszard już nie kaszle. Piszę teraz nowe etykiety. Powoli, litera po literze."
+    en: "Silence behind the wall! Pan Ryszard has stopped coughing. I'm writing new labels now. Slowly, letter by letter."
+    end: true
