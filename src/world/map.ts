@@ -59,8 +59,8 @@ export interface MapDef {
   intro?: IntroDef;
   /** a train that leaves now and then and comes back */
   timetable?: TimetableDef;
-  /** a tram that takes you to another map, with a driver */
-  tram?: TramDef;
+  /** trams that take you to another map */
+  trams?: TramDef[];
   /** a way he won't go: he says why and walks back */
   turnback?: TurnbackDef;
   /** somebody who brings what you ordered to your table */
@@ -93,9 +93,9 @@ export interface ServiceDef {
 }
 
 export interface TramDef {
-  /** the tram (a prop by id, along x) and who drives it (a person on this map) */
+  /** the tram (a prop by id, along x) and who drives it (a person on this map; without one it finds its own way) */
   prop: string;
-  driver: string;
+  driver?: string;
   /** where you stand to get on */
   door: [number, number];
   /** it runs once this holds; until then trying the door reads the narrator node `locked` */

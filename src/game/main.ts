@@ -25,7 +25,7 @@ import { sheet } from '../ui/sheet';
 import { kept } from '../ui/words';
 import { beeps, flatline } from '../ui/monitor';
 import { runExam } from '../systems/exam';
-import type { IntroDef } from '../world/map';
+import type { IntroDef, TramDef } from '../world/map';
 import { BEAT, type Colossus } from '../world/colossus';
 import type { Carriage } from '../world/models';
 import { find } from '../world/finds';
@@ -153,7 +153,7 @@ export async function boot(loading: Loading) {
     world = new World(def, engine, occlusion, c, state, player, { dialogue, hud, puzzle, reveal });
     world.onSave = save;
     world.onRide = k => void ride(k);
-    world.onTram = () => void tramRide();
+    world.onTram = ride => void tramRide(ride);
     world.onTravel = (to, tx, tz, tf) => void travel(to, tx, tz, tf);
     player.collision = world.map.collision;
     engine.rig.blocked = (x1, z1, x2, z2) => world.inTheWay(x1, z1, x2, z2);
@@ -416,11 +416,11 @@ export async function boot(loading: Loading) {
     save();
   }
 
-  /** Pan Bogdan's tram: over the bridge, to the map on the other side */
-  async function tramRide() {
-    const { def } = world.map, ride = def.tram, prop = def.props.find(p => p.id === ride?.prop), parked = ride && world.map.named.get(ride.prop);
-    const driver = world.npcs.find(n => n.def.id === ride?.driver);
-    if (!ride || !prop || !parked || !driver || cinematic || traveling) return;
+  /** a tram to another map: Pan Bogdan's over the bridge, or the depot's to the Old Town */
+  async function tramRide(ride: TramDef) {
+    const { def } = world.map, prop = def.props.find(p => p.id === ride.prop), parked = world.map.named.get(ride.prop);
+    const driver = world.npcs.find(n => n.def.id === ride.driver);
+    if (!prop || !parked || (ride.driver && !driver) || cinematic || traveling) return;
     cinematic = true;
     world.busy = true;
     // to the door, and it goes dark
@@ -432,8 +432,8 @@ export async function boot(loading: Loading) {
     engine.rig.blend = 0;
     hud.setVisible(false);
     world.clearStreet();
-    driver.rig.root.visible = false;
-    tram = new TramRide(engine, player, world.map.root, prop, parked, driver.def.look!, { ...ride, lines: ride.lines.filter(l => state.check(l.when)) }, node => world.narrate(node));
+    if (driver) driver.rig.root.visible = false;
+    tram = new TramRide(engine, player, world.map.root, prop, parked, driver?.def.look ?? null, { ...ride, lines: ride.lines.filter(l => state.check(l.when)) }, node => world.narrate(node));
     await engine.warm();
     fade.classList.remove('on');
     await skippable(tram, 'high');
@@ -557,6 +557,6 @@ export async function boot(loading: Loading) {
   // for screenshots and debugging in the browser console
   (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, hud, reveal, find, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get ward() { return ward; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
-  setTimeout(() => prefetch([...new Set([...(world.map.def.exits ?? []), ...(world.map.def.tram ? [world.map.def.tram] : [])].flatMap(e => peopleOf(e.to)))]), 12000);
+  setTimeout(() => prefetch([...new Set([...(world.map.def.exits ?? []), ...(world.map.def.trams ?? [])].flatMap(e => peopleOf(e.to)))]), 12000);
 }
 

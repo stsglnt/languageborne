@@ -17,7 +17,7 @@ import { runDialogue, wordsIn } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
-import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef, type TurnbackDef } from '../world/map';
+import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef, type TramDef, type TurnbackDef } from '../world/map';
 import { Collision, freeSpot, inArea, territoryOf, type Box } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
@@ -39,9 +39,9 @@ interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; lif
 const PICKUP_RANGE = 0.9;
 
 /** what a thing to do is about, the same from one moment to the next */
-const idOf = (t: Target): unknown => (t.kind === 'npc' ? t.npc : t.kind === 'passer' ? t.walker : t.kind === 'enemy' ? t.enemy : t.kind === 'inspect' ? t.spot : t.kind === 'rest' ? t.cp : t.kind === 'bench' ? t.bench : t.kind === 'pet' ? t.pet : t.kind === 'gate' ? t.gate : t.kind);
+const idOf = (t: Target): unknown => (t.kind === 'npc' ? t.npc : t.kind === 'passer' ? t.walker : t.kind === 'enemy' ? t.enemy : t.kind === 'inspect' ? t.spot : t.kind === 'rest' ? t.cp : t.kind === 'bench' ? t.bench : t.kind === 'pet' ? t.pet : t.kind === 'gate' ? t.gate : t.kind === 'tram' ? t.tram : t.kind);
 /** something E can do here */
-type Target = { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer'; walker: Passer } | { kind: 'pet'; pet: Pet } | { kind: 'train'; door: number } | { kind: 'tram' };
+type Target = { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer'; walker: Passer } | { kind: 'pet'; pet: Pet } | { kind: 'train'; door: number } | { kind: 'tram'; tram: TramDef };
 type Passer = NonNullable<ReturnType<Life['near']>>;
 const HIT_PROMPT = 'R / prawy klik · uderz';
 
@@ -70,7 +70,7 @@ export class World {
   /** getting on the train by its door `k` */
   onRide: (k: number) => void = () => {};
   /** getting on the tram, once it runs */
-  onTram: () => void = () => {};
+  onTram: (ride: TramDef) => void = () => {};
   /** no exits for a moment after arriving, so you don't bounce straight back */
   private arriveT = 1;
   /** narration zones already spoken on this visit */
@@ -147,8 +147,11 @@ export class World {
     player.onStrike = at => this.playerStrike(at);
   }
 
-  /** the street without its passers-by, while the tram runs through it */
-  clearStreet() { this.life.root.visible = false; }
+  /** the street without its passers-by and the Silent, while the tram runs through it */
+  clearStreet() {
+    this.life.root.visible = false;
+    for (const e of this.enemies) for (const o of e.object) o.visible = false;
+  }
 
   get id() { return this.map.def.id; }
   private gone = false;
@@ -418,14 +421,14 @@ export class World {
     // an animal, when it is nearer than anybody to talk to
     const passer = this.life.near(this.player.pos, TALK_RANGE), pet = this.player.seated ? null : this.life.nearPet(this.player.pos, PET_RANGE);
     // a tram that is ready to go, when its door is nearer than anybody: a cat sitting beside it mustn't keep him from getting on
-    const tram = this.map.def.tram, door = tram && !this.player.seated ? far(...tram.door) : Infinity;
-    if (door < TRAM_RANGE && this.tramRuns && [npc?.pos, passer?.pos, pet?.pos].every(p => !p || door < far(p.x, p.z))) return { kind: 'tram' };
+    const tram = this.tramHere(), door = tram ? far(...tram.door) : Infinity;
+    if (tram && this.tramRuns(tram) && [npc?.pos, passer?.pos, pet?.pos].every(p => !p || door < far(p.x, p.z))) return { kind: 'tram', tram };
     if (pet && [npc?.pos, passer?.pos].every(p => !p || far(pet.pos.x, pet.pos.z) < far(p.x, p.z))) return { kind: 'pet', pet };
     if (npc) return { kind: 'npc', npc };
     if (passer) return { kind: 'passer', walker: passer };
     const train = this.player.seated ? null : this.trains?.doorFor(this.player.pos) ?? null;
     if (train !== null) return { kind: 'train', door: train };
-    if (door < TRAM_RANGE) return { kind: 'tram' };
+    if (tram) return { kind: 'tram', tram };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
     if (enemy) return { kind: 'enemy', enemy };
     const cp = this.restSpot();
@@ -458,10 +461,10 @@ export class World {
     const cp = this.restSpot(), bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
     if (cp) all.push({ kind: 'rest', cp });
     if (bench && (!cp || seated)) all.push({ kind: 'bench', bench });
-    const pet = seated ? null : this.life.nearPet(pos, PET_RANGE), train = seated ? null : this.trains?.doorFor(pos) ?? null, tram = this.map.def.tram;
+    const pet = seated ? null : this.life.nearPet(pos, PET_RANGE), train = seated ? null : this.trains?.doorFor(pos) ?? null, tram = this.tramHere();
     if (pet) all.push({ kind: 'pet', pet });
     if (train !== null) all.push({ kind: 'train', door: train });
-    if (tram && !seated && far(...tram.door) < TRAM_RANGE) all.push({ kind: 'tram' });
+    if (tram) all.push({ kind: 'tram', tram });
     const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => this.spotOn(g.def) ?? [g.def.at[0], g.def.at[1]], GATE_RANGE);
     if (gate) all.push({ kind: 'gate', gate });
     const ids = all.map(idOf);
@@ -488,7 +491,7 @@ export class World {
       case 'bench': return this.player.seated ? 'wstań' : 'usiądź';
       case 'pet': return 'pogłaszcz';
       case 'train': return 'wsiądź';
-      case 'tram': return this.tramRuns ? 'wsiądź' : 'sprawdź';
+      case 'tram': return this.tramRuns(t.tram) ? 'wsiądź' : 'sprawdź';
       case 'inspect': return 'zbadaj';
       case 'rest': return 'odpocznij';
       case 'gate': return this.canOpen(t.gate) ? 'otwórz' : 'sprawdź';
@@ -518,7 +521,12 @@ export class World {
     return people.some(p => line.closestPointToPoint(p, true, near).distanceTo(p) < 0.5);
   }
 
-  private get tramRuns() { return this.state.check(this.map.def.tram?.requires); }
+  private tramRuns(tram: TramDef) { return this.state.check(tram.requires); }
+
+  /** the tram whose door he stands at */
+  private tramHere(): TramDef | null {
+    return this.player.seated ? null : this.nearest(this.map.def.trams ?? [], t => t.door, TRAM_RANGE);
+  }
 
   /** a way he won't go: he stops, says why, and walks back out of it */
   private async turnBack(b: TurnbackDef) {
@@ -556,7 +564,7 @@ export class World {
     }
     if (t.kind === 'pet') { await this.stroke(t.pet); return; }
     if (t.kind === 'train') { this.onRide(t.door); return; }
-    if (t.kind === 'tram' && this.tramRuns) { this.onTram(); return; }
+    if (t.kind === 'tram' && this.tramRuns(t.tram)) { this.onTram(t.tram); return; }
     if (t.kind === 'bench') {
       // just a seat: resting (which saves, heals and brings the Silent back) is for the checkpoints
       if (this.player.seated) { this.player.stand(); return; }
@@ -613,7 +621,7 @@ export class World {
         if (seat) this.player.sit(seat.at, seat.facing, seat.h ?? 0.5);
         await this.narrate('rested');
       } else if (t.kind === 'tram') {
-        if (this.map.def.tram!.locked) await this.narrate(this.map.def.tram!.locked);
+        if (t.tram.locked) await this.narrate(t.tram.locked);
       } else {
         await this.narrate(t.gate.def.locked!);
         // (without the right to, he may still have forced it)

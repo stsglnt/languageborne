@@ -310,10 +310,10 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       // you arrive somewhere: it must not be inside one of that map's exits, or you'd bounce straight back
       for (const back of to.exits ?? []) if (Math.hypot(back.at[0] - ex.spawn[0], back.at[1] - ex.spawn[1]) <= back.radius) err(where, `exit ${ex.id}: arrival is inside ${ex.to}'s exit ${back.id}`);
     }
-    if (m.tram) {
-      const v = m.tram, at = `${where} tram`, prop = m.props.find(p => p.id === v.prop), to = byId.get(v.to);
+    for (const v of m.trams ?? []) {
+      const at = `${where} tram ${v.prop}`, prop = m.props.find(p => p.id === v.prop), to = byId.get(v.to);
       if (!prop) err(at, `no prop with id "${v.prop}"`);
-      if (!m.npcs?.some(n => n.id === v.driver && n.look)) err(at, `nobody called "${v.driver}" here to drive it`);
+      if (v.driver && !m.npcs?.some(n => n.id === v.driver && n.look)) err(at, `nobody called "${v.driver}" here to drive it`);
       inside(v.door, 'tram door');
       cond(at, v.requires);
       if (v.ridden) flag(at, v.ridden);

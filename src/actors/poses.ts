@@ -1,5 +1,5 @@
 // Poses laid over the clips, shared by the traveler and the people of the city: kneeling to stroke an animal, and what somebody
-// is busy with (a newspaper, knitting, a broom, a telephone, a plate of food). All points are in the figure's own space:
+// is busy with (a newspaper, a manuscript, knitting, a broom, a telephone, a plate of food). All points are in the figure's own space:
 // x to their left, z ahead.
 import * as THREE from 'three';
 import { Actor } from './people';
@@ -46,6 +46,35 @@ function newsprint() {
   return print;
 }
 
+let script: THREE.Texture | null = null;
+/** a page written by hand: lines of ink, one crossed out, the lower half still empty */
+function handwriting() {
+  if (script) return script;
+  const c = document.createElement('canvas'), x = c.getContext('2d')!;
+  c.width = 256; c.height = 340;
+  x.fillStyle = '#d2cab4'; x.fillRect(0, 0, 256, 340);
+  x.strokeStyle = '#26304e'; x.lineWidth = 2;
+  for (let row = 0; row < 7; row++) {
+    const y = 34 + row * 20, end = row % 4 === 3 ? 150 : 232;
+    x.beginPath();
+    // words: a wavy line with gaps
+    for (let px = 24, word = 0; px < end; word++) {
+      const w = 16 + ((row * 13 + word * 29) % 30);
+      x.moveTo(px, y);
+      for (let i = 0; i <= w && px + i < end; i += 2) x.lineTo(px + i, y + Math.sin(i * 1.3 + word) * 3.5 - ((i + word) % 9 === 0 ? 5 : 0));
+      px += w + 8;
+    }
+    x.stroke();
+    if (row % 5 === 2) x.strokeRect(70, y - 1, 70, 1);
+  }
+  script = new THREE.CanvasTexture(c);
+  script.colorSpace = THREE.SRGBColorSpace;
+  return script;
+}
+
+/** the manuscript on the table, in the figure's own space: the middle of the page he writes on */
+const PAGE = V(-0.08, 0.757, 0.51);
+
 /** the thing in their hands; it is added to the figure's root and moved by `work` */
 export function toolFor(kind: Work, female: boolean): THREE.Group {
   const g = new THREE.Group();
@@ -58,6 +87,24 @@ export function toolFor(kind: Work, female: boolean): THREE.Group {
   } else if (kind === 'read') {
     const paper = new THREE.MeshStandardMaterial({ map: newsprint(), roughness: 0.95, side: THREE.DoubleSide });
     for (const s of [-1, 1]) { const half = new THREE.Group(), page = mesh(new THREE.PlaneGeometry(0.27, 0.36), paper, s * 0.135, 0, 0); half.add(page); half.rotation.y = s * 0.32; g.add(half); }
+  } else if (kind === 'write') {
+    // it stays on the table: the page he is at, the finished ones beside it, and the pen (moved by `work`)
+    const inked = new THREE.MeshStandardMaterial({ map: handwriting(), roughness: 0.95 }), plain = solid(0xc4bca6, 0.95);
+    const sheet = (x: number, y: number, z: number, turn: number, thick: number) => {
+      const m = mesh(new THREE.BoxGeometry(0.21, thick, 0.29), plain, x, y, z);
+      m.material = [plain, plain, inked, plain, plain, plain];
+      // (the top of the page is away from him)
+      m.rotation.y = Math.PI + turn;
+      g.add(m);
+    };
+    sheet(PAGE.x, PAGE.y - 0.004, PAGE.z, 0.12, 0.006);
+    sheet(0.36, PAGE.y + 0.008, 0.54, -0.1, 0.03);
+    sheet(0.355, PAGE.y + 0.025, 0.545, 0.06, 0.004);
+    const pen = new THREE.Group();
+    // along +y from its nib
+    pen.add(mesh(new THREE.CylinderGeometry(0.0055, 0.0045, 0.12, 10), solid(0x16161c, 0.3), 0, 0.078, 0), mesh(new THREE.ConeGeometry(0.0045, 0.02, 10).rotateX(Math.PI), solid(0xc8a050, 0.3, 0.8), 0, 0.01, 0));
+    pen.name = 'pen';
+    g.add(pen);
   } else if (kind === 'knit') {
     const wool = cloth('#8a93a0', 0.95, true), piece = mesh(new THREE.BoxGeometry(0.17, 0.2, 0.012), wool, 0, -0.11, 0.01);
     piece.rotation.x = 0.35;
@@ -78,11 +125,36 @@ export function toolFor(kind: Work, female: boolean): THREE.Group {
   return g;
 }
 
+/** line after line across the page, then a while with the pen in the air and his eyes off the paper; the other hand keeps the page still */
+function write(a: Actor, tool: THREE.Object3D, t: number, k: number) {
+  const LINE = 3.6, ROWS = 4, c = t % (LINE * ROWS + 4), think = THREE.MathUtils.smoothstep(c, LINE * ROWS, LINE * ROWS + 0.7) * (1 - THREE.MathUtils.smoothstep(c, LINE * ROWS + 3.2, LINE * ROWS + 4));
+  // (his right is -x: he writes from his left to his right, toward -x, and quickly goes back for the next line)
+  const row = Math.min(ROWS - 1, Math.floor(c / LINE)), p = c >= LINE * ROWS ? 1 : (c % LINE) / LINE, along = p < 0.88 ? p / 0.88 : 1 - ease((p - 0.88) / 0.12), up = Math.max(think * 0.05, p > 0.88 && p < 1 ? 0.012 : 0);
+  const ink = p < 0.88 ? 1 - think : 0;
+  const nib = V(PAGE.x + 0.075 - 0.15 * along, PAGE.y + 0.001 + up + Math.max(0, Math.sin(t * 17)) * 0.003 * ink, PAGE.z - 0.01 - 0.02 * row + Math.sin(t * 23) * 0.004 * ink);
+  a.turn('Spine1', SIDE, 0.14 * k);
+  a.turn('Neck', SIDE, (0.3 - 0.26 * think) * k);
+  a.turn('Head', SIDE, (0.14 - 0.16 * think) * k);
+  a.turn('Head', UP, (0.22 * think - 0.06 * (1 - think)) * k);
+  a.reach('R', nib.clone().add(V(-0.05, 0.075, -0.1)), V(-1, -0.5, -0.3), k);
+  a.aim('R_Hand', 'R_Finger2', V(0.3, -0.45, 1), k);
+  a.grip('R', 0.6 * k);
+  a.reach('L', V(PAGE.x + 0.21, PAGE.y + 0.045, PAGE.z - 0.05), V(1, -0.5, -0.3), k);
+  a.aim('L_Hand', 'L_Finger2', V(-0.45, -0.12, 1), k);
+  // in his fingers while he works; laid across the page when somebody talks to him
+  const pen = tool.getObjectByName('pen')!, held = ease(k * 2 - 1), lean = a.at('R_Finger11').lerp(a.at('R_Finger2'), 0.5).sub(nib).normalize();
+  pen.position.copy(V(PAGE.x - 0.02, PAGE.y + 0.006, PAGE.z - 0.05)).lerp(nib, held);
+  pen.quaternion.setFromUnitVectors(UP, V(-0.9, 0, 0.45).normalize().lerp(lean, held).normalize());
+}
+
 /** at it, by weight `k`; when `k` falls (somebody talks to them) the hands sink and the head comes up */
 export function work(a: Actor, kind: Work, tool: THREE.Object3D, t: number, k: number, seated: boolean) {
-  tool.visible = a.ready && k > 0.05;
+  // (what lies on a table stays there)
+  tool.visible = a.ready && (k > 0.05 || kind === 'write');
+  if (kind === 'write' && a.ready) write(a, tool, t, k);
   if (!a.ready || k <= 0) return;
   const chest = a.at('Spine2'), hands = (y: number, z: number, x: number, w = k) => { for (const s of ['L', 'R'] as const) { const o = s === 'L' ? 1 : -1; a.reach(s, V(o * x, chest.y + y, chest.z + z), V(o * 0.8, -1, -0.3), w); a.grip(s, 0.55 * k); } };
+  if (kind === 'write') return;
   if (kind === 'read') {
     const wide = a.female ? 0.12 : 0.2, drop = seated ? -0.12 : -0.1;
     a.turn('Neck', SIDE, 0.2 * k);

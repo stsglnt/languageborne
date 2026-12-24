@@ -85,7 +85,7 @@ describe('the second mystery', () => {
 
   it('is never needed: nothing in the main story asks for it', () => {
     const own = /^(roza\.|centralna\.umbrella|srodmiescie\.room|praga\.wool|stare\.(waiter|page|photo)|defilad\.coat)/;
-    const main = [...(c.recovery?.flags ?? []), ...maps.flatMap(m => [...(m.exits ?? []), ...m.props].flatMap(e => e.requires?.flags ?? []))];
+    const main = [...(c.recovery?.flags ?? []), ...maps.flatMap(m => [...(m.exits ?? []), ...(m.trams ?? []), ...m.props].flatMap(e => e.requires?.flags ?? []))];
     expect(main.filter(f => own.test(f))).toEqual([]);
   });
 

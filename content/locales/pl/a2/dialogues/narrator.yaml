@@ -54,6 +54,10 @@ nodes:
     say: "Tramwaj stoi z otwartymi drzwiami. Motorniczego nie ma. Jest cicho i nikt nie wie, dokąd jechać."
     en: "The tram stands with its doors open. No driver. It's quiet, and nobody knows where to go."
     end: true
+  tram-alone:
+    say: "W kabinie nikogo nie ma, a tramwaj jedzie. Pamięta drogę lepiej niż ja."
+    en: "There's nobody in the cab, and yet the tram is moving. It remembers the way better than I do."
+    end: true
   # the pharmacy: looking for the cough syrup
   syrup-found:
     say: "Brązowa butelka stoi w rogu, za krzesłami. Litery na etykiecie tańczą. Pokażę ją pani Wandzie."

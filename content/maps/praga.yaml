@@ -1,7 +1,7 @@
 # Map 3: Praga, over the river (A2). Rain, old tenements, a courtyard shrine where the society meets, a bazaar,
 # Kasia's tent with a home-made radio, and in the west the tram depot, shut, where the inspector Henryk
 # guards the antenna (the boss). Above the rooftops, the colossus from the far bank, close now.
-# You arrive over the bridge from the east, on Pan Bogdan's tram, which waits there to take you back (`tram`). Coordinates: x to the right, z toward the camera, metres.
+# You arrive over the bridge from the east, on Pan Bogdan's tram, which waits there to take you back (`trams`). Coordinates: x to the right, z toward the camera, metres.
 id: praga
 name: Praga
 size: [50, 30]
@@ -92,7 +92,7 @@ props:
   - { kind: wall, at: [-15, 6.6], size: [0.4, 1.6, 1.4], color: "#4a4440", occlude: false }
   - { kind: wall, at: [-20, -5.8], size: [10, 0.4, 3.2], occlude: false, color: "#4a4440" }
   - { kind: wall, at: [-20, 7.4], size: [10, 0.4, 1.4], occlude: false, color: "#4a4440" }
-  - { kind: tram, at: [-20.5, 2], size: [8, 2.3, 2.9], text: "ZAJEZDNIA" }
+  - { kind: tram, id: zajezdnia, at: [-20.5, 2], size: [8, 2.3, 2.9], text: "ZAJEZDNIA" }
   - { kind: lamp, at: [-22, -5.3], rot: 0, glow: "#b0372c" }
   - { kind: screen, at: [-24.6, -2.2, 1.4], rot: 90, size: [1.8, 1.0], lines: ["KONTROLA BILETÓW", "PROSZĘ OKAZAĆ BILET", "ODJAZD 14:37"] }
   - { kind: crate, id: crate-depot, at: [-23.8, 6.2], breakable: { drop: 6 } }
@@ -169,19 +169,31 @@ checkpoints:
 exits:
   - { id: pasmanteria, at: [-13.8, -5.85], radius: 0.6, to: pasmanteria, spawn: [-2.9, 1.8], facing: 1.57 }
   - { id: apteka, at: [6.5, -5.85], radius: 0.6, to: apteka, spawn: [-2.9, 1.8], facing: 1.57 }
-  # once Kasia's radio is on, the depot's tram runs again: to the Old Town
-  - { id: tram, at: [-20.5, 3.75], radius: 0.8, to: stare-miasto, spawn: [20, 9], facing: -1.57, requires: { flags: [praga.radio-on, praga.hat-found] }, locked: tram-wait }
 
-# Pan Bogdan's tram, back over the bridge
-tram:
-  prop: tramwaj
-  driver: bogdan
-  door: [23.9, 0.35]
-  end: 60
-  lines: []
-  to: srodmiescie
-  spawn: [-0.65, 4]
-  facing: 0
+trams:
+  # Pan Bogdan's, back over the bridge
+  - prop: tramwaj
+    driver: bogdan
+    door: [23.9, 0.35]
+    end: 60
+    lines: []
+    to: srodmiescie
+    spawn: [-0.65, 4]
+    facing: 0
+  # once Kasia's radio is on, the depot's tram runs again, with nobody in its cab: out through the gate and off to the Old Town
+  - prop: zajezdnia
+    door: [-17.65, 3.75]
+    requires: { flags: [praga.radio-on, praga.hat-found] }
+    locked: tram-wait
+    end: 16
+    # (seen from over the bazaar until it goes dark)
+    wide: [1, 16]
+    ridden: praga.tram-ridden
+    lines:
+      - { x: -7, node: tram-alone, when: { notFlags: [praga.tram-ridden] } }
+    to: stare-miasto
+    spawn: [20, 9]
+    facing: -1.57
 
 enemies:
   - { id: heavy-street, type: guard-heavy, at: [-8, 4.6], facing: 1.57 }

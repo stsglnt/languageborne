@@ -140,6 +140,7 @@ flags:
   srodmiescie.son-denied: "Zosia asked where your son is; you said you have none"
   praga.hat-asked: "Pani Basia lost her hat and asked you to look for it"
   praga.hat-found: "You found a child's yellow hat, and remembered a boy on a train"
+  praga.tram-ridden: "You rode the depot's tram, with nobody in its cab, to the Old Town"
   praga.hat-shown: "The yellow hat isn't Pani Basia's; you kept it"
   stare.seat-empty: "The archive's lost property: you remembered the seat beside you, empty"
 

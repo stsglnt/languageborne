@@ -1,4 +1,4 @@
-// The ride on Pan Bogdan's tram (`tram` on a map). It pulls away from the stop, he sits by the window, and the bridge goes
+// The ride on a tram (`trams` on a map): Pan Bogdan's over the bridge, and the depot's, which nobody drives. It pulls away from the stop, he sits by the window, and the bridge goes
 // by: the giant beside him in the glass, what is said on the way, then the far end in the fog. While somebody speaks the
 // tram crawls, so nobody has to read in a hurry. Where it goes is another map: main.ts travels there once it is dark.
 import * as THREE from 'three';
@@ -25,7 +25,7 @@ export class TramRide {
   private v = 0;
   private clack = 0;
   private body: THREE.Group;
-  private driver: ReturnType<typeof person>;
+  private driver: ReturnType<typeof person> | null;
   private inside: LightAnchor;
   private beam: LightAnchor;
   private lines: TramDef['lines'];
@@ -37,7 +37,7 @@ export class TramRide {
   readonly over = new Promise<void>(r => { this.finish = r; });
 
   /** `tell` reads a narrator node and resolves once it has been read */
-  constructor(private engine: Engine, private player: Player, map: THREE.Object3D, prop: PropDef, parked: THREE.Object3D, look: Parameters<typeof person>[0], private def: TramDef, private tell: (node: string) => Promise<void>) {
+  constructor(private engine: Engine, private player: Player, map: THREE.Object3D, prop: PropDef, parked: THREE.Object3D, look: Parameters<typeof person>[0] | null, private def: TramDef, private tell: (node: string) => Promise<void>) {
     this.x = this.from = prop.at[0];
     this.z = prop.at[1];
     this.dir = def.end > this.x ? 1 : -1;
@@ -48,10 +48,12 @@ export class TramRide {
     for (const l of (parked.userData.lights ?? []) as LightAnchor[]) l.intensity = 0;
     this.body = openTram(len, wid, h);
     this.body.rotation.y = this.dir > 0 ? 0 : Math.PI;
-    this.driver = person(look, SEAT_H);
-    this.driver.root.position.set(len / 2 - CAB, FLOOR, 0);
-    this.driver.root.rotation.y = Math.PI / 2;
-    this.body.add(this.driver.root);
+    this.driver = look && person(look, SEAT_H);
+    if (this.driver) {
+      this.driver.root.position.set(len / 2 - CAB, FLOOR, 0);
+      this.driver.root.rotation.y = Math.PI / 2;
+      this.body.add(this.driver.root);
+    }
     map.add(this.body);
     this.inside = { pos: new THREE.Vector3(), color: 0xffcf8a, intensity: 0.22, distance: 7 };
     this.beam = { pos: new THREE.Vector3(), color: 0xfff0d0, intensity: 3, distance: 11 };
@@ -65,7 +67,7 @@ export class TramRide {
   /** once a frame, after the player has moved and before the camera does */
   update(dt: number) {
     this.t += dt;
-    this.driver.update(this.t, dt);
+    this.driver?.update(this.t, dt);
     if (this.t > 1.2) {
       if (this.v === 0 && this.x === this.from) audio.play('depart');
       const left = Math.abs(this.def.end - this.x);

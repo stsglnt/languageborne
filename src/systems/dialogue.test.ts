@@ -187,7 +187,7 @@ describe('the bridge: Pani Halina and the terminal', () => {
 describe('the tram to Praga', () => {
   const bogdan = c.dialogues.get('bogdan')!, narrator = c.dialogues.get('narrator')!;
   const names = (id: string) => id;
-  const tram = c.maps.get('srodmiescie')!.tram!;
+  const tram = c.maps.get('srodmiescie')!.trams![0];
 
   /** he has eaten, the cat is home, and he went to his tram */
   const atTram = () => {
@@ -418,7 +418,7 @@ describe('the boy in the yellow hat (docs/story-twist.md, 9)', () => {
     expect(hat.path).toEqual(['hat-found', 'hat-found-alone', 'flash-cows', 'cows-after']);
     expect(hat.g.has('praga.hat-found')).toBe(true);
     expect(seat.path).toContain('flash-seat');
-    expect(c.maps.get('praga')!.exits!.find(e => e.id === 'tram')!.requires!.flags).toContain('praga.hat-found');
+    expect(c.maps.get('praga')!.trams!.find(t => t.to === 'stare-miasto')!.requires!.flags).toContain('praga.hat-found');
   });
   it('nobody says outright that he has a son called Kuba before the exam', () => {
     for (const d of c.dialogues.values()) for (const [id, n] of Object.entries(d.nodes)) if (!id.startsWith('epilogue')) expect(n.say ?? '', `${d.id}:${id}`).not.toMatch(/Mam syna|mój syn Kuba|pana syn Kuba/);

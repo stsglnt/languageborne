@@ -1,7 +1,7 @@
 # Map 2: Śródmieście at night, above the station. Fog instead of rain (rain comes further out).
 # A street corner with the tram, the milk bar, the Palace looming in the fog. West, the street runs down to the
 # Vistula: an embankment, a tram bridge shut by a terminal, and over it Praga (map 3), where something very tall waits.
-# He won't walk over the bridge: Pan Bogdan's tram takes him (`turnback`, `tram`).
+# He won't walk over the bridge: Pan Bogdan's tram takes him (`turnback`, `trams`).
 # Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
 id: srodmiescie
 name: Śródmieście
@@ -193,23 +193,23 @@ exits:
 turnback: { at: [-44, 2], size: [36, 8], node: bridge-walk, to: [-24.3, 2] }
 
 # Pan Bogdan's tram (game/tramride.ts): over the bridge to Praga once he has his words back
-tram:
-  prop: tramwaj
-  driver: bogdan
-  door: [-0.65, 3.75]
-  requires: { flags: [srodmiescie.tram-runs] }
-  locked: tram-empty
-  end: -57
-  wide: [-31, -42]
-  ridden: srodmiescie.tram-ridden
-  lines:
-    - { x: -10, node: tram-start }
-    - { x: -31.5, node: far-bank, when: { notFlags: [srodmiescie.tram-ridden] } }
-    - { x: -43, node: echo-tickets, when: { flags: [centralna.tickets-denied], notFlags: [srodmiescie.tickets-echo] } }
-    - { x: -47, node: bridge-end, when: { notFlags: [srodmiescie.tram-ridden] } }
-  to: praga
-  spawn: [21.6, 0.6]
-  facing: -1.57
+trams:
+  - prop: tramwaj
+    driver: bogdan
+    door: [-0.65, 3.75]
+    requires: { flags: [srodmiescie.tram-runs] }
+    locked: tram-empty
+    end: -57
+    wide: [-31, -42]
+    ridden: srodmiescie.tram-ridden
+    lines:
+      - { x: -10, node: tram-start }
+      - { x: -31.5, node: far-bank, when: { notFlags: [srodmiescie.tram-ridden] } }
+      - { x: -43, node: echo-tickets, when: { flags: [centralna.tickets-denied], notFlags: [srodmiescie.tickets-echo] } }
+      - { x: -47, node: bridge-end, when: { notFlags: [srodmiescie.tram-ridden] } }
+    to: praga
+    spawn: [21.6, 0.6]
+    facing: -1.57
 
 enemies:
   - { id: guard-yard, type: guard, at: [11, 1.5], facing: -1.57 }
