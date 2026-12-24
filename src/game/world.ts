@@ -18,12 +18,12 @@ import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef,
 import { Collision, freeSpot, inArea, territoryOf } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
-import { Life, type Pet } from './life';
+import { Life, NOTICE_TORCH, type Pet } from './life';
 import { Trains } from './trains';
 import { Waitress } from './waitress';
 import type { PuzzleWindow } from '../ui/puzzle/window';
 
-const TALK_RANGE = 1.9, REST_RANGE = 1.6, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6, PET_RANGE = 1.7, TRAM_RANGE = 1.5;
+const TALK_RANGE = 1.9, REST_RANGE = 1.6, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6, PET_RANGE = 1.7, TRAM_RANGE = 1.5, SIGHT_RANGE = 5;
 
 interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3; glasses?: boolean }
 interface Pickup { def: PickupDef; root: THREE.Group }
@@ -64,8 +64,8 @@ export class World {
   private arriveT = 1;
   /** narration zones already spoken on this visit */
   private told = new Set<string>();
-  /** who has already said something about his torch on this visit (dialogue ids) */
-  private dazzled = new Set<string>();
+  /** whom he has talked to with his torch on during this visit (dialogue ids), and whether they noticed */
+  private dazzled = new Map<string, boolean>();
   private lockedT = 0;
   /** called when the save should be written now (rest, death, important changes) */
   onSave: () => void = () => {};
@@ -244,14 +244,29 @@ export class World {
   /** open for good: by itself once its condition holds, or because someone opened it by hand (`opens`) */
   private unlocked(g: Gate) { return g.def.opens ? this.state.has(g.def.opens) : this.state.check(g.requires); }
 
-  /** something that happened by itself, told once nobody is talking: it is no part of what they say */
-  private happened: [pl: string, en: string] | null = null;
+  /** what opened by itself, told once nobody is talking: it is no part of what they say */
+  private opened: Gate[] = [];
+
+  /** can he see it for himself: right by him, or in the picture? */
+  private inSight(g: Gate) {
+    const [x, z] = g.def.at;
+    if (Math.hypot(x - this.player.pos.x, z - this.player.pos.z) < SIGHT_RANGE) return true;
+    const p = new THREE.Vector3(x, 1, z).project(this.engine.rig.active);
+    return Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95 && Math.abs(p.z) < 1;
+  }
+
+  /** a sign says that something opened, but only if it opened out of his sight */
+  private tellOpened() {
+    if (!this.opened.length || this.ui.dialogue.open) return;
+    if (this.opened.some(g => !this.inSight(g))) this.ui.hud.event('Gdzieś coś się otworzyło.', 'Somewhere, something opened.');
+    this.opened = [];
+  }
 
   private refreshGates() {
     for (const g of this.map.gates) if (!g.open && this.unlocked(g)) {
       const passage = !g.root.userData.quiet && !g.def.opens;
       this.openGate(g);
-      if (passage) this.happened = ['Gdzieś coś się otworzyło.', 'Somewhere, something opened.'];
+      if (passage) this.opened.push(g);
     }
   }
 
@@ -492,13 +507,16 @@ export class World {
     }
   }
 
-  /** he talks to somebody with his torch on: they say something about it (once a visit), he puts it out, and switches it on
-   *  again when they have finished. Whoever has lost their words says it `garbled` */
+  /** he talks to somebody with his torch on: some notice and say something about it (once a visit): he puts it out, and
+   *  switches it on again when they have finished. The others don't mind, and it stays on. Whoever has lost their words says it `garbled` */
   private async byTorchlight(d: Dialogue, name: string, garbled: boolean, talk: () => Promise<unknown>) {
-    const { torch } = this.player.model, line = this.c.voices?.torch?.people[d.id];
-    if (!torch.on || !line) { await talk(); return; }
-    if (!this.dazzled.has(d.id)) {
-      this.dazzled.add(d.id);
+    const { torch } = this.player.model, lines = [this.c.voices?.torch?.people[d.id] ?? []].flat();
+    if (!torch.on || !lines.length) { await talk(); return; }
+    const first = !this.dazzled.has(d.id);
+    if (first) this.dazzled.set(d.id, Math.random() < NOTICE_TORCH);
+    if (!this.dazzled.get(d.id)) { await talk(); return; }
+    if (first) {
+      const line = lines[Math.floor(Math.random() * lines.length)];
       if (!garbled) this.state.meet(wordsIn(line.pl, this.c));
       await this.ui.dialogue.line(name, line.pl, line.en, garbled ? 'garbled' : undefined);
     }
@@ -625,7 +643,7 @@ export class World {
     const s = this.state;
     this.sinceSpend += dt;
     this.refreshGates();
-    if (this.happened && !this.ui.dialogue.open) { this.ui.hud.event(...this.happened); this.happened = null; }
+    this.tellOpened();
     this.refreshGlasses();
     for (const p of this.map.sometimes) p.root.visible = this.state.check(p.when);
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);

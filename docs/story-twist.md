@@ -190,6 +190,7 @@ It's a Shutter Island-style loop that hints there's more to find (the save keeps
   The detective hears a city-wide disaster; on a second run it's the stroke.
 - **Nobody says what a key opens.** A key is "for you"; when something unlocks by itself, a
   sign across the screen (`Hud.event`) says „Gdzieś coś się otworzyło.” (*Somewhere, something opened.*), never a person.
+  If the gate is close to him or on the screen, there is no sign: he sees it open.
 - **Being handed something is a thought**: a `by: narrator` node after the giving („Daje mi bilet.”). Thoughts stand in a
   caption box in the corner; what he says aloud (`by: ty`) looks like anybody's talk.
 - **People take him for the one investigating** the lost words, and each has a theory: the water, the rain, the radio, a

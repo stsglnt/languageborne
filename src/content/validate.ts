@@ -155,11 +155,14 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     const { people, passers } = c.voices.torch;
     for (const [id, l] of Object.entries(people)) {
       if (!c.dialogues.has(id)) err('voices torch', `unknown dialogue "${id}"`);
-      if (!l.en) err('voices torch', `"${id}" has no English`);
-      pl('voices torch', l.pl);
+      if (![l].flat().length) err('voices torch', `"${id}" has no line`);
+      for (const x of [l].flat()) {
+        if (!x.en) err('voices torch', `"${id}" has no English`);
+        pl('voices torch', x.pl);
+      }
     }
     passers.forEach(l => pl('voices torch', l.pl));
-    for (const m of maps) for (const n of m.npcs ?? []) if (n.kind !== 'terminal' && !people[n.dialogue]) warn(`map ${m.id}`, `npc ${n.id} doesn't notice the torch (voices.yaml, torch)`);
+    for (const m of maps) for (const n of m.npcs ?? []) if (n.kind !== 'terminal' && !people[n.dialogue]) warn(`map ${m.id}`, `npc ${n.id} has nothing to say about the torch (voices.yaml, torch)`);
   }
 
   if (c.exam) {

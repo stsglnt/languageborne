@@ -17,6 +17,8 @@ import type { GameState } from '../systems/state';
 import type { Collision } from '../world/collision';
 import type { MapDef } from '../world/map';
 
+/** how often somebody he talks to with his torch on notices it */
+export const NOTICE_TORCH = 0.55;
 /** how often a passer-by says a once-only remark, while there is one left */
 const ONCE_CHANCE = 0.25;
 
@@ -41,7 +43,7 @@ function randomLook(): Look {
 type Way = 'stroll' | 'leave' | 'commute' | 'pace';
 /** taking the train: walking to the door and waiting beside it, stepping in, riding, stepping out */
 interface Trip { stage: 'wait' | 'in' | 'aboard' | 'out'; path: THREE.Vector3[]; /** which door they got on at */ door?: number; train?: THREE.Object3D }
-export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; /** has already stopped so he can greet the dog */ met?: boolean; /** has already said something about his torch */ dazzled?: boolean; way: Way; post?: THREE.Vector3; atPost?: boolean;
+export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; /** has already stopped so he can greet the dog */ met?: boolean; /** has already met him with his torch on, and said something about it or not */ dazzled?: boolean; way: Way; post?: THREE.Vector3; atPost?: boolean;
   /** the pillar they are going to lean on, whether they lean already, and how much longer they talk while leaning */
   pillar?: Spot; leaning?: boolean; talkT?: number }
 interface Spot { at: THREE.Vector3; face: number }
@@ -454,7 +456,7 @@ export class Life {
   }
 
   /** spoken to: they stop and turn to the traveler, say one line (not the same twice in a row; the first time he comes
-   *  with his `torch` on, about that) and walk on */
+   *  with his `torch` on, perhaps about that) and walk on */
   greet(w: Walker, player: THREE.Vector3, torch = false) {
     const to = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
     if (w.leaning) {
@@ -472,9 +474,11 @@ export class Life {
     const v = this.c.voices, c = clarity();
     if (torch && !w.dazzled && v?.torch?.passers.length) {
       w.dazzled = true;
-      const l = pick(v.torch.passers);
-      this.say('przechodzień', l.pl, l.en);
-      return;
+      if (Math.random() < NOTICE_TORCH) {
+        const l = pick(v.torch.passers);
+        this.say('przechodzień', l.pl, l.en);
+        return;
+      }
     }
     const once = (v?.once ?? []).filter(l => c >= (l.min ?? 0) && !this.state.has(l.flag));
     if (once.length && Math.random() < ONCE_CHANCE) {

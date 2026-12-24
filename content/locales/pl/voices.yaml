@@ -65,39 +65,63 @@ pet:
   cat:
     - { pl: "Mrrr… mrrr…", en: "Purr… purr…" }
     - { pl: "Miau!", en: "Miaow!" }
-# He talks to somebody with his torch on, and they notice. `people`: by dialogue id, said before the talk, once on each
-# visit; then he puts it out until they have finished. `passers`: said by a passer-by instead of a line above.
+# He talks to somebody with his torch on, and they may notice (not everybody does, see NOTICE_TORCH). `people`: by dialogue id,
+# one line or several to pick from, said before the talk, once on each visit; then he puts it out until they have
+# finished. `passers`: said by a passer-by instead of a line above.
 torch:
   people:
     # Centralna
-    kiosk-keeper: { pl: "Oj! Proszę zgasić latarkę. W kiosku jest światło.", en: "Oh! Please turn the torch off. There's light in the kiosk." }
-    cleaner: { pl: "Jeden pan, jedna latarka, dwoje oczu. Moich! Proszę tak nie świecić.", en: "One gentleman, one torch, two eyes. Mine! Please don't shine it like that." }
-    zenon: { pl: "O, światło! Czy to pociąg?", en: "Oh, a light! Is it the train?" }
+    kiosk-keeper:
+      - { pl: "Oj! Proszę zgasić latarkę. W kiosku jest światło.", en: "Oh! Please turn the torch off. There's light in the kiosk." }
+      - { pl: "Trochę za jasno. Czy może pan zgasić latarkę?", en: "It's a bit too bright. Could you turn the torch off?" }
+    cleaner:
+      - { pl: "Jeden pan, jedna latarka, dwoje oczu. Moich! Proszę tak nie świecić.", en: "One gentleman, one torch, two eyes. Mine! Please don't shine it like that." }
+      - { pl: "Za jasno! Teraz widzę cały ten brud. Czy może pan to zgasić?", en: "Too bright! Now I can see all the dirt. Could you turn that off?" }
+    zenon:
+      - { pl: "O, światło! Czy to pociąg?", en: "Oh, a light! Is it the train?" }
+      - { pl: "Oj, jak jasno! Czy mogę prosić, żeby pan to zgasił?", en: "Oh, how bright! Can I ask you to turn that off?" }
     ola: { pl: "Uwaga, uwaga… Proszę zgasić latarkę. O! To był prawie komunikat.", en: "Attention, attention… Please turn off the torch. Oh! That was almost an announcement." }
     marek: { pl: "Światło. Proszę zgasić światło.", en: "The light. Turn off the light." }
     # Śródmieście and the milk bar
-    vendor: { pl: "Dobra latarka. Ale moja kawa nie lubi światła. Ja też nie.", en: "Good torch. But my coffee doesn't like the light. Neither do I." }
+    vendor:
+      - { pl: "Dobra latarka. Ale moja kawa nie lubi światła. Ja też nie.", en: "Good torch. But my coffee doesn't like the light. Neither do I." }
+      - { pl: "Za jasno, proszę pana. Czy może pan zgasić latarkę?", en: "Too bright, sir. Could you turn the torch off?" }
     halina: { pl: "Ciii! Proszę to zgasić. Tu wszystko widać z drugiego brzegu.", en: "Shh! Put that out, please. They can see everything here from the far bank." }
     zosia: { pl: "Ma pan latarkę! Super! Ja nie mam, a tu jest tak ciemno.", en: "You've got a torch! Great! I haven't, and it's so dark here." }
-    bogdan: { pl: "Światło! Myślałem, że to tramwaj…", en: "A light! I thought it was a tram…" }
+    bogdan:
+      - { pl: "Światło! Myślałem, że to tramwaj…", en: "A light! I thought it was a tram…" }
+      - { pl: "Przepraszam, to światło jest za jasne. Czy może pan je zgasić?", en: "Excuse me, that light is too bright. Could you turn it off?" }
     bogdan-praga: { pl: "Proszę zgasić latarkę. Mój tramwaj ma lepsze światła.", en: "Please turn the torch off. My tram has better lights." }
-    jadzia: { pl: "Czego pan szuka z tą latarką? U mnie jest czysto!", en: "What are you looking for with that torch? It's clean in here!" }
+    jadzia:
+      - { pl: "Czego pan szuka z tą latarką? U mnie jest czysto!", en: "What are you looking for with that torch? It's clean in here!" }
+      - { pl: "Za jasno tu od pana! Proszę zgasić latarkę, zupa się boi.", en: "You're making it too bright in here! Please turn the torch off, you're scaring the soup." }
     bywalec: { pl: "Światło. Zupa. Proszę.", en: "Light. Soup. Please." }
     # Praga
     ryszard: { pl: "Proszę zgasić latarkę. Tutaj wystarczą świeczki.", en: "Please turn the torch off. The candles are enough here." }
-    kasia: { pl: "Au, moje oczy! To latarka czy reflektor?", en: "Ow, my eyes! Is that a torch or a searchlight?" }
-    basia: { pl: "Niech pan świeci na jabłka, nie na mnie! Jabłka są ładniejsze.", en: "Shine it on the apples, not on me! The apples are prettier." }
+    kasia:
+      - { pl: "Au, moje oczy! To latarka czy reflektor?", en: "Ow, my eyes! Is that a torch or a searchlight?" }
+      - { pl: "Trochę za jasno. Czy mogę prosić o zgaszenie latarki?", en: "It's a bit too bright. Can I ask you to turn the torch off?" }
+    basia:
+      - { pl: "Niech pan świeci na jabłka, nie na mnie! Jabłka są ładniejsze.", en: "Shine it on the apples, not on me! The apples are prettier." }
+      - { pl: "Za jasno! Czy może pan to zgasić? Nie widzę jabłek.", en: "Too bright! Could you turn that off? I can't see the apples." }
     henryk: { pl: "Tylko ja mam latarkę. Tylko ja sprawdzam.", en: "Only I have a torch. Only I do the checking." }
     # Stare Miasto
     irena: { pl: "Niech pan to zgasi, bardzo proszę. W takim świetle wszystkie kolory kłamią.", en: "Put that out, I beg you. In light like that every colour lies." }
-    tadeusz: { pl: "Kiedyś czytałem z latarką pod kołdrą. Ale nikt mi nią nie świecił w oczy.", en: "I used to read with a torch under the covers. But nobody shone it in my eyes." }
-    marta: { pl: "Hej, nie świeć mi w oczy! Czuję się jak na przesłuchaniu.", en: "Hey, don't shine that in my eyes! I feel like I'm being interrogated." }
+    tadeusz:
+      - { pl: "Kiedyś czytałem z latarką pod kołdrą. Ale nikt mi nią nie świecił w oczy.", en: "I used to read with a torch under the covers. But nobody shone it in my eyes." }
+      - { pl: "Przepraszam, to dla mnie za jasne. Czy mogę prosić o zgaszenie latarki?", en: "I'm sorry, it's too bright for me. May I ask you to turn the torch off?" }
+    marta:
+      - { pl: "Hej, nie świeć mi w oczy! Czuję się jak na przesłuchaniu.", en: "Hey, don't shine that in my eyes! I feel like I'm being interrogated." }
+      - { pl: "Za jasno! Możesz to zgasić?", en: "Too bright! Can you turn that off?" }
     witold: { pl: "Papier nie lubi światła. Proszę zgasić.", en: "Paper doesn't like light. Turn it off." }
     # Plac Defilad
     lis: { pl: "Proszę nie świecić mi w oczy. Zwykle to ja świecę innym.", en: "Please don't shine that in my eyes. Usually I'm the one who does that to others." }
     wieslaw: { pl: "Solidna latarka, stara robota. Ale szanowny pan będzie łaskaw ją zgasić.", en: "A solid torch, old workmanship. But would you be so kind as to turn it off, sir." }
   passers:
     - { pl: "Proszę nie świecić mi w oczy!", en: "Please don't shine that in my eyes!" }
+    - { pl: "Za jasno! Czy może pan zgasić latarkę?", en: "Too bright! Could you turn the torch off?" }
+    - { pl: "Przepraszam, czy mogę prosić o zgaszenie latarki?", en: "Excuse me, can I ask you to turn the torch off?" }
+    - { pl: "Trochę za jasno, proszę pana.", en: "A bit too bright, sir." }
     - { pl: "Oj, co za światło! Nic nie widzę.", en: "Oh, what a light! I can't see a thing." }
     - { pl: "Czy pan jest z policji?", en: "Are you from the police?" }
     - { pl: "Dobra latarka! Tu jest bardzo ciemno.", en: "Good torch! It's very dark here." }
