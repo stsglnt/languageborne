@@ -56,7 +56,8 @@ export class DialogueBox implements DialogueUI {
       const go = () => { if (this.settling) this.settling(); else done(); };
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); toggleEnglish(); return; }
-        if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code) || extra(e)) { e.preventDefault(); e.stopPropagation(); go(); }
+        // (a key still held from running, or from the last answer, must not turn the page unread)
+        if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code) || extra(e)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) go(); }
       };
       const onClick = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button') && !pressWord(e.target, this.said.pl, this.said.en)) go(); };
       // let the key that opened the dialogue go up first
@@ -134,7 +135,7 @@ export class DialogueBox implements DialogueUI {
       const finish = (i: number) => { removeEventListener('keydown', onKey, true); audio.play('tick'); resolve(i); };
       const onKey = (e: KeyboardEvent) => {
         const k = Number(e.key);
-        if (k >= 1 && k <= n) { e.preventDefault(); e.stopPropagation(); finish(k - 1); }
+        if (k >= 1 && k <= n) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) finish(k - 1); }
         if (e.code === 'KeyT') { e.preventDefault(); e.stopPropagation(); toggleEnglish(); }
       };
       addEventListener('keydown', onKey, true);
@@ -193,7 +194,7 @@ export class DialogueBox implements DialogueUI {
       const finish = () => { removeEventListener('keydown', onKey, true); resolve(gradeOrder(picked.map(k => bank[k].w), t.answer, t.also)); };
       const onKey = (e: KeyboardEvent) => {
         if (e.code === 'Backspace' && picked.length) { e.preventDefault(); picked.pop(); draw(); }
-        if ((e.code === 'Enter' || e.code === 'NumpadEnter') && picked.length) { e.preventDefault(); e.stopPropagation(); finish(); }
+        if ((e.code === 'Enter' || e.code === 'NumpadEnter') && picked.length) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) finish(); }
         const k = Number(e.key);
         if (k >= 1 && k <= bank.length && !picked.includes(k - 1)) { picked.push(k - 1); audio.play('type'); draw(); }
       };

@@ -51,6 +51,7 @@ export function sheet(host: HTMLElement, panels: Panel[]): Promise<void> {
     const onKey = (e: KeyboardEvent) => {
       if (!['Space', 'Enter', 'KeyE', 'KeyT', 'Escape', 'ArrowRight'].includes(e.code)) return;
       e.preventDefault(); e.stopPropagation();
+      if (e.repeat) return;
       if (e.code === 'Escape') finish(); else if (e.code === 'KeyT') toggleEnglish(); else next();
     };
     addEventListener('keydown', onKey, true);

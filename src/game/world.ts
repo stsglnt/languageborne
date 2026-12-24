@@ -774,7 +774,8 @@ export class World {
       e.update(dt, t, this.player.pos, !this.dead && !this.busy && !this.peaceful(e) && !this.behindGate(e), this.map.collision);
       if (e.windingUp) audio.play('windup', e.boss ? 1.6 : 1);
       const wall = () => this.map.collision.lineBlocked(e.pos.x, e.pos.z, this.player.pos.x, this.player.pos.z, true);
-      if (e.struck && !this.dead && e.hits(this.player.pos) && !wall()) {
+      // (a blow begun before somebody spoke does not land while he listens)
+      if (e.struck && !this.dead && !this.busy && e.hits(this.player.pos) && !wall()) {
         s.hp -= e.type.damage;
         audio.play('hurt');
         this.ui.hud.hit();

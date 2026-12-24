@@ -55,15 +55,20 @@ export class Input {
   }
 
   private key(e: KeyboardEvent, down: boolean) {
+    // a key let go is let go, wherever that happens (in a text field too); and while Cmd is down a Mac never says that
+    // the other keys went up
+    if (!down) { if (e.key === 'Meta') this.held.clear(); else this.held.delete(e.code); }
     if ((e.target as HTMLElement)?.closest?.('input, textarea')) return;
+    // the browser's own shortcuts (Cmd+S, Ctrl+D…) are not for the game
+    if (down && (e.metaKey || e.ctrlKey)) return;
     if (down && !e.repeat && this.enabled) {
       if (e.code === 'KeyF') this.intents.torch = true;
-      if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey) this.intents.attack = true;
+      if (e.code === 'KeyR') this.intents.attack = true;
       if (e.code === 'KeyE' || e.code === 'Enter') this.intents.interact = true;
       if (e.code === 'KeyC') this.intents.camera = true;
     }
     if (e.code in KEYS || e.code === 'Space') e.preventDefault();
-    if (down) this.held.add(e.code); else this.held.delete(e.code);
+    if (down) this.held.add(e.code);
   }
 
   private pointerDown(e: PointerEvent) {

@@ -45,7 +45,7 @@ export function prologue(host: HTMLElement, lines: { pl: string; en: string }[],
       i++;
       if (i >= lines.length) finish(); else show();
     }
-    const onKey = (e: KeyboardEvent) => { if (['Space', 'Enter', 'KeyE', 'KeyT', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') finish(); else if (e.code === 'KeyT') toggleEnglish(); else next(); } };
+    const onKey = (e: KeyboardEvent) => { if (['Space', 'Enter', 'KeyE', 'KeyT', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (e.code === 'Escape') finish(); else if (e.code === 'KeyT') toggleEnglish(); else next(); } };
     addEventListener('keydown', onKey, true);
     el.addEventListener('click', next);
     if (lines.length) show(); else finish();

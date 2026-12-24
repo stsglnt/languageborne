@@ -168,6 +168,8 @@ export async function boot(loading: Loading) {
   const travel = async (to: string, x: number, z: number, facing: number) => {
     if (traveling) return;
     traveling = true;
+    // nothing reaches him here any more: struck down on the way out, he would wake up at this map's beginning on the next one
+    world.busy = true;
     player.walkTo(null);
     audio.play('travel');
     fade.classList.add('on');
@@ -210,6 +212,8 @@ export async function boot(loading: Loading) {
   audio.onMute = m => settings.setSound(!m);
   addEventListener('keydown', e => {
     if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement && e.target.type !== 'range')) audio.toggleMute();
+    // Escape always closes the settings, also when a talk or a scene began behind them
+    if (e.code === 'Escape' && settings.open) { settings.close(); return; }
     if (dialogue.open || puzzle.isOpen || cinematic) return;
     if (e.code === 'Tab' && !settings.open) { e.preventDefault(); audio.play('page'); journal.toggle(snapshot()); }
     if (e.code === 'Escape') { if (journal.open) journal.close(); else settings.toggle(); }
@@ -247,6 +251,8 @@ export async function boot(loading: Loading) {
     const blocked = world.busy || world.dead || journal.open || settings.open || traveling || cinematic;
     input.enabled = !blocked;
     hudEl.classList.toggle('ui-open', blocked);
+    // he stands still while he reads: a walk to where he clicked must not go on behind the notebook
+    if ((journal.open || settings.open) && !cinematic) player.walkTo(null);
     const intents = input.poll();
     const basis = engine.rig.groundBasis();
     const move = basis.up.clone().multiplyScalar(intents.stick.y).addScaledVector(basis.right, intents.stick.x);
