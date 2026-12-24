@@ -38,4 +38,8 @@ nodes:
   again:
     say: "Sześć. Pokój numer sześć. Czytam jeszcze jedną stronę, bo się boję, że znowu zapomnę."
     en: "Six. Room number six. I'm reading one more page, because I'm afraid I'll forget again."
+    next: train
+  train:
+    say: "Przyjechałem pociągiem, na jedną noc. Ta gazeta jest z tamtego dnia. Nie wiem, ile to już nocy. Dziesięć? Tysiąc?"
+    en: "I came by train, for one night. This newspaper is from that day. I don't know how many nights it's been. Ten? A thousand?"
     end: true

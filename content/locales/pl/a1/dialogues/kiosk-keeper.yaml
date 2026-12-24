@@ -34,6 +34,15 @@ nodes:
   from-shrug:
     say: "Nie wie pan? Nic nie szkodzi. Tutaj ludzie zapominają większe rzeczy."
     en: "You don't know? Never mind. People here forget bigger things."
+    next: train
+  train:
+    say: "Ja też nie wiem dużo. Przyjechałam pociągiem, jak wszyscy tutaj. Kiedy? Dziesięć lat temu. Albo dziesięć dni. Trudno powiedzieć."
+    en: "I don't know much myself. I came by train, like everyone here. When? Ten years ago. Or ten days. Hard to say."
+    next: train-me
+  train-me:
+    by: ty
+    say: "Ja też nie pamiętam, jak wsiadłem."
+    en: "I don't remember getting on, either."
     next: case
   case:
     say: "Pan bada tę sprawę, prawda? Widać po kapeluszu. Ja nie wiem, co się stało. Jedni mówią: to woda. Inni: to radio."
@@ -71,4 +80,8 @@ nodes:
   again:
     say: "Wie pan, dziś zapomniałam słowa „gazeta”. Ja, w kiosku! Ławka jest obok, może pan tam odpocząć."
     en: "You know, today I forgot the word “newspaper”. Me, in a kiosk! The bench is just there, you can rest on it."
+    next: brave
+  brave:
+    say: "Pan idzie dalej? Odważny z pana człowiek. My tylko siedzimy i czekamy."
+    en: "You're going on? You're a brave man. We only sit and wait."
     end: true

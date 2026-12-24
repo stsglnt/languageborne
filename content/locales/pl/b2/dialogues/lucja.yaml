@@ -38,4 +38,8 @@ nodes:
   again:
     say: "Mogłabym już iść. Ale skoro czekałam dwadzieścia lat, poczekam jeszcze chwilę. Mam przeczucie, że coś jednak zostanie wystawione."
     en: "I could go now. But since I've waited twenty years, I'll wait a little longer. I have a feeling something will be staged after all."
+    next: train
+  train:
+    say: "Przyjechałam pociągiem, na jeden wieczór. Mówię „dwadzieścia lat”, bo to ładnie brzmi. Równie dobrze mogło minąć dwadzieścia dni. Nikt z nas nie jest tego pewien."
+    en: "I came by train, for a single evening. I say “twenty years” because it sounds well. It could just as easily have been twenty days. None of us is sure."
     end: true

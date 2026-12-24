@@ -83,4 +83,8 @@ nodes:
   again:
     say: "Dzisiaj nikt nic nie zgubił. Albo nikt nie wie, że zgubił."
     en: "Nobody has lost anything today. Or nobody knows they have."
+    next: train
+  train:
+    say: "Widzi pan te walizki? Każdy przyjechał tu pociągiem i każdy miał walizkę. Nikt o nie nie pyta. Ja o swoją też nie."
+    en: "See those suitcases? Everyone came here by train, and everyone had a suitcase. Nobody asks about them. I don't ask about mine, either."
     end: true

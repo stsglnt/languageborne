@@ -75,4 +75,8 @@ nodes:
   again:
     say: "Osiem, dziewięć, dziesięć… Dobry wieczór! Ja dalej liczę. I myję. Tutaj wszystko musi być czyste. Może wtedy słowa wrócą?"
     en: "Eight, nine, ten… Good evening! I'm still counting. And mopping. Everything has to be clean here. Maybe then the words will come back?"
+    next: train
+  train:
+    say: "Jednej liczby nie znam: od kiedy tu jestem? Był pociąg, była walizka. A potem? Dziesięć dni czy dziesięć lat?"
+    en: "There's one number I don't know: how long have I been here? There was a train, there was a suitcase. And then? Ten days, or ten years?"
     end: true

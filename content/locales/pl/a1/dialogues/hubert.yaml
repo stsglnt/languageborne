@@ -69,4 +69,8 @@ nodes:
   again:
     say: "Halo? …Nikt. Wie pan, ja lubię ten telefon. Ktoś tam oddycha."
     en: "Hello? …Nobody. You know, I like this phone. Somebody's breathing there."
+    next: brave
+  brave:
+    say: "Z okna na górze widać Pałac. Nikt nie chce tego pokoju. Goście się boją. A pan patrzy i idzie. Ja tak nie umiem."
+    en: "You can see the Palace from the window upstairs. Nobody wants that room. The guests are afraid. But you look at it and keep going. I can't do that."
     end: true

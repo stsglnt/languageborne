@@ -35,8 +35,9 @@ describe('kiosk keeper dialogue', () => {
     // the second visit takes the short branch
     const ui2 = scriptedUI({});
     await runDialogue(d, ui2, g, c, names);
-    expect(ui2.lines).toHaveLength(1);
+    expect(ui2.lines).toHaveLength(2);
     expect(ui2.lines[0]).toMatch(/odpocząć/);
+    expect(ui2.lines[1]).toMatch(/Odważny/);
   });
 
   it('failing the first test ends the talk without rewards', async () => {

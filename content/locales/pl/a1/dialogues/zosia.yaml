@@ -96,4 +96,8 @@ nodes:
   again:
     say: "Węgiel śpi. Wie pan co? Koty nic nie zapomniały. One zawsze mówiły tylko „miau”."
     en: "Węgiel is asleep. You know what? Cats haven't forgotten anything. They only ever said “miaow”."
+    next: train
+  train:
+    say: "A my z tatą przyjechaliśmy pociągiem. Dziesięć dni temu! Tata mówi, że dziesięć lat. Ale ja mam osiem lat!"
+    en: "Dad and I came by train, you know. Ten days ago! Dad says ten years. But I'm eight!"
     end: true

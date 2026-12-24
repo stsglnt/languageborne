@@ -48,6 +48,13 @@ passers:
   - { pl: "Pan znowu tutaj? Dobranoc.", en: "You here again? Good night.", min: 0.35 }
   - { pl: "Wszystko będzie dobrze. Do jutra.", en: "Everything will be fine. See you tomorrow.", min: 0.5 }
   - { pl: "Dziś wygląda pan lepiej. Do jutra!", en: "You look better today. See you tomorrow!", min: 0.65 }
+  # everyone came by train, nobody knows when, and nobody dares go to the top (docs/story-twist.md, 12)
+  - { pl: "Każdy przyjechał tu pociągiem. Ja też. Dobranoc.", en: "Everyone came here by train. So did I. Good night." }
+  - { pl: "Czekam tu dziesięć lat. Albo dziesięć dni. Do widzenia!", en: "I've been waiting here for ten years. Or ten days. Goodbye!" }
+  - { pl: "Kiedy jest pociąg do domu? Nie wie pan? Nikt nie wie.", en: "When's the train home? You don't know? Nobody knows." }
+  - { pl: "Do Pałacu, na samą górę? Nie, nie. Ja się boję.", en: "To the Palace, to the very top? No, no. I'm afraid.", min: 0.15 }
+  - { pl: "To pan szuka odpowiedzi? Odważny człowiek. My tylko czekamy.", en: "You're the one looking for answers? A brave man. We only wait.", min: 0.2 }
+  - { pl: "Wszyscy wiedzą, że trzeba iść na górę. Nikt nie idzie. Dobranoc.", en: "Everyone knows somebody has to go to the top. Nobody goes. Good night.", min: 0.4 }
   # the lady in one glove: everybody has a theory (docs/story-twist.md, 10)
   - { pl: "Ta pani w jednej rękawiczce? Podobno była szpiegiem. Dobranoc!", en: "That lady with one glove? They say she was a spy. Good night!", min: 0.1 }
   - { pl: "Dwie herbaty i jedna rękawiczka. Moja żona mówi, że to wdowa. Na razie!", en: "Two teas and one glove. My wife says she's a widow. Bye for now!", min: 0.15 }

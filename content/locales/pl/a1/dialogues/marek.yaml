@@ -61,4 +61,8 @@ nodes:
   again:
     say: "Niech pan mówi. Dużo i głośno. Ktoś pana słucha. Ja to wiem."
     en: "Speak. A lot, and out loud. Someone is listening to you. I know it."
+    next: brave
+  brave:
+    say: "Mówią, że odpowiedź jest w Pałacu, na samej górze. Nikt tam nie idzie. Ja też nie. Boję się. A pan pyta i idzie dalej."
+    en: "They say the answer is in the Palace, at the very top. Nobody goes there. Neither do I. I'm afraid. But you ask, and you keep going."
     end: true

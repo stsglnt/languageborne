@@ -14,6 +14,10 @@ nodes:
   hello:
     say: "Dobry wieczór. Bronisław Kos, kolejarz. Pracuję na tym peronie od czterdziestu lat."
     en: "Good evening. Bronisław Kos, railwayman. I've worked on this platform for forty years."
+    next: arrivals
+  arrivals:
+    say: "Czterdzieści lat albo czterdzieści dni. Widziałem, jak wszyscy tu przyjechali. Nikt nie wiedział, po co."
+    en: "Forty years, or forty days. I saw them all arrive. Nobody knew what for."
     next: hello-2
   hello-2:
     say: "Pan patrzy na moją kieszeń? Tak, jest pusta. Mam łańcuszek, ale nie mam zegarka."

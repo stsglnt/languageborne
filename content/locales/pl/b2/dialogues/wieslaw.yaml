@@ -71,6 +71,10 @@ nodes:
   theory:
     say: "A co do pańskiego śledztwa: moim zdaniem zamek jest cały. Słowa nadal są w środku. To tylko klucz się zgubił."
     en: "And as for your investigation: in my opinion the lock is intact. The words are still inside. It's only the key that got lost."
+    next: brave
+  brave:
+    say: "Otwierałem w życiu wszystkie drzwi, prócz tamtych na górze. Mówię, że to przez kolana. Nieprawda. Boję się tego, co za nimi stoi, i nie ja jeden. Szanowny pan ma więcej odwagi niż cały ten plac."
+    en: "I've opened every door in my life but the ones up there. I say it's my knees. It isn't true. I'm afraid of what stands behind them, and I'm not the only one. You have more courage, sir, than this whole square."
     end: true
   # the stopped watch from the archive (docs/story-twist.md, 11): he can say what its owner is like, not who it is
   watch-dark:

@@ -47,4 +47,8 @@ nodes:
   again:
     say: "Parasol. Widzi pan? Pamiętam. Siedzę tu jeszcze, bo na górze pada."
     en: "Umbrella. You see? I remember. I'm still sitting here because it's raining upstairs."
+    next: train
+  train:
+    say: "Przyjechałem pociągiem na jeden dzień. Kiedy to było? Wczoraj? Dawno? Parasol był jeszcze suchy."
+    en: "I came by train, for one day. When was that? Yesterday? Long ago? The umbrella was still dry."
     end: true

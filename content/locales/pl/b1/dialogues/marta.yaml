@@ -67,4 +67,8 @@ nodes:
   again:
     say: "Mój profesor uważał, że miasta już kiedyś tak milkły, tylko nikt tego nie zapisał. A archiwista? Moim zdaniem nie jest zły, tylko zapomniał. Ktoś, kto maluje z pamięci, chyba myśli tak samo."
     en: "My professor believed that cities had fallen silent like this before, only nobody wrote it down. And the archivist? In my opinion he isn't evil, he's just forgotten. I think someone who paints from memory feels the same."
+    next: train
+  train:
+    say: "Wiesz, pytałam ludzi, od kiedy tu są. Każdy przyjechał pociągiem, a nikt nie umie powiedzieć kiedy. Jeden mówi, że czeka dziesięć lat, drugi, że dziesięć dni. Wydaje mi się, że obaj mówią prawdę."
+    en: "You know, I asked people how long they've been here. Everyone came by train, and nobody can say when. One says he's been waiting ten years, another says ten days. I think they're both telling the truth."
     end: true

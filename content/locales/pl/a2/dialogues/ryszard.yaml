@@ -81,6 +81,10 @@ nodes:
     by: narrator
     say: "Pan Ryszard daje mi mosiężny pręt. Dobrze leży w dłoni. Jakbym już go kiedyś trzymał."
     en: "Pan Ryszard hands me a brass rod. It sits well in my hand. As if I'd held it before."
+    next: train
+  train:
+    say: "Pan też przyjechał tu pociągiem, prawda? Jak my wszyscy. Pamiętam szkołę i pamiętam pociąg. Nie pamiętam tylko, co było pierwsze."
+    en: "You came here by train too, didn't you? Like all of us. I remember the school, and I remember the train. I just don't remember which came first."
     next: cough
   # the cough syrup
   cough:

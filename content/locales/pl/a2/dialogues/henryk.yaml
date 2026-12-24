@@ -57,4 +57,8 @@ nodes:
   again:
     say: "Bilety, proszę… Żartuję. Niech pan idzie. Radio czeka."
     en: "Tickets, please… Just kidding. Go on. The radio's waiting."
+    next: train
+  train:
+    say: "Wie pan, co pamiętam najlepiej? Ludzie przyjeżdżali tu pociągiem i pokazywali mi zły bilet, ten kolejowy. Każdy był w jedną stronę. Mój też."
+    en: "You know what I remember best? People came here by train and showed me the wrong ticket, the railway one. Every one of them was one-way. Mine too."
     end: true

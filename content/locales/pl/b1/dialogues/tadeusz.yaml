@@ -83,4 +83,8 @@ nodes:
   again:
     say: "Puste miejsca nie potrzebują desek, proszę pana. A potem niech pan uważa: ktoś pilnuje tu książek, których sam nie pamięta."
     en: "Empty spaces don't need boards, sir. And after that, watch out: someone here guards books he can't remember himself."
+    next: brave
+  brave:
+    say: "Każdy tu pyta, co jest w Pałacu na samej górze, i każdy ma nadzieję, że nikt mu nie odpowie. Ja też. Pan jest pierwszy, który naprawdę chce wiedzieć."
+    en: "Everyone here asks what's at the very top of the Palace, and everyone hopes nobody will answer. So do I. You're the first who really wants to know."
     end: true

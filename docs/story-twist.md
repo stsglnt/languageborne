@@ -426,3 +426,22 @@ Wiesław is a help, not a step: whoever remembers by himself can go straight bac
 
 **The end of the game** lists every optional case (`optional: true` in `quests.yaml`) as closed, still open or never found, and the
 same list stands in the notebook from then on. Before the end the notebook doesn't count them, so nobody learns there that something is missing.
+
+## 12. Everyone came by train (the mood of the city; built, 2026-12-24)
+
+**What everybody shares.** Everyone in the city came by train at some point in their life. Nobody is sure what happened, why they
+came or how long ago: ten years, or was it ten days? Those who remember a whole life here (a school, a stall, a job) remember the
+train as well, and can't say which came first. Nobody remembers a departure. This is on purpose, so nobody ever settles it.
+
+**What they're afraid of.** The answer is at the very top of the Palace, and they all know it. None of them has gone. They have
+excuses (no time, bad knees), and the honest ones say they're afraid to face what is there. So they wait.
+
+**What they see in him.** He is the one who keeps asking and keeps going. They hint that it's brave, each in their own way, and
+sometimes a little ashamed of themselves. They never send him up, and never say what they think is there.
+
+**The truth.** The train is how one arrives in the dark: he doesn't remember getting on, either. The top is waking up, and it is easier
+to wait than to look it in the face. Pan Bronisław's "forty years, or forty days" is the nearest anyone comes to the 41 days.
+
+**Where it is.** The nodes `train` and `brave` (and Pan Bronisław's `arrivals`) in people's dialogues, mostly after what they say when met again;
+the kiosk keeper says it first, in the first talk of the game. Passers-by too (`voices.yaml`). Pani Róża and Pan Edmund stay out of it:
+their twenty years have to be real for the red glove to work.

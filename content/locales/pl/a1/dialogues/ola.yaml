@@ -95,4 +95,8 @@ nodes:
   again:
     say: "Pociąg do Krakowa: piątek, dziesiąta, peron pierwszy. Nie odjeżdża. Zegar też stoi, od tamtego dnia. Ale mówimy po polsku."
     en: "The train to Kraków: Friday, ten o'clock, platform one. It doesn't leave. The clock hasn't moved either, since that day. But we're speaking Polish."
+    next: train
+  train:
+    say: "Wszyscy tu przyjechali pociągiem, ja też. A odjazdy? Nie pamiętam ani jednego."
+    en: "Everyone here came by train, me too. And departures? I don't remember a single one."
     end: true

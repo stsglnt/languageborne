@@ -94,4 +94,8 @@ nodes:
   again:
     say: "Radio gra! Jutro też będziemy nadawać. I pojutrze. A olbrzym… patrzy na nas. Jeden tramwaj już obudził się i pamięta drogę. A ty?"
     en: "The radio's on! We'll be broadcasting tomorrow, too. And the day after. And the giant… is watching us. One tram has already woken up and remembers the way. Do you?"
+    next: brave
+  brave:
+    say: "Wiesz co? Głośno mówię, ale do Pałacu bym nie poszła. Nikt z nas nie był na samej górze. Wszyscy mówią, że nie mają czasu, a po prostu się boją. Ty jesteś inny."
+    en: "You know what? I talk big, but I wouldn't go to the Palace. None of us has been to the very top. Everyone says they haven't got time, but they're just afraid. You're different."
     end: true

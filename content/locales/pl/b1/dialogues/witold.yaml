@@ -62,4 +62,8 @@ nodes:
   again:
     say: "Książki są bezpieczne. Niech pan idzie do Pałacu, przez bramę w murze. I niech pan powie wszystkim, że książki czekają."
     en: "The books are safe. Go to the Palace, through the gateway in the wall. And tell everyone the books are waiting."
+    next: train
+  train:
+    say: "Szukałem w księgach dnia, w którym tu przyjechałem. Pociąg jest zapisany, peron też. Daty nie ma. U nikogo jej nie ma."
+    en: "I looked in the registers for the day I arrived. The train is written down, and so is the platform. There's no date. Nobody has one."
     end: true

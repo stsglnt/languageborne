@@ -108,4 +108,8 @@ nodes:
   again:
     say: "Jabłka dzisiaj są piękne. Henryk zawsze kupował u mnie pół kilo. Przed wypadkiem."
     en: "The apples are lovely today. Henryk always bought half a kilo from me. Before the accident."
+    next: train
+  train:
+    say: "A wie pan, od kiedy tu stoję? Przyjechałam pociągiem, ze skrzynką jabłek. Dziesięć lat temu, a może dziesięć dni. Jabłka ciągle są świeże."
+    en: "And do you know how long I've been standing here? I came by train, with a crate of apples. Ten years ago, or maybe ten days. The apples are still fresh."
     end: true

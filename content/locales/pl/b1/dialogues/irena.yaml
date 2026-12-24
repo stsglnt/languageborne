@@ -49,6 +49,10 @@ nodes:
   theory:
     say: "Pan próbuje się dowiedzieć, co się stało, prawda? Moim zdaniem nikt nam niczego nie zabrał. Świat po prostu wyblakł, jak stara farba. A co wyblakło, można namalować od nowa."
     en: "You're trying to find out what happened, aren't you? In my opinion nobody took anything from us. The world simply faded, like old paint. And what has faded can be painted again."
+    next: train
+  train:
+    say: "Próbowałam kiedyś namalować dzień, w którym tu przyjechałam. Peron, pociąg, para. Ale gdybym miała powiedzieć, dokąd wtedy jechałam, musiałabym zmyślać."
+    en: "I once tried to paint the day I arrived here. A platform, a train, steam. But if I had to say where I was going, I'd have to make it up."
     end: true
   wrong:
     say: "Hm. Chyba jest pan zmęczony. Proszę usiąść, odpocząć i wrócić."

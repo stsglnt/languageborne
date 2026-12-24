@@ -41,6 +41,10 @@ nodes:
   again:
     say: "Ten pod murem dalej stoi. Niech pan uważa: kiedy podnosi rękę, trzeba się cofnąć."
     en: "The one by the wall is still there. Be careful: when he raises his arm, step back."
+    next: brave
+  brave:
+    say: "Do Pałacu pan idzie? Ja widzę stąd jego czubek i zawsze staję do niego plecami. Gdybym miał pana odwagę, już dawno wiedziałbym, co tam jest."
+    en: "To the Palace, are you? I can see the tip of it from here, and I always stand with my back to it. If I had your courage, I'd have known long ago what's up there."
     end: true
   found:
     say: "Zabrał mu pan kartkę? I co, przestał bić? Widzi pan. Biedak potrzebował tylko, żeby ktoś go zwolnił ze służby."

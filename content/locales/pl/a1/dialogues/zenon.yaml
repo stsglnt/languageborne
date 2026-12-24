@@ -90,6 +90,10 @@ nodes:
   theory:
     say: "Pan pyta, co się stało. A ja myślę, że zawsze tak było. Tylko nikt nie słuchał."
     en: "You ask what happened. But I think it was always like this. Only nobody was listening."
+    next: train
+  train:
+    say: "Kiedyś prowadziłem pociągi. Podobno wszyscy przyjechali tu moim pociągiem. Ale kto przywiózł mnie? Nie wiem."
+    en: "I used to drive the trains. They say everyone came here on mine. But who brought me? I don't know."
     next: again
 
   again:

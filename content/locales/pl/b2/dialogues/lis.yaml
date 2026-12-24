@@ -87,4 +87,8 @@ nodes:
     say: "Klucze najlepiej rozumie ten, kto słucha zamków. I proszę uważać na górze. On mówi pana głosem."
     en: "Keys are best understood by those who listen to locks. And be careful up there. It speaks with your voice."
     effects: [{ set: palac.voice-known }]
+    next: brave
+  brave:
+    say: "Wszyscy inni zatrzymali się dużo niżej. Nie z lenistwa, tylko ze strachu. Łatwiej czekać, niż spojrzeć temu w twarz. A pan wciąż pyta. Proszę nie przestawać."
+    en: "All the others stopped much lower down. Not out of laziness, out of fear. It's easier to wait than to look it in the face. But you keep asking. Please don't stop."
     end: true

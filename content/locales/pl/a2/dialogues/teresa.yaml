@@ -66,4 +66,8 @@ nodes:
   again:
     say: "Skończyłam szalik i zaczęłam nowy. Kiedy robię na drutach, pamiętam wszystkie słowa. Ręce mówią głowie, co było."
     en: "I finished the scarf and started a new one. When I knit, I remember all my words. The hands tell the head what was."
+    next: train
+  train:
+    say: "Pierwszy szalik zaczęłam w pociągu, kiedy tu jechałam. Ile to trwało? Może dziesięć dni, może dziesięć lat. Był bardzo długi."
+    en: "I began my first scarf on the train, on my way here. How long did it take? Maybe ten days, maybe ten years. It was very long."
     end: true

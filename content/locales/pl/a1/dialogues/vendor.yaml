@@ -46,6 +46,10 @@ nodes:
   rumour:
     say: "A moja sąsiadka mówi, że to kara. Za co? Tego już nie pamięta. Kto mówi cicho, ten pamięta dłużej. Tak myślę."
     en: "My neighbour, though, says it's a punishment. What for? She can't remember any more. Those who speak quietly remember longer. That's what I think."
+    next: train
+  train:
+    say: "Skąd ja tutaj? Z pociągu, jak wszyscy. Na jeden dzień. Kawa stygnie, a ja dalej tu stoję."
+    en: "How did I get here? Off the train, like everyone. For one day. The coffee's going cold, and I'm still standing here."
     next: bye
   bye:
     say: "Smacznego. Ja tu jestem całą noc."
