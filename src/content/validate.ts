@@ -321,11 +321,9 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       const v = m.maze, at = `${where} maze`;
       for (const n of [v.landed, v.edge, ...Object.values(v.thoughts)]) if (!narrator?.nodes[n]) err(at, `no narrator node "${n}"`);
       flag(at, v.flag);
-      for (const e of [v, v.back]) {
-        const to = byId.get(e.to);
-        if (!to) err(at, `no map "${e.to}"`);
-        else if (!within(to, e.spawn)) err(at, `arrival [${e.spawn}] is outside ${e.to}`);
-      }
+      const to = byId.get(v.to);
+      if (!to) err(at, `no map "${v.to}"`);
+      else if (!within(to, v.spawn)) err(at, `arrival [${v.spawn}] is outside ${v.to}`);
     }
     for (const v of m.trams ?? []) {
       const at = `${where} tram ${v.prop}`, prop = m.props.find(p => p.id === v.prop), to = byId.get(v.to);

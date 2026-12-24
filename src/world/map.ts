@@ -100,8 +100,6 @@ export interface MazeDef {
   spawn: [number, number];
   facing?: number;
   landed: string;
-  /** the door he came in by, for as long as he has not turned a corner */
-  back: { to: string; spawn: [number, number]; facing?: number };
   /** what he thinks as he walks, after so many turns: narrator nodes (only `say` and `en` are used: he doesn't stop for them) */
   thoughts: Record<number, string>;
   /** the sign on the books at the end of a corridor, by how many turns he has made */

@@ -1,5 +1,5 @@
 # The library without a plan, behind the archive's door in the Old Town (B1). Nothing of it is written down here: its corridors
-# are built as he walks and are gone behind him (`maze`, game/maze.ts). After six turns, whichever they were, a corridor
+# are built as he walks, and there is no way back: behind him is only another corridor (`maze`, game/maze.ts). After six turns, whichever they were, a corridor
 # ends where the map does; far below lies Plac Defilad, small as a model, and he jumps. Another way there than the tram.
 id: labirynt
 name: Archiwum
@@ -23,13 +23,12 @@ maze:
   spawn: [1.5, 6]
   facing: 3.14
   landed: maze-landed
-  back: { to: stare-miasto, spawn: [-22, -6], facing: 1.57 }
   thoughts: { 2: maze-2, 3: maze-3, 5: maze-5, 6: maze-6 }
   signs: ["WYJŚCIE", "WYJŚCIE", "WYJŚCIE", "WYJŚCIE?", "NIE MA WYJŚCIA", "OBUDŹ SIĘ"]
   edge: maze-edge
   flag: stare.maze-done
   # Kuba, in his hat (docs/story-twist.md, 9)
   boy: { model: kuba, height: 0.86, young: 1.13, hat: bobble, hatColor: "#d9a30f" }
-  call: { from: "Ktoś, daleko", pl: "Tato? Obudź się!", en: "Dad? Wake up!" }
+  call: { from: "Ktoś, daleko", pl: "Zapomniałeś o nich. Zapomniałeś słów.", en: "You forgot them. You forgot the words." }
 
 life: { people: 0, sitters: 0, chats: false, dogs: 0, cats: 0, rats: 0, voices: false }

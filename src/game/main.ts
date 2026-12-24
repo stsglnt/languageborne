@@ -176,7 +176,6 @@ export async function boot(loading: Loading) {
       maze = new Maze(engine, player, world.map.root, world.map.collision, m, (c.maps.get(m.to)?.props ?? []).filter(p => MODEL.includes(p.kind)), {
         turn: n => think(m.thoughts[n]),
         call: () => { if (m.call) hud.voice(m.call.from, m.call.pl, m.call.en, true); },
-        back: () => void travel(m.back.to, ...m.back.spawn, m.back.facing ?? 0),
         edge: () => void leap(m),
       });
     }
@@ -276,7 +275,7 @@ export async function boot(loading: Loading) {
     if ((journal.open || settings.open) && !cinematic) player.walkTo(null);
     const intents = input.poll();
     const basis = engine.rig.groundBasis();
-    const move = basis.up.clone().multiplyScalar(intents.stick.y).addScaledVector(basis.right, intents.stick.x);
+    const move = maze ? maze.steer(intents.stick) : basis.up.clone().multiplyScalar(intents.stick.y).addScaledVector(basis.right, intents.stick.x);
 
     if (!blocked) {
       if (intents.walkTo && !engine.rig.thirdPerson) {

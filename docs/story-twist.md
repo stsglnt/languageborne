@@ -278,7 +278,7 @@ so nobody can miss them; the rest are extra.
 | 7 | **Praga, the step of the depot's tram** | a child's yellow hat. **Flashback 1** | „Znam ten głos. Ale to nie byłem ja. Ja nie mam syna.” |
 | 8 | Praga, back to Basia (optional) | „Moja jest brązowa i duża. A ta jest dziecka. Niech pan ją zatrzyma.” (*Mine is brown and big. This one is a child's. Keep it.*) | „Jest ciepła.” |
 | 9 | Stare Miasto, Tadeusz (exists; the hat is added) | a boy with his eyes, in a yellow hat | „Nie mam syna. Chyba.” |
-| 9a | Labirynt, the library behind the archive's door (optional), after the fourth turn | a small boy in a yellow hat at the end of a corridor: „Tato? Obudź się!” (*Dad? Wake up!*) The light fails and he is gone | at the edge: „Albo tracę rozum, albo śpię.” (*Either I'm losing my mind or I'm asleep.*) |
+| 9a | Labirynt, the library behind the archive's door (optional), after the fourth turn | a small boy in a yellow hat at the end of a corridor: „Zapomniałeś o nich. Zapomniałeś słów.” (*You forgot them. You forgot the words.*) The light fails and he is gone | at the edge: „Albo tracę rozum, albo śpię.” (*Either I'm losing my mind or I'm asleep.*) |
 | 10 | **Stare Miasto, the archive's way out, once the archivist is dealt with** | the lost-property ledger: „Czapka dziecięca, żółta. Właściciel czeka.” (*Child's hat, yellow. The owner is waiting.*) **Flashback 2** | „Gdybym miał syna, przecież bym go nie zapomniał… Prawda?” |
 | 11 | Plac Defilad, before the doors (exists) | a small hand in his | „Nie mam syna. Prawda?” |
 

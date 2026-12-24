@@ -1,5 +1,5 @@
-// The library behind the archive's door (`maze` on a map): corridors of books that are built as he walks and are gone
-// behind him, so there is no way back and no plan of it. He is seen from close behind all the way, and the further he
+// The library behind the archive's door (`maze` on a map): corridors of books that are built as he walks. Behind him is
+// never the one he came by, only another one, so there is no way back and no plan of it. He is seen from close behind all the way, and the further he
 // gets the less the place holds still: the lens breathes, the picture swims, the shelves grow and move. After enough
 // turns (systems/maze) a corridor ends where the map does. Below it lies the next district, small as a model, and he jumps.
 import * as THREE from 'three';
@@ -14,7 +14,7 @@ import type { Player } from './player';
 
 /** half the width between the shelves, how deep they are, how high at first */
 const H = 1.5, D = 0.4, TALL = 4.4;
-/** he has gone down a corridor once he is this far in: then it closes behind him */
+/** he has gone down a corridor once he is this far in: then what was behind him is another one */
 const IN = 3;
 /** after so many turns somebody stands at the end */
 const BOY = 4;
@@ -44,8 +44,6 @@ export interface MazeHooks {
   turn: (n: number) => void;
   /** the boy at the end of a corridor calls him */
   call: () => void;
-  /** he went back out by the door he came in by (as long as it is there) */
-  back: () => void;
   /** he stands at the edge */
   edge: () => void;
 }
@@ -103,9 +101,6 @@ export class Maze {
 
     engine.addAnchors([this.glow]);
     this.here = this.build(0, 0, 0, 10, 0, false);
-    this.shut(this.here);
-    const door = buildProp({ kind: 'shopdoor', at: [0, 0.1], text: 'WYJŚCIE', script: 'pl' }).root;
-    this.here.root.add(door);
     this.grow(this.here);
     this.boxes();
     player.place(0, 2.4, 0);
@@ -243,14 +238,8 @@ export class Maze {
       const [x, z] = w === 'on' ? this.at(h, 0, h.len + 2 * H) : this.at(h, w === 'left' ? H : -H, h.len + H);
       return this.build((h.k + (w === 'on' ? 0 : w === 'left' ? 1 : 3)) % 4, x, z, len, turns, w === 'on');
     });
-  }
-
-  /** books where he came in */
-  private shut(h: Hall) {
-    const m = this.wide.clone(), tall = 1 + h.turns * 0.09;
-    m.position.set(0, 0, -D / 2); m.scale.y = tall; h.root.add(m);
-    for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(D + 0.08, TALL * tall, D + 0.08), this.mats.wood); p.position.set(s * (H + D / 2), (TALL * tall) / 2, -D / 2); h.root.add(p); }
-    this.box(h, -H - D, H + D, -D, 0);
+    // and behind him, where he came in: a corridor like all the others. Turning round is no turn, and never the way out
+    h.next.push(this.build((h.k + 2) % 4, h.x, h.z, 8 + 2 * Math.floor(Math.random() * 3), Math.min(h.turns, TURNS - 1), true));
   }
 
   private drop(h: Hall) {
@@ -266,10 +255,10 @@ export class Maze {
     const old = this.here, more = h.turns > old.turns;
     for (const o of [old, ...old.next]) if (o !== h) this.drop(o);
     this.here = h;
-    this.shut(h);
     if (this.boy && this.boy.hall && this.boy.hall !== h) { this.boy.rig.root.removeFromParent(); this.boy = null; this.glow.intensity = 0; }
     this.grow(h);
     this.boxes();
+    this.city.visible = h.turns >= TURNS;
     if (!more) return;
     audio.play('thump', 0.5);
     if (this.boy && h.turns === BOY) {
@@ -287,28 +276,38 @@ export class Maze {
       this.city.position.set(x + vx * 84, -40, z + vz * 84);
       // the Palace on the far side
       this.city.rotation.y = Math.atan2(-vx, -vz);
-      this.city.visible = true;
     }
     this.hooks.turn(h.turns);
   }
 
   // ---------- walking ----------
+  /** the way the keys (or the stick) send him. To a side or back means where that was when it was pressed: the view swings
+   *  round behind him meanwhile, and he would walk in circles if it went on meaning the picture's side */
+  steer(stick: { x: number; y: number }): THREE.Vector3 {
+    const size = Math.hypot(stick.x, stick.y), angle = Math.atan2(stick.x, stick.y);
+    if (size < 0.1) this.held = null;
+    else if (Math.abs(angle) < 0.6) this.held = { angle, yaw: this.yaw, on: true };
+    else if (!this.held || this.held.on || Math.abs(wrap(angle - this.held.angle)) > 0.4) this.held = { angle, yaw: this.yaw, on: false };
+    const way = (this.held?.yaw ?? this.yaw) - angle;
+    return new THREE.Vector3(Math.sin(way) * size, 0, Math.cos(way) * size);
+  }
+  private held: { angle: number; yaw: number; on: boolean } | null = null;
+
   /** once a frame, after he has moved and before the camera does */
   update(dt: number) {
     if (this.left) return;
     this.t += dt;
     if (this.jump) { this.fall(dt); return; }
-    const { player: { pos }, here } = this, [side, along] = this.inside(here, pos.x, pos.z);
+    const { player: { pos }, here } = this, [, along] = this.inside(here, pos.x, pos.z);
     this.k += (Math.min(1, here.turns / TURNS) - this.k) * (1 - Math.exp(-dt * 0.5));
 
     if (!this.atEdge) {
       for (const h of here.next) {
         const [a, b] = this.inside(h, pos.x, pos.z);
-        // (only once he and the camera both look down it, so nobody sees the books close)
+        // (only once he and the camera both look down it, so nobody sees the rest change)
         if (Math.abs(a) < H && b > IN && Math.cos(this.yaw - (h.k * Math.PI) / 2) > 0.8) { this.enter(h); break; }
       }
-      if (here.turns === 0 && Math.abs(side) < 0.8 && along < 0.75 && Math.cos(this.player.facing) < -0.3) { this.atEdge = true; this.hooks.back(); }
-      else if (here.turns >= TURNS && along > here.len - 0.15) { this.atEdge = true; this.hooks.edge(); }
+      if (here.turns >= TURNS && along > here.len - 0.15) { this.atEdge = true; this.hooks.edge(); }
     }
     this.live(dt);
     // on the last stretch the dark lets go of the picture, and what is below gets its light

@@ -6,7 +6,7 @@ import { freshSave, GameState } from './state';
 
 const c = indexContent();
 interface Way { from: string; to: string; requires?: Condition; spawn: [number, number] }
-const ways: Way[] = [...c.maps.values()].flatMap(m => [...(m.exits ?? []), ...(m.trams ?? []), ...(m.maze ? [m.maze, m.maze.back] : [])].map((e: { to: string; spawn: [number, number]; requires?: Condition }) => ({ from: m.id, to: e.to, requires: e.requires, spawn: e.spawn })));
+const ways: Way[] = [...c.maps.values()].flatMap(m => [...(m.exits ?? []), ...(m.trams ?? []), ...(m.maze ? [m.maze] : [])].map((e: { to: string; spawn: [number, number]; requires?: Condition }) => ({ from: m.id, to: e.to, requires: e.requires, spawn: e.spawn })));
 
 /** what must have been done to stand in each place at all: all that the way there from the station asked for */
 const opened = new Map<string, Condition[]>([['centralna', []]]);
