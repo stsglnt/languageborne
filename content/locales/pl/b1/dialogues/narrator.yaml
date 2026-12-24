@@ -54,6 +54,17 @@ nodes:
     en: "Day 22. I signed. Only now do I understand what I've done. I took the transmitter key apart into three pieces and left them with people I trust. If I forget who I am, they will remind me."
     end: true
 
+  # under the Barbakan's north wall: the one who stands there guards something
+  wall-guard:
+    say: "Idzie prosto na mnie. Za nim, pod murem, coś się świeci. Tego pilnuje i nikogo tam nie wpuści."
+    en: "He's coming straight at me. Behind him, under the wall, something is glowing. That's what he's guarding, and he won't let anyone near it."
+    end: true
+  note-wall:
+    say: "Kartka, a na niej same słowa, jedno pod drugim: „tajemnica, obietnica, skarb”. Pilnował ich, chociaż sam nie umiał ich już przeczytać. Teraz nie ma czego pilnować."
+    en: "A page with nothing but words on it, one under another: “secret, promise, treasure”. He guarded them, though he could no longer read them himself. Now there's nothing left to guard."
+    effects: [{ set: stare.wall-found }]
+    end: true
+
   # Pan Konstanty's last page, at the Mermaid's feet
   note-strona:
     say: "Pod Syrenką leży zapisana kartka. Deszcz rozmazał litery, ale jedno zdanie jeszcze widać: gdyby wróciła, powiedziałby jej wszystko."

@@ -1,0 +1,49 @@
+# Pan Józef sells plums at the other stall (going on / got done, an order in reported speech). He has seen what the
+# one under the north wall is guarding.
+id: jozef
+speaker: jozef
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [stare.wall-found, stare.jozef-done] }, next: found }
+      - { when: { flags: [stare.jozef-done] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Śliwki, śliwki! Pierwszy klient od rana. Niech pan spojrzy na te skrzynki."
+    en: "Plums, plums! My first customer since morning. Just look at these crates."
+    next: q-sell
+  q-sell:
+    test: jozef-sell
+    pass: wall
+    fail: wrong
+  wall:
+    say: "Właśnie tak. Ale z nudów dużo się widzi. Widzi pan mur Barbakanu, tam, na północy? Ktoś zostawił pod nim kartkę i postawił przy niej jednego z tych w płaszczach."
+    en: "Just so. But when you're bored you see a lot. See the Barbakan wall, over there to the north? Someone left a page under it and put one of those in the coats beside it."
+    next: q-order
+  q-order:
+    test: jozef-order
+    pass: still
+    fail: wrong
+  still:
+    branch:
+      - { when: { flags: [stare.wall-found] }, next: found }
+      - { next: tip }
+  tip:
+    say: "No i pilnuje. Bije każdego, kto podejdzie, ale od muru nie odchodzi ani na krok. Gdyby ktoś był szybki, zabrałby mu tę kartkę sprzed nosa."
+    en: "And guard it he does. He hits anyone who comes near, but he never takes a step away from that wall. Someone quick could snatch the page from under his nose."
+    effects: [{ set: stare.jozef-done }, { slowa: 20 }, { learn: [sprzedawac, sliwka, zeby, pilnowac] }]
+    end: true
+  wrong:
+    say: "Coś mi tu nie pasuje. Jeszcze raz, proszę."
+    en: "Something's not right there. Once more, please."
+    retry: true
+  again:
+    say: "Ten pod murem dalej stoi. Niech pan uważa: kiedy podnosi rękę, trzeba się cofnąć."
+    en: "The one by the wall is still there. Be careful: when he raises his arm, step back."
+    end: true
+  found:
+    say: "Zabrał mu pan kartkę? I co, przestał bić? Widzi pan. Biedak potrzebował tylko, żeby ktoś go zwolnił ze służby."
+    en: "You took his page? And he's stopped hitting people? There you are. The poor man only needed someone to let him off duty."
+    effects: [{ set: stare.jozef-done }, { learn: [sprzedawac, sliwka, zeby, pilnowac] }]
+    end: true

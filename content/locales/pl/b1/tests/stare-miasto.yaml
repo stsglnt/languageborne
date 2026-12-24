@@ -54,6 +54,42 @@
   words: [zapytal-czy, charakter-pisma]
   explain: "A yes/no question is reported with czy. Polish keeps the tense: znam, not “znałem”."
 
+# Pani Mirka and Pan Józef at the fruit stalls
+- id: mirka-prefer
+  type: choice
+  prompt: "Pani Mirka pyta, jakie jabłka by pan wybrał. Kwaśne są lepsze na ciasto."
+  hint: "Pani Mirka asks which apples you'd choose. Say politely what you would prefer (you're a man)."
+  options: ["Wolałbym kwaśne.", "Wolałem kwaśne.", "Wolałabym kwaśne.", "Wolałbym kwaśnych."]
+  words: [wolalbym]
+  explain: "A polite preference: wolał + bym (a woman: wolałabym), then the accusative: kwaśne (jabłka)."
+- id: mirka-bake
+  type: order
+  prompt: "Pani Mirka pyta, po co panu jabłka. Piekarnika pan nie ma. Ułóż zdanie."
+  hint: "Pani Mirka asks what you want apples for. You have no oven: “If I had an oven, I would bake an apple cake.”"
+  answer: "Gdybym miał piekarnik, upiekłbym szarlotkę."
+  also: ["Upiekłbym szarlotkę, gdybym miał piekarnik."]
+  extra: ["upiekłem", "mam"]
+  words: [gdybym, upiec, szarlotka]
+  explain: "An unreal “if” takes the conditional in both halves: gdybym miał…, upiekłbym…"
+- id: jozef-sell
+  type: choice
+  prompt: "Pan Józef stoi tu od rana, a śliwek nie ubyło. Dokończ za niego: „Cały dzień ___ śliwki. Nikt nie kupił ani jednej.”"
+  hint: "Pan Józef has stood here since morning and still has all his plums. Finish his sentence: it went on all day, with no result."
+  options: ["sprzedawałem", "sprzedałem", "sprzedam", "sprzedawał"]
+  words: [sprzedawac, sliwka]
+  explain: "Going on all day, without a result: the imperfective, sprzedawałem. Sprzedałem would mean they're sold."
+- id: jozef-order
+  type: choice
+  prompt: "Ktoś kazał strażnikowi: „Pilnuj tej kartki!” Powtórz to panu Józefowi w mowie zależnej."
+  hint: "Someone ordered the guard: “Guard this page!” Report the order to Pan Józef: “He told him to guard the page.”"
+  options:
+    - "Powiedział mu, żeby pilnował kartki."
+    - "Powiedział mu, że pilnował kartki."
+    - "Powiedział mu, żeby pilnuje kartki."
+    - "Powiedział mu, czy pilnował kartki."
+  words: [zeby, pilnowac]
+  explain: "An order is reported with żeby + the past form: żeby pilnował. With że it would only be a statement: that he was guarding it."
+
 # Marta, the student by the Barbakan (she says ty)
 - id: marta-opinion
   type: choice

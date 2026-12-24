@@ -47,5 +47,16 @@ words:
   - { id: archiwum, pl: archiwum, en: archive, topic: oldtown }
   - { id: archiwista, pl: archiwista, en: archivist, topic: oldtown, note: "był archiwistą (instr.)" }
   - { id: pamiec, pl: pamięć, en: memory, topic: oldtown, note: "noun, f." }
+  # at the fruit stalls, and under the north wall
+  - { id: wolalbym, pl: wolałbym / wolałabym, en: "I would prefer (m. / f.)", topic: conditional, note: "+ accusative or infinitive", ex: "Wolałbym kwaśne jabłka.", exEn: "I'd prefer sour apples." }
+  - { id: upiec, pl: piec / upiec, en: "to bake / to have baked", topic: aspect, note: "upiekłem: I baked (it's ready)" }
+  - { id: sprzedawac, pl: sprzedawać / sprzedać, en: "to sell / to have sold", topic: aspect }
+  - { id: zeby, pl: "żeby", en: "that, so that (requests)", topic: reported, note: "+ past form: powiedział, żebym poczekał", ex: "Powiedział, żebym poczekał.", exEn: "He told me to wait." }
+  - { id: szarlotka, pl: szarlotka, en: apple cake, topic: oldtown }
+  - { id: sliwka, pl: śliwka, en: plum, topic: oldtown, note: "noun, f.; genitive plural: śliwek" }
+  - { id: pilnowac, pl: pilnować, en: "to guard, to look after", topic: oldtown, note: "+ genitive: pilnować muru" }
+  - { id: tajemnica, pl: tajemnica, en: a secret, topic: oldtown, note: "noun, f." }
+  - { id: obietnica, pl: obietnica, en: a promise, topic: oldtown, note: "noun, f." }
+  - { id: skarb, pl: skarb, en: a treasure, topic: oldtown, note: "noun, m." }
   - { id: brama, pl: brama, en: gate, topic: oldtown }
   - { id: zdanie, pl: zdanie, en: "sentence; also: opinion", topic: aspect, note: "noun, n.; moim zdaniem: in my opinion" }

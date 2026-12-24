@@ -1,0 +1,64 @@
+# Pani Mirka sells apples on the Market Square (what one would prefer, an unreal “if”). The first apple is free and
+# puts you back on your feet; later ones cost four słowa.
+id: mirka
+speaker: mirka
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [stare.mirka-done] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór! Mam jabłka słodkie i kwaśne. Turyści już nie przyjeżdżają, ale jabłka o tym nie wiedzą. Które by pan wybrał?"
+    en: "Good evening! I have sweet apples and sour ones. The tourists don't come any more, but the apples don't know that. Which would you choose?"
+    next: q-prefer
+  q-prefer:
+    test: mirka-prefer
+    pass: why
+    fail: wrong
+  why:
+    say: "O, ktoś się zna. A po co panu takie? Nikt ich nie je na surowo."
+    en: "Oh, someone who knows apples. And what do you want those for? Nobody eats them raw."
+    next: q-bake
+  q-bake:
+    test: mirka-bake
+    pass: give
+    fail: wrong
+  give:
+    say: "Dawniej w niedzielę pachniał tak cały Rynek. Niech pan weźmie jedno, za to zdanie."
+    en: "On Sundays the whole square used to smell of it. Take one, for that sentence."
+    effects: [{ set: stare.mirka-done }, { heal: true }, { slowa: 20 }, { learn: [wolalbym, upiec, szarlotka, gdybym, jablko] }]
+    next: bite
+  bite:
+    by: narrator
+    say: "Gryzę. Tak kwaśne, że łzawią mi oczy. Chyba od tego."
+    en: "I take a bite. So sour that my eyes water. I think that's why."
+    next: bye
+  bye:
+    say: "Śliwki ma Józef, na drugim straganie. Tylko niech go pan nie pyta o politykę."
+    en: "Józef has the plums, at the other stall. Just don't ask him about politics."
+    end: true
+  wrong:
+    say: "Jak to? Niech pan powie jeszcze raz, powoli. Jabłka nie uciekną."
+    en: "How's that? Say it again, slowly. The apples won't run away."
+    retry: true
+  again:
+    say: "Jeszcze jedno jabłko? Cztery słowa."
+    en: "Another apple? Four słowa."
+    choices:
+      - { pl: "Tak, poproszę kwaśne.", en: "Yes, a sour one, please.", next: pay, when: { slowa: 4 } }
+      - { pl: "Chętnie, ale nie mam tylu słów.", en: "Gladly, but I haven't got that many słowa.", next: broke }
+      - { pl: "Nie, dziękuję.", en: "No, thank you.", next: later }
+  pay:
+    say: "Proszę. Od razu lepiej pan wygląda."
+    en: "Here you are. You look better already."
+    effects: [{ slowa: -4 }, { heal: true }]
+    end: true
+  broke:
+    say: "To niech pan wróci, kiedy pan jakieś znajdzie. One leżą w różnych miejscach."
+    en: "Then come back when you've found some. They lie about in all sorts of places."
+    end: true
+  later:
+    say: "Będę tu stała do rana."
+    en: "I'll be standing here till morning."
+    end: true

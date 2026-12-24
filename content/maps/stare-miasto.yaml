@@ -103,6 +103,8 @@ triggers:
 pickups:
   # at the feet of the one with the sword and no shoes
   - { id: strona, at: [1.35, -0.9], item: strona, note: note-strona, when: { flags: [stare.page-asked] } }
+  # what the one by the north wall stands guard over
+  - { id: wall-words, at: [-16, -12], thing: { model: karteczka, pl: kartka ze słowami, en: "a page of words" }, slowa: 40, meet: [pilnowac, tajemnica, obietnica, skarb], note: note-wall }
   - { id: page-nook, at: [13.4, 1.6], item: kartka-5, note: kartka-5 }
   - { id: note-guide, at: [7.6, -8.4], thing: { model: przewodnik, pl: stary przewodnik, en: "an old guidebook" }, slowa: 25, meet: [gdyby, ksiazka], note: note-stare }
 
@@ -118,6 +120,19 @@ npcs:
     busy: paint
     look: { model: kiosk, tint: "#8f94b8", hat: beret, hatColor: "#8a2a2a", scarf: "#8a6e38", stoop: 0.05, height: 0.97 }
     dialogue: irena
+  # each at the end of their own stall, where the awning doesn't hide them
+  - id: mirka
+    name: Pani Mirka
+    at: [6.85, 4.4]
+    facing: 0.6
+    look: { model: halina, hat: kerchief, hatColor: "#3a5a4a", tint: "#c8b49a" }
+    dialogue: mirka
+  - id: jozef
+    name: Pan Józef
+    at: [-3.65, 5.4]
+    facing: 0.6
+    look: { model: leszek, hat: cap, hatColor: "#3a3226", scarf: "#6a2a2a", tint: "#a8b0a0", stoop: 0.06 }
+    dialogue: jozef
   - id: tadeusz
     name: Pan Tadeusz
     # on the wall by his shut door
@@ -139,9 +154,9 @@ checkpoints:
   - { id: przystanek-stare, at: [18, 9], name: Przystanek, seat: { at: [18, 7.25], facing: 0, h: 0.45 } }
   - { id: syrenka, at: [3.4, -3.3], name: Syrenka, seat: { at: [3.4, -4.65], facing: 0, h: 0.45 } }
 
-# under the Barbakan's north wall: too early until Marta trusts you
+# under the Barbakan's north wall: one of the Silent guards a page of words there, until you have it
 grounds:
-  - { id: wall-north, at: [-14.2, -11.4], size: [5, 5.2], allowed: { flags: [stare.marta-done] }, warn: too-early }
+  - { id: wall-north, at: [-14.2, -11.4], size: [5, 5.2], allowed: { flags: [stare.wall-found] }, warn: wall-guard }
 
 exits:
   - { id: kawiarnia, at: [-1, -9.3], radius: 0.6, to: kawiarnia, spawn: [-3.9, 0.4], facing: 1.57 }

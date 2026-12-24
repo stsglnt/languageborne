@@ -128,6 +128,8 @@ torch:
     marta:
       - { pl: "Hej, nie świeć mi w oczy! Czuję się jak na przesłuchaniu.", en: "Hey, don't shine that in my eyes! I feel like I'm being interrogated." }
       - { pl: "Za jasno! Możesz to zgasić?", en: "Too bright! Can you turn that off?" }
+    mirka: { pl: "Niech pan zgasi, bo mi jabłka dojrzeją przed czasem!", en: "Turn it off, or my apples will ripen too early!" }
+    jozef: { pl: "Za jasno, proszę pana. Śliwki wolą cień i ja też.", en: "Too bright, sir. Plums prefer the shade, and so do I." }
     witold: { pl: "Papier nie lubi światła. Proszę zgasić.", en: "Paper doesn't like light. Turn it off." }
     olgierd: { pl: "Gdyby pan to zgasił, kurzu byłoby tu o połowę mniej.", en: "If you turned that off, there'd be half as much dust in here." }
     konstanty: { pl: "Proszę zgasić! Przy takim świetle widać wszystkie moje błędy.", en: "Turn it off! In that light you can see all my mistakes." }

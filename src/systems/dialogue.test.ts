@@ -367,6 +367,36 @@ describe('Pani Krysia and Pan Leszek', () => {
   });
 });
 
+describe('the fruit stalls of the Old Town, and the one who guards a page of words', () => {
+  const names = (id: string) => id, map = c.maps.get('stare-miasto')!;
+  const talk = (id: string, g: GameState) => runDialogue(c.dialogues.get(id)!, scriptedUI({}), g, c, names);
+
+  it('somebody sells at every stall', () => {
+    for (const s of map.props.filter(p => p.kind === 'stall')) expect(map.npcs!.some(n => Math.hypot(n.at[0] - s.at[0], n.at[1] - s.at[1]) < 2.2), `stall at ${s.at}`).toBe(true);
+  });
+  it('the first apple is free and heals; later ones cost four słowa', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    g.hp = 10;
+    expect(await talk('mirka', g)).toContain('give');
+    expect(g.hp).toBeGreaterThan(10);
+    expect(g.s.slowa).toBe(20);
+    expect(await talk('mirka', g)).toContain('pay');
+    expect(g.s.slowa).toBe(16);
+  });
+  it('he guards the page until it is taken, even once Marta trusts you; then he lets you be', async () => {
+    const g = new GameState(freshSave('t', 0, 0)), ground = map.grounds!.find(x => x.id === 'wall-north')!;
+    const page = map.pickups!.find(p => p.id === 'wall-words')!, guard = map.enemies!.find(e => e.id === 'heavy-wall')!;
+    for (const at of [page.at, guard.at]) for (const i of [0, 1]) expect(Math.abs(at[i] - ground.at[i])).toBeLessThan(ground.size[i] / 2);
+    expect(page.at[0]).toBeLessThan(guard.at[0]);
+    g.set('stare.marta-done');
+    expect(g.check(ground.allowed)).toBe(false);
+    expect((await talk('jozef', g)).at(-1)).toBe('tip');
+    await runDialogue(c.dialogues.get('narrator')!, scriptedUI({}), g, c, names, page.note);
+    expect(g.check(ground.allowed)).toBe(true);
+    expect((await talk('jozef', g)).at(-1)).toBe('found');
+  });
+});
+
 describe('the roof', () => {
   const d = c.dialogues.get('glos')!;
   const names = (id: string) => id;
