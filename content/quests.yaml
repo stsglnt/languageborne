@@ -333,7 +333,7 @@ quests:
   - id: radio
     pl: Radio Praga
     en: Radio Praga
-    note: "Kasia chce nadawać po polsku na całe miasto. Czeka w garażu na antenę."
+    note: "Kasia chce nadawać po polsku na całe miasto. Czeka w namiocie na antenę."
     open: { flags: [praga.depot-boss-down] }
     done: { flags: [praga.radio-on] }
     notes:

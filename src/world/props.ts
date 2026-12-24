@@ -41,6 +41,8 @@ export interface PropDef {
   dark?: boolean;
   /** the giant: how clearly its light beats like a heart, 0..1 */
   pulse?: number;
+  /** a screen: how bright the light it throws is (default 4) */
+  light?: number;
   /** can be smashed with attacks: `hits` blows (default 2), `drop` słowa when it breaks. Needs an `id`. */
   breakable?: { hits?: number; drop?: number };
   /** a gate: stays shut until this holds (see Gate in map.ts) */
@@ -372,7 +374,7 @@ const builders: Record<string, Builder> = {
     let i = 0, next = 3, glitch = 0;
     return {
       colliders: lift && def.solid !== false ? [rotatedBox(def.at[0], def.at[1], 0.3, 0.3, 0)] : [],
-      anchors: [{ pos: local(def, 0, lift + h / 2, 1.2), color: 0x3ef0ff, intensity: 4, distance: 6 }],
+      anchors: [{ pos: local(def, 0, lift + h / 2, 1.2), color: 0x3ef0ff, intensity: def.light ?? 4, distance: 6 }],
       occluder: false,
       update: (t, dt) => {
         if (glitch > 0) { glitch -= dt; draw(i, 1); if (glitch <= 0) draw(i); return; }
@@ -837,6 +839,106 @@ const builders: Record<string, Builder> = {
       anchors: [{ pos: local(def, 0, 1.7, 0.6), color: 0xffb060, intensity: 6, distance: 5 }],
       occluder: false,
       update: t => { bulb.visible = Math.sin(t * 23 + flick) > -0.97; },
+    };
+  },
+
+  /** an old army tent: canvas on a frame, its front (+z) tied open, a lamp hanging inside, planks on the ground, guy ropes.
+   *  size [width, depth, ridge height]; `text` (words by line) is painted on the roof's +x side, which the camera sees */
+  tent(def, g) {
+    const [w, d, top] = def.size ?? [6.4, 3, 3.5], hw = w / 2, hd = d / 2, eave = top * 0.6;
+    const r = rng(def.seed ?? 4), base = new THREE.Color(def.color ?? '#6b6a48');
+    // weathered canvas: stains running down, seams, a patch
+    const canvas = (lines: string[]) => {
+      const c = document.createElement('canvas'), x = c.getContext('2d')!;
+      c.width = c.height = 512;
+      x.fillStyle = `#${base.getHexString()}`; x.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 70; i++) {
+        const px = r() * 512, py = r() * 512, long = 60 + r() * 220, grad = x.createLinearGradient(0, py, 0, py + long);
+        grad.addColorStop(0, `rgba(${r() < 0.6 ? '20,20,12' : '170,165,120'},${0.05 + r() * 0.1})`); grad.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = grad; x.fillRect(px, py, 4 + r() * 34, long);
+      }
+      x.fillStyle = 'rgba(15,15,8,.4)';
+      for (const sx of [170, 341]) x.fillRect(sx, 0, 3, 512);
+      if (lines.length) {
+        x.fillStyle = '#e6dcbc'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.font = '700 150px Oswald, sans-serif';
+        lines.forEach((l, i) => x.fillText(l, 256, 256 + (i - (lines.length - 1) / 2) * 175, 440));
+        // the paint has worn off in places
+        x.fillStyle = `#${base.getHexString()}`;
+        for (let i = 0; i < 260; i++) x.fillRect(r() * 512, r() * 512, 1 + r() * 7, 1 + r() * 3);
+      } else { x.fillStyle = 'rgba(150,140,100,.35)'; x.fillRect(215, 250, 90, 74); }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide });
+    };
+    /** a sheet of cloth: `at(u, v)` says where each point of it hangs, u to the right as you look at it, v down */
+    const sheet = (mat: THREE.Material, at: (u: number, v: number) => [number, number, number], nu = 24, nv = 14) => {
+      const geo = new THREE.PlaneGeometry(1, 1, nu, nv), pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) pos.setXYZ(i, ...at(pos.getX(i) + 0.5, 0.5 - pos.getY(i)));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    };
+    const cloth = canvas([]), painted = canvas(def.text ? say(def, def.text).split(' ') : []);
+    const over = 0.16; // the roof hangs out past the walls
+    for (const s of [1, -1]) {
+      // the roof sags between ridge, eave and the frame's three hoops
+      sheet(s > 0 ? painted : cloth, (u, v) => {
+        const sag = Math.sin(v * Math.PI) * (0.05 + 0.08 * Math.abs(Math.sin(u * Math.PI * 2)));
+        return [s * v * (hw + over), top - v * (top - eave) * (1 + over / hw) - sag, s * (0.5 - u) * (d + 0.3)];
+      });
+      // a scalloped edge under the eave
+      sheet(cloth, (u, v) => [s * (hw + over + v * 0.02), eave - 0.09 - v * (0.13 + 0.07 * Math.abs(Math.sin(u * Math.PI * 7))), s * (0.5 - u) * (d + 0.3)], 56, 1);
+      // the side: folds that widen toward the ground
+      sheet(cloth, (u, v) => [s * (hw + v * 0.1 + v * 0.045 * Math.sin(u * 31)), eave * (1 - v), s * (0.5 - u) * d], 60, 6);
+      // the front's flap, drawn aside and tied to the corner post
+      sheet(cloth, (u, v) => {
+        const y = top * 0.97 * (1 - v), roof = Math.min(hw, (hw * (top - y)) / (top - eave)), waist = 0.32 + 0.2 * Math.abs(y - 1.05);
+        const inner = Math.max(roof * 0.8, hw - waist);
+        return [s * (inner + (Math.max(roof, inner) - inner) * u), y, hd + 0.03 + 0.05 * Math.sin(u * 19) * Math.min(1, v * 2)];
+      }, 22, 22);
+      const tie = box(0.36, 0.05, 0.16, M.paint(0xb8a878), s * (hw - 0.16), 1.03, hd + 0.03);
+      g.add(tie);
+    }
+    sheet(cloth, (u, v) => {
+      const x = (0.5 - u) * w, y = (top - (Math.abs(x) / hw) * (top - eave)) * (1 - v);
+      return [x, y, -hd - v * 0.08 - v * 0.04 * Math.sin(u * 40)];
+    }, 60, 8);
+    // the frame, and the ropes to their pegs
+    const rod = (a: THREE.Vector3, b: THREE.Vector3, thick: number, mat: THREE.Material) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, a.distanceTo(b), 6), mat);
+      m.position.copy(a).lerp(b, 0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      m.castShadow = true;
+      g.add(m);
+    };
+    const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), rope = M.paint(0xa89a74);
+    rod(v3(0, top - 0.05, -hd), v3(0, top - 0.05, hd + 0.1), 0.035, M.woodDark);
+    for (const s of [1, -1]) for (const z of [-hd + 0.05, hd - 0.05]) {
+      const x = s * (hw - 0.05);
+      rod(v3(x, 0, z), v3(x, eave - 0.05, z), 0.035, M.woodDark);
+      rod(v3(x, eave - 0.05, z), v3(0, top - 0.06, z), 0.03, M.woodDark);
+      const peg = v3(s * (hw + 1.05), 0.06, z + Math.sign(z) * 0.45);
+      rod(v3(s * (hw + over), eave - 0.09, z), peg, 0.012, rope);
+      rod(peg.clone().setY(-0.02), v3(peg.x + s * 0.05, 0.2, peg.z), 0.025, M.wood);
+    }
+    // planks, so that nobody stands in the wet
+    const n = Math.round(w / 0.4);
+    for (let i = 0; i < n; i++) g.add(box(w / n - 0.03, 0.03, d - 0.1 + r() * 0.12, i % 3 ? M.wood : M.woodDark, -hw + (i + 0.5) * (w / n), 0, 0));
+    // the lamp on its wire
+    const lampY = top - 0.85;
+    rod(v3(0, top - 0.08, 0), v3(0, lampY + 0.1, 0), 0.008, M.darkMetal);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.13, 14, 1, true), M.darkMetal);
+    shade.position.y = lampY + 0.07;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M.glow(0xffc070, 3));
+    bulb.position.y = lampY;
+    g.add(shade, bulb);
+    const wall = (x: number, z: number, ww: number, dd: number) => { const p = local(def, x, 0, z); return rotatedBox(p.x, p.z, ww, dd, def.rot ?? 0); };
+    return {
+      colliders: def.solid === false ? [] : [wall(0, -hd, w + 0.2, 0.2), wall(-hw, 0, 0.24, d), wall(hw, 0, 0.24, d)],
+      anchors: [{ pos: local(def, 0, lampY - 0.15, 0.2), color: 0xffb060, intensity: 9, distance: 8 }],
+      occluder: def.occlude !== false,
     };
   },
 

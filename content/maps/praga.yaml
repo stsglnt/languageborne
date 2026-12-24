@@ -1,5 +1,5 @@
 # Map 3: Praga, over the river (A2). Rain, old tenements, a courtyard shrine where the society meets, a bazaar,
-# Kasia's garage with a home-made radio, and in the west the tram depot, shut, where the inspector Henryk
+# Kasia's tent with a home-made radio, and in the west the tram depot, shut, where the inspector Henryk
 # guards the antenna (the boss). Above the rooftops, the colossus from the far bank, close now.
 # You arrive over the bridge from the east, on Pan Bogdan's tram, which waits there to take you back (`tram`). Coordinates: x to the right, z toward the camera, metres.
 id: praga
@@ -41,7 +41,7 @@ props:
   - { kind: railing, at: [24.6, 10.5], rot: 90, size: [9] }
   - { kind: lamp, at: [22, -1.8], rot: 0 }
 
-  # north: tenements, with a courtyard between them and Kasia's garage to the east
+  # north: tenements, with a courtyard between them and Kasia's tent to the east
   - { kind: block, at: [-17, -10], size: [12, 8, 13], seed: 81 }
   - { kind: block, at: [6.5, -10], size: [9, 8, 8], seed: 93 }
   - { kind: neon, at: [-13.2, -5.95, 3.2], size: [3.6, 0.7], text: "PASMANTERIA", glow: magenta, seed: 9 }
@@ -63,15 +63,13 @@ props:
   - { kind: wall, at: [0, -13], size: [2, 0.4, 3.5], occlude: false, color: "#5a4f4a" }
   - { kind: wall, at: [1.2, -9.4], size: [0.4, 7.2, 1.2], occlude: false, color: "#5a4f4a" }
 
-  # Kasia's garage: three walls, a workbench, her radio's screen
-  - { kind: wall, at: [16.5, -12], size: [7, 0.4, 3], occlude: false, color: "#4a4440" }
-  - { kind: wall, at: [13.2, -8.6], size: [0.4, 7, 3], color: "#4a4440" }
-  - { kind: wall, at: [19.8, -8.6], size: [0.4, 7, 3], occlude: false, color: "#4a4440" }
-  - { kind: desk, at: [15.2, -11.2], size: [2.4, 1.0, 0.85] }
-  - { kind: radio, at: [15.2, -11.15, 0.85] }
-  - { kind: screen, at: [17.6, -11.75, 1.2], size: [1.8, 1.0], script: pl, lines: ["RADIO PRAGA", "100,3 MHz", "…cisza…"] }
+  # Kasia's tent: an old army one, a workbench, her radio and its screen
+  - { kind: tent, at: [16.5, -10.4], size: [6.4, 3.2, 3.5], text: "RADIO PRAGA", script: pl, seed: 4 }
+  - { kind: desk, at: [15.2, -10.9], size: [2.4, 1.0, 0.85] }
+  - { kind: radio, at: [15.2, -10.85, 0.85] }
+  - { kind: crate, at: [18.8, -11.2], size: [0.8, 0.8, 0.9] }
+  - { kind: screen, at: [13.52, -9.75, 1.0], rot: 90, size: [1.2, 0.68], light: 1.3, script: pl, lines: ["RADIO PRAGA", "100,3 MHz", "…cisza…"] }
   - { kind: crate, id: crate-garage, at: [18.9, -6.4], breakable: { drop: 3 } }
-  - { kind: crate, at: [18.9, -10.6], size: [0.8, 0.8, 1.1] }
   - { kind: lamp, at: [12.2, -4.2], rot: 0, glow: cyan }
 
   # south: the bazaar, two rows of stalls, and a tenement near the camera
@@ -123,7 +121,7 @@ pickups:
 
 inspect:
   - { puzzle: swieczki, at: [-6, -10.8], h: 1.9 }
-  - { puzzle: fala, at: [15.2, -10.6], h: 1.6, when: { flags: [praga.antenna-in] } }
+  - { puzzle: fala, at: [15.2, -10.3], h: 1.6, when: { flags: [praga.antenna-in] } }
 
 npcs:
   - id: ryszard

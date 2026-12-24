@@ -48,7 +48,8 @@ words:
   # where? (locative)
   - { id: dworzec, pl: dworzec / na dworcu, en: "station / at the station", topic: places, note: "noun, m." }
   - { id: na-podworku, pl: na podwórku, en: in the courtyard, topic: places, note: "podwórko → na podwórku" }
-  - { id: w-garazu, pl: w garażu, en: in the garage, topic: places, note: "garaż → w garażu" }
+  # (the id is from when Kasia had a garage; saves know the word by it)
+  - { id: w-garazu, pl: w namiocie, en: in the tent, topic: places, note: "namiot → w namiocie" }
   - { id: na-bazarze, pl: na bazarze, en: at the market, topic: places, note: "bazar → na bazarze" }
   - { id: w-zajezdni, pl: w zajezdni, en: at the tram depot, topic: places, note: "zajezdnia → w zajezdni" }
   - { id: kapliczka, pl: kapliczka, en: wayside shrine, topic: places, note: "noun, f.; przy kapliczce" }

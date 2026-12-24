@@ -28,7 +28,7 @@ therapist gives someone after a stroke. The player isn't told. On a second playt
 | 2 | Centralna, platform | The departures board | Pull levers until the flaps spell a city | Words for Pani Ola | For her case |
 | 3 | Śródmieście, by the hotel | A torn poster | Put the pieces back | Words for Pani Halina | **Yes**, the bridge |
 | 4 | Praga, the shrine | Seven candles | Get all of them burning | Words for Pan Ryszard | **Yes**, Kasia and the depot |
-| 5 | Praga, the garage | Kasia's radio | Tune two waves into one | The broadcast | **Yes**, the tram |
+| 5 | Praga, Kasia's tent | Kasia's radio | Tune two waves into one | The broadcast | **Yes**, the tram |
 | 6 | Stare Miasto, the bookshop | A shelf of books | Order the spines | Words for Pan Tadeusz | For a diary page |
 | 7 | Stare Miasto, the old wall | A letter wheel | Break a cipher | Words for Marta | **Yes**, the Barbakan |
 | 8 | Plac Defilad, the workshop | A fuse box | Turn the wires, bring back the light | Words for Pan Wiesław | **Yes**, the Palace key |
