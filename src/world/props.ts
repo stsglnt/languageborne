@@ -124,6 +124,29 @@ export function bottle(color: number): THREE.Group {
   return g;
 }
 
+/** rows of books `w` wide on `rows` boards, `h` high in all, their backs to +z: one mesh, however many books */
+function bookRows(w: number, h: number, d: number, rows: number, seed: number): THREE.Mesh {
+  const r = rng(seed), gap = h / rows, parts: THREE.BufferGeometry[] = [], c = new THREE.Color();
+  const add = (bw: number, bh: number, bd: number, x: number, y: number, z: number, color: number, tilt = 0) => {
+    const b = new THREE.BoxGeometry(bw, bh, bd).rotateZ(tilt).translate(x, y + bh / 2, z), n = b.attributes.position.count;
+    c.set(color);
+    b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat()), 3));
+    parts.push(b);
+  };
+  add(w, h, 0.04, 0, 0, -d / 2 + 0.02, 0x2a1c16);
+  for (let k = 0; k <= rows; k++) add(w, 0.05, d, 0, Math.min(h - 0.05, k * gap), 0, 0x5a4130);
+  for (let k = 0; k < rows; k++) for (let x = -w / 2 + 0.03; x < w / 2 - 0.14;) {
+    const t = 0.05 + r() * 0.07;
+    if (r() > 0.07) add(t, gap * (0.58 + r() * 0.27), d * 0.7, x + t / 2, k * gap + 0.05, d * (0.05 + r() * 0.08), BOOKS[Math.floor(r() * BOOKS.length)], r() < 0.08 ? 0.14 : 0);
+    x += t + 0.008;
+  }
+  const m = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, flatShading: true, emissive: 0x2a1606, emissiveIntensity: 0.6 }));
+  parts.forEach(b => b.dispose());
+  m.receiveShadow = true;
+  return m;
+}
+const BOOKS = [0x6a2c2a, 0x34504a, 0x6a5630, 0x34426a, 0x7a4228, 0x9a8450, 0x5a344c, 0xb8a888];
+
 const builders: Record<string, Builder> = {
   /** the diorama base: a thick slab with a wet top and earth layers on the sides */
   slab(def, g) {
@@ -1636,6 +1659,80 @@ const builders: Record<string, Builder> = {
   },
 
   /** a pharmacy cabinet, white, its open shelves full of bottles and boxes; size [width, depth, height]; faces +z */
+  /** the front of the archive in the city wall, looking to +z: an open arched door in the middle with shelves going back
+   *  behind it, and tall niches full of books on both sides. What is behind the front is only seen, not walked into */
+  archive(def, g) {
+    const [w, d, h] = def.size ?? [19, 3.4, 4.6], r = rng(def.seed ?? 3), T = 0.45;
+    const brick = M.paint(0x7a3a2a), brickDark = M.paint(0x6a3024), stone = M.paint(0x9a8468);
+    // [middle, width, foot, height to the top of the arch]
+    const door = [0, 2.3, 0, 3.1], niches = [-8, -5.9, -4.1, -2.4, 2.4, 5.9, 8].map(x => [x, Math.abs(x) > 5 ? 1.5 : 1.15, 0.45, 3.0]).filter(([x, nw]) => Math.abs(x) + nw / 2 < w / 2 - 0.2);
+    const arch = <P extends THREE.Path>(p: P, [x, aw, y, top]: number[], grow = 0) => {
+      const a = aw / 2 + grow;
+      p.moveTo(x - a, y); p.lineTo(x - a, top - aw / 2); p.absarc(x, top - aw / 2, a, Math.PI, 0, true); p.lineTo(x + a, y); p.closePath();
+      return p;
+    };
+    const face = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].map(([x, y]) => new THREE.Vector2(x, y)));
+    // (a hole may not touch the edge)
+    for (const o of [[door[0], door[1], 0.01, door[3]], ...niches]) face.holes.push(arch(new THREE.Path(), o));
+    const front = new THREE.Mesh(new THREE.ExtrudeGeometry(face, { depth: T, bevelEnabled: false, curveSegments: 10 }), brick);
+    front.position.z = -T; front.castShadow = front.receiveShadow = true;
+    g.add(front);
+    for (const o of [door, ...niches]) {
+      const rim = arch(new THREE.Shape(), o, 0.14);
+      rim.holes.push(arch(new THREE.Path(), [o[0], o[1], o[2] + 0.01, o[3]]));
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(rim, { depth: 0.07, bevelEnabled: false, curveSegments: 10 }), o === door ? stone : brickDark);
+      m.castShadow = true; g.add(m);
+    }
+    for (const [x, nw, y, top] of niches) {
+      const books = bookRows(nw + 0.1, top - y, 0.34, 6, 11 + Math.round(x * 10) + 100);
+      books.position.set(x, y, -T - 0.05); g.add(books, box(nw + 0.3, 0.1, 0.3, stone, x, y - 0.1, 0));
+    }
+    // bricks that stand out a little
+    const loose: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 150; i++) {
+      const x = (r() - 0.5) * (w - 0.4), y = 0.15 + Math.floor(r() * ((h - 0.4) / 0.14)) * 0.14;
+      if ([door, ...niches].some(o => Math.abs(x - o[0]) < o[1] / 2 + 0.35 && y < o[3] + 0.3)) continue;
+      loose.push(new THREE.BoxGeometry(0.3, 0.11, 0.05).translate(x, y, 0.005));
+    }
+    g.add(new THREE.Mesh(mergeGeometries(loose), brickDark));
+    // the hall behind the door: boards, shelves on both sides and at the far end, a lamp
+    const hall = door[1] + 0.5;
+    g.add(box(hall + 0.6, 0.02, d, M.wood, 0, 0, -d / 2));
+    for (const s of [-1, 1]) {
+      const side = bookRows(d - T, 3.2, 0.34, 7, 40 + s);
+      side.rotation.y = -s * Math.PI / 2; side.position.set(s * (hall / 2 + 0.1), 0.02, -(d + T) / 2); g.add(side);
+    }
+    const end = bookRows(hall + 0.4, 3.2, 0.34, 7, 57);
+    end.position.set(0, 0.02, -d + 0.1); g.add(end);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), M.glow(0xffb860, 2));
+    lamp.position.set(0, 2.45, -1.5); g.add(lamp, box(0.02, h - 2.6, 0.02, M.darkMetal, 0, 2.55, -1.5));
+    // flat roof, a cornice, battlements
+    g.add(box(w, 0.16, d, brickDark, 0, h, -d / 2), box(w + 0.1, 0.18, T + 0.2, stone, 0, h, -T / 2));
+    for (let x = -w / 2 + 0.45; x <= w / 2 - 0.4; x += 1.3) g.add(box(0.75, 0.6, T, brick, x, h + 0.18, -T / 2));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.72), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'ARCHIWUM'), 0xffdca0, { width: 768, height: 184 }), toneMapped: false }));
+    sign.position.set(0, 3.86, 0.09); g.add(sign, box(3.16, 0.86, 0.06, M.woodDark, 0, 3.43, 0.03));
+    return {
+      colliders: [],
+      anchors: [
+        { pos: local(def, 0, 2.3, 0.9), color: 0xffb060, intensity: 7, distance: 8 },
+        ...[-5.5, 5.5].map(x => ({ pos: local(def, x, 2.6, 1.5), color: 0xffa858, intensity: 5, distance: 7 })),
+      ],
+      occluder: false,
+    };
+  },
+  /** books in piles on the ground, some fallen over: `size` is how far they spread */
+  bookpile(def, g) {
+    const [w, d] = def.size ?? [1.1, 0.8], r = rng(def.seed ?? 5), pages = M.paint(0xc8b890);
+    for (let i = 0; i < Math.max(2, Math.round(w * d * 4)); i++) {
+      const x = (r() - 0.5) * (w - 0.3), z = (r() - 0.5) * (d - 0.25), n = 2 + Math.floor(r() * 7);
+      for (let k = 0, y = 0; k < n; k++) {
+        const t = 0.04 + r() * 0.05, bw = 0.2 + r() * 0.09, b = new THREE.Group();
+        b.add(box(bw, t, 0.3, M.paint(BOOKS[Math.floor(r() * BOOKS.length)])), box(bw - 0.01, t * 0.65, 0.31, pages, 0.012, t * 0.17, 0));
+        b.position.set(x + (r() - 0.5) * 0.05, y, z + (r() - 0.5) * 0.05); b.rotation.y = r() * 0.9 - 0.45; g.add(b); y += t;
+      }
+    }
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: true }], anchors: [], occluder: false };
+  },
   medshelf(def, g) {
     const [w, d, h] = def.size ?? [1.6, 0.36, 2], r = rng(def.seed ?? 5), white = M.paint(0x6f8a80), rows = 5, gap = (h - 0.1) / rows;
     g.add(box(w, h, 0.04, M.paint(0x3a4a45), 0, 0, -d / 2 + 0.02));
