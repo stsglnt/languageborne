@@ -98,3 +98,45 @@ describe('the second mystery', () => {
     }
   });
 });
+
+describe('the loud ventilator', () => {
+  const ready = async (words: number) => {
+    const p = play();
+    p.g.s.slowa = words;
+    await p.talk('jola'); await p.talk('wentylator');
+    return p;
+  };
+  const finish = async (p: ReturnType<typeof play>) => {
+    await p.talk('wentylator'); await p.talk('jola');
+    expect(p.g.has('srodmiescie.fan-done')).toBe(true);
+    expect(p.g.count('silnik')).toBe(0);
+  };
+
+  it('a motor can be bought, and then the thrown away one is gone', async () => {
+    const p = await ready(100);
+    await p.talk('zygmunt');
+    expect(p.g.count('silnik')).toBe(1);
+    expect(p.g.s.slowa).toBe(70);
+    await expect(p.find('srodmiescie', 'motor-yard')).rejects.toThrow();
+    await finish(p);
+  });
+
+  it('or found for nothing by somebody without any słowa', async () => {
+    const p = await ready(0);
+    expect(await p.talk('zygmunt')).toEqual(expect.arrayContaining(['haggle', 'broke']));
+    expect(p.g.count('silnik')).toBe(0);
+    await p.find('srodmiescie', 'motor-yard');
+    expect(await p.talk('zygmunt')).toContain('have');
+    await finish(p);
+  });
+
+  it('a wrong first step only hurts: the motor is kept', async () => {
+    const p = await ready(100);
+    await p.talk('zygmunt');
+    p.tests['wentylator-najpierw'] = false;
+    expect(await p.talk('wentylator')).toContain('ouch');
+    expect(p.g.count('silnik')).toBe(1);
+    delete p.tests['wentylator-najpierw'];
+    await finish(p);
+  });
+});

@@ -115,3 +115,15 @@ words:
   - { id: prawa, pl: prawa, en: "right (feminine)", topic: directions, note: "prawy (m.), prawa (f.)", ex: "To jest prawa ręka.", exEn: "This is the right hand." }
   - { id: pokoj, pl: pokój, en: room, topic: city, note: "noun, m.; w pokoju: in the room" }
   - { id: numer, pl: numer, en: number, topic: numbers, note: "noun, m.", ex: "Pokój numer sześć.", exEn: "Room number six." }
+
+  # the loud ventilator
+  - { id: wentylator, pl: wentylator, en: "ventilator, fan", topic: city, note: "noun, m." }
+  - { id: silnik, pl: silnik, en: "motor, engine", topic: city, note: "noun, m." }
+  - { id: glosny, pl: głośny, en: loud, topic: describing, ex: "Wentylator jest za głośny.", exEn: "The ventilator is too loud." }
+  - { id: cichy, pl: cichy, en: quiet, topic: describing, note: "cichy (m.), cicha (f.), ciche (n.)" }
+  - { id: stary, pl: stary, en: old, topic: describing }
+  - { id: nowy, pl: nowy, en: new, topic: describing }
+  - { id: spac, pl: spać, en: to sleep, topic: time, note: "śpię, śpisz, śpi; idę spać: I'm going to bed" }
+  - { id: wylaczyc, pl: wyłączyć, en: to switch off, topic: city, note: "wyłączam: I switch off; włączam: I switch on" }
+  - { id: za-drogo, pl: za drogo, en: too expensive, topic: ordering }
+  - { id: dwadziescia, pl: dwadzieścia, en: twenty, topic: numbers, note: "trzydzieści: thirty" }

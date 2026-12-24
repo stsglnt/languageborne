@@ -218,3 +218,10 @@ nodes:
     say: "Wiadro. W wiadrze stoi długi, czarny parasol. Jeszcze jest mokry."
     en: "A bucket. In the bucket stands a long black umbrella. It's still wet."
     end: true
+
+  # the motor Pan Zygmunt threw away
+  note-silnik:
+    say: "Stary silnik leży na ziemi. Na nim numer: osiem. Ktoś na mnie patrzy, ale nic nie mówi."
+    en: "An old motor is lying on the ground. It has a number on it: eight. Someone is watching me, but says nothing."
+    effects: [{ set: srodmiescie.motor-have }]
+    end: true

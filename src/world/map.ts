@@ -186,7 +186,7 @@ export interface PickupDef {
   /** it isn't there until this holds */
   when?: Condition;
   /** what it looks like, if not a parcel: a child's yellow hat, a bottle of syrup, an umbrella, a ball of wool, a sheet of paper */
-  look?: 'hat' | 'bottle' | 'umbrella' | 'wool' | 'letter';
+  look?: 'hat' | 'bottle' | 'umbrella' | 'wool' | 'letter' | 'motor';
 }
 
 export interface InspectDef {
@@ -211,13 +211,15 @@ export interface NpcDef {
   /** they sit: `at` is their place on a bench or another seat this high (metres), and `facing` the way it faces */
   seat?: number;
   /** what they are at while nobody talks to them: `lean` on the wall or pillar right behind them (heels 0.32 m from it),
-   *  `paint` at an easel in front of them, `read`, `sweep` or be on the `phone`; on a seat they may `read`, `knit`, `eat` or be on the `phone` */
+   *  `paint` at an easel in front of them, `read`, `sweep`, be on the `phone` or hold their `ears`; on a seat they may `read`, `knit`, `eat` or be on the `phone` */
   busy?: Busy;
   /** glasses they put on once they have them back: the `pickup` of this map you found them in is no longer in your
    *  pocket, or this flag is set */
   glasses?: { pickup: string; flag: string };
-  /** not a person: a machine you talk to (the bridge terminal) */
-  kind?: 'person' | 'terminal';
+  /** once this holds they have no more reason for being `busy` (and a `fan` runs quietly) */
+  calm?: Condition;
+  /** not a person: a machine you talk to (the bridge terminal, a ventilator on a wall) */
+  kind?: 'person' | 'terminal' | 'fan';
   /** they are here only if this holds when he arrives on the map */
   when?: Condition;
   /** once this holds they get up and walk out along `path`: [x, z] each, the last one the door */

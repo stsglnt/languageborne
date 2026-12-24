@@ -96,6 +96,8 @@ props:
   # the hotel's door is open (map hotel)
   - { kind: shopdoor, at: [-19.5, -7.47] }
   - { kind: bench, at: [0.4, -6.3] }
+  # what the pawnbroker sells in front of his shop
+  - { kind: motors, at: [-3.95, 10.7], rot: 90, lines: ["6", "8", "9"] }
   - { kind: poster, id: plakat, at: [-17.6, -7.47, 0.85], size: [1.5, 1.12] }
 
   # the way down to the station
@@ -121,6 +123,8 @@ pickups:
   - { id: stash-alley, at: [-4, -11.2], slowa: 25, meet: [prosto, w-lewo, wyjscie], note: note-alley }
   - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
   - { id: page-corner, at: [5.4, 9.4], item: kartka-2, note: kartka-2 }
+  # behind the yard's low wall, for whoever can't or won't buy one
+  - { id: motor-yard, at: [9.5, -4.4], item: silnik, look: motor, note: note-silnik, when: { flags: [srodmiescie.fan-seen], notFlags: [srodmiescie.motor-have] } }
   - { id: cat-yard, at: [11.6, -4.4], item: kot, meet: [kot, czarny, maly], note: note-cat }
 
 inspect:
@@ -159,6 +163,22 @@ npcs:
     arrives: { path: [[-7.75, -1.6], [-9.4, -0.2], [-9.4, 3.8]], flag: srodmiescie.bogdan-at-tram }
     look: { model: bogdan, hat: cap, hatColor: "#1a2230" }
     dialogue: bogdan
+  # the clinic's ventilator, and the neighbour it keeps awake
+  - { id: wentylator, name: Wentylator, kind: fan, at: [-1.9, -6.72], facing: 0, calm: { flags: [srodmiescie.fan-quiet] }, dialogue: wentylator }
+  - id: jola
+    name: Pani Jola
+    at: [-0.7, -5.2]
+    facing: 0.5
+    busy: ears
+    calm: { flags: [srodmiescie.fan-quiet] }
+    look: { model: knit, tint: "#c0a8b8", scarf: "#3a5a5a" }
+    dialogue: jola
+  - id: zygmunt
+    name: Pan Zygmunt
+    at: [-4.85, 10.7]
+    facing: 1.5708
+    look: { model: argyle, hat: fedora, hatColor: "#2a2420", glasses: true, tint: "#b0a898" }
+    dialogue: zygmunt
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
 
 checkpoints:

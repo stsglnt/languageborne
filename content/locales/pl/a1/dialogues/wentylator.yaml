@@ -1,0 +1,51 @@
+# The ventilator on the clinic's wall. Its motor is worn out: read the number, bring another, switch it off first.
+id: wentylator
+speaker: narrator
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.fan-quiet] }, next: breathes }
+      - { when: { items: [silnik], flags: [srodmiescie.fan-seen] }, next: q-first }
+      - { when: { flags: [srodmiescie.fan-seen] }, next: need }
+      - { when: { flags: [srodmiescie.fan-asked] }, next: look }
+      - { next: loud }
+  loud:
+    say: "Wentylator. Jest bardzo głośny. Cała ściana się rusza."
+    en: "A ventilator. It's very loud. The whole wall is moving."
+    end: true
+  look:
+    say: "Otwieram małe drzwi. Silnik jest stary i gorący. Coś w nim lata: brrr, brrr."
+    en: "I open the little door. The motor is old and hot. Something is flying around in it: brrr, brrr."
+    next: plate
+  plate:
+    say: "Jest numer. Widzę tylko pół: na górze małe kółko i na dole małe kółko."
+    en: "There's a number. I can only just make it out: a little circle at the top and a little circle at the bottom."
+    next: plate-me
+  plate-me:
+    by: ty
+    say: "Potrzebny jest nowy silnik. Z takim samym numerem."
+    en: "It needs a new motor. With the same number."
+    effects: [{ set: srodmiescie.fan-seen }, { learn: [silnik, stary, nowy] }]
+    end: true
+  need:
+    say: "Dwa małe kółka, jedno na drugim. Taki numer musi mieć nowy silnik."
+    en: "Two little circles, one on top of the other. That's the number the new motor must have."
+    end: true
+  q-first:
+    test: wentylator-najpierw
+    pass: swap
+    fail: ouch
+  ouch:
+    say: "Au! Nie, nie tak. On jeszcze pracuje."
+    en: "Ow! No, not like that. It's still running."
+    end: true
+  swap:
+    say: "Cisza. Wyjmuję stary silnik, wkładam nowy. Pasuje. Teraz mogę go włączyć."
+    en: "Silence. I take the old motor out and put the new one in. It fits. Now I can switch it on."
+    effects: [{ take: silnik }, { set: srodmiescie.fan-quiet }, { slowa: 10 }, { learn: [wylaczyc] }]
+    next: breathes
+  breathes:
+    say: "Pracuje cicho i powoli. Wdech, wydech. Jak ktoś, kto śpi."
+    en: "It runs quietly and slowly. In, out. Like someone asleep."
+    end: true

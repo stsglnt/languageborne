@@ -67,6 +67,8 @@ export function toolFor(kind: Work, female: boolean): THREE.Group {
     // along -y from the upper hand
     const stick = mesh(new THREE.CylinderGeometry(0.013, 0.013, 1.25, 8), solid(0x7a5a34, 0.7), 0, -0.5, 0), head = mesh(new THREE.BoxGeometry(0.3, 0.05, 0.06), solid(0x4a3524, 0.8), 0, -1.13, 0), hair = mesh(new THREE.BoxGeometry(0.29, 0.1, 0.05), solid(0x6a5538, 1), 0, -1.2, 0);
     g.add(stick, head, hair);
+  } else if (kind === 'ears') {
+    // both hands are the tool
   } else if (kind === 'phone') {
     const black = solid(0x17171a, 0.35), bar = mesh(new THREE.CapsuleGeometry(0.014, 0.13, 4, 10), black);
     g.add(bar);
@@ -111,6 +113,16 @@ export function work(a: Actor, kind: Work, tool: THREE.Object3D, t: number, k: n
     // the brush stays on the floor whatever the height of the hands
     const reach = from.y / Math.max(0.3, V(0, 1, 0).applyQuaternion(tool.quaternion).y);
     tool.scale.setScalar(THREE.MathUtils.clamp(reach / 1.25, 0.7, 1.3));
+  } else if (kind === 'ears') {
+    // palms pressed over the ears, shoulders up, the head shaken now and then
+    a.turn('Neck', SIDE, 0.16 * k);
+    a.turn('Head', UP, (Math.sin(t * 0.6) > 0.75 ? Math.sin(t * 7) * 0.12 : 0) * k);
+    const head = a.at('Head');
+    for (const s of ['L', 'R'] as const) {
+      const o = s === 'L' ? 1 : -1;
+      a.reach(s, head.clone().add(V(o * 0.13, -0.03, 0.02)), V(o, -0.5, 0.35), k);
+      a.aim(`${s}_Hand`, `${s}_Finger2`, V(-o * 0.12, 1, -0.25), k);
+    }
   } else if (kind === 'phone') {
     const ear = a.at('Head').add(V(-0.105, 0.03, 0.035));
     a.reach('R', ear.clone().add(V(-0.035, -0.09, 0.02)), V(-0.8, -1, 0.25), k);

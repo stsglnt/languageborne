@@ -22,7 +22,7 @@ const TRACKS: Track[] = [
   { src: '/audio/just-as-soon.m4a', head: 0, tail: 15 },
   { src: '/audio/anamalie.m4a', head: 0, tail: 4 },
 ];
-const MUSIC_LEVEL = 0.42, SFX_LEVEL = 0.8, RAIN_LEVEL = 0.16;
+const MUSIC_LEVEL = 0.42, SFX_LEVEL = 0.8, RAIN_LEVEL = 0.16, FAN_LEVEL = 0.5;
 /** the next track comes in this long before the last one ends, so the music never stops; it is fetched well ahead */
 const CROSSFADE = 5, FETCH_AHEAD = 40;
 const PREF_KEY = 'lb-sound', VOL_KEY = 'lb-volume';
@@ -293,6 +293,37 @@ class GameAudio {
     g.cancelScheduledValues(now);
     g.setValueAtTime(g.value, now);
     g.linearRampToValueAtTime(this.wantRain && !this.hushed ? RAIN_LEVEL : 0, now + 1.5);
+  }
+
+  // ---------- the ventilator ----------
+  private fan: { out: GainNode; rattle: GainNode; hum: GainNode } | null = null;
+  /** `level` 0..1 by distance; `rough` 1: a worn motor that rattles and stumbles, 0: a new one that only breathes */
+  setFan(level: number, rough: number) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running' || (!this.fan && !level)) return;
+    if (!this.fan) {
+      const out = ctx.createGain(), rattle = ctx.createGain(), hum = ctx.createGain(), air = ctx.createBufferSource(), chop = ctx.createBufferSource();
+      out.gain.value = rattle.gain.value = hum.gain.value = 0;
+      const osc = (type: OscillatorType, hz: number, to: AudioNode | AudioParam, vol: number) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = hz; g.gain.value = vol; o.connect(g); if (to instanceof AudioParam) g.connect(to); else g.connect(to); o.start(); };
+      const filter = (type: BiquadFilterType, hz: number, q = 0.7) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = hz; f.Q.value = q; return f; };
+      // worn: a mains growl, and metal chopped fourteen times a second
+      const low = filter('lowpass', 420); low.connect(rattle);
+      osc('sawtooth', 50, low, 0.3); osc('sawtooth', 101.5, low, 0.16);
+      const blade = ctx.createGain(); blade.gain.value = 0.35;
+      chop.buffer = this.noiseBuf; chop.loop = true; chop.connect(filter('bandpass', 1500, 2.2)).connect(blade).connect(rattle);
+      osc('square', 14, blade.gain, 0.3);
+      // new: soft air that swells and sinks like somebody asleep
+      const breath = ctx.createGain(); breath.gain.value = 0.55;
+      air.buffer = this.noiseBuf; air.loop = true; air.connect(filter('lowpass', 480)).connect(breath).connect(hum);
+      osc('sine', 0.25, breath.gain, 0.35);
+      rattle.connect(out); hum.connect(out); out.connect(this.sfxVol);
+      air.start(); chop.start(0, 0.7);
+      this.fan = { out, rattle, hum };
+    }
+    const now = ctx.currentTime;
+    this.fan.out.gain.setTargetAtTime(this.hushed ? 0 : level, now, 0.15);
+    this.fan.rattle.gain.setTargetAtTime(rough * FAN_LEVEL, now, 0.8);
+    this.fan.hum.gain.setTargetAtTime((1 - rough) * 0.12, now, 0.8);
   }
 
   // ---------- effects ----------

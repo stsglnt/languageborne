@@ -181,7 +181,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       }
     }
     passers.forEach(l => pl('voices torch', l.pl));
-    for (const m of maps) for (const n of m.npcs ?? []) if (n.kind !== 'terminal' && !people[n.dialogue]) warn(`map ${m.id}`, `npc ${n.id} has nothing to say about the torch (voices.yaml, torch)`);
+    for (const m of maps) for (const n of m.npcs ?? []) if ((n.kind ?? 'person') === 'person' && !people[n.dialogue]) warn(`map ${m.id}`, `npc ${n.id} has nothing to say about the torch (voices.yaml, torch)`);
   }
 
   if (c.exam) {
@@ -222,18 +222,19 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       if (!c.dialogues.has(n.dialogue)) err(where, `npc ${n.id}: unknown dialogue "${n.dialogue}"`);
       inside(n.at, `npc ${n.id}`);
       if (n.seat !== undefined) {
-        if (n.kind === 'terminal') err(where, `npc ${n.id}: a terminal cannot sit`);
+        if ((n.kind ?? 'person') !== 'person') err(where, `npc ${n.id}: a ${n.kind} cannot sit`);
         if (!(n.seat >= 0.3 && n.seat <= 0.7)) err(where, `npc ${n.id}: a seat ${n.seat} m high is no seat`);
         // (a stop has a bench inside its shelter)
         if (!m.props.some(p => ['bench', 'stop', 'chair'].includes(p.kind) && Math.hypot(p.at[0] - n.at[0], p.at[1] - n.at[1]) < (p.size?.[0] ?? 1.8) / 2)) err(where, `npc ${n.id} sits at [${n.at}], where there is no bench`);
       }
       cond(`${where} npc ${n.id}`, n.when);
+      cond(`${where} npc ${n.id}`, n.calm);
       if (n.leaves) { cond(`${where} npc ${n.id}`, n.leaves.when); n.leaves.path.forEach(p => inside(p, `npc ${n.id} leaving`)); }
       if (n.arrives) { flag(`${where} npc ${n.id}`, n.arrives.flag); n.arrives.path.forEach(p => inside(p, `npc ${n.id} arriving`)); }
       if (n.busy) {
         const can = n.busy === 'lean' || n.busy === 'paint' ? { sit: false, stand: true } : WORK[n.busy];
         if (!can) err(where, `npc ${n.id}: busy with "${n.busy}"?`);
-        else if (n.kind === 'terminal') err(where, `npc ${n.id}: a terminal is not busy`);
+        else if ((n.kind ?? 'person') !== 'person') err(where, `npc ${n.id}: a ${n.kind} is not busy`);
         else if (n.seat ? !can.sit : !can.stand) err(where, `npc ${n.id}: cannot ${n.busy} ${n.seat ? 'sitting down' : 'standing up'}`);
       }
       // (a place without a way out is a scene with a camera of its own: the ward)

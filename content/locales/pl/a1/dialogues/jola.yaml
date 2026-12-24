@@ -1,0 +1,69 @@
+# Pani Jola, who lives above the clinic and hasn't slept for three nights: the ventilator on the wall roars. While it does,
+# she mishears everything. When it is quiet at last, she whispers.
+id: jola
+speaker: jola
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.fan-done] }, next: again }
+      - { when: { flags: [srodmiescie.fan-quiet] }, next: quiet }
+      - { when: { items: [silnik] }, next: has-motor }
+      - { when: { flags: [srodmiescie.fan-seen] }, next: where }
+      - { when: { flags: [srodmiescie.fan-asked] }, next: waiting }
+      - { next: hello }
+  hello:
+    by: ty
+    say: "Dobry wieczór."
+    en: "Good evening."
+    next: what
+  what:
+    say: "Co? Kawior? Nie, dziękuję! Nic nie słyszę! Ten wentylator jest za głośny!"
+    en: "What? Caviar? No, thank you! I can't hear a thing! This ventilator is too loud!"
+    next: sleep
+  sleep:
+    say: "Brrr, brrr, cały dzień i całą noc! Mieszkam tu, na górze. Nie śpię od trzech dni!"
+    en: "Brrr, brrr, all day and all night! I live here, upstairs. I haven't slept for three days!"
+    next: q-loud
+  q-loud:
+    test: jola-glosny
+    pass: ask
+    fail: ask
+  ask:
+    say: "Tak! Za głośny! Pan słyszy! Pan mi pomoże? Proszę! Ja się go boję. On się rusza."
+    en: "Yes! Too loud! You can hear it! Will you help me? Please! I'm afraid of it. It moves."
+    effects: [{ set: srodmiescie.fan-asked }, { learn: [glosny, wentylator] }]
+    end: true
+  waiting:
+    say: "Co? Prosto? Nie, tu! Na ścianie! Trzeba zobaczyć, co ma w środku!"
+    en: "What? Straight on? No, here! On the wall! Somebody has to see what's inside it!"
+    end: true
+  where:
+    say: "Stary silnik? Wilk? Jaki wilk? Aaa, silnik! Nowego nikt nie ma. Ale jest taki pan: jak ktoś nie ma pieniędzy, daje mu zegarek."
+    en: "An old motor? A boater? What boater? Aah, a motor! Nobody has a new one. But there's this man: when people have no money, they give him their watch."
+    end: true
+  has-motor:
+    say: "Co pan tam ma? Chlebak? Aaa, silnik! Nie do mnie, do niego! On głodny!"
+    en: "What have you got there? A bread bag? Aah, a motor! Not to me, to him! He's the hungry one!"
+    end: true
+  quiet:
+    say: "Dobry wieczór… O! Ja słyszę! Słyszę pana. Słyszę siebie."
+    en: "Good evening… Oh! I can hear! I can hear you. I can hear myself."
+    next: q-quiet
+  q-quiet:
+    test: jola-cichy
+    pass: thanks
+    fail: thanks
+  thanks:
+    say: "Tak, teraz jest cichy. Wie pan, w tym mieście każdy się boi ciszy. A ja mówię: cisza jest dobra, kiedy ktoś obok śpi."
+    en: "Yes, now it's quiet. You know, in this city everybody is afraid of silence. But I say: silence is good when someone is sleeping close by."
+    effects: [{ set: srodmiescie.fan-done }, { slowa: 45 }, { heal: true }, { learn: [cichy, spac] }]
+    next: night
+  night:
+    say: "Dziękuję panu. Dobranoc. Jeszcze chwilę tu postoję. Posłucham, jak nic nie słychać."
+    en: "Thank you. Good night. I'll stand here a little longer. I'll listen to there being nothing to hear."
+    end: true
+  again:
+    say: "Ciii… On śpi. I ja zaraz idę spać."
+    en: "Shh… It's asleep. And I'm off to bed in a moment, too."
+    end: true

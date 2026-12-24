@@ -1,0 +1,35 @@
+# A1 tests for the loud ventilator: too loud and quiet, a number, a price, and what to do first.
+- id: jola-glosny
+  type: choice
+  prompt: "Pani Jola nie śpi. Dlaczego?"
+  hint: "Pani Jola isn't sleeping. Why?"
+  options: ["Bo wentylator jest za głośny.", "Bo wentylator jest za mały.", "Bo kawa jest za gorąca."]
+  words: [glosny, wentylator, spac]
+  explain: "za + adjective: too… za głośny: too loud. za mały: too small."
+- id: zygmunt-numer
+  type: typed
+  prompt: "Na starym silniku są dwa małe kółka, jedno na drugim. Jaki to numer? Napisz słowem."
+  hint: "On the old motor there are two little circles, one on top of the other. What number is it? Write it as a word."
+  answers: ["osiem", "numer osiem", "silnik numer osiem", "poproszę numer osiem", "poproszę silnik numer osiem", "ósemka", "ósemkę"]
+  words: [osiem, silnik]
+- id: zygmunt-drogo
+  type: order
+  prompt: "Trzydzieści słów? Powiedz, że to za dużo pieniędzy."
+  hint: "Thirty słowa? Tell him: “That is too expensive.”"
+  answer: "To jest za drogo."
+  extra: ["głośno", "nie"]
+  words: [za-drogo]
+  explain: "drogo: expensive; za drogo: too expensive. A polite way to begin haggling."
+- id: wentylator-najpierw
+  type: choice
+  prompt: "Mam nowy silnik. Co robię najpierw?"
+  hint: "I have the new motor. What do I do first?"
+  options: ["Najpierw wyłączam wentylator.", "Najpierw wkładam rękę.", "Najpierw idę spać."]
+  words: [wylaczyc, wentylator]
+  explain: "najpierw: first. wyłączam: I switch off; włączam: I switch on."
+- id: jola-cichy
+  type: typed
+  prompt: "Stary silnik był głośny. A nowy? Nowy jest…"
+  hint: "The old motor was loud. And the new one? The new one is… (quiet, masculine)"
+  answers: ["cichy", "nowy jest cichy", "jest cichy", "bardzo cichy", "nowy silnik jest cichy"]
+  words: [cichy, nowy, silnik]

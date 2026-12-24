@@ -104,6 +104,8 @@ torch:
       - { pl: "Za jasno tu od pana! Proszę zgasić latarkę, zupa się boi.", en: "You're making it too bright in here! Please turn the torch off, you're scaring the soup." }
     bywalec: { pl: "Światło. Zupa. Proszę.", en: "Light. Soup. Please." }
     hubert: { pl: "Proszę zgasić latarkę. Goście śpią. Jeden gość. Chyba.", en: "Please turn the torch off. The guests are asleep. One guest. I think." }
+    jola: { pl: "Głośno i jasno! Proszę chociaż to zgasić!", en: "Loud and bright! At least turn that off, please!" }
+    zygmunt: { pl: "Ładna latarka. Kupię! Nie? To proszę zgasić.", en: "Nice torch. I'll buy it! No? Then please turn it off." }
     olek: { pl: "O, dziękuję! Teraz dobrze widzę gazetę. Ale trochę za jasno.", en: "Oh, thank you! Now I can see my newspaper. But it's a bit too bright." }
     roza-hotel: { pl: "Za jasno. Zimna herbata nie lubi światła.", en: "Too bright. Cold tea doesn't like the light." }
     # Praga

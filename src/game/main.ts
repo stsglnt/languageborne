@@ -140,6 +140,7 @@ export async function boot(loading: Loading) {
     rain.object.visible = !!def.env?.rain;
     setPuddles(def.env?.puddles, def.env?.rain);
     audio.setRain(!!def.env?.rain);
+    audio.setFan(0, 1);
     const [cx, cz] = def.center ?? [0, 0];
     rain.setArea(cx - def.size[0] / 2, cx + def.size[0] / 2, cz - def.size[1] / 2, cz + def.size[1] / 2);
     world = new World(def, engine, occlusion, c, state, player, { dialogue, hud, puzzle });

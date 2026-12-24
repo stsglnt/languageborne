@@ -1,0 +1,94 @@
+# Pan Zygmunt, the pawnbroker: three old motors on a table, thirty słowa each, or twenty for somebody who can say it's too dear.
+# Whoever has no słowa hears about the motor he once threw away (it lies in the yard behind the low wall).
+id: zygmunt
+speaker: zygmunt
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.fan-quiet] }, next: heard }
+      - { when: { flags: [srodmiescie.motor-have] }, next: have }
+      - { when: { flags: [srodmiescie.motor-haggled] }, next: offer-low }
+      - { when: { flags: [srodmiescie.motor-known] }, next: price }
+      - { when: { flags: [srodmiescie.fan-seen] }, next: which }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Kupuję i sprzedaję. Zegarki, radia, silniki. Zegarków mam sto i każdy pokazuje to samo."
+    en: "Good evening. I buy and I sell. Watches, radios, motors. I have a hundred watches and each one shows the same time."
+    next: hello-2
+  hello-2:
+    say: "Nie chce pan nic kupić? To proszę patrzeć. Patrzenie jest za darmo."
+    en: "You don't want to buy anything? Then have a look. Looking is free."
+    end: true
+  which:
+    say: "Silnik? Proszę bardzo. Mam trzy: numer sześć, numer osiem i numer dziewięć. Który?"
+    en: "A motor? By all means. I have three: number six, number eight and number nine. Which one?"
+    next: q-which
+  q-which:
+    test: zygmunt-numer
+    pass: right
+    fail: wrong
+  wrong:
+    say: "Na pewno? Nie pasuje, nie oddaję pieniędzy. Proszę iść i jeszcze raz zobaczyć."
+    en: "Are you sure? If it doesn't fit, no refunds. Go and have another look."
+    end: true
+  right:
+    say: "Osiem. Dobry silnik. Stary, ale cichy jak kot."
+    en: "Eight. A good motor. Old, but quiet as a cat."
+    effects: [{ set: srodmiescie.motor-known }]
+    next: price
+  price:
+    say: "Kosztuje trzydzieści słów."
+    en: "It costs thirty słowa."
+    choices:
+      - { pl: "Dobrze. Poproszę.", en: "All right. I'll take it.", next: pay-high, when: { slowa: 30 } }
+      - { pl: "Hm. Ile?!", en: "Hm. How much?!", next: q-dear }
+      - { pl: "Nie, dziękuję.", en: "No, thank you.", next: bye }
+  q-dear:
+    test: zygmunt-drogo
+    pass: haggle
+    fail: firm
+  firm:
+    say: "Nie rozumiem. Trzydzieści to trzydzieści."
+    en: "I don't understand. Thirty is thirty."
+    end: true
+  haggle:
+    say: "Za drogo? Za drogo… Dawno nikt tak do mnie nie mówił. Jak miło! Dobrze: dwadzieścia."
+    en: "Too expensive? Too expensive… Nobody has said that to me for ages. How nice! All right: twenty."
+    effects: [{ set: srodmiescie.motor-haggled }, { learn: [za-drogo, dwadziescia] }]
+    next: offer-low
+  offer-low:
+    say: "Silnik numer osiem. Dwadzieścia słów, dla pana."
+    en: "Motor number eight. Twenty słowa, for you."
+    choices:
+      - { pl: "Dobrze. Poproszę.", en: "All right. I'll take it.", next: pay-low, when: { slowa: 20 } }
+      - { pl: "Nie mam tylu słów.", en: "I don't have that many słowa.", next: broke }
+      - { pl: "Nie, dziękuję.", en: "No, thank you.", next: bye }
+  pay-high:
+    say: "Proszę bardzo. Ciężki, prawda?"
+    en: "Here you are. Heavy, isn't it?"
+    effects: [{ slowa: -30 }, { give: silnik }, { set: srodmiescie.motor-have }, { learn: [silnik] }]
+    end: true
+  pay-low:
+    say: "Proszę bardzo. Ciężki, prawda?"
+    en: "Here you are. Heavy, isn't it?"
+    effects: [{ slowa: -20 }, { give: silnik }, { set: srodmiescie.motor-have }, { learn: [silnik] }]
+    end: true
+  # the other way: for nothing, for somebody who listens
+  broke:
+    say: "Trudno. Kiedyś miałem dwie ósemki. Jedną wyrzuciłem, głupi. Leży za niskim murem i nikt jej nie bierze. Bo tam ktoś stoi i patrzy."
+    en: "Too bad. I used to have two eights. I threw one out, like a fool. It's lying behind a low wall and nobody takes it. Because someone stands there and watches."
+    effects: [{ set: srodmiescie.motor-thrown }]
+    end: true
+  bye:
+    say: "Do widzenia. Ja mam czas. Mam sto zegarków i ani jednej godziny."
+    en: "Goodbye. I've got time. I've got a hundred watches and not one hour."
+    end: true
+  have:
+    say: "Ma pan ósemkę. Dobry silnik. Teraz niech on pracuje, nie pan."
+    en: "You have the eight. A good motor. Now let it do the work, not you."
+    end: true
+  heard:
+    say: "Słyszy pan? Nic. Pierwszy raz słyszę swoje zegarki. Żaden nie tyka."
+    en: "Do you hear that? Nothing. I can hear my watches for the first time. Not one of them is ticking."
+    end: true

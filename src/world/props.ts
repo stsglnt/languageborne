@@ -12,6 +12,7 @@ import { BEAT, Colossus, heartbeat, monitorFace, Trace } from './colossus';
 import { bench, Carriage, thing } from './models';
 import { posterTexture, wardView } from './pictures';
 import { hat, KUBA } from '../actors/wear';
+import { motor } from './fan';
 import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
 /** public signs are Polish, read through the traveler's mind at the current clarity (see systems/aphasia);
@@ -1592,6 +1593,23 @@ const builders: Record<string, Builder> = {
     const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.018, 0.08, 10), china); spout.position.set(0.17, 0.09, 0); spout.rotation.z = 0.9;
     g.add(pot, knob, spout);
     return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a small table with old motors for sale, each with its number on a card (`lines`); faces +z */
+  motors(def, g) {
+    const [w, d, h] = def.size ?? [1.5, 0.6, 0.78], names = def.lines ?? ['6', '8', '9'], paints = [0x7a4030, 0x3c6a72, 0x55603a];
+    g.add(box(w, 0.05, d, M.wood, 0, h - 0.05, 0));
+    for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) for (const z of [-d / 2 + 0.05, d / 2 - 0.05]) g.add(box(0.05, h - 0.05, 0.05, M.woodDark, x, 0, z));
+    names.forEach((n, i) => {
+      const x = (i - (names.length - 1) / 2) * (w / names.length), m = motor(0.9 + i * 0.2, paints[i % paints.length]);
+      m.position.set(x, h, -0.06);
+      const c = document.createElement('canvas'), q = c.getContext('2d')!;
+      c.width = c.height = 64; q.fillStyle = '#d8ceb0'; q.fillRect(0, 0, 64, 64); q.fillStyle = '#1c1814'; q.font = '700 50px Oswald, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, 32, 35);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const card = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.17), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })); card.position.set(x, h + 0.07, d / 2 - 0.05); card.rotation.x = -0.4;
+      g.add(m, card);
+    });
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: true }], anchors: [{ pos: local(def, 0, h + 0.9, 0.5), color: 0xffc080, intensity: 1.6, distance: 3.5 }], occluder: false };
   },
 
   /** a medicine bottle; `at` y is the height of what it stands on; `color` tints the glass */

@@ -19,6 +19,7 @@ items:
   # the rooms behind the doors, and the red glove (docs/story-twist.md, 10)
   - { id: parasol, pl: parasol, en: an umbrella, note: "Długi, czarny i jeszcze mokry." }
   - { id: klucz-szesc, pl: klucz numer 6, en: key number 6, note: "Klucz z hotelu. Ktoś bardzo chce spać." }
+  - { id: silnik, pl: silnik numer 8, en: motor number 8, note: "Stary, ciężki i podobno cichy." }
   - { id: welna, pl: czerwony kłębek, en: a red ball of wool, note: "Mokry i trochę pogryziony. Ktoś nie może bez niego skończyć szalika." }
   - { id: strona, pl: mokra kartka, en: a wet page, note: "Zostało na niej jedno zdanie: „Gdyby wróciła, powiedziałby jej wszystko.”" }
   - { id: list-edmunda, pl: list dla Róży, en: a letter for Róża, note: "„Dopóki ich tam nie ma, oboje wiemy.” Leżał za ramą. Nikt go nie przeczytał." }
@@ -148,6 +149,14 @@ flags:
   centralna.umbrella-done: "Pan Wacław has his umbrella and its name"
   srodmiescie.room-asked: "The guest with the newspaper has forgotten his room number"
   srodmiescie.room-done: "The hotel's guest knows where he sleeps"
+  srodmiescie.fan-asked: "Pani Jola can't sleep: the ventilator is too loud"
+  srodmiescie.fan-seen: "The ventilator's motor is worn out; it needs another number eight"
+  srodmiescie.motor-known: "Pan Zygmunt knows which motor you need"
+  srodmiescie.motor-haggled: "Pan Zygmunt will take twenty słowa for the motor"
+  srodmiescie.motor-thrown: "Pan Zygmunt once threw a motor away"
+  srodmiescie.motor-have: "You have had a motor number eight, bought or found"
+  srodmiescie.fan-quiet: "The ventilator has its new motor and runs quietly"
+  srodmiescie.fan-done: "Pani Jola can sleep"
   praga.wool-asked: "Pani Teresa's last ball of wool ran off with a cat"
   praga.wool-done: "Pani Teresa has her wool back"
   stare.waiter-met: "Pan Olgierd told you about the writer"
@@ -399,6 +408,21 @@ quests:
     note: "Gość w hotelu nie wie, gdzie śpi. Pięć to za mało, siedem to za dużo. Pan Hubert nie zgaduje."
     open: { flags: [srodmiescie.room-asked] }
     done: { flags: [srodmiescie.room-done] }
+  - id: wentylator
+    pl: Za głośno
+    en: Too loud
+    note: "Pani Jola nie śpi, bo wentylator na ścianie jest za głośny. Trzeba zobaczyć, co ma w środku."
+    open: { flags: [srodmiescie.fan-asked] }
+    done: { flags: [srodmiescie.fan-done] }
+    notes:
+      - when: { flags: [srodmiescie.fan-seen] }
+        note: "Silnik jest stary. Na nowym muszą być dwa małe kółka, jedno na drugim. Kto w tym mieście sprzedaje stare rzeczy?"
+      - when: { flags: [srodmiescie.motor-thrown] }
+        note: "Pan Zygmunt wyrzucił kiedyś taki silnik. Leży za niskim murem. Ktoś tam stoi i patrzy."
+      - when: { items: [silnik] }
+        note: "Mam silnik numer osiem. Ale najpierw… no właśnie, co najpierw?"
+      - when: { flags: [srodmiescie.fan-quiet] }
+        note: "Wentylator oddycha cicho. Ktoś się ucieszy."
   - id: klebek
     pl: Uciekł kłębek
     en: The wool that ran away

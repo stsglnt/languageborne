@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import { person, terminal, type Rig } from '../actors/models';
+import { fan, loudness, motor, type FanRig } from '../world/fan';
 import { hat, KUBA } from '../actors/wear';
 import type { Content } from '../content';
 import type { Dialogue } from '../content/types';
@@ -83,7 +84,7 @@ export class World {
     if (train) this.trains = new Trains(engine, this.life, train, train.userData.carriage, def.timetable!);
     for (const n of def.npcs ?? []) {
       if (!state.check(n.when)) continue;
-      const rig = n.kind === 'terminal' ? terminal() : person(n.look ?? { model: 'clerk' }, n.seat, n.busy);
+      const rig = n.kind === 'terminal' ? terminal() : n.kind === 'fan' ? fan() : person(n.look ?? { model: 'clerk' }, n.seat, n.busy);
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);
       rig.root.position.copy(pos);
       rig.root.rotation.y = n.facing ?? 0;
@@ -115,7 +116,7 @@ export class World {
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
       if (state.marked('taken', this.key(p.id))) continue;
-      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : p.look === 'bottle' ? makeBottle() : p.look === 'letter' ? makePage() : p.look === 'wool' ? makeWool() : p.look === 'umbrella' ? makeUmbrella() : makeParcel();
+      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : p.look === 'bottle' ? makeBottle() : p.look === 'letter' ? makePage() : p.look === 'motor' ? makeMotor() : p.look === 'wool' ? makeWool() : p.look === 'umbrella' ? makeUmbrella() : makeParcel();
       root.position.set(p.at[0], 0, p.at[1]);
       this.map.root.add(root);
       this.pickups.push({ def: p, root });
@@ -479,7 +480,7 @@ export class World {
     try {
       if (t.kind === 'npc') {
         // they turn to you; whoever sits or leans stays as they are and only looks round
-        const n = t.npc, settled = !!n.def.seat || n.def.busy === 'lean', to = Math.atan2(this.player.pos.x - n.pos.x, this.player.pos.z - n.pos.z);
+        const n = t.npc, settled = !!n.def.seat || n.def.busy === 'lean' || n.def.kind === 'fan', to = Math.atan2(this.player.pos.x - n.pos.x, this.player.pos.z - n.pos.z);
         if (!settled) n.rig.root.rotation.y = to;
         if (!this.player.seated) this.player.facing = to + Math.PI;
         const d = this.c.dialogues.get(n.def.dialogue), round = to - (n.def.facing ?? 0);
@@ -695,6 +696,19 @@ export class World {
     }
   }
 
+  /** who has peace at last takes their hands off their ears; the ventilator hums by how near he is */
+  private refreshCalm() {
+    let level = 0, rough = 1;
+    for (const n of this.npcs) {
+      const calm = !!n.def.calm && this.state.check(n.def.calm);
+      if (n.def.calm) n.rig.work?.(!calm);
+      if (n.def.kind !== 'fan') continue;
+      (n.rig as FanRig).quiet(calm);
+      level = loudness(n.pos.distanceTo(this.player.pos)); rough = calm ? 0 : 1;
+    }
+    audio.setFan(level, rough);
+  }
+
   // ---------- per frame ----------
   update(dt: number, t: number) {
     const s = this.state;
@@ -702,6 +716,7 @@ export class World {
     this.refreshGates();
     this.tellOpened();
     this.refreshGlasses();
+    this.refreshCalm();
     for (const p of this.map.sometimes) p.root.visible = this.state.check(p.when);
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
@@ -854,6 +869,13 @@ function underglow(color = 0xffb347) {
   const glow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
   return glow;
+}
+
+/** an old electric motor somebody threw away */
+function makeMotor(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(motor(1.5), underglow());
+  return g;
 }
 
 /** a ball of red wool with its thread hanging out */
