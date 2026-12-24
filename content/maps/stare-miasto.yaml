@@ -46,7 +46,7 @@ props:
   - { kind: neon, at: [-1, -9.45, 4.4], size: [5, 1.0], text: "KAWIARNIA", glow: magenta, seed: 21 }
   # its door is open (map kawiarnia)
   - { kind: shopdoor, at: [-1, -9.42] }
-  - { kind: bench, at: [-4.3, -8.6] }
+  - { kind: bench, at: [-4.3, -9] }
   - { kind: chalk, at: [-8.4, -9.48, 0.8], size: [1.7, 0.9], mark: swan, lines: ["Gdybyś mógł", "mówić — mów."], seed: 41 }
 
   # Pani Irena's easel, facing the north row

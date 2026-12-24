@@ -33,10 +33,11 @@ props:
   - { kind: chair, at: [-1.9, 0.95] }
   - { kind: chair, at: [-1.9, 2.45], rot: 180 }
   - { kind: teaset, at: [-1.9, 1.7, 0.74] }
-  # his chair, his two suitcases
+  # his table, his two suitcases
   - { kind: chair, at: [2.6, 1.3] }
   - { kind: crate, at: [3.5, 1.5], size: [0.55, 0.3, 0.45], rot: 12 }
-  - { kind: chair, at: [4.2, -0.3], rot: -90 }
+  - { kind: table, at: [2.6, 2.05] }
+  - { kind: chair, at: [2.6, 2.8], rot: 180 }
   - { kind: tube, at: [2.2, -1.4, 3.8], glow: "#e8b888" }
   - { kind: tube, at: [-1.4, 1.2, 4], glow: "#e8b888", seed: 22 }
 

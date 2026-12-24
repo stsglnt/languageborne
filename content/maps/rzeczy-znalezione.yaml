@@ -29,7 +29,7 @@ props:
   - { kind: lostshelf, at: [3.3, -3.35], size: [2, 0.5, 2.2], seed: 11 }
   - { kind: lostshelf, at: [-4.02, -1.3], rot: 90, size: [2.4, 0.5, 2], seed: 19 }
   - { kind: crate, at: [-2.9, -3.2], size: [0.8, 0.8, 0.7], rot: 8 }
-  - { kind: chair, at: [-1.9, -2.4] }
+  - { kind: chair, at: [-1.9, -3.3] }
   # wet things stand in a bucket, in the near corner
   - { kind: bucket, at: [3.5, 2.3] }
   - { kind: crate, at: [3.9, 0.9], size: [0.7, 0.7, 0.5], rot: 14 }
@@ -49,7 +49,7 @@ npcs:
     dialogue: feliks
   - id: waclaw
     name: Pan Wacław
-    at: [-1.9, -2.42]
+    at: [-1.9, -3.32]
     facing: 0
     seat: 0.45
     look: { model: ryszard, hat: cap, hatColor: "#3a3a30", tint: "#b0b8b0", stoop: 0.1 }

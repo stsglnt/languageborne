@@ -28,10 +28,11 @@ props:
   - { kind: medshelf, at: [2, -3.4], size: [3.4, 0.36, 2.2], seed: 3 }
   # by the door: not here
   - { kind: medshelf, at: [-3.9, -0.1], rot: 90, size: [1.5, 0.36, 2], seed: 8 }
-  # in the corner, behind the chairs: here
+  # in the corner, behind the chairs where people wait at a little table: here
   - { kind: medshelf, at: [-2.9, -3.4], size: [1.7, 0.36, 2], seed: 12 }
   - { kind: chair, at: [-2.9, -1.9] }
   - { kind: chair, at: [-2.1, -1.9] }
+  - { kind: table, at: [-2.5, -1.15], size: [1.4, 0.6, 0.62] }
   # a little table: not here either
   - { kind: table, at: [2.4, 1.7] }
   - { kind: chair, at: [2.4, 2.45], rot: 180 }
