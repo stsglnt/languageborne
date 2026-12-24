@@ -45,6 +45,20 @@
 .prompt { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); font-family: var(--type); font-size: 15px;
   color: var(--ink); text-shadow: 0 1px 3px #000; white-space: pre; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .prompt.on { opacity: .85; }
+/* several things to do here */
+.prompt.many { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 6px; width: max-content; max-width: min(92vw, 760px); }
+.prompt.many.on { opacity: 1; }
+.prompt button { font: inherit; color: var(--ink); text-shadow: inherit; background: none; border: 0; border-bottom: 1px solid transparent; padding: 6px 8px; opacity: .55; cursor: pointer; }
+.prompt.on button { pointer-events: auto; }
+.prompt button.now { opacity: 1; border-bottom-color: var(--red); }
+.prompt button:hover { opacity: 1; }
+.prompt .more { margin-left: 10px; opacity: .55; }
+@media (pointer: coarse) {
+  .prompt button { padding: 12px 14px; }
+  .prompt button:hover:not(.now) { opacity: .55; }
+}
+/* an upright phone: above the round buttons */
+@media (pointer: coarse) and (max-width: 700px) { .prompt.many { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 200px); } }
 
 .hitflash { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 180px 30px rgba(120, 10, 10, .6); }
 .hitflash.on { animation: lbHit .45s ease-out; }

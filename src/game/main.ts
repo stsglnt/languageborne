@@ -234,6 +234,7 @@ export async function boot(loading: Loading) {
     return ray.ray.intersectPlane(ground, new THREE.Vector3());
   };
 
+  hud.onAction = k => { if (input.enabled) world.doAction(k); };
   let shotTimer = 0, stepT = 0;
   /** the comic or the typed lines cover everything */
   let reading = false;
@@ -264,6 +265,7 @@ export async function boot(loading: Loading) {
       }
       if (intents.torch) player.switchTorch();
       if (intents.attack) player.attack(intents.attackAt ? toGround(intents.attackAt) ?? undefined : undefined);
+      if (intents.next) world.nextAction();
       if (intents.interact) void world.interact();
       if (intents.camera) engine.rig.thirdPerson ? engine.rig.exitThirdPerson() : engine.rig.enterThirdPerson();
     }
@@ -306,7 +308,7 @@ export async function boot(loading: Loading) {
 
     hud.update(dt, state.hp, state.stamina, state.s.slowa);
     const dark = !blocked && !player.model.torch.on && lightAt(player.pos.x, player.pos.z) < 0.5;
-    hud.setPrompt(input.touch || dialogue.open ? null : world.promptText() ?? (dark ? 'F · latarka' : null));
+    hud.setPrompt(dialogue.open || blocked ? null : world.prompt(), input.touch, dark ? 'F · latarka' : null);
 
     // keep the tilt-shift's sharp band on the player
     const sp = player.pos.clone().setY(1).project(engine.rig.active);

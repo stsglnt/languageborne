@@ -12,6 +12,7 @@ import type { Occlusion } from '../render/occlusion';
 import { Reveal } from '../render/reveal';
 import { Enemy, makeEnemy, PLAYER_DAMAGE, STAMINA } from '../systems/combat';
 import { foundName, secretComplete } from '../content/collect';
+import { Choice } from '../systems/choice';
 import { runDialogue, wordsIn } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
@@ -37,6 +38,11 @@ interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; lif
 
 const PICKUP_RANGE = 0.9;
 
+/** what a thing to do is about, the same from one moment to the next */
+const idOf = (t: Target): unknown => (t.kind === 'npc' ? t.npc : t.kind === 'passer' ? t.walker : t.kind === 'enemy' ? t.enemy : t.kind === 'inspect' ? t.spot : t.kind === 'rest' ? t.cp : t.kind === 'bench' ? t.bench : t.kind === 'pet' ? t.pet : t.kind === 'gate' ? t.gate : t.kind);
+/** something E can do here */
+type Target = { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer'; walker: Passer } | { kind: 'pet'; pet: Pet } | { kind: 'train'; door: number } | { kind: 'tram' };
+type Passer = NonNullable<ReturnType<Life['near']>>;
 const HIT_PROMPT = 'R / prawy klik · uderz';
 
 export class World {
@@ -396,7 +402,8 @@ export class World {
     return this.map.def.grounds?.find(g => inArea(g, x, z) && !this.state.check(g.allowed));
   }
 
-  private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | { kind: 'pet'; pet: Pet } | { kind: 'train'; door: number } | { kind: 'tram' } | null {
+  /** what the game itself would do here: the nearest thing, more or less */
+  private target(): Target | null {
     const npc = this.nearest(this.npcs.filter(n => !n.path && !(this.waitress?.away && n.def.id === this.map.def.service!.by)), n => n.pos, TALK_RANGE);
     // whichever is nearer: the person, or the thing beside them
     const spot = this.spot(), far = (x: number, z: number) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z);
@@ -415,7 +422,7 @@ export class World {
     if (door < TRAM_RANGE && this.tramRuns && [npc?.pos, passer?.pos, pet?.pos].every(p => !p || door < far(p.x, p.z))) return { kind: 'tram' };
     if (pet && [npc?.pos, passer?.pos].every(p => !p || far(pet.pos.x, pet.pos.z) < far(p.x, p.z))) return { kind: 'pet', pet };
     if (npc) return { kind: 'npc', npc };
-    if (passer) return { kind: 'passer' };
+    if (passer) return { kind: 'passer', walker: passer };
     const train = this.player.seated ? null : this.trains?.doorFor(this.player.pos) ?? null;
     if (train !== null) return { kind: 'train', door: train };
     if (door < TRAM_RANGE) return { kind: 'tram' };
@@ -437,13 +444,70 @@ export class World {
     return this.map.breakables.some(b => b.hp > 0 && b.colliders.some(c => Math.hypot(Math.max(c.minX - x, 0, x - c.maxX), Math.max(c.minZ - z, 0, z - c.maxZ)) < 1.5));
   }
 
-  /** the quiet prompt at the bottom (desktop); touch players have the Mów button */
-  promptText(): string | null {
+  /** everything E could do here, always in the same order, and which of it E does: what he picked, or else what the game proposes */
+  private options(): { list: Target[]; at: number } {
+    const first = this.target();
+    if (!first) { this.choice.clear(); return { list: [], at: -1 }; }
+    const { pos, seated } = this.player, far = (x: number, z: number) => Math.hypot(x - pos.x, z - pos.z);
+    const all: Target[] = this.npcs.filter(n => !n.path && !(this.waitress?.away && n.def.id === this.map.def.service!.by) && far(n.pos.x, n.pos.z) < TALK_RANGE).map(npc => ({ kind: 'npc', npc }));
+    const walker = this.life.near(pos, TALK_RANGE), enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
+    if (walker) all.push({ kind: 'passer', walker });
+    if (enemy) all.push({ kind: 'enemy', enemy });
+    for (const spot of this.spots) if (this.state.check(spot.def.when) && far(...spot.def.at) < INSPECT_RANGE) all.push({ kind: 'inspect', spot });
+    // (a place to rest is a bench too: once is enough)
+    const cp = this.restSpot(), bench = this.nearest(this.map.benches, b => this.spotOn(b), BENCH_RANGE);
+    if (cp) all.push({ kind: 'rest', cp });
+    if (bench && (!cp || seated)) all.push({ kind: 'bench', bench });
+    const pet = seated ? null : this.life.nearPet(pos, PET_RANGE), train = seated ? null : this.trains?.doorFor(pos) ?? null, tram = this.map.def.tram;
+    if (pet) all.push({ kind: 'pet', pet });
+    if (train !== null) all.push({ kind: 'train', door: train });
+    if (tram && !seated && far(...tram.door) < TRAM_RANGE) all.push({ kind: 'tram' });
+    const gate = this.nearest(this.map.gates.filter(g => !g.open && g.def.locked), g => this.spotOn(g.def) ?? [g.def.at[0], g.def.at[1]], GATE_RANGE);
+    if (gate) all.push({ kind: 'gate', gate });
+    const ids = all.map(idOf);
+    if (!ids.includes(idOf(first))) { all.unshift(first); ids.unshift(idOf(first)); }
+    return { list: all, at: this.choice.at(ids, idOf(first)) };
+  }
+  private choice = new Choice<unknown>();
+
+  /** go on to the next thing to do here */
+  nextAction() {
+    if (this.busy || this.dead) return;
+    const first = this.target();
+    if (first) this.choice.next(this.options().list.map(idOf), idOf(first));
+  }
+
+  /** do the one that was clicked or tapped in the prompt */
+  doAction(k: number) {
+    const t = this.busy || this.dead ? undefined : this.options().list[k];
+    if (t) { this.choice.pick(idOf(t)); void this.interact(); }
+  }
+
+  private label(t: Target): string {
+    switch (t.kind) {
+      case 'bench': return this.player.seated ? 'wstań' : 'usiądź';
+      case 'pet': return 'pogłaszcz';
+      case 'train': return 'wsiądź';
+      case 'tram': return this.tramRuns ? 'wsiądź' : 'sprawdź';
+      case 'inspect': return 'zbadaj';
+      case 'rest': return 'odpocznij';
+      case 'gate': return this.canOpen(t.gate) ? 'otwórz' : 'sprawdź';
+      case 'passer': return 'zagadnij';
+      default: return 'porozmawiaj';
+    }
+  }
+
+  /** the quiet prompt at the bottom: the things to do here (one alone is not named if it is somebody to talk to), which
+   *  of them E does, and whether there is something to hit */
+  prompt(): { actions: string[]; at: number; hit: string | null } | null {
     if (this.busy || this.dead) return null;
-    const t = this.target();
-    const hit = this.strikeable(false) || (!t && this.strikeable(true)) ? HIT_PROMPT : null;
-    if (!t) return hit;
-    return (hit ? `${hit}   ` : '') + (t.kind === 'bench' ? (this.player.seated ? 'E · wstań' : 'E · usiądź') : t.kind === 'pet' ? 'E · pogłaszcz' : t.kind === 'train' || (t.kind === 'tram' && this.tramRuns) ? 'E · wsiądź' : t.kind === 'tram' ? 'E · sprawdź' : t.kind === 'inspect' ? 'E · zbadaj' : t.kind === 'rest' ? 'E · odpocznij' : t.kind === 'npc' || t.kind === 'enemy' || t.kind === 'passer' ? 'E · …' : this.canOpen(t.gate) ? 'E · otwórz' : 'E · sprawdź');
+    const { list, at } = this.options();
+    const hit = this.strikeable(false) || (!list.length && this.strikeable(true)) ? HIT_PROMPT : null;
+    if (!list.length) return hit ? { actions: [], at, hit } : null;
+    if (list.length === 1) return { actions: [['npc', 'enemy', 'passer'].includes(list[0].kind) ? '…' : this.label(list[0])], at, hit };
+    // two people side by side: who is meant
+    const people = list.filter(t => ['npc', 'enemy', 'passer'].includes(t.kind)).length > 1;
+    return { actions: list.map(t => (people && t.kind === 'npc' ? `${this.label(t)}: ${t.npc.def.name}` : this.label(t))), at, hit };
   }
 
   /** does a wall, or somebody on their feet, stand between two points? (for the camera) */
@@ -479,12 +543,15 @@ export class World {
 
   async interact() {
     if (this.busy || this.dead) return;
-    const t = this.target();
+    const { list, at } = this.options(), t = list[at];
     if (!t) return;
+    // whoever he talks to stays picked; after anything else the game proposes again (he sits: now he may want to talk)
+    if (t.kind !== 'npc' && t.kind !== 'passer') this.choice.clear();
     if (t.kind === 'passer') {
       // a quick word in passing: no dialogue box, they answer and walk on
-      const w = this.life.near(this.player.pos, TALK_RANGE);
-      if (w) { this.player.facing = Math.atan2(w.pos.x - this.player.pos.x, w.pos.z - this.player.pos.z); this.life.greet(w, this.player.pos, this.player.model.torch.on); }
+      const w = t.walker;
+      this.player.facing = Math.atan2(w.pos.x - this.player.pos.x, w.pos.z - this.player.pos.z);
+      this.life.greet(w, this.player.pos, this.player.model.torch.on);
       return;
     }
     if (t.kind === 'pet') { await this.stroke(t.pet); return; }

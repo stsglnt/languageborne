@@ -42,6 +42,13 @@ export class Hud {
     this.eventEl = el(host, 'event');
     this.foundEl = el(host, 'found');
     this.prompt = el(host, 'prompt');
+    // (on the way down: the row may be written anew before the finger is up)
+    this.prompt.addEventListener('pointerdown', e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]');
+      if (!b || !this.prompt.classList.contains('on') || e.button) return;
+      e.preventDefault(); e.stopPropagation();
+      this.onAction(Number(b.dataset.k));
+    });
     this.flashEl = el(host, 'hitflash');
     this.deathEl = el(host, 'death');
     this.bossEl = el(host, 'bossbar');
@@ -106,10 +113,21 @@ export class Hud {
     this.voiceT = window.setTimeout(() => this.voiceEl.classList.remove('on'), 5200);
   }
 
-  /** a quiet hint at the bottom when something can be used; null hides it */
-  setPrompt(text: string | null) {
-    this.prompt.textContent = text ?? '';
-    this.prompt.classList.toggle('on', !!text);
+  /** one of the things to do in the prompt was clicked or tapped */
+  onAction: (k: number) => void = () => {};
+  private shown = '';
+
+  /** a quiet hint at the bottom when something can be used, or else `idle`. Where there are several things to do they stand
+   *  side by side, the one E does brighter: Q goes through them, and each can be clicked. With `touch` there are no keys
+   *  to name, and one thing alone needs no hint (that is what the button is for) */
+  setPrompt(p: { actions: string[]; at: number; hit: string | null } | null, touch: boolean, idle: string | null) {
+    const many = !!p && p.actions.length > 1;
+    const html = many
+      ? `${!touch && p.hit ? `<span>${esc(p.hit)}</span>` : ''}${p.actions.map((a, k) => `<button type="button" tabindex="-1" data-k="${k}"${k === p.at ? ' class="now"' : ''}>${k === p.at && !touch ? 'E · ' : ''}${esc(a)}</button>`).join('')}${touch ? '' : '<span class="more">Q · zmień</span>'}`
+      : touch ? '' : esc(p ? [p.hit, p.actions.length ? `E · ${p.actions[0]}` : null].filter(Boolean).join('   ') : idle ?? '');
+    if (html !== this.shown) { this.shown = html; if (html) this.prompt.innerHTML = html; }
+    this.prompt.classList.toggle('on', !!html);
+    this.prompt.classList.toggle('many', many);
   }
 
   hit() {
