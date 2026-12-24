@@ -63,7 +63,8 @@ props:
   # west: the locksmith's booth
   - { kind: kiosk, id: warsztat, dark: true, at: [-18, 6], text: "KLUCZE", glow: amber }
   - { kind: screen, at: [-18, 7.0, 2.6], size: [2.2, 0.8], script: pl, lines: ["ŚLUSARZ", "klucze · zamki"] }
-  - { kind: fusebox, id: bezpieczniki, at: [-14.0, 5.8] }
+  # clear of the lamp at [-12, 8]: the camera looks along [-1, -1], so on that line the post would stand in front of it
+  - { kind: fusebox, id: bezpieczniki, at: [-13.6, 4.0] }
   - { kind: crate, id: crate-defilad-w, at: [-21.5, 9], breakable: { drop: 5 } }
   - { kind: chalk, at: [-19.6, 7.02, 0.6], size: [1.4, 0.7], mark: swan, lines: ["Co rozłożone,", "da się złożyć."], seed: 51 }
 
@@ -90,7 +91,7 @@ pickups:
   - { id: leaflets, at: [14.4, -2.6], thing: { model: ulotki, pl: ulotki, en: "leaflets" }, slowa: 40, meet: [nie-ma-tego-zlego, cisza], note: defilad-note }
 
 inspect:
-  - { puzzle: bezpieczniki, powers: warsztat, at: [-14.0, 6.1], h: 1.95 }
+  - { puzzle: bezpieczniki, powers: warsztat, at: [-13.6, 4.3], h: 1.95 }
 
 npcs:
   - id: lis
