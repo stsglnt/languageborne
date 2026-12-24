@@ -57,7 +57,7 @@ nodes:
     script: garbled
     say: "Złe słowa. Proszę odejść."
     en: "Wrong words. Please go away."
-    end: true
+    retry: true
   again:
     say: "Niech pan mówi. Dużo i głośno. Ktoś pana słucha. Ja to wiem."
     en: "Speak. A lot, and out loud. Someone is listening to you. I know it."

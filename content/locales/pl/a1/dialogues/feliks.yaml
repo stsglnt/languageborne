@@ -31,7 +31,7 @@ nodes:
   nope:
     say: "Nie, nie. To coś lubi deszcz. Proszę pomyśleć."
     en: "No, no. This thing likes the rain. Have a think."
-    end: true
+    retry: true
   shelf:
     say: "Parasol! Tak, jest. Ale na półce mam tylko suche rzeczy. Mokre stoją tam, gdzie woda nikomu nie przeszkadza."
     en: "An umbrella! Yes, there is one. But I only keep dry things on the shelves. Wet ones stand where the water bothers nobody."

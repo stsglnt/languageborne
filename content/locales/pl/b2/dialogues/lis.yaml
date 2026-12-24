@@ -81,7 +81,7 @@ nodes:
     say: "Nie… Niech pan się weźmie w garść, panie doktorze. Proszę odpocząć i wrócić."
     en: "No… Pull yourself together, Doctor. Please rest and come back."
     effects: [{ learn: [wziac-sie-w-garsc] }]
-    end: true
+    retry: true
   again:
     say: "Klucze najlepiej rozumie ten, kto słucha zamków. I proszę uważać na górze. On mówi pana głosem."
     en: "Keys are best understood by those who listen to locks. And be careful up there. It speaks with your voice."

@@ -37,7 +37,7 @@ nodes:
   rude:
     say: "Hola, hola. Do starszego pana mówi się „pan”, młody człowieku. Proszę spróbować jeszcze raz, grzecznie."
     en: "Now, now. To an older man you say “pan”, young man. Try again, politely."
-    end: true
+    retry: true
   look:
     say: "Oczywiście. Proszę bardzo. Hm… Ciekawa robota. Co się stało z tym kluczem?"
     en: "Of course. With pleasure. Hm… Interesting work. What happened to this key?"

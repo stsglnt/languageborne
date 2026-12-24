@@ -39,7 +39,7 @@ nodes:
   ouch:
     say: "Au! Nie, nie tak. On jeszcze pracuje."
     en: "Ow! No, not like that. It's still running."
-    end: true
+    retry: true
   swap:
     say: "Cisza. Wyjmuję stary silnik, wkładam nowy. Pasuje. Teraz mogę go włączyć."
     en: "Silence. I take the old motor out and put the new one in. It fits. Now I can switch it on."

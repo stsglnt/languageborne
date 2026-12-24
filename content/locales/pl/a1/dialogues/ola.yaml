@@ -87,7 +87,7 @@ nodes:
   lost:
     say: "Nie… to nie tak brzmiało. Spróbujmy później."
     en: "No… that's not how it went. Let's try later."
-    end: true
+    retry: true
   later:
     say: "Dobrze. Będę tutaj. Mikrofon też."
     en: "All right. I'll be here. So will the microphone."

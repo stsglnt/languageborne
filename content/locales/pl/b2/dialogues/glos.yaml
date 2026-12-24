@@ -74,8 +74,7 @@ nodes:
     script: garbled
     say: "Twoje słowa się skończyły. Zostań tutaj. Nie słucham."
     en: "Your words have run out. Stay here. I'm not listening."
-    effects: [{ unset: palac.stand-seen }]
-    end: true
+    retry: true
   again:
     say: "Słyszysz? Miasto mówi. Wszystkimi językami naraz. Ja tu zostanę."
     en: "Do you hear? The city is talking. In every language at once. I'll stay here."

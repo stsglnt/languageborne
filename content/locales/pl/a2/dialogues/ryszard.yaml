@@ -131,7 +131,7 @@ nodes:
   wrong:
     say: "Hm. Jeszcze pan nie pamięta. Niech pan wróci, jak pan sobie przypomni."
     en: "Hm. You don't remember yet. Come back when it comes back to you."
-    end: true
+    retry: true
   again:
     say: "W nocy słyszę radio Kasi, tam, w namiocie. A ja siedzę tutaj i pilnuję świeczek. Kiedy zgasną, znowu zapomnimy."
     en: "At night I hear Kasia's radio, over in the tent. And I sit here and keep the candles going. When they go out, we'll forget again."

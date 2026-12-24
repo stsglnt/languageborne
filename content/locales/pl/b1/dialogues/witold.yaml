@@ -58,7 +58,7 @@ nodes:
     script: garbled
     say: "Złe słowa. Odejdź!"
     en: "Wrong words. Go away!"
-    end: true
+    retry: true
   again:
     say: "Książki są bezpieczne. Niech pan idzie do Pałacu. I niech pan powie wszystkim, że książki czekają."
     en: "The books are safe. Go to the Palace. And tell everyone the books are waiting."

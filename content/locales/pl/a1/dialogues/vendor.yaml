@@ -55,7 +55,7 @@ nodes:
   fail:
     say: "Przepraszam, nie rozumiem. Tutaj mówimy po polsku albo wcale."
     en: "Sorry, I don't understand. Here we speak Polish or not at all."
-    end: true
+    retry: true
 
   again:
     say: "Dobry wieczór. Jeszcze kawę?"

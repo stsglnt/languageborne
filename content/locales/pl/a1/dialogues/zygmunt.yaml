@@ -31,7 +31,7 @@ nodes:
   wrong:
     say: "Na pewno? Nie pasuje, nie oddaję pieniędzy. Proszę iść i jeszcze raz zobaczyć."
     en: "Are you sure? If it doesn't fit, no refunds. Go and have another look."
-    end: true
+    retry: true
   right:
     say: "Osiem. Dobry silnik. Stary, ale cichy jak kot."
     en: "Eight. A good motor. Old, but quiet as a cat."
@@ -51,7 +51,7 @@ nodes:
   firm:
     say: "Nie rozumiem. Trzydzieści to trzydzieści."
     en: "I don't understand. Thirty is thirty."
-    end: true
+    retry: true
   haggle:
     say: "Za drogo? Za drogo… Dawno nikt tak do mnie nie mówił. Jak miło! Dobrze: dwadzieścia."
     en: "Too expensive? Too expensive… Nobody has said that to me for ages. How nice! All right: twenty."

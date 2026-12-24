@@ -30,7 +30,7 @@ nodes:
   wrong:
     say: "Nie. W tym pokoju nikt nie śpi. Proszę jeszcze raz posłuchać gościa."
     en: "No. Nobody sleeps in that room. Listen to the guest once more."
-    end: true
+    retry: true
   key:
     say: "Sześć! Dobrze. Proszę, klucz."
     en: "Six! Good. Here's the key."

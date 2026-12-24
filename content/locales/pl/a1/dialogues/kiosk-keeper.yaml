@@ -66,7 +66,7 @@ nodes:
   fail:
     say: "Hm. Słowa się panu mylą. Proszę spróbować jeszcze raz."
     en: "Hm. You're mixing up the words. Please try again."
-    end: true
+    retry: true
 
   again:
     say: "Wie pan, dziś zapomniałam słowa „gazeta”. Ja, w kiosku! Ławka jest obok, może pan tam odpocząć."

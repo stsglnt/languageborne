@@ -27,13 +27,37 @@ export function wordsIn(line: string, c: Content): string[] {
   return out;
 }
 
+/** after a wrong answer: the same question again, or later */
+export const AGAIN = [
+  { pl: 'Spróbuję jeszcze raz.', en: "I'll try again." },
+  { pl: 'Wrócę później.', en: "I'll come back later." },
+];
+
+/** the first node a talk would really begin with now, past its branches */
+function entryOf(d: Dialogue, state: GameState): string {
+  let id = d.start;
+  for (let i = 0; i < 20 && d.nodes[id]?.branch; i++) id = d.nodes[id].branch!.find(b => state.check(b.when))?.next ?? '';
+  return id;
+}
+
 export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState, c: Content, names: (id: string) => string, start = d.start): Promise<string[]> {
   const visited: string[] = [];
   let id: string | undefined = start;
+  /** the question he was asked last, and the line that led to it */
+  let asked: string | undefined, lead: string | undefined;
+  // he left at a question he got wrong: the talk goes on from there, unless something has happened since
+  const left = start === d.start ? state.s.resume?.[d.id] : undefined;
+  if (left && d.nodes[left.at]?.test && left.entry === entryOf(d, state)) {
+    id = asked = left.at;
+    lead = left.line;
+    const n = lead ? d.nodes[lead] : undefined;
+    if (n?.say) await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '', n.script);
+  }
   const label = (item: string) => itemLabel(c, item, i => state.count(i), k => state.check(k));
   for (let steps = 0; id && steps < 200; steps++) {
     const n: Dialogue['nodes'][string] | undefined = d.nodes[id];
     if (!n) throw new Error(`dialogue ${d.id}: no node "${id}"`);
+    const before = visited.at(-1);
     visited.push(id);
     if (n.branch) { id = n.branch.find(b => state.check(b.when))?.next; continue; }
     state.apply(n.effects, label);
@@ -45,8 +69,10 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
     if (n.test) {
       const t = c.tests.get(n.test);
       if (!t) throw new Error(`dialogue ${d.id}: no test "${n.test}"`);
+      if (asked !== id) { asked = id; lead = before && d.nodes[before].say ? before : undefined; }
       const ok = await ui.test(t);
       state.testResult(t.id, ok, t.words ?? []);
+      if (ok) state.resumeAt(d.id);
       id = ok ? n.pass : n.fail;
       continue;
     }
@@ -54,6 +80,12 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
       const open = n.choices.filter(ch => state.check(ch.when));
       const pick = await ui.choose(open.map(({ pl, en }) => ({ pl, en })));
       id = open[pick]?.next;
+      continue;
+    }
+    if (n.retry && asked) {
+      state.resumeAt(d.id, { at: asked, line: lead, entry: entryOf(d, state) });
+      if (await ui.choose(AGAIN) !== 0) break;
+      id = asked;
       continue;
     }
     if (n.end) break;

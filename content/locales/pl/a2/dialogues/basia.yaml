@@ -104,7 +104,7 @@ nodes:
   confused:
     say: "Słucham? Nie rozumiem. Na bazarze trzeba mówić jasno!"
     en: "Pardon? I don't follow. At the market you have to speak clearly!"
-    end: true
+    retry: true
   again:
     say: "Jabłka dzisiaj są piękne. Henryk zawsze kupował u mnie pół kilo. Przed wypadkiem."
     en: "The apples are lovely today. Henryk always bought half a kilo from me. Before the accident."

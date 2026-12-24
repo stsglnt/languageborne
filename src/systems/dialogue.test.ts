@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { indexContent } from '../content';
 import type { Test } from '../content/types';
-import { runDialogue, wordsIn, type DialogueUI } from './dialogue';
+import { AGAIN, runDialogue, wordsIn, type DialogueUI } from './dialogue';
 import { tramSpeed } from '../game/tramspeed';
 import { beenAcross, freshSave, GameState } from './state';
 
@@ -13,7 +13,8 @@ function scriptedUI(answers: Record<string, boolean>): DialogueUI & { lines: str
     lines,
     async line(_s, pl) { lines.push(pl); },
     async picture(_i, pl) { lines.push(pl); },
-    async choose() { return 0; },
+    // (after a wrong answer he leaves: the same answers would only be wrong again)
+    async choose(o) { return o === AGAIN ? 1 : 0; },
     async test(t: Test) { return answers[t.id] ?? true; },
     close() {},
   };
@@ -52,6 +53,51 @@ describe('kiosk keeper dialogue', () => {
     expect(path.at(-1)).toBe('bye-soft');
     expect(g.count('bilet')).toBe(1);
     expect(g.s.slowa).toBe(12);
+  });
+});
+
+describe('a mistake', () => {
+  const d = c.dialogues.get('kiosk-keeper')!, names = (id: string) => id;
+  /** wrong the first `times` times at `test`; after a mistake he tries again (0) or leaves (1) */
+  const clumsy = (test: string, times: number, then: 0 | 1) => {
+    const ui = scriptedUI({}), asked: string[] = [];
+    return Object.assign(ui, { asked, async choose(o: unknown) { return o === AGAIN ? then : 0; }, async test(t: Test) { asked.push(t.id); return t.id !== test || times-- <= 0; } });
+  };
+
+  it('is put right at the same question', async () => {
+    const g = new GameState(freshSave('t', 0, 0)), ui = clumsy('intro-not-from-here', 2, 0);
+    await runDialogue(d, ui, g, c, names);
+    expect(ui.asked).toEqual(['greet-reply', 'intro-not-from-here', 'intro-not-from-here', 'intro-not-from-here', 'greet-thank-you']);
+    expect(g.count('bilet')).toBe(1);
+    expect(g.s.resume).toEqual({});
+  });
+
+  it('is where the talk goes on when he comes back, also from a save', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    await runDialogue(d, clumsy('intro-not-from-here', 1, 1), g, c, names);
+    const later = new GameState(JSON.parse(JSON.stringify(g.s))), ui = clumsy('', 0, 0);
+    await runDialogue(d, ui, later, c, names);
+    expect(ui.asked).toEqual(['intro-not-from-here', 'greet-thank-you']);
+    expect(later.count('bilet')).toBe(1);
+  });
+
+  it('is forgotten once the talk would begin elsewhere', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    await runDialogue(d, clumsy('intro-not-from-here', 1, 1), g, c, names);
+    g.set('centralna.met-kiosk');
+    const ui = clumsy('', 0, 0);
+    await runDialogue(d, ui, g, c, names);
+    expect(ui.asked).toEqual([]);
+  });
+
+  it('never ends the Voice, and the drip stand stays what it is', async () => {
+    const g = new GameState(freshSave('t', 0, 0));
+    await runDialogue(c.dialogues.get('glos')!, clumsy('glos-tongue', 1, 1), g, c, names);
+    expect(g.has('palac.stand-seen')).toBe(true);
+    const ui = clumsy('', 0, 0);
+    await runDialogue(c.dialogues.get('glos')!, ui, g, c, names);
+    expect(ui.asked).toEqual(['glos-tongue', 'glos-give']);
+    expect(g.has('palac.glos-restored')).toBe(true);
   });
 });
 

@@ -79,7 +79,7 @@ nodes:
   wrong:
     say: "Hm. Niech pan jeszcze trochę poczyta i wróci. Ja nigdzie nie idę."
     en: "Hm. Read a bit more and come back. I'm not going anywhere."
-    end: true
+    retry: true
   again:
     say: "Puste miejsca nie potrzebują desek, proszę pana. A potem niech pan uważa: ktoś pilnuje tu książek, których sam nie pamięta."
     en: "Empty spaces don't need boards, sir. And after that, watch out: someone here guards books he can't remember himself."

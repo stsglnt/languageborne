@@ -36,7 +36,7 @@ nodes:
   wrong:
     say: "Nie, tego bym nie napisał. Gdyby pan spojrzał na nią jeszcze raz, pod światło…"
     en: "No, I wouldn't have written that. If you looked at it once more, against the light…"
-    end: true
+    retry: true
   wrote:
     say: "Tak… To jest to. Trzy lata pisałem, a dziś…"
     en: "Yes… That's it. Three years I've been writing, and today…"

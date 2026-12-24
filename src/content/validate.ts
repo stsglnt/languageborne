@@ -124,9 +124,12 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       n.effects?.forEach(e => effect(where, e));
       if (n.test && !c.tests.has(n.test)) err(where, `unknown test "${n.test}"`);
       if (n.test && (!n.pass || !n.fail)) err(where, 'a test node needs both pass and fail');
+      // nobody goes through a whole talk again for one mistake
+      const f = n.fail ? nodes[n.fail] : undefined;
+      if (f?.end && !f.effects?.length && nodes[n.pass!] && !nodes[n.pass!].end) err(where, `a wrong answer ends the talk at "${n.fail}"; mark that node \`retry: true\` instead of \`end\``);
       if (n.say && !n.en) err(where, 'a line needs its English translation (en)');
       if (n.script !== 'garbled') pl(where, n.say);
-      const exits = !!(n.next || n.choices?.length || n.test || n.branch?.length || n.end);
+      const exits = !!(n.next || n.choices?.length || n.test || n.branch?.length || n.end || n.retry);
       if (!exits) warn(where, 'node has no way on; mark it `end: true` if the conversation ends here');
     }
     // nodes nobody can reach (the narrator's nodes are entry points of their own)

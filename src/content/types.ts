@@ -76,6 +76,8 @@ export interface DialogueNode {
   branch?: { when?: Condition; next: string }[];
   /** the conversation ends after this node */
   end?: boolean;
+  /** what a wrong answer gets (a `fail` leads here): he may answer the same question again at once, or leave and come back to it */
+  retry?: boolean;
 }
 
 export interface Dialogue {

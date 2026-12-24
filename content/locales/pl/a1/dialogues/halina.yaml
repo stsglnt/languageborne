@@ -69,7 +69,7 @@ nodes:
   stranger:
     say: "Nie znam pana. Proszę iść."
     en: "I don't know you. Please go."
-    end: true
+    retry: true
   again:
     say: "Kod to dziesięć. Maszyna przy moście lubi liczby, nie lubi pytań. Po drugiej stronie ludzie podobno pamiętają więcej."
     en: "The code is ten. The machine by the bridge likes numbers, it doesn't like questions. They say people on the other side remember more."

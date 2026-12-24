@@ -12,6 +12,9 @@ export const FAIL_COST = 3;
 
 export interface Echo { map: string; x: number; z: number; slowa: number }
 
+/** the question (`at`), the line that led to it, and where the talk would begin otherwise: once that changes, it begins there */
+export interface Resume { at: string; line?: string; entry: string }
+
 export interface SaveState {
   /** 3: the silent city (no occupier; words come back with the story). Older saves start over. */
   version: 3;
@@ -36,6 +39,8 @@ export interface SaveState {
   taken: string[];
   /** words the player clicked to keep (systems/kept); missing in saves from before there were any */
   words?: Kept[];
+  /** talks he left at a question he got wrong, by dialogue id: they go on from there (systems/dialogue) */
+  resume?: Record<string, Resume>;
 }
 
 export function freshSave(map: string, x: number, z: number, facing = 0): SaveState {
@@ -99,6 +104,14 @@ export class GameState {
     if (!n) return;
     this.s.slowa = Math.max(0, this.s.slowa + n);
     this.onNotice(`${n > 0 ? '+' : '−'}${Math.abs(n)} ${slowaWord(n)}`, `${n > 0 ? '+' : '−'}${Math.abs(n)} words`);
+    this.onChange();
+  }
+
+  /** remembers (or, without `r`, forgets) the question a talk goes on from */
+  resumeAt(dialogue: string, r?: Resume) {
+    if (!r && !this.s.resume?.[dialogue]) return;
+    const { [dialogue]: _, ...rest } = this.s.resume ?? {};
+    this.s.resume = r ? { ...rest, [dialogue]: r } : rest;
     this.onChange();
   }
 

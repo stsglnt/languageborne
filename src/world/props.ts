@@ -1322,8 +1322,8 @@ const builders: Record<string, Builder> = {
         }
       }
       g.add(box(0.9, 1.7, 0.06, M.paint(0x3a2418), x, 0, d / 2 + 0.01));
-      const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 12, 1, false, 0, Math.PI), M.paint(0x3a2418));
-      arch.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+      const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 24, 1, false, Math.PI / 2, Math.PI), M.paint(0x3a2418));
+      arch.rotation.x = Math.PI / 2;
       arch.position.set(x, 1.7, d / 2 + 0.01);
       g.add(arch);
     }

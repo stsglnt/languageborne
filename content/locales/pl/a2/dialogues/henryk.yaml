@@ -53,7 +53,7 @@ nodes:
     script: garbled
     say: "Złe słowa. Proszę odejść."
     en: "Wrong words. Please go away."
-    end: true
+    retry: true
   again:
     say: "Bilety, proszę… Żartuję. Niech pan idzie. Radio czeka."
     en: "Tickets, please… Just kidding. Go on. The radio's waiting."

@@ -35,7 +35,7 @@ nodes:
   wrong:
     say: "Takiego płaszcza nie przyjmowano. Proszę ustalić szczegóły i wrócić."
     en: "No such coat was ever taken in. Kindly establish the details and come back."
-    end: true
+    retry: true
   formal:
     say: "Owszem, jest taki. Pozostaje kwestia formy. Rzeczy zwraca się temu, kto umie o nie poprosić."
     en: "Indeed, there is one. There remains the matter of form. Things are returned to those who know how to ask for them."
@@ -47,7 +47,7 @@ nodes:
   rude:
     say: "Pan wybaczy, ale nie takim tonem. Za tą ladą czas się zatrzymał, maniery również."
     en: "Forgive me, but not in that tone. Behind this counter time has stopped, and so have manners."
-    end: true
+    retry: true
   give:
     say: "Od razu lepiej. Oto on. Proszę przekazać tej pani, że nie był noszony. Płaszcze tego nie lubią."
     en: "Much better. Here it is. Please tell the lady it hasn't been worn. Coats don't care for that."
@@ -88,7 +88,7 @@ nodes:
   not-yet:
     say: "Blisko, a jednak obok. Proszę pomyśleć, co by to znaczyło, gdyby rękawiczka została tam znaleziona."
     en: "Close, and yet wide of the mark. Think what it would mean if the glove had been found there."
-    end: true
+    retry: true
   never-read:
     say: "Nigdy nie został… Dwadzieścia lat byłem przekonany, że przeczytała. Że wie, gdzie jestem, i po prostu nie przychodzi. Ale rękawiczki nie oddała, więc czekałem."
     en: "It was never… For twenty years I was convinced she had read it. That she knew where I was and simply didn't come. But she hadn't handed in the glove, so I waited."

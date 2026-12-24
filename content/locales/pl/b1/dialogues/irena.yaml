@@ -27,7 +27,7 @@ nodes:
   wrong-if:
     say: "Nie, nie. Kiedy coś jest tylko marzeniem, mówimy: „Gdybym miał farby, namalowałbym…”. Niech pan to sobie powtórzy i wróci."
     en: "No, no. When something is only a dream we say: “If I had paints, I would paint…”. Say it to yourself a few times and come back."
-    end: true
+    retry: true
   show:
     say: "Pięknie pan mówi. Mam tu teczkę starych szkiców. Chce pan zobaczyć?"
     en: "You speak beautifully. I have a folder of old sketches here. Would you like to see?"
@@ -53,7 +53,7 @@ nodes:
   wrong:
     say: "Hm. Chyba jest pan zmęczony. Proszę usiąść, odpocząć i wrócić."
     en: "Hm. I think you're tired. Sit down, rest, and come back."
-    end: true
+    retry: true
   again:
     say: "Maluję dalej. Gdybym skończyła przed świtem, byłoby pięknie. Ale nie skończę. Wie pan, że pana też kiedyś narysowałam? Leżał pan i patrzył w sufit. Nie pamięta pan?"
     en: "I keep painting. If I finished before dawn, it would be lovely. But I won't. Did you know I drew you once, too? You were lying down, looking at the ceiling. You don't remember?"

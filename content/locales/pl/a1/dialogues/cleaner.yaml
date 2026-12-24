@@ -70,7 +70,7 @@ nodes:
   fail:
     say: "Nie, nie… Liczymy jeszcze raz. Proszę przyjść później."
     en: "No, no… We'll count again. Please come back later."
-    end: true
+    retry: true
 
   again:
     say: "Osiem, dziewięć, dziesięć… Dobry wieczór! Ja dalej liczę. I myję. Tutaj wszystko musi być czyste. Może wtedy słowa wrócą?"

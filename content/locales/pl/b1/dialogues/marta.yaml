@@ -63,7 +63,7 @@ nodes:
   wrong:
     say: "Hmm, nie do końca cię rozumiem. Pomyśl i wróć, poczekam."
     en: "Hmm, I don't quite get you. Think about it and come back, I'll wait."
-    end: true
+    retry: true
   again:
     say: "Mój profesor uważał, że miasta już kiedyś tak milkły, tylko nikt tego nie zapisał. A archiwista? Moim zdaniem nie jest zły, tylko zapomniał. Ktoś, kto maluje z pamięci, chyba myśli tak samo."
     en: "My professor believed that cities had fallen silent like this before, only nobody wrote it down. And the archivist? In my opinion he isn't evil, he's just forgotten. I think someone who paints from memory feels the same."
