@@ -34,7 +34,7 @@ export class DialogueBox implements DialogueUI {
     host.append(this.el);
   }
 
-  private frame(speaker: string, body: string, foot = '', kind: '' | 'slip' | 'thought' = '') {
+  private frame(speaker: string, body: string, foot = '', kind: '' | 'slip' | 'thought' | 'asks' = '') {
     this.open = true;
     this.el.hidden = false;
     this.el.className = `dlg ${kind}`.trim();
@@ -125,8 +125,9 @@ export class DialogueBox implements DialogueUI {
     this.settling = stop;
   }
 
-  choose(options: { pl: string; en: string }[]): Promise<number> {
-    this.frame('', `<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b>${esc(o.pl)}${this.en(o.en)}</button>`).join('')}</div>`);
+  choose(options: { pl: string; en: string }[], ask?: { pl: string; en: string }): Promise<number> {
+    const q = ask ? `<div class="pl">${esc(ask.pl)}</div>${this.en(ask.en)}` : '';
+    this.frame('', `${q}<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b>${esc(o.pl)}${this.en(o.en)}</button>`).join('')}</div>`, '', ask ? 'asks' : '');
     return this.pickButton(options.length);
   }
 

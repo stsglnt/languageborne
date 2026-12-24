@@ -3,7 +3,7 @@
 export type Way = 'left' | 'right' | 'on';
 
 /** turns until the corridor that leads out */
-export const TURNS = 6;
+export const TURNS = 12;
 
 /** the ways that go on from the end of a corridor: always one to a side; straight on now and then, but never twice running */
 export function waysOn(rand: () => number, straightBefore: boolean): Way[] {

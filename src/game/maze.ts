@@ -17,7 +17,7 @@ const H = 1.5, D = 0.4, TALL = 4.4;
 /** he has gone down a corridor once he is this far in: then what was behind him is another one */
 const IN = 3;
 /** after so many turns somebody stands at the end */
-const BOY = 4;
+const BOY = 8;
 const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]] as const;
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -112,7 +112,7 @@ export class Maze {
 
   // ---------- building ----------
   private build(k: number, x: number, z: number, len: number, turns: number, on: boolean): Hall {
-    const root = new THREE.Group(), walls: THREE.Group[] = [], { mats } = this, tall = 1 + turns * 0.09, top = TALL * tall;
+    const root = new THREE.Group(), walls: THREE.Group[] = [], { mats } = this, tall = 1 + (turns / TURNS) * 0.54, top = TALL * tall;
     root.position.set(x, 0, z);
     root.rotation.y = (k * Math.PI) / 2;
     const out = turns >= TURNS, ways = out ? [] : waysOn(Math.random, on), end = out ? len : len + 2 * H;
@@ -172,7 +172,7 @@ export class Maze {
       shelf(root, 'wide', 0, end + D / 2, Math.PI);
       this.box(hall, -H, H, end, end + D);
       const sign = this.def.signs[Math.min(turns, this.def.signs.length - 1)];
-      if (sign) root.add(buildProp({ kind: 'neon', at: [0, end - 0.08, 2.55], rot: 180, size: [Math.min(2.7, 0.3 + sign.length * 0.17), 0.46], text: sign, script: 'pl', glow: turns > 3 ? '#ff2a30' : 'amber', seed: turns }).root);
+      if (sign) root.add(buildProp({ kind: 'neon', at: [0, end - 0.08, 2.55], rot: 180, size: [Math.min(2.7, 0.3 + sign.length * 0.17), 0.46], text: sign, script: 'pl', glow: turns > TURNS / 2 ? '#ff2a30' : 'amber', seed: turns }).root);
     }
     this.root.add(root);
     return hall;

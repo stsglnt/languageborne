@@ -147,11 +147,12 @@
 .voice span { font-family: var(--speech); font-style: italic; font-size: clamp(19px, 1.9vw, 24px); color: var(--ink); opacity: .78; text-shadow: 0 1px 3px #000; }
 .voice em { display: block; font-family: var(--type); font-style: normal; font-size: 13px; color: var(--muted); margin-top: 4px; }
 
-/* what he thinks while he walks on: low in the picture, like a line under a film */
-.thought { position: fixed; bottom: 12%; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(760px, 86vw); text-align: center; pointer-events: none; opacity: 0; transition: opacity 1s; z-index: 4; }
-.thought.on { opacity: 1; }
-.thought span { font-family: var(--speech); font-style: italic; font-size: clamp(20px, 2.1vw, 27px); line-height: 1.35; color: var(--ink); text-shadow: 0 0 10px #000, 0 1px 3px #000, 0 0 2px #000; }
-.thought em { display: block; font-family: var(--type); font-style: normal; font-size: 14px; color: var(--ink); opacity: .75; margin-top: 6px; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+/* what he thinks while he walks on: low in the picture, like a line under a film.
+   (Not `.thought`: that is the dialogue box when he thinks) */
+.musing { position: fixed; bottom: 12%; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(760px, 86vw); text-align: center; pointer-events: none; opacity: 0; transition: opacity 1s; z-index: 4; }
+.musing.on { opacity: 1; }
+.musing span { font-family: var(--speech); font-style: italic; font-size: clamp(20px, 2.1vw, 27px); line-height: 1.35; color: var(--ink); text-shadow: 0 0 10px #000, 0 1px 3px #000, 0 0 2px #000; }
+.musing em { display: block; font-family: var(--type); font-style: normal; font-size: 14px; color: var(--ink); opacity: .75; margin-top: 6px; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 
 /* something happened by itself: a sign across the upper third, between two thin lines */
 .event { position: fixed; top: 24%; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(620px, 88vw); padding: 12px 34px 11px; text-align: center; pointer-events: none; z-index: 4;

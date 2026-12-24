@@ -10,7 +10,8 @@ export interface DialogueUI {
   line(speaker: string, pl: string, en: string, script?: 'garbled'): Promise<void>;
   /** a comic page, full screen, until it is turned */
   picture(image: string, pl: string, en: string): Promise<void>;
-  choose(options: { pl: string; en: string }[]): Promise<number>;
+  /** `ask`: the question they answer, shown above them */
+  choose(options: { pl: string; en: string }[], ask?: { pl: string; en: string }): Promise<number>;
   /** runs a test, returns whether it was passed */
   test(test: Test): Promise<boolean>;
   close(): void;
@@ -64,7 +65,7 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
     if (n.say) {
       if (n.script !== 'garbled') state.meet(wordsIn(n.say, c));
       if (n.image) await ui.picture(n.image, n.say, n.en ?? '');
-      else await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '', n.script);
+      else if (!n.ask) await ui.line(names(n.by ?? d.speaker), n.say, n.en ?? '', n.script);
     }
     if (n.test) {
       const t = c.tests.get(n.test);
@@ -78,7 +79,7 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
     }
     if (n.choices) {
       const open = n.choices.filter(ch => state.check(ch.when));
-      const pick = await ui.choose(open.map(({ pl, en }) => ({ pl, en })));
+      const pick = await ui.choose(open.map(({ pl, en }) => ({ pl, en })), n.ask && n.say ? { pl: n.say, en: n.en ?? '' } : undefined);
       id = open[pick]?.next;
       continue;
     }

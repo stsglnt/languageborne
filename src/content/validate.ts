@@ -134,6 +134,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       // nobody goes through a whole talk again for one mistake
       const f = n.fail ? nodes[n.fail] : undefined;
       if (f?.end && !f.effects?.length && nodes[n.pass!] && !nodes[n.pass!].end) err(where, `a wrong answer ends the talk at "${n.fail}"; mark that node \`retry: true\` instead of \`end\``);
+      if (n.ask && (!n.say || !n.choices?.length)) err(where, '`ask` needs a line and its choices');
       if (n.say && !n.en) err(where, 'a line needs its English translation (en)');
       if (n.script !== 'garbled') pl(where, n.say);
       const exits = !!(n.next || n.choices?.length || n.test || n.branch?.length || n.end || n.retry);

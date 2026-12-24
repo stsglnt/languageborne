@@ -30,19 +30,28 @@ nodes:
     en: "The archivist is standing in front of the archive door. As long as he's here, nobody gets in."
     end: true
   # the library without a plan (map labirynt): said while he walks, after so many turns
-  maze-2:
-    say: "Znowu książki. Przecież już tędy szedłem."
-    en: "Books again. But I've already been this way."
-    end: true
   maze-3:
     say: "Skręciłem trzy razy i ciągle jestem w tym samym miejscu. Jakby ktoś przestawiał regały, kiedy nie patrzę."
     en: "I've turned three times and I'm still in the same place. As if someone were moving the shelves when I'm not looking."
     end: true
   maze-5:
-    say: "Na każdej książce ten sam tytuł: „Obudź się”. Tracę rozum. A może to wszystko mi się śni? Gdybym spał, czy wiedziałbym o tym?"
-    en: "The same title on every book: “Wake up”. I'm losing my mind. Or am I dreaming all of this? If I were asleep, would I know?"
+    say: "Oglądam się za siebie, a tam inny korytarz. Nie ten, którym przyszedłem."
+    en: "I look back, and there's a different corridor there. Not the one I came by."
     end: true
-  maze-6:
+  maze-7:
+    say: "Na każdej książce ten sam tytuł: „Obudź się”. Czy to wszystko mi się śni? Gdybym spał, czy wiedziałbym o tym?"
+    en: "The same title on every book: “Wake up”. Am I dreaming all of this? If I were asleep, would I know?"
+    end: true
+  # (after the boy: „Zapomniałeś o nich.”)
+  maze-9:
+    say: "„O nich”? O kim zapomniałem? Znam ten głos, ale nie wiem skąd."
+    en: "“Them”? Who have I forgotten? I know that voice, but I don't know where from."
+    end: true
+  maze-10:
+    say: "Tracę rozum. Nie wiem, czy chodzę tu godzinę, czy rok. Może wcale nie chodzę."
+    en: "I'm losing my mind. I don't know if I've been walking here for an hour or a year. Maybe I'm not walking at all."
+    end: true
+  maze-12:
     say: "Światło. Tam, gdzie powinna być ściana."
     en: "Light. Where there should be a wall."
     end: true
@@ -54,7 +63,7 @@ nodes:
   maze-again:
     say: "Znowu ta krawędź. I znowu plac w dole. Już wiem, co trzeba zrobić."
     en: "This edge again. And the square below again. I know what to do now."
-    end: true
+    next: maze-jump
   maze-end:
     say: "Tu kończy się podłoga. I miasto też się kończy. Dalej nie ma nic, nawet mgły."
     en: "This is where the floor ends. And the city ends too. Beyond it there's nothing, not even fog."
@@ -68,8 +77,13 @@ nodes:
     en: "Either I'm losing my mind or I'm asleep. If this is a dream, I only have to wake up. When you fall in a dream, you always wake before you hit the ground."
     next: maze-jump
   maze-jump:
-    say: "Więc skoczę."
-    en: "So I'll jump."
+    say: "Skoczyć?"
+    en: "Jump?"
+    # the only way out, but the player has to say so
+    ask: true
+    choices:
+      - { pl: "Tak.", en: "Yes.", next: maze-leap }
+  maze-leap:
     end: true
   maze-landed:
     say: "Stoję na placu Defilad. Nic mnie nie boli, tylko serce mi wali. Nie obudziłem się. Albo obudziłem się właśnie tutaj."

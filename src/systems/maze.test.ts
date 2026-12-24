@@ -9,7 +9,8 @@ const walk = (rand: () => number, pick: (ways: Way[]) => Way) => {
 };
 
 describe('the library without a map', () => {
-  it('lets him out whichever way he goes, after six turns at least', () => {
+  it('is a long walk', () => expect(TURNS).toBeGreaterThanOrEqual(12));
+  it('lets him out whichever way he goes, after twelve turns at least', () => {
     const picks: ((w: Way[]) => Way)[] = [w => w[0], w => w.at(-1)!, w => (w.includes('on') ? 'on' : w[0]), w => w[Math.floor(Math.random() * w.length)]];
     for (const pick of picks) for (let i = 0; i < 200; i++) {
       const halls = walk(Math.random, pick);

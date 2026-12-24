@@ -42,7 +42,7 @@ export class Hud {
     this.notices = el(host, 'notices');
     this.voiceEl = el(host, 'voice');
     this.eventEl = el(host, 'event');
-    this.thoughtEl = el(host, 'thought');
+    this.thoughtEl = el(host, 'musing');
     this.foundEl = el(host, 'found');
     this.prompt = el(host, 'prompt');
     // (on the way down: the row may be written anew before the finger is up)

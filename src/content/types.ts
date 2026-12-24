@@ -67,6 +67,8 @@ export interface DialogueNode {
   by?: string;
   /** go here after the line */
   next?: string;
+  /** the line is a question that stays on the screen above its `choices` */
+  ask?: true;
   /** player replies; each may need a condition */
   choices?: { pl: string; en: string; next: string; when?: Condition }[];
   /** a language test: where to go when passed or failed */
