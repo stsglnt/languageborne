@@ -92,6 +92,7 @@ export class Player {
 
   /** `move` is the wanted direction on the ground, length 0..1; he walks unless told to `run` */
   update(dt: number, move: THREE.Vector3, run = false) {
+    this.model.torch.walls = this.collision;
     this.pace += ((run ? RUN_SPEED : WALK_SPEED) - this.pace) * (1 - Math.exp(-dt * 8));
     // seated: stay put until you move (any direction or a click somewhere gets him up)
     if (this.seat) {

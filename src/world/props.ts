@@ -205,7 +205,7 @@ const builders: Record<string, Builder> = {
     const [w, d, h] = def.size ?? [4, 0.4, 3];
     const mat = def.color ? M.paint(new THREE.Color(def.color).getHex()) : M.concrete;
     g.add(box(w, h, d, mat));
-    return { colliders: def.solid === false ? [] : [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: def.occlude !== false && h > 1.6 };
+    return { colliders: def.solid === false ? [] : [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), cut: h < 1 }], anchors: [], occluder: def.occlude !== false && h > 1.6 };
   },
 
   /** the neon kiosk: a checkpoint. Front faces +z before rotation */

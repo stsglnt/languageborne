@@ -1,14 +1,28 @@
 // Ground-plane collision: the world is boxes (x/z), actors are circles. Movement is resolved one axis at a
 // time, so you slide along walls instead of sticking to them.
 
-/** `low`: waist high (a boom barrier, a bench, a crate): it stops you walking, but blows and looks go over it */
-export interface Box { minX: number; maxX: number; minZ: number; maxZ: number; low?: boolean }
+/** `low`: waist high (a boom barrier, a bench, a crate): it stops you walking, but blows and looks go over it.
+ *  `cut`: the front wall of a room, drawn low so one can see in: to light it is a whole wall */
+export interface Box { minX: number; maxX: number; minZ: number; maxZ: number; low?: boolean; cut?: boolean }
 
 function overlaps(b: Box, x: number, z: number, r: number): boolean {
   const cx = Math.max(b.minX, Math.min(x, b.maxX));
   const cz = Math.max(b.minZ, Math.min(z, b.maxZ));
   const dx = x - cx, dz = z - cz;
   return dx * dx + dz * dz < r * r;
+}
+
+/** where along the segment from (x, z) by (dx, dz) it enters a box, 0..1 (0: it starts inside); null if it misses */
+function entry(b: Box, x: number, z: number, dx: number, dz: number): number | null {
+  let t0 = 0, t1 = 1;
+  for (const [p, d, lo, hi] of [[x, dx, b.minX, b.maxX], [z, dz, b.minZ, b.maxZ]]) {
+    if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return null; continue; }
+    let a = (lo - p) / d, c = (hi - p) / d;
+    if (a > c) [a, c] = [c, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, c);
+    if (t0 > t1) return null;
+  }
+  return t0;
 }
 
 /** push a circle at (x, z) out of one box along the shortest way */
@@ -44,19 +58,15 @@ export class Collision {
   /** does a wall or prop stand between two points? (slab test of the segment against each box)
    *  With `over`, low things don't count: that is what a blow and a look ask. */
   lineBlocked(x1: number, z1: number, x2: number, z2: number, over = false): boolean {
-    const dx = x2 - x1, dz = z2 - z1;
-    return this.boxes.some(b => {
-      if (over && b.low) return false;
-      let t0 = 0, t1 = 1;
-      for (const [p, d, lo, hi] of [[x1, dx, b.minX, b.maxX], [z1, dz, b.minZ, b.maxZ]]) {
-        if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return false; continue; }
-        let a = (lo - p) / d, c = (hi - p) / d;
-        if (a > c) [a, c] = [c, a];
-        t0 = Math.max(t0, a); t1 = Math.min(t1, c);
-        if (t0 > t1) return false;
-      }
-      return true;
-    });
+    return this.boxes.some(b => !(over && b.low) && entry(b, x1, z1, x2 - x1, z2 - z1) !== null);
+  }
+
+  /** how far light gets from one point toward another before a wall stops it, 0..1 (1: all the way). Low things don't
+   *  stop it, nor does a box it starts in. */
+  lightReach(x1: number, z1: number, x2: number, z2: number): number {
+    let t = 1;
+    for (const b of this.boxes) if (!b.low || b.cut) t = Math.min(t, entry(b, x1, z1, x2 - x1, z2 - z1) || 1);
+    return t;
   }
 
   blocked(x: number, z: number, r: number): boolean {

@@ -121,7 +121,7 @@ export class Traveler {
     t.quaternion.setFromUnitVectors(AHEAD, this.torchDir);
     // held in the palm, between the wrist and the knuckles
     t.position.copy(a.at('R_Hand')).lerp(a.at('R_Finger2'), 0.85);
-    this.torch.update(dt, held && this.root.visible && (striking || this.drawn > 0.8), 1 - lightAt(this.root.position.x, this.root.position.z));
+    this.torch.update(dt, this.root.position, held && this.root.visible && (striking || this.drawn > 0.8), 1 - lightAt(this.root.position.x, this.root.position.z));
     setNear(this.root.position.x, this.root.position.z, this.torch.glow);
 
     this.eat(dt);

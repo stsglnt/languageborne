@@ -38,6 +38,17 @@ describe('line of sight', () => {
     expect(c.lineBlocked(-1, 0, -0.5, 0)).toBe(false);
     expect(c.lineBlocked(0, -3, 0, 3)).toBe(true);
   });
+  it('stops light where the wall begins, not at low things or the box it starts in', () => {
+    const c = new Collision();
+    c.boxes.push({ minX: 1, maxX: 1.4, minZ: -2, maxZ: 2 }, { minX: 0.4, maxX: 0.6, minZ: -2, maxZ: 2, low: true });
+    expect(c.lightReach(0, 0, 4, 0)).toBeCloseTo(0.25);
+    expect(c.lightReach(0, 3, 4, 3)).toBe(1);
+    expect(c.lightReach(0, 0, 0.9, 0)).toBe(1);
+    expect(c.lightReach(1.2, 0, 4, 0)).toBe(1);
+    // the front wall of a room, drawn low
+    c.boxes.push({ minX: -1.2, maxX: -1, minZ: -2, maxZ: 2, low: true, cut: true });
+    expect(c.lightReach(0, 0, -4, 0)).toBeCloseTo(0.25);
+  });
   it('lets a blow over a low barrier, but nobody through it', () => {
     const c = new Collision();
     c.boxes.push({ minX: -0.2, maxX: 0.2, minZ: -2, maxZ: 2, low: true });
