@@ -4,6 +4,7 @@
   prompt: "Tablica: „Kraków, 10:00”. Która to godzina?"
   hint: "The departures board says “Kraków, 10:00”. What time is that? (hours are feminine ordinals: one o'clock is pierwsza)"
   answers: ["dziesiąta", "jest dziesiąta", "to dziesiąta"]
+  use: ["dziesiąty"]
   words: [ktora-godzina, dziesiata, godzina]
   explain: "Hours use the feminine ordinal: (jest) dziesiąta."
 
@@ -47,6 +48,7 @@
   prompt: "Zosia mówi: „Dziękuję panu!” Co odpowiadasz?"
   hint: "Zosia thanks you. What do you answer?"
   answers: ["nie ma za co", "proszę", "proszę bardzo"]
+  oneOf: ["przepraszam", "nie ma za co", "dobranoc"]
   words: [nie-ma-za-co]
 
 - id: bogdan-praga
@@ -54,5 +56,6 @@
   prompt: "Bogdan pokazuje rzekę i most. Dokończ: „Praga jest za …”"
   hint: "Bogdan points at the river and the bridge. Finish it: “Praga is beyond the … (most)” — za takes the instrumental"
   answers: ["mostem", "za mostem", "praga jest za mostem"]
+  use: ["most"]
   words: [za, most]
   explain: "za + instrumental: most → za mostem."

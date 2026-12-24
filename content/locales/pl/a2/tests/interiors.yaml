@@ -1,9 +1,10 @@
 # A2 tests for the yarn shop in Praga: where (przy + locative) and what happened (the past tense).
 - id: teresa-gdzie
   type: typed
-  prompt: "„Gdzie pan znalazł kłębek?” Dokończ: „Kłębek był przy ___.” (kapliczka)"
+  prompt: "„Gdzie pan znalazł kłębek?” Dokończ: „Kłębek był przy ___.”"
   hint: "“Where did you find the ball of wool?” Finish it: “It was by the shrine.” (przy + locative)"
   answers: ["kapliczce", "przy kapliczce", "kłębek był przy kapliczce"]
+  use: ["kapliczka"]
   words: [kapliczka, klebek]
   explain: "przy takes the locative: kapliczka → przy kapliczce."
 - id: roza-welna

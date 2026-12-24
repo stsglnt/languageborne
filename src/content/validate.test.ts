@@ -62,6 +62,15 @@ describe('content validation', () => {
     expect(msgs).toEqual(expect.arrayContaining([expect.stringContaining('needs an id'), 'pickup x: no narrator node "no-such-note"', expect.stringContaining('pickup x: neither')]));
   });
 
+  it('wants the words of every typed answer shown, without giving the answer away', () => {
+    const c = indexContent(), t = c.tests.get('marta-agree')!;
+    const msgs = (over: object) => validate({ ...c, tests: new Map([...c.tests, [t.id, { ...t, ...over } as typeof t]]) }, maps).filter(p => !p.warn).map(p => p.msg);
+    expect(msgs({})).toEqual([]);
+    expect(msgs({ use: undefined })).toEqual([expect.stringContaining('base form')]);
+    expect(msgs({ oneOf: ['a', 'b'] })).toEqual([expect.stringContaining('base form')]);
+    expect(msgs({ use: ['zgadzam się'] })).toEqual([expect.stringContaining('the answer itself')]);
+  });
+
   it('flags Polish that lost its diacritics', () => {
     expect(polishLooksWrong('Dziekuje bardzo')).toContain('dziękuję');
     expect(polishLooksWrong('Dziękuję bardzo')).toBeNull();

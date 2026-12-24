@@ -5,6 +5,7 @@
   prompt: "„Jeden, dwa, trzy…” — co dalej? Napisz słowem."
   hint: "“One, two, three…” What comes next? Write it as a word."
   answers: ["cztery"]
+  oneOf: ["pięć", "cztery", "sześć"]
   words: [cztery]
 
 - id: clean-sum
@@ -19,6 +20,7 @@
   prompt: "Ile ławek jest na peronie? Policz i napisz słowem."
   hint: "How many benches are on the platform? Count them and write the number as a word."
   answers: ["dwie", "dwa", "dwie ławki"]
+  oneOf: ["jeden", "dwa", "trzy", "cztery"]
   words: [dwa]
   explain: "With a feminine noun like „ławka” Polish says „dwie”: dwie ławki."
 

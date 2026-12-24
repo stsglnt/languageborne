@@ -21,9 +21,10 @@
   explain: "zostać + passive participle, matching the noun: LEKSYKON (m.) został zbudowany."
 - id: lis-taken
   type: typed
-  prompt: "„W jednej chwili języki zostały ludziom ___.” (zabrać)"
+  prompt: "„W jednej chwili języki zostały ludziom ___.”"
   hint: "“In a single moment the languages were taken from people.” The participle of zabrać, plural."
   answers: ["zabrane"]
+  use: ["zabrać"]
   words: [zostaly-zabrane, zabrany]
   explain: "języki: a plural of things, so -e: zabrane (people would be zabrani)."
 
@@ -48,9 +49,10 @@
   words: [rozlozony, czesc-klucza]
 - id: wieslaw-fit
   type: typed
-  prompt: "Klik. Ostatnia część weszła na miejsce. „Wszystkie części ___.” (pasować)"
+  prompt: "Klik. Ostatnia część weszła na miejsce. „Wszystkie części ___.”"
   hint: "Click. The last part went into place. “All the parts fit.”"
   answers: ["pasują", "pasują do siebie"]
+  use: ["pasować"]
   words: [pasowac]
   explain: "pasować: pasuje (one), pasują (they)."
 
@@ -78,6 +80,7 @@
   prompt: "„Ty jesteś za to odpowiedzialny.” Zaprzecz całym zdaniem. Zacznij od „Nikt”."
   hint: "“You are responsible for it.” Deny it in a full sentence that begins with “Nobody”."
   answers: ["nikt nie jest odpowiedzialny", "nikt nie jest za to odpowiedzialny", "nikt za to nie jest odpowiedzialny", "nikt nie jest winny", "nikt nie jest temu winny", "nikt nie jest temu winien", "to nie jest niczyja wina", "to nie była niczyja wina"]
+  use: ["nikt", "nie", "być", "odpowiedzialny"]
   words: [odpowiedzialny, wina]
   explain: "Polish keeps both negatives: nikt nie jest."
 - id: glos-tongue
@@ -85,6 +88,7 @@
   prompt: "„Bałeś się?” — „Nie. Nie trzymałem języka za ___. Po prostu go zgubiłem.”"
   hint: "“Were you afraid?” “No. I wasn't holding my tongue (literally: behind my teeth). I simply lost it.”"
   answers: ["zębami"]
+  use: ["ząb"]
   words: [jezyk-za-zebami]
   explain: "za + instrumental: za zębami."
 - id: glos-give
@@ -100,12 +104,14 @@
   prompt: "„Jak się pan nazywa?”"
   hint: "“What's your name?” Your first name and surname. They're on the last page of the diary, and on the card in the archive."
   answers: ["adam wolski", "nazywam się adam wolski", "jestem adam wolski", "wolski adam", "jestem adamem wolskim"]
+  use: ["nazywać się"]
   words: [tozsamosc]
 - id: lis-where
   type: typed
   prompt: "„Gdzie pan jest?”"
   hint: "“Where are you?” Look around: the white light, the bed, the beeping, a drip on a stand."
   answers: ["w szpitalu", "jestem w szpitalu", "szpital", "w szpitalu w warszawie", "jestem w szpitalu w warszawie"]
+  oneOf: ["dworzec", "hotel", "szpital", "pałac"]
   words: [szpital]
   explain: "w + locative: szpital → w szpitalu."
 - id: lis-what
@@ -133,16 +139,18 @@
   explain: "gdybym + past form, then the conditional: zadzwoniłbym."
 - id: exam-passive-1
   type: typed
-  prompt: "„Karetka została ___ od razu.” (wezwać)"
+  prompt: "„Karetka została ___ od razu.”"
   hint: "“The ambulance was called at once.” The passive participle of wezwać, feminine."
   answers: ["wezwana"]
+  use: ["wezwać"]
   words: [karetka]
   explain: "wezwać → wezwany; karetka is feminine: wezwana."
 - id: exam-passive-2
   type: typed
-  prompt: "„Wszystkie ćwiczenia zostały ___.” (zrobić)"
+  prompt: "„Wszystkie ćwiczenia zostały ___.”"
   hint: "“All the exercises have been done.” The passive participle of zrobić, plural."
   answers: ["zrobione"]
+  use: ["zrobić"]
   explain: "zrobić → zrobiony; ćwiczenia (plural, things): zrobione."
 - id: exam-reported-1
   type: order
@@ -187,15 +195,17 @@
   explain: "wziąć się w garść: literally, to take yourself into your fist."
 - id: exam-participle-1
   type: typed
-  prompt: "„___ tutaj, słyszałem każde twoje słowo.” (leżeć)"
+  prompt: "„___ tutaj, słyszałem każde twoje słowo.”"
   hint: "“Lying here, I heard your every word.” One word that means “while lying”."
   answers: ["leżąc"]
+  use: ["leżeć"]
   explain: "leżą + c: leżąc. Two things at once, the same person."
 - id: exam-participle-2
   type: typed
-  prompt: "„___ twój głos, próbowałem wrócić.” (słyszeć)"
+  prompt: "„___ twój głos, próbowałem wrócić.”"
   hint: "“Hearing your voice, I tried to come back.” One word that means “while hearing”."
   answers: ["słysząc"]
+  use: ["słyszeć"]
   explain: "słyszą + c: słysząc. Two things at once, the same person."
 - id: exam-formal-1
   type: choice

@@ -22,6 +22,7 @@
   prompt: "Powiedz to w stronie biernej: „Szatniarz zwrócił płaszcz.” → „Płaszcz został ___.”"
   hint: "Put it in the passive: “The coat has been returned.” (zwrócić)"
   answers: ["zwrócony", "płaszcz został zwrócony"]
+  use: ["zwrócić"]
   words: [zwrocony, zwrocic]
   explain: "zwrócić → zwrócony (the ć hardens to c)."
 - id: szatnia-dlaczego

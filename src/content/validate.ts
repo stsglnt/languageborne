@@ -1,6 +1,7 @@
 // Checks content for mistakes the game would only show at runtime: duplicate ids, references to tests, words,
 // flags, items, dialogue nodes or enemy types that don't exist, unreachable dialogue nodes, and Polish text
 // that looks like it lost its diacritics. Used by `npm run check` and the tests.
+import { normalize } from '../systems/grading';
 import type { Content } from './index';
 import type { Condition, DialogueNode, Effect } from './types';
 import type { MapDef } from '../world/map';
@@ -90,6 +91,10 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     if (t.type === 'typed') {
       if (!t.answers.length) err(where, 'a typed test needs answers');
       t.answers.forEach(a => pl(where, a));
+      [...(t.use ?? []), ...(t.oneOf ?? [])].forEach(w => pl(where, w));
+      if (t.secret ? t.use || t.oneOf : !t.use?.length === !t.oneOf?.length) err(where, t.secret ? 'a secret test shows no words' : 'a typed test shows the words to answer with, in their base form: `use` (all of them) or `oneOf` (one of them)');
+      if (t.oneOf?.length === 1) err(where, '`oneOf` needs at least 2 words');
+      if (t.use && t.answers.some(a => normalize(a) === normalize(t.use!.join(' ')))) err(where, '`use` is the answer itself; put it among other words with `oneOf`');
     }
   }
 

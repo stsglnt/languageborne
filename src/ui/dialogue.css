@@ -76,6 +76,10 @@
 .tile:hover { border-bottom-color: var(--red); }
 .tile:disabled { opacity: .2; cursor: default; }
 .tile.small { font-size: 18px; min-width: 26px; }
+/* the words a typed answer is made of, in their base form */
+.given { margin-top: 12px; font-family: var(--type); font-size: 17px; color: #4d483f; }
+.given b { font-weight: 400; font-size: 19px; color: var(--paper-ink); white-space: nowrap; }
+.given .en { font-size: 13px; margin-top: 2px; }
 .typed input {
   width: 100%; margin-top: 12px; padding: 6px 2px; font-family: var(--type); font-size: 22px;
   background: transparent; color: var(--paper-ink); border: 0; border-bottom: 1px solid rgba(28,26,23,.45); outline: none;

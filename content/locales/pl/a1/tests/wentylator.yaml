@@ -11,6 +11,7 @@
   prompt: "Na starym silniku są dwa małe kółka, jedno na drugim. Jaki to numer? Napisz słowem."
   hint: "On the old motor there are two little circles, one on top of the other. What number is it? Write it as a word."
   answers: ["osiem", "numer osiem", "silnik numer osiem", "poproszę numer osiem", "poproszę silnik numer osiem", "ósemka", "ósemkę"]
+  oneOf: ["sześć", "osiem", "dziewięć"]
   words: [osiem, silnik]
 - id: zygmunt-drogo
   type: order
@@ -32,4 +33,5 @@
   prompt: "Stary silnik był głośny. A nowy? Nowy jest…"
   hint: "The old motor was loud. And the new one? The new one is… (the opposite, masculine)"
   answers: ["cichy", "nowy jest cichy", "jest cichy", "bardzo cichy", "nowy silnik jest cichy"]
+  oneOf: ["duży", "cichy", "stary"]
   words: [cichy, nowy, silnik]

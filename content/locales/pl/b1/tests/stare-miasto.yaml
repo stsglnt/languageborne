@@ -26,6 +26,7 @@
   prompt: "Poproś grzecznie: chcesz zobaczyć jej obraz. „___ zobaczyć pani obraz.”"
   hint: "Ask politely: you want to see her painting. “I would like to see your painting.” (you're a man)"
   answers: ["chciałbym", "chciałbym zobaczyć pani obraz", "bardzo chciałbym"]
+  use: ["chcieć"]
   words: [chcialbym]
   explain: "chcieć → chciał + bym = chciałbym (a woman: chciałabym)."
 
@@ -70,6 +71,7 @@
   prompt: "Marta mówi: „Słowa trzeba mówić na głos, inaczej znikają.” Myślisz tak samo. Powiedz jej to krótko."
   hint: "Marta says: “Words have to be spoken aloud, otherwise they disappear.” You think the same. Tell her so, briefly."
   answers: ["zgadzam się", "zgadzam się z tobą", "ja się zgadzam", "ja też się zgadzam", "całkowicie się zgadzam"]
+  use: ["zgadzać się"]
   words: [zgadzam-sie]
   explain: "zgadzam się (z tobą): I agree (with you)."
 - id: marta-think
@@ -95,9 +97,10 @@
   explain: "być + instrumental (archiwistą); pilnować + genitive (książek)."
 - id: witold-if
   type: typed
-  prompt: "„Gdyby pan ___, oddałby mi pan pióro klucza.” (pamiętać, pan)"
+  prompt: "„Gdyby pan ___, oddałby mi pan pióro klucza.”"
   hint: "“If you remembered, you would give me the key's bit.” Fill in “remembered”."
   answers: ["pamiętał", "gdyby pan pamiętał"]
+  use: ["pamiętać"]
   words: [gdyby, pamiec]
   explain: "gdyby + the past form: gdyby pan pamiętał."
 - id: witold-memory

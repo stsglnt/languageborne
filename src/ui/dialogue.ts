@@ -205,7 +205,11 @@ export class DialogueBox implements DialogueUI {
 
   private typedTest(t: Extract<Test, { type: 'typed' }>, foot: string) {
     const letters = Object.keys(this.c.meta.diacritics);
-    this.frame('Sprawdzian', `${this.head(t)}
+    // the words to answer with, in their base form: the form is the question, not which words are wanted
+    const words = t.use ?? t.oneOf;
+    const given = words ? `<div class="given"><span>${t.use ? 'Użyj:' : 'Wybierz jedno:'}</span> ${words.map(w => `<b>${esc(w)}</b>`).join('&nbsp;· ')}
+      ${this.en(t.use ? 'Use this, in the right form.' : 'Pick one, in the right form if it needs to change.')}</div>` : '';
+    this.frame('Sprawdzian', `${this.head(t)}${given}
       <form class="typed" data-form autocomplete="off"><input data-input lang="${this.c.meta.code}" autocapitalize="off" spellcheck="false" placeholder="po polsku…"></form>
       <div class="letters">${letters.map(l => `<button class="tile small" data-l="${l}">${l}</button>`).join('')}</div>`,
       `${foot}<button class="dlg-check" data-check>sprawdź</button>`, 'slip');

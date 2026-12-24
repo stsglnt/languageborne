@@ -4,6 +4,7 @@
   prompt: "Oddajesz mu okulary. Co mówisz?"
   hint: "You hand him his glasses. What does one say when giving something?"
   answers: ["proszę", "proszę bardzo", "proszę pana"]
+  oneOf: ["dziękuję", "przepraszam", "proszę"]
   words: [prosze, okulary]
 
 - id: zenon-where
@@ -19,6 +20,7 @@
   prompt: "„Trzy i siedem. Razem.” Ile to? Napisz słowem."
   hint: "“Three and seven. Together.” How much is that? Write it as a word."
   answers: ["dziesięć"]
+  oneOf: ["osiem", "dziewięć", "dziesięć", "jedenaście"]
   words: [trzy, siedem, dziesiec, kod]
 
 - id: bridge-where
@@ -51,6 +53,7 @@
   prompt: "Jest noc. Marek chce się przywitać, ale nie pamięta drugiego słowa. Pomóż mu: powiedz całość."
   hint: "It's night. Marek wants to greet you but can't remember the second word. Help him: say the whole greeting."
   answers: ["dobry wieczór"]
+  oneOf: ["dzień dobry", "dobry wieczór", "dobranoc"]
   words: [dobry-wieczor]
 
 # Pan Bogdan and his tram: three things he has no words for

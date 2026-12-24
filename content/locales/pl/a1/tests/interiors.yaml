@@ -11,12 +11,14 @@
   prompt: "Pan Wacław pokazuje na swoją zgubę. „Jak to się nazywa?” Napisz słowo."
   hint: "Pan Wacław points at what he lost. “What is it called?” Think of the riddle: it sleeps in the sun and works in the rain."
   answers: ["parasol", "to jest parasol", "to parasol", "to się nazywa parasol"]
+  oneOf: ["okulary", "klucz", "parasol", "rękawiczka"]
   words: [parasol]
 - id: roza-para
   type: typed
   prompt: "Pani szuka lewej rękawiczki. Więc ta, którą ma w domu, jest…"
   hint: "The lady is looking for the left glove. So the one she has at home is… (feminine)"
   answers: ["prawa", "druga jest prawa"]
+  oneOf: ["lewy", "prawy"]
   words: [prawa, lewa, para, rekawiczka]
   explain: "rękawiczka is feminine: lewa, prawa. Compare w lewo, w prawo."
 - id: hotel-pokoj
@@ -24,6 +26,7 @@
   prompt: "„Pięć? To za mało. Siedem? To za dużo.” Jaki numer ma pokój? Napisz słowem."
   hint: "“Five? Too little. Seven? Too much.” Which number is the room? Write it as a word."
   answers: ["sześć", "numer sześć", "pokój sześć", "pokój numer sześć"]
+  oneOf: ["cztery", "sześć", "osiem"]
   words: [szesc, piec, siedem, numer, pokoj]
 - id: hotel-dobranoc
   type: choice

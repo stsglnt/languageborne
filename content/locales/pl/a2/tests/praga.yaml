@@ -5,6 +5,7 @@
   prompt: "„Gdzie pan był wczoraj?” Dokończ: „Wczoraj ___ na dworcu.”"
   hint: "“Where were you yesterday?” Finish it: “Yesterday I was at the station.” (być, past tense)"
   answers: ["byłem", "wczoraj byłem na dworcu", "byłam", "wczoraj byłam na dworcu"]
+  use: ["być"]
   words: [bylem, wczoraj, dworzec]
   explain: "być in the past: byłem (a man speaking), byłam (a woman)."
 
@@ -35,9 +36,10 @@
 
 - id: kasia-nie-mam
   type: typed
-  prompt: "„A ty masz bilet?” Nie masz. Dokończ: „Nie mam ___.” (bilet)"
+  prompt: "„A ty masz bilet?” Nie masz. Dokończ: „Nie mam ___.”"
   hint: "“And do you have a ticket?” You don't. Finish it: “I don't have a ticket.”"
   answers: ["biletu", "nie mam biletu"]
+  use: ["bilet"]
   words: [nie-mam, bilet]
   explain: "After nie mam the noun takes the genitive: bilet → biletu."
 
@@ -53,9 +55,10 @@
 
 - id: kasia-future
   type: typed
-  prompt: "Kasia pyta: „Co będziesz robić jutro?” Odpowiedz całym zdaniem: jutro + ja + nadawać."
+  prompt: "Kasia pyta: „Co będziesz robić jutro?” Odpowiedz całym zdaniem."
   hint: "Kasia asks “What will you do tomorrow?” Answer with a whole sentence: “Tomorrow I'll be broadcasting.”"
   answers: ["jutro będę nadawać", "będę nadawać jutro", "będę nadawać"]
+  use: ["jutro", "być", "nadawać"]
   words: [bede, nadawac, jutro]
   explain: "The future of an imperfective verb: będę + infinitive (będę nadawać)."
 
@@ -71,9 +74,10 @@
 
 - id: basia-half
   type: typed
-  prompt: "Chcesz też ziemniaki, pół kilo. Dokończ: „I pół kilo ___.” (ziemniaki)"
+  prompt: "Chcesz też ziemniaki, pół kilo. Dokończ: „I pół kilo ___.”"
   hint: "You also want half a kilo of potatoes. Say “And half a kilo of potatoes.”"
   answers: ["ziemniaków", "i pół kilo ziemniaków", "pół kilo ziemniaków"]
+  use: ["ziemniak"]
   words: [pol-kilo, ziemniaki]
   explain: "pół kilo + genitive plural: ziemniaki → ziemniaków."
 
@@ -107,6 +111,7 @@
   prompt: "Henryk mówi: „Bilet do kontroli!” Twój bilet został na dworcu. Co mówisz?"
   hint: "Henryk says “Ticket, please!” Yours stayed behind at the station. Tell him you don't have one."
   answers: ["nie mam biletu", "przepraszam, nie mam biletu"]
+  use: ["nie", "mieć", "bilet"]
   words: [nie-mam, bilet]
   explain: "nie mam + genitive: biletu."
 
@@ -132,6 +137,7 @@
   prompt: "Łyżka rano, łyżka po południu, łyżka wieczorem. Dokończ: „___ razy dziennie.”"
   hint: "A spoonful in the morning, one in the afternoon, one in the evening. How many times a day is that?"
   answers: ["trzy", "trzy razy", "trzy razy dziennie"]
+  oneOf: ["dwa", "trzy", "cztery"]
   words: [razy-dziennie]
   explain: "raz dziennie, dwa razy dziennie, trzy razy dziennie."
 

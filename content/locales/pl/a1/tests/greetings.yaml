@@ -20,4 +20,5 @@
   prompt: "Ktoś coś ci daje. Co mówisz?"
   hint: "Someone gives you something. What do you say?"
   answers: ["dziękuję", "dziękuję bardzo", "dzięki"]
+  oneOf: ["proszę", "dziękuję", "przepraszam"]
   words: [dziekuje]

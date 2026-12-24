@@ -40,8 +40,10 @@ interface TestBase {
 export interface ChoiceTest extends TestBase { type: 'choice'; options: string[] }
 /** put the tiles in order; `answer` is the sentence, `extra` are decoy tiles, `also` other word orders that are just as right */
 export interface OrderTest extends TestBase { type: 'order'; answer: string; extra?: string[]; also?: string[] }
-/** type the answer; any of `answers` is accepted (case, punctuation and extra spaces are ignored) */
-export interface TypedTest extends TestBase { type: 'typed'; answers: string[] }
+/** type the answer; any of `answers` is accepted (case, punctuation and extra spaces are ignored). Nobody has to guess which
+ *  words are wanted: they are shown in their base form (być, bilet). `use`: all of them go into the answer; `oneOf`: the word
+ *  itself is the question (a number, the name of a thing), so it stands among others. Exactly one of the two, unless `secret`. */
+export interface TypedTest extends TestBase { type: 'typed'; answers: string[]; use?: string[]; oneOf?: string[] }
 export type Test = ChoiceTest | OrderTest | TypedTest;
 
 /** when something applies: all listed flags set, none of notFlags set, all items held */
