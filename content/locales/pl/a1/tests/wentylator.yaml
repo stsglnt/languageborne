@@ -3,9 +3,9 @@
   type: choice
   prompt: "Pani Jola nie śpi. Dlaczego?"
   hint: "Pani Jola isn't sleeping. Why?"
-  options: ["Bo wentylator jest za głośny.", "Bo wentylator jest za mały.", "Bo kawa jest za gorąca."]
+  options: ["Bo w nocy nie jest cicho.", "Bo w nocy pracuje.", "Bo jest jej zimno.", "Bo boi się ciszy."]
   words: [glosny, wentylator, spac]
-  explain: "za + adjective: too… za głośny: too loud. za mały: too small."
+  explain: "Wentylator jest za głośny: too loud. So it isn't cicho (quiet), not even at night."
 - id: zygmunt-numer
   type: typed
   prompt: "Na starym silniku są dwa małe kółka, jedno na drugim. Jaki to numer? Napisz słowem."
@@ -17,19 +17,19 @@
   prompt: "Trzydzieści słów? Powiedz, że to za dużo pieniędzy."
   hint: "Thirty słowa? Tell him: “That is too expensive.”"
   answer: "To jest za drogo."
-  extra: ["głośno", "nie"]
+  extra: ["głośno", "drogi", "nie"]
   words: [za-drogo]
   explain: "drogo: expensive; za drogo: too expensive. A polite way to begin haggling."
 - id: wentylator-najpierw
   type: choice
   prompt: "Mam nowy silnik. Co robię najpierw?"
   hint: "I have the new motor. What do I do first?"
-  options: ["Najpierw wyłączam wentylator.", "Najpierw wkładam rękę.", "Najpierw idę spać."]
+  options: ["Najpierw wyłączam wentylator.", "Najpierw włączam wentylator.", "Najpierw wkładam nowy silnik.", "Najpierw wyjmuję stary silnik."]
   words: [wylaczyc, wentylator]
   explain: "najpierw: first. wyłączam: I switch off; włączam: I switch on."
 - id: jola-cichy
   type: typed
   prompt: "Stary silnik był głośny. A nowy? Nowy jest…"
-  hint: "The old motor was loud. And the new one? The new one is… (quiet, masculine)"
+  hint: "The old motor was loud. And the new one? The new one is… (the opposite, masculine)"
   answers: ["cichy", "nowy jest cichy", "jest cichy", "bardzo cichy", "nowy silnik jest cichy"]
   words: [cichy, nowy, silnik]

@@ -11,7 +11,7 @@
   type: choice
   prompt: "„Wczoraj był czwartek. Jaki dzień jest dzisiaj?”"
   hint: "“Yesterday was Thursday. What day is it today?”"
-  options: ["Dzisiaj jest piątek.", "Dzisiaj jest sobota.", "Dzisiaj jest niedziela."]
+  options: ["Dzisiaj jest piątek.", "Dzisiaj jest środa.", "Dzisiaj jest sobota.", "Dzisiaj jest niedziela."]
   words: [dzisiaj, piatek, sobota, niedziela]
   explain: "Czwartek (Thursday) → piątek (Friday)."
 
@@ -31,20 +31,21 @@
   hint: "Say it back: what is Węgiel like? “The cat is small and black.”"
   answer: "Kot jest mały i czarny."
   also: ["Kot jest czarny i mały."]
-  extra: ["duży", "biały"]
+  extra: ["biały", "mała", "czarna"]
   words: [kot, maly, czarny]
 
 - id: zosia-which
   type: choice
-  prompt: "Zosia patrzy na kota. Jaki on jest?"
-  hint: "Zosia looks at the cat. What is he like?"
-  options: ["Mały i czarny.", "Duży i biały.", "Mały i biały."]
+  prompt: "Zosia pyta: „To on?” Popatrz na kota. Które zdanie jest prawdziwe?"
+  hint: "Zosia asks “Is it him?” Look at the cat. Which sentence is true?"
+  options: ["Nie jest duży i nie jest biały.", "Nie jest duży i nie jest czarny.", "Nie jest mały i nie jest biały.", "Nie jest mały i nie jest czarny."]
   words: [maly, czarny, duzy, bialy]
+  explain: "Węgiel is mały (small) and czarny (black): so he is not duży (big) and not biały (white)."
 
 - id: zosia-welcome
   type: typed
   prompt: "Zosia mówi: „Dziękuję panu!” Co odpowiadasz?"
-  hint: "Zosia says “Thank you!” What do you answer? (you're welcome, don't mention it)"
+  hint: "Zosia thanks you. What do you answer?"
   answers: ["nie ma za co", "proszę", "proszę bardzo"]
   words: [nie-ma-za-co]
 

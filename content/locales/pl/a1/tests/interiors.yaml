@@ -3,19 +3,19 @@
   type: choice
   prompt: "„To jest długie i czarne. Kiedy jest słońce, śpi. Kiedy pada deszcz, pracuje.” Co to jest?"
   hint: "“It's long and black. When the sun is out, it sleeps. When it rains, it works.” What is it?"
-  options: ["To jest parasol.", "To jest kot.", "To jest klucz."]
+  options: ["To jest parasol.", "To jest kot.", "To jest wentylator.", "To jest tramwaj."]
   words: [parasol, deszcz, dlugi, czarny]
   explain: "To jest + noun: this is a… Pada deszcz: it's raining."
 - id: zguba-nazwa
   type: typed
   prompt: "Pan Wacław pokazuje na swoją zgubę. „Jak to się nazywa?” Napisz słowo."
-  hint: "Pan Wacław points at what he lost. “What is it called?” (umbrella)"
+  hint: "Pan Wacław points at what he lost. “What is it called?” Think of the riddle: it sleeps in the sun and works in the rain."
   answers: ["parasol", "to jest parasol", "to parasol", "to się nazywa parasol"]
   words: [parasol]
 - id: roza-para
   type: typed
-  prompt: "Para rękawiczek. Jedna jest lewa. A druga? Druga jest…"
-  hint: "A pair of gloves. One is the left one. And the other? The other is… (right, feminine)"
+  prompt: "Pani szuka lewej rękawiczki. Więc ta, którą ma w domu, jest…"
+  hint: "The lady is looking for the left glove. So the one she has at home is… (feminine)"
   answers: ["prawa", "druga jest prawa"]
   words: [prawa, lewa, para, rekawiczka]
   explain: "rękawiczka is feminine: lewa, prawa. Compare w lewo, w prawo."
@@ -27,13 +27,14 @@
   words: [szesc, piec, siedem, numer, pokoj]
 - id: hotel-dobranoc
   type: choice
-  prompt: "Pan z gazetą idzie spać. Co mówisz?"
-  hint: "The man with the newspaper is going to bed. What do you say?"
-  options: ["Dobranoc!", "Smacznego!", "Dzień dobry!"]
+  prompt: "Pan z gazetą bierze klucz i idzie do łóżka. Co mówisz?"
+  hint: "The man with the newspaper takes his key and goes off to bed. What do you say?"
+  options: ["Dobranoc!", "Dobry wieczór!", "Dzień dobry!", "Smacznego!"]
   words: [dobranoc]
+  explain: "„Dobry wieczór” is for meeting somebody in the evening; „dobranoc” is for somebody going to bed."
 - id: roza-pokoj
   type: choice
   prompt: "Kto śpi w pokoju numer siedem?"
   hint: "Who sleeps in room number seven?"
-  options: ["Nikt.", "Pani Róża.", "Pan Hubert."]
+  options: ["Nikt.", "Pani Róża.", "Pan, który płaci.", "Pan z gazetą."]
   words: [pokoj, numer, siedem]

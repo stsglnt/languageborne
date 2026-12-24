@@ -24,34 +24,34 @@
 
 - id: vendor-order
   type: order
-  prompt: "Zamów kawę. Ułóż zdanie."
-  hint: "Order a coffee: “I'd like a coffee, please.”"
+  prompt: "Nie chcesz herbaty ani wody. Zamów to, co zostało."
+  hint: "You don't want tea or water. Order what is left: “I'd like a coffee, please.”"
   answer: "Poproszę kawę."
-  extra: ["herbata"]
+  extra: ["kawa", "herbatę"]
   words: [poprosze, kawa]
 
 - id: vendor-ask-price
   type: choice
-  prompt: "Chcesz wiedzieć, ile płacisz. Co mówisz?"
-  hint: "You want to know how much you pay. What do you say?"
-  options: ["Ile kosztuje?", "Gdzie jest wyjście?", "Jak się pan nazywa?"]
+  prompt: "Chcesz zapłacić, ale nie znasz ceny. O co pytasz?"
+  hint: "You want to pay, but you don't know the price. What do you ask?"
+  options: ["Ile kosztuje?", "Która jest godzina?", "Jak się pan nazywa?", "Skąd pan jest?"]
   words: [ile-kosztuje]
 
 - id: vendor-cost
   type: choice
   prompt: "„Kawa kosztuje sześć słów.” Ile kosztuje kawa?"
   hint: "“Coffee costs six słowa.” How much is the coffee?"
-  options: ["6", "7", "16"]
+  options: ["6", "7", "9", "16"]
   words: [szesc]
 
 # the milk bar (Pani Jadzia)
 - id: bar-order
   type: order
-  prompt: "Zamów naleśniki i kompot. Ułóż zdanie."
-  hint: "Order pancakes and compote: “Pancakes and compote, please.”"
+  prompt: "Chcesz jeść i pić. Zamów jedno i drugie."
+  hint: "You want to eat and drink. Order both: “Pancakes and compote, please.”"
   answer: "Poproszę naleśniki i kompot."
   also: ["Poproszę kompot i naleśniki."]
-  extra: ["wiadro"]
+  extra: ["naleśnik", "kompotem"]
   words: [poprosze, nalesniki, kompot]
 
 - id: bar-treat

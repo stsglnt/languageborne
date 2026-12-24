@@ -2,15 +2,15 @@
 - id: zenon-give
   type: typed
   prompt: "Oddajesz mu okulary. Co mówisz?"
-  hint: "You hand him his glasses. What do you say? (here you are)"
+  hint: "You hand him his glasses. What does one say when giving something?"
   answers: ["proszę", "proszę bardzo", "proszę pana"]
   words: [prosze, okulary]
 
 - id: zenon-where
   type: choice
   prompt: "„Gdzie je pan znalazł?”"
-  hint: "“Where did you find them?” You found them on the platform, by the tunnel."
-  options: ["Tam, na peronie.", "Tutaj, w kiosku.", "Na ulicy."]
+  hint: "“Where did you find them?” Think back to where they were lying."
+  options: ["Na peronie, przy tunelu.", "Na peronie, przy kiosku.", "Na schodach, przy kracie.", "Na ulicy, przy moście."]
   words: [tam, peron, tutaj]
   explain: "They were on the platform (peron), by the tunnel."
 
@@ -26,29 +26,30 @@
   prompt: "Hasło: „Gdzie jest most?” — ułóż odzew."
   hint: "The password: “Where is the bridge?” Give the countersign: “The bridge is straight ahead.”"
   answer: "Most jest prosto."
-  extra: ["w lewo"]
+  extra: ["w lewo", "mostu", "gdzie"]
   words: [most, prosto]
 
 # Marek, the duty officer: reading him his own notebook
 - id: marek-name
   type: order
-  prompt: "Pierwsza strona notesu. Przeczytaj mu: ułóż zdanie."
-  hint: "The first page of his notebook. Read it to him: “My name is Marek.”"
+  prompt: "Pierwsza strona notesu: Marek pisze o sobie. Ułóż zdanie."
+  hint: "The first page of the notebook: Marek writes about himself. “My name is Marek.”"
   answer: "Nazywam się Marek."
-  extra: ["jestem"]
+  extra: ["nazywa", "imię"]
   words: [nazywam-sie]
 
 - id: marek-platform
   type: choice
-  prompt: "Ostatni wpis: „Peron 1. Pociąg stoi.” — Gdzie stoi pociąg?"
-  hint: "Last entry: “Platform 1. The train is standing.” Where is the train standing?"
-  options: ["Na peronie.", "Na ulicy.", "W kiosku."]
+  prompt: "Ostatni wpis: „Peron 1. Pociąg stoi. Nikt nie wysiada.” — Gdzie są ludzie?"
+  hint: "Last entry: “Platform 1. The train is standing. Nobody gets off.” Where are the people?"
+  options: ["W pociągu.", "Na peronie.", "Na schodach.", "W tramwaju."]
   words: [peron]
+  explain: "Nikt nie wysiada: nobody gets off. So they are still inside: w pociągu."
 
 - id: marek-greet
   type: typed
-  prompt: "Jest noc. Marek mówi: „Dobry… wieczór?” Odpowiedz mu."
-  hint: "It's night. Marek says “Good… evening?” Answer him."
+  prompt: "Jest noc. Marek chce się przywitać, ale nie pamięta drugiego słowa. Pomóż mu: powiedz całość."
+  hint: "It's night. Marek wants to greet you but can't remember the second word. Help him: say the whole greeting."
   answers: ["dobry wieczór"]
   words: [dobry-wieczor]
 
@@ -57,15 +58,15 @@
   type: choice
   prompt: "Czerwona rączka zatrzymuje tramwaj. Jak to się nazywa?"
   hint: "A red handle stops the tram. What is it called?"
-  options: ["To jest hamulec.", "To jest bilet.", "To jest peron."]
+  options: ["To jest hamulec.", "To jest silnik.", "To jest dzwonek.", "To jest kierownica."]
   words: [hamulec, tramwaj]
-  explain: "The brake is hamulec."
+  explain: "The brake is hamulec. silnik: the motor, dzwonek: the bell, kierownica: the steering wheel."
 
 - id: tram-door
   type: choice
-  prompt: "Ludzie tędy wsiadają i wysiadają. Co to jest?"
-  hint: "People get on and off through it. What is it?"
-  options: ["To są drzwi.", "To jest most.", "To jest klucz."]
+  prompt: "Ludzie tędy wsiadają i wysiadają. Bogdan to otwiera i zamyka. Co to jest?"
+  hint: "People get on and off through it. Bogdan opens and closes it. What is it?"
+  options: ["To są drzwi.", "To jest okno.", "To są schody.", "To jest przystanek."]
   words: [drzwi]
   explain: "drzwi (door) is always plural: to są drzwi."
 
@@ -74,7 +75,7 @@
   prompt: "Dokąd ma jechać tramwaj? Ułóż zdanie."
   hint: "Where should the tram go? “Please go straight on, to Praga.”"
   answer: "Proszę jechać prosto na Pragę."
-  extra: ["w lewo"]
+  extra: ["w lewo", "jedzie", "Praga"]
   also: ["Proszę jechać na Pragę prosto."]
   words: [prosze, jechac, prosto]
   explain: "proszę + infinitive makes a polite request: proszę jechać."

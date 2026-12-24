@@ -9,8 +9,8 @@ nodes:
       - { next: hello }
 
   hello:
-    say: "Dzień dobry. O, ktoś nowy! Ludzie tu już prawie nie mówią. Zapominają słowa. Codziennie jedno mniej."
-    en: "Good morning. Oh, someone new! People here hardly speak any more. They forget their words. One fewer every day."
+    say: "O, ktoś nowy! Ludzie tu już prawie nie mówią. Zapominają słowa. Codziennie jedno mniej."
+    en: "Oh, someone new! People here hardly speak any more. They forget their words. One fewer every day."
     next: q-greet
   q-greet:
     test: greet-reply

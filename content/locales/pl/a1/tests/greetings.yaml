@@ -1,23 +1,23 @@
 # Tests. Ids are stable: never rename or reuse one. For `choice`, the FIRST option is correct (shuffled on screen).
 - id: greet-reply
   type: choice
-  prompt: "„Dzień dobry!” — Co odpowiesz?"
-  hint: "Someone greets you formally. Greet them back."
-  options: ["Dzień dobry!", "Dobranoc!", "Do widzenia!"]
+  prompt: "Kobieta w kiosku. Nie znasz jej. Jak się witasz?"
+  hint: "The woman in the kiosk. You don't know her. How do you greet her?"
+  options: ["Dzień dobry!", "Dobranoc!", "Do widzenia!", "Cześć!"]
   words: [dzien-dobry, dobranoc, do-widzenia]
-  explain: "„Dobranoc” is for going to bed, „do widzenia” for leaving."
+  explain: "„Dobranoc” is for going to bed, „do widzenia” for leaving, „cześć” for friends. To a stranger: „dzień dobry”."
 
 - id: intro-not-from-here
   type: order
   prompt: "„Skąd pan jest?” — ułóż odpowiedź."
   hint: "Answer: “I'm not from here.”"
   answer: "Nie jestem stąd."
-  extra: ["tutaj"]
+  extra: ["tutaj", "skąd"]
   words: [nie, jestem, stad]
 
 - id: greet-thank-you
   type: typed
   prompt: "Ktoś coś ci daje. Co mówisz?"
-  hint: "Someone gives you something. What do you say? (thank you)"
+  hint: "Someone gives you something. What do you say?"
   answers: ["dziękuję", "dziękuję bardzo", "dzięki"]
   words: [dziekuje]

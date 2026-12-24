@@ -32,8 +32,8 @@ nodes:
     pass: wake
     fail: lost
   wake:
-    say: "Peron… Pociąg. Dobry… wieczór?"
-    en: "Platform… The train. Good… evening?"
+    say: "Peron… Pociąg. Dobry… Dobry…?"
+    en: "Platform… The train. Good… Good…?"
     next: q-greet
   q-greet:
     test: marek-greet

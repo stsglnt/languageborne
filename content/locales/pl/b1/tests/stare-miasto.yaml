@@ -16,7 +16,7 @@
   hint: "“And you? What would you do if you had paints?” Answer with an unreal “if”."
   options:
     - "Gdybym miał farby, namalowałbym Rynek."
-    - "Gdybym mam farby, namaluję Rynek."
+    - "Gdybym miał farby, namalowałem Rynek."
     - "Jeśli miałem farby, malowałem Rynek."
     - "Gdybym miał farby, namaluję Rynek."
   words: [gdybym, farby, rynek]
@@ -68,7 +68,7 @@
 - id: marta-agree
   type: typed
   prompt: "Marta mówi: „Słowa trzeba mówić na głos, inaczej znikają.” Myślisz tak samo. Powiedz jej to krótko."
-  hint: "Marta says: “Words have to be spoken aloud, otherwise they disappear.” You think the same. Tell her briefly: I agree."
+  hint: "Marta says: “Words have to be spoken aloud, otherwise they disappear.” You think the same. Tell her so, briefly."
   answers: ["zgadzam się", "zgadzam się z tobą", "ja się zgadzam", "ja też się zgadzam", "całkowicie się zgadzam"]
   words: [zgadzam-sie]
   explain: "zgadzam się (z tobą): I agree (with you)."

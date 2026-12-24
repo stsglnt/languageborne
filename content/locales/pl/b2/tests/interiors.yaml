@@ -14,7 +14,7 @@
   prompt: "Poproś szatniarza o płaszcz, tak jak wymaga regulamin."
   hint: "“I kindly request the return of the coat left without a number.”"
   answer: "Uprzejmie proszę o zwrot płaszcza oddanego bez numerka."
-  extra: ["oddany", "dawaj"]
+  extra: ["oddany", "zwrotu"]
   words: [uprzejmie-prosze, zwrocic, plaszcz, numerek]
   explain: "proszę o + accusative: o zwrot; the participle agrees with płaszcza (genitive): oddanego."
 - id: lucja-zwrocony

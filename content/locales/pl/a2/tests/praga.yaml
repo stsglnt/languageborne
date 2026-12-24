@@ -10,11 +10,11 @@
 
 - id: ryszard-story
   type: choice
-  prompt: "Pan Ryszard opowiada, co było. Które zdanie jest w czasie przeszłym?"
-  hint: "Pan Ryszard tells what happened. Which sentence is in the past tense?"
-  options: ["Oni zapomnieli wczoraj.", "Oni zapomną jutro.", "Oni zapominają teraz."]
+  prompt: "Pan Ryszard opowiada o dzieciach w szkole. Które zdanie mówi, co już się stało?"
+  hint: "Pan Ryszard talks about the children at school. Which sentence says what has already happened?"
+  options: ["Dzieci zapomniały słowa.", "Dzieci zapomną słowa.", "Dzieci zapominają słowa.", "Dzieci nie zapomną słów."]
   words: [zapomnieli]
-  explain: "zapomnieli is the past; zapomną the future; zapominają the present."
+  explain: "zapomniały is the past (oni zapomnieli, but dzieci zapomniały); zapomną the future; zapominają the present."
 
 - id: ryszard-must
   type: order
@@ -27,11 +27,11 @@
 
 - id: kasia-ty
   type: choice
-  prompt: "Jesteście na ty. Zapytaj Kasię, czy możesz zobaczyć radio."
-  hint: "You're on first-name terms. Ask Kasia if you can see the radio."
-  options: ["Mogę zobaczyć radio?", "Czy pan może zobaczyć radio?", "Może pani zobaczyć radio?"]
+  prompt: "Mówicie sobie po imieniu. Radio jest Kasi, a ty chcesz je obejrzeć. Jak pytasz?"
+  hint: "You're on first-name terms. The radio is Kasia's, and you want to look at it. How do you ask?"
+  options: ["Mogę zobaczyć twoje radio?", "Mogę zobaczyć pani radio?", "Możesz zobaczyć moje radio?", "Może pani zobaczyć moje radio?"]
   words: [moge, radio]
-  explain: "On first-name terms just use mogę…? — pan and pani are the formal 'you'."
+  explain: "mogę: I can, możesz: you can. On first-name terms: twoje radio; pani radio is the formal 'your'."
 
 - id: kasia-nie-mam
   type: typed
@@ -96,11 +96,11 @@
 
 - id: henryk-years
   type: choice
-  prompt: "Pani Basia mówiła: „Pracował tam trzydzieści lat.” Powiedz mu to."
-  hint: "Pani Basia said “He worked there for thirty years.” Tell him (formal 'you')."
-  options: ["Pracował pan tu trzydzieści lat.", "Pracuje pan tu trzydzieści lat.", "Będzie pan pracował trzydzieści lat."]
+  prompt: "Henryk był kontrolerem trzydzieści lat. Dziś już nim nie jest. Powiedz mu to."
+  hint: "Henryk was an inspector for thirty years. He isn't one any more. Tell him (formal 'you')."
+  options: ["Pracował pan tu trzydzieści lat.", "Pracuje pan tu trzydzieści lat.", "Pracowała pani tu trzydzieści lat.", "Pracowałem tu trzydzieści lat."]
   words: [pracowalem]
-  explain: "Past tense: pracował pan."
+  explain: "Past tense, to a man: pracował pan. pracowała pani: to a woman; pracowałem: I worked."
 
 - id: henryk-ticket
   type: typed
@@ -114,23 +114,23 @@
 - id: wanda-ask
   type: choice
   prompt: "Pan Ryszard kaszle. O co prosisz w aptece?"
-  hint: "Pan Ryszard is coughing. What do you ask for? “Something for a cough” takes na + accusative."
-  options: ["Poproszę syrop na kaszel.", "Poproszę syrop dla kaszlu.", "Poproszę kaszel na syrop."]
+  hint: "Pan Ryszard is coughing. What do you ask for? Mind the little word: medicine “for” something."
+  options: ["Poproszę syrop na kaszel.", "Poproszę syrop dla kaszlu.", "Poproszę syrop za kaszel.", "Poproszę syrop z kaszlem."]
   words: [syrop, kaszel]
   explain: "Medicine is na + accusative of what is wrong: syrop na kaszel, coś na gardło."
 
 - id: wanda-where
   type: choice
-  prompt: "Pani Wanda mówi: „Stoi w rogu, na półce za krzesłami.” Gdzie jest syrop?"
-  hint: "Pani Wanda says where the syrup stands. Where is it?"
-  options: ["W rogu, za krzesłami.", "Przy drzwiach.", "Na stoliku."]
+  prompt: "Pani Wanda powiedziała, gdzie stoi syrop. Które zdanie mówi to samo?"
+  hint: "Pani Wanda told you where the syrup stands. Which sentence says the same thing?"
+  options: ["Krzesła stoją przed półką.", "Krzesła stoją za półką.", "Krzesła stoją na półce.", "Krzesła stoją pod półką."]
   words: [syrop]
-  explain: "Where? w rogu, na półce (locative), za krzesłami (instrumental)."
+  explain: "The shelf is za krzesłami (behind the chairs), so the chairs are przed półką (in front of the shelf)."
 
 - id: wanda-dose
   type: typed
-  prompt: "Ile razy dziennie pan Ryszard ma brać syrop? Dokończ: „___ razy dziennie.”"
-  hint: "How many times a day should Pan Ryszard take the syrup? “Three times a day.”"
+  prompt: "Łyżka rano, łyżka po południu, łyżka wieczorem. Dokończ: „___ razy dziennie.”"
+  hint: "A spoonful in the morning, one in the afternoon, one in the evening. How many times a day is that?"
   answers: ["trzy", "trzy razy", "trzy razy dziennie"]
   words: [razy-dziennie]
   explain: "raz dziennie, dwa razy dziennie, trzy razy dziennie."
@@ -141,6 +141,6 @@
   hint: "Tell Pan Ryszard how to take it: “Please take one spoonful three times a day.”"
   answer: "Proszę brać jedną łyżkę trzy razy dziennie."
   also: ["Proszę brać trzy razy dziennie jedną łyżkę."]
-  extra: ["łyżka"]
+  extra: ["łyżka", "jedna", "dzień"]
   words: [lyzka, razy-dziennie]
   explain: "brać + accusative: jedna łyżka → jedną łyżkę."

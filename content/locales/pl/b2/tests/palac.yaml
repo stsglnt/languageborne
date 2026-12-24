@@ -5,18 +5,18 @@
   type: choice
   prompt: "Wiesz, jak ona ma na imię, ale nie możesz sobie przypomnieć. Jak to się mówi?"
   hint: "You know her name but can't bring it to mind. What's the idiom?"
-  options: ["Mam to na końcu języka.", "Mam to na początku języka.", "Mam język na końcu.", "Trzymam to za zębami."]
+  options: ["Mam to na końcu języka.", "Trzymam język za zębami.", "Język mi się plącze.", "Zapomniałem języka w gębie."]
   words: [na-koncu-jezyka]
-  explain: "mieć coś na końcu języka: on the tip of your tongue."
+  explain: "mieć coś na końcu języka: on the tip of your tongue. The others are real, too: to keep quiet; to stumble over words; to be left speechless."
 - id: lis-passive
   type: choice
   prompt: "„Kto zbudował LEKSYKON?” Nie wiesz kto, wiesz tylko gdzie. Odpowiedz w stronie biernej."
   hint: "“Who built LEKSYKON?” You don't know who, only where. Answer in the passive."
   options:
     - "LEKSYKON został zbudowany w tym Pałacu."
-    - "LEKSYKON został zbudował w tym Pałacu."
-    - "LEKSYKON była zbudowana w tym Pałacu."
-    - "LEKSYKON zbudował się w tym Pałacu."
+    - "LEKSYKON zostanie zbudowany w tym Pałacu."
+    - "LEKSYKON została zbudowana w tym Pałacu."
+    - "Ktoś zbudował LEKSYKON w tym Pałacu."
   words: [zostal-zbudowany]
   explain: "zostać + passive participle, matching the noun: LEKSYKON (m.) został zbudowany."
 - id: lis-taken
@@ -70,14 +70,14 @@
   type: choice
   prompt: "„Gdybyś tu został…” Dokończ za niego."
   hint: "“If you stayed here…” Finish it for it: …I would never speak again."
-  options: ["…nigdy bym już nie mówił.", "…nigdy już nie mówiłbym by.", "…nigdy już nie mówię.", "…nigdy bym już nie mówić."]
+  options: ["…nigdy bym już nie mówił.", "…nigdy już nie będę mówił.", "…nigdy już nie mówię.", "…nigdy już nie mówiłem."]
   words: [by, gdyby]
   explain: "by + the past form: nie mówiłbym, or bym… nie mówił."
 - id: glos-guilt
   type: typed
-  prompt: "„Ty jesteś za to odpowiedzialny.” Zaprzecz całym zdaniem: nikt + nie + być + odpowiedzialny."
-  hint: "“You are responsible for it.” Deny it in a full sentence: nobody is responsible."
-  answers: ["nikt nie jest odpowiedzialny", "nikt nie jest za to odpowiedzialny", "nikt za to nie jest odpowiedzialny", "to nie jest niczyja wina", "to nie była niczyja wina"]
+  prompt: "„Ty jesteś za to odpowiedzialny.” Zaprzecz całym zdaniem. Zacznij od „Nikt”."
+  hint: "“You are responsible for it.” Deny it in a full sentence that begins with “Nobody”."
+  answers: ["nikt nie jest odpowiedzialny", "nikt nie jest za to odpowiedzialny", "nikt za to nie jest odpowiedzialny", "nikt nie jest winny", "nikt nie jest temu winny", "nikt nie jest temu winien", "to nie jest niczyja wina", "to nie była niczyja wina"]
   words: [odpowiedzialny, wina]
   explain: "Polish keeps both negatives: nikt nie jest."
 - id: glos-tongue
@@ -104,7 +104,7 @@
 - id: lis-where
   type: typed
   prompt: "„Gdzie pan jest?”"
-  hint: "“Where are you?” The white light, the bed, the beeping, a drip on a stand: in hospital (w szpitalu)."
+  hint: "“Where are you?” Look around: the white light, the bed, the beeping, a drip on a stand."
   answers: ["w szpitalu", "jestem w szpitalu", "szpital", "w szpitalu w warszawie", "jestem w szpitalu w warszawie"]
   words: [szpital]
   explain: "w + locative: szpital → w szpitalu."
@@ -121,14 +121,14 @@
   type: choice
   prompt: "„Mama zadzwoniła po karetkę. Gdyby nie zadzwoniła…”"
   hint: "“Mum called an ambulance. If she hadn't called…” …I wouldn't be here."
-  options: ["…nie byłoby mnie tutaj.", "…nie będzie mnie tutaj.", "…nie było mnie tutaj.", "…nie byłbym mnie tutaj."]
+  options: ["…nie byłoby mnie tutaj.", "…nie będzie mnie tutaj.", "…nie było mnie tutaj.", "…nie ma mnie tutaj."]
   words: [gdyby, karetka]
   explain: "The conditional, impersonal: nie byłoby + genitive (mnie)."
 - id: exam-if-2
   type: choice
   prompt: "„Nie wiedziałem, co się ze mną dzieje. Gdybym wiedział…”"
   hint: "“I didn't know what was happening to me. If I had known…” …I would have called for help."
-  options: ["…zadzwoniłbym po pomoc.", "…zadzwonię po pomoc.", "…zadzwoniłem po pomoc.", "…zadzwonić bym po pomoc."]
+  options: ["…zadzwoniłbym po pomoc.", "…zadzwonię po pomoc.", "…zadzwoniłem po pomoc.", "…zadzwoniłby po pomoc."]
   words: [gdybym]
   explain: "gdybym + past form, then the conditional: zadzwoniłbym."
 - id: exam-passive-1
