@@ -1,4 +1,5 @@
 // The milk bar's cook: you order at the counter and sit down, and after a moment she brings the plate to your table.
+// She also takes one to somebody else you ordered for (`treat`).
 // Get up before it comes, or make for the door, and she has something to say about it.
 import * as THREE from 'three';
 import type { Rig } from '../actors/models';
@@ -15,7 +16,7 @@ const PUT = 0.6;        // seconds to set the plate down
 /** this near the door he is on his way out; it counts only once he has been further in */
 const DOOR = 2.2, INSIDE = 3;
 
-type Line = keyof ServiceDef['lines'];
+type Line = ServiceDef['lines']['here'];
 type At = [number, number];
 
 export class Waitress {
@@ -27,19 +28,24 @@ export class Waitress {
   private seat: PropDef | null = null;
   private plateAt: PropDef | null;
   private plate: THREE.Object3D;
+  /** the meal for somebody else: its chair and its plate in her hands; `guest` while she is on her way with that one */
+  private treat: { chair: PropDef; meal: THREE.Object3D; plate: THREE.Object3D } | null = null;
+  private guest = false;
   private from = new THREE.Vector3();
   private inside = false;
   private warned = false;
 
   constructor(
     private def: ServiceDef, private npc: { def: NpcDef; rig: Rig; pos: THREE.Vector3 }, private meal: THREE.Object3D, private chairs: PropDef[], private door: At,
-    private player: Player, private state: GameState, private say: (line: Line) => void, private eat: () => void,
+    treatMeal: THREE.Object3D | undefined, private player: Player, private state: GameState, private say: (line: Line) => void, private eat: () => void,
   ) {
     this.home = npc.pos.clone();
     this.plate = meal.clone();
     this.plate.visible = true;
     this.plateAt = this.chairAt(meal.position.x, meal.position.z, 0.8);
-    if (state.has(def.left)) { state.unset(def.left); if (state.has(def.ordered)) say('back'); }
+    const chair = def.treat && this.chairAt(...def.treat.chair, 0.6);
+    if (chair && treatMeal) { const plate = treatMeal.clone(); plate.visible = true; this.treat = { chair, meal: treatMeal, plate }; }
+    if (state.has(def.left)) { state.unset(def.left); if (state.has(def.ordered)) say(def.lines.back); }
   }
 
   /** she is on her feet between the tables: no talking to her now */
@@ -66,8 +72,8 @@ export class Waitress {
     if (seat && !this.seat) { this.t = 0; this.warned = false; if (state.has(def.left)) state.unset(def.left); }
     // up again before the food has come
     if (!seat && this.seat && ordered) {
-      this.say('up');
-      if (this.stage === 'out') this.goBack();
+      this.say(def.lines.up);
+      if (this.stage === 'out' && !this.guest) this.goBack();
     }
     this.seat = seat;
 
@@ -75,45 +81,60 @@ export class Waitress {
     if (toDoor > INSIDE) this.inside = true;
     if (this.inside && toDoor < DOOR && !this.warned && (ordered || state.has(def.served))) {
       this.warned = true;
-      this.say('door');
+      this.say(def.lines.door);
       state.set(def.left);
     }
 
     if (this.stage === 'home') {
-      if (!ordered || !seat || quiet) return;
+      const own = ordered && !!seat, guest = !own && !!this.treat && state.has(def.treat!.ordered);
+      if (!(own || guest) || quiet) return;
       if ((this.t += dt) < def.wait) return;
-      const middle = this.before(seat, TABLE), way = this.way, last = way[way.length - 1];
+      this.guest = guest;
+      const middle = this.before(guest ? this.treat!.chair : seat!, TABLE), way = this.way, last = way[way.length - 1];
       middle.x += last.x > middle.x ? BESIDE : -BESIDE;
       this.path = [...way, middle];
       this.stage = 'out';
-      npc.rig.carry?.(this.plate);
+      npc.rig.carry?.(this.load.plate);
     } else if (this.stage === 'putting') {
       this.t += dt;
-      const k = Math.min(1, this.t / PUT), to = this.before(this.plateAt!, PLACE, this.meal.position.y);
-      this.plate.position.lerpVectors(this.from, to, k * k * (3 - 2 * k));
+      const { meal, plate } = this.load, k = Math.min(1, this.t / PUT), to = this.before(this.target!, PLACE, meal.position.y);
+      plate.position.lerpVectors(this.from, to, k * k * (3 - 2 * k));
       if (k < 1 || quiet) return;
-      this.plate.removeFromParent();
-      this.meal.position.copy(to);
-      this.meal.rotation.y = this.plate.rotation.y;
+      plate.removeFromParent();
+      meal.position.copy(to);
+      meal.rotation.y = plate.rotation.y;
+      if (this.guest) {
+        state.unset(def.treat!.ordered);
+        state.set(def.treat!.served);
+        this.goBack();
+        this.say(def.treat!.line);
+        return;
+      }
       state.unset(def.ordered);
       state.set(def.served);
       this.goBack();
       // (up again at the last moment: it stays there for him)
-      if (seat) { this.say('here'); this.eat(); }
+      if (seat) { this.say(def.lines.here); this.eat(); }
     } else if (this.walk(dt)) {
       if (this.stage === 'out') this.putDown();
       else { this.stage = 'home'; this.t = 0; npc.rig.carry?.(null); npc.rig.root.rotation.y = npc.def.facing ?? 0; }
     }
   }
 
+  /** what she carries: his plate, or the one for somebody else */
+  private get load() { return this.guest ? this.treat! : { meal: this.meal, plate: this.plate }; }
+  /** the chair it goes to, once she puts it down */
+  private get target() { return this.guest ? this.treat!.chair : this.plateAt; }
+
   private putDown() {
-    this.plateAt = this.seat;
-    this.plate.getWorldPosition(this.from);
+    if (!this.guest) this.plateAt = this.seat;
+    const { meal, plate } = this.load, chair = this.target!;
+    plate.getWorldPosition(this.from);
     this.npc.rig.carry?.(null);
-    this.meal.parent!.add(this.plate);
-    this.plate.position.copy(this.from);
-    this.plate.rotation.set(0, ((this.plateAt!.rot ?? 0) * Math.PI) / 180 + Math.PI, 0);
-    const c = this.before(this.plateAt!, TABLE);
+    meal.parent!.add(plate);
+    plate.position.copy(this.from);
+    plate.rotation.set(0, ((chair.rot ?? 0) * Math.PI) / 180 + Math.PI, 0);
+    const c = this.before(chair, TABLE);
     this.npc.rig.root.rotation.y = Math.atan2(c.x - this.npc.pos.x, c.z - this.npc.pos.z);
     this.stage = 'putting';
     this.t = 0;

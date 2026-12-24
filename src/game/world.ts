@@ -15,7 +15,7 @@ import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
 import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef, type TurnbackDef } from '../world/map';
-import { Collision, freeSpot, inArea, territoryOf } from '../world/collision';
+import { Collision, freeSpot, inArea, territoryOf, type Box } from '../world/collision';
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life, NOTICE_TORCH, type Pet } from './life';
@@ -24,8 +24,11 @@ import { Waitress } from './waitress';
 import type { PuzzleWindow } from '../ui/puzzle/window';
 
 const TALK_RANGE = 1.9, REST_RANGE = 1.6, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6, PET_RANGE = 1.7, TRAM_RANGE = 1.5, SIGHT_RANGE = 5;
+/** metres a second, for people going somewhere */
+const NPC_PACE = 1.35;
 
-interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3; glasses?: boolean }
+/** `path`: on the way somewhere, and nobody to talk to until they are there */
+interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3; glasses?: boolean; box?: Box; path?: THREE.Vector3[] }
 interface Pickup { def: PickupDef; root: THREE.Group }
 interface Spot { def: InspectDef; glint: THREE.Mesh }
 interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; life: number }
@@ -79,6 +82,7 @@ export class World {
     const train = def.timetable && this.map.named.get(def.timetable.prop);
     if (train) this.trains = new Trains(engine, this.life, train, train.userData.carriage, def.timetable!);
     for (const n of def.npcs ?? []) {
+      if (!state.check(n.when)) continue;
       const rig = n.kind === 'terminal' ? terminal() : person(n.look ?? { model: 'clerk' }, n.seat, n.busy);
       const pos = new THREE.Vector3(n.at[0], 0, n.at[1]);
       rig.root.position.copy(pos);
@@ -86,11 +90,17 @@ export class World {
       this.map.root.add(rig.root);
       // (someone who sits takes up the space in front of the seat too: their legs)
       const fx = n.seat ? Math.sin(n.facing ?? 0) * 0.45 : 0, fz = n.seat ? Math.cos(n.facing ?? 0) * 0.45 : 0;
-      this.map.collision.boxes.push({ minX: pos.x - 0.3 + Math.min(0, fx), maxX: pos.x + 0.3 + Math.max(0, fx), minZ: pos.z - 0.3 + Math.min(0, fz), maxZ: pos.z + 0.3 + Math.max(0, fz), low: true });
-      this.npcs.push({ def: n, rig, pos });
+      const box: Box = { minX: pos.x - 0.3 + Math.min(0, fx), maxX: pos.x + 0.3 + Math.max(0, fx), minZ: pos.z - 0.3 + Math.min(0, fz), maxZ: pos.z + 0.3 + Math.max(0, fz), low: true };
+      const npc: Npc = { def: n, rig, pos, box };
+      this.npcs.push(npc);
+      if (n.arrives && !state.has(n.arrives.flag)) {
+        npc.path = [...n.arrives.path, n.at].map(([x, z]) => new THREE.Vector3(x, 0, z));
+        pos.copy(npc.path.shift()!);
+        rig.root.position.copy(pos);
+      } else this.map.collision.boxes.push(box);
     }
     const v = def.service, cook = v && this.npcs.find(n => n.def.id === v.by), meal = v && this.map.named.get(v.meal), out = v && def.exits?.find(e => e.id === v.door);
-    if (v && cook && meal && out) this.waitress = new Waitress(v, cook, meal, this.map.benches, out.at, player, state, l => ui.hud.voice(cook.def.name, v.lines[l].pl, v.lines[l].en, true), () => void this.eat(v.eat));
+    if (v && cook && meal && out) this.waitress = new Waitress(v, cook, meal, this.map.benches, out.at, v.treat && this.map.named.get(v.treat.meal), player, state, l => ui.hud.voice(cook.def.name, l.pl, l.en, true), () => void this.eat(v.eat));
     for (const s of def.enemies ?? []) {
       const e = makeEnemy(s, c.enemies, territoryOf(s, def.grounds));
       this.enemies.push(e);
@@ -353,7 +363,7 @@ export class World {
   }
 
   private target(): { kind: 'npc'; npc: Npc } | { kind: 'inspect'; spot: Spot } | { kind: 'enemy'; enemy: Enemy } | { kind: 'rest'; cp: CheckpointDef } | { kind: 'gate'; gate: Gate } | { kind: 'bench'; bench: PropDef } | { kind: 'passer' } | { kind: 'pet'; pet: Pet } | { kind: 'train'; door: number } | { kind: 'tram' } | null {
-    const npc = this.nearest(this.waitress?.away ? this.npcs.filter(n => n.def.id !== this.map.def.service!.by) : this.npcs, n => n.pos, TALK_RANGE);
+    const npc = this.nearest(this.npcs.filter(n => !n.path && !(this.waitress?.away && n.def.id === this.map.def.service!.by)), n => n.pos, TALK_RANGE);
     // whichever is nearer: the person, or the thing beside them
     const spot = this.spot(), far = (x: number, z: number) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z);
     if (spot && (!npc || far(...spot.def.at) < far(npc.pos.x, npc.pos.z))) return { kind: 'inspect', spot };
@@ -365,13 +375,15 @@ export class World {
     }
     // an animal, when it is nearer than anybody to talk to
     const passer = this.life.near(this.player.pos, TALK_RANGE), pet = this.player.seated ? null : this.life.nearPet(this.player.pos, PET_RANGE);
+    // a tram that is ready to go, when its door is nearer than anybody: a cat sitting beside it mustn't keep him from getting on
+    const tram = this.map.def.tram, door = tram && !this.player.seated ? far(...tram.door) : Infinity;
+    if (door < TRAM_RANGE && this.tramRuns && [npc?.pos, passer?.pos, pet?.pos].every(p => !p || door < far(p.x, p.z))) return { kind: 'tram' };
     if (pet && [npc?.pos, passer?.pos].every(p => !p || far(pet.pos.x, pet.pos.z) < far(p.x, p.z))) return { kind: 'pet', pet };
     if (npc) return { kind: 'npc', npc };
     if (passer) return { kind: 'passer' };
-    const door = this.player.seated ? null : this.trains?.doorFor(this.player.pos) ?? null;
-    if (door !== null) return { kind: 'train', door };
-    const tram = this.map.def.tram;
-    if (tram && !this.player.seated && far(...tram.door) < TRAM_RANGE) return { kind: 'tram' };
+    const train = this.player.seated ? null : this.trains?.doorFor(this.player.pos) ?? null;
+    if (train !== null) return { kind: 'train', door: train };
+    if (door < TRAM_RANGE) return { kind: 'tram' };
     const enemy = this.nearest(this.enemies.filter(e => e.spared || this.peaceful(e)), e => e.pos, TALK_RANGE + 0.6);
     if (enemy) return { kind: 'enemy', enemy };
     const cp = this.restSpot();
@@ -638,6 +650,46 @@ export class World {
     this.onSave();
   }
 
+  /** people going somewhere: out of the door once they have a reason to, or to where they stand from now on */
+  private walkPeople(dt: number) {
+    for (const n of [...this.npcs]) {
+      const { leaves, arrives } = n.def;
+      if (!n.path) {
+        if (!leaves || this.busy || !this.state.check(leaves.when)) continue;
+        this.map.collision.boxes = this.map.collision.boxes.filter(b => b !== n.box);
+        // on their feet: the same person, no longer sitting
+        const { root } = n.rig, up = person(n.def.look ?? { model: 'clerk' });
+        up.root.position.copy(root.position);
+        up.root.rotation.y = root.rotation.y;
+        this.map.root.remove(root);
+        this.map.root.add(up.root);
+        n.rig = up;
+        n.path = leaves.path.map(([x, z]) => new THREE.Vector3(x, 0, z));
+      }
+      const next = n.path[0], { root } = n.rig;
+      if (next) {
+        const d = next.clone().sub(n.pos).setY(0), far = d.length(), step = NPC_PACE * dt;
+        // he stands in the way: they wait for him to move
+        const him = this.player.pos.clone().sub(n.pos).setY(0);
+        if (him.length() < 0.75 && him.dot(d) > 0) continue;
+        if (far <= Math.max(step, 0.03)) { n.pos.copy(next); n.path.shift(); }
+        else {
+          n.pos.addScaledVector(d, step / far);
+          const turn = Math.atan2(d.x, d.z) - root.rotation.y;
+          root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 8);
+        }
+        root.position.copy(n.pos);
+        continue;
+      }
+      if (leaves) { this.map.root.remove(root); this.npcs.splice(this.npcs.indexOf(n), 1); continue; }
+      n.path = undefined;
+      root.rotation.y = n.def.facing ?? 0;
+      if (n.box) this.map.collision.boxes.push(n.box);
+      this.state.set(arrives!.flag);
+      this.onSave();
+    }
+  }
+
   // ---------- per frame ----------
   update(dt: number, t: number) {
     const s = this.state;
@@ -649,6 +701,7 @@ export class World {
     if (this.sinceSpend > STAMINA.delay && !this.player.busy) s.stamina = Math.min(MAX_STAMINA, s.stamina + STAMINA.regen * dt);
 
     this.waitress?.update(dt, this.busy);
+    this.walkPeople(dt);
     for (const n of this.npcs) n.rig.update(t, dt);
     this.trains?.update(dt, this.player.pos, this.busy || this.dead);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);

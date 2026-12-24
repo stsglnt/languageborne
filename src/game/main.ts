@@ -71,6 +71,8 @@ export async function boot(loading: Loading) {
   for (const p of c.puzzles.values()) if (!state.has(p.flag) && p.past?.some(k => state.check(k))) state.set(p.flag);
   // (nor to the tram that now runs to where it already is)
   if (!state.has('srodmiescie.tram-runs') && beenAcross(state.s)) state.set('srodmiescie.tram-runs');
+  // (and whoever drives it has long left the milk bar)
+  if (state.has('srodmiescie.tram-runs')) { state.set('srodmiescie.bogdan-walks'); state.set('srodmiescie.bogdan-at-tram'); }
   // whoever woke up before there was an exam by the bed has been through the ending: nobody examines them again
   if (state.has('palac.awake') || (state.has('palac.glos-restored') && state.marked('taken', 'epilogue'))) { state.set('palac.awake'); state.set('palac.exam-passed'); }
   // how clear the world's words are follows the story (signs are drawn at it when a map is built)

@@ -35,7 +35,7 @@ props:
   - { kind: block, at: [-8.5, -8], size: [8, 7, 15], seed: 11 }
   - { kind: block, at: [-0.5, -9.5], size: [6, 5, 10], seed: 23 }
   - { kind: neon, at: [-8.5, -4.45, 4.2], size: [5, 1.0], text: "BAR MLECZNY", glow: magenta, seed: 3 }
-  # its door is open, for whoever tries it (an Easter egg: map bar-mleczny)
+  # its door is open (map bar-mleczny): the tram driver sits inside
   - { kind: shopdoor, at: [-7.75, -4.47] }
   - { kind: neon, at: [-0.5, -6.95, 3.0], size: [3.2, 0.8], text: "PRZYCHODNIA", glow: cyan, seed: 7 }
   - { kind: screen, at: [4.6, -3.4], size: [2.4, 1.35] }
@@ -146,10 +146,12 @@ npcs:
     dialogue: zosia
   - id: bogdan
     name: Pan Bogdan
-    # waiting for a tram that doesn't come, his back against the shelter
-    at: [-12.06, -2.85]
-    facing: -1.5708
-    busy: lean
+    # he sits in the milk bar (bar-mleczny.yaml) until he has eaten and the cat is home; then he walks to his tram and
+    # waits beside it, in its light, on the side the camera sees
+    when: { flags: [srodmiescie.bogdan-walks] }
+    at: [-4.2, 3.8]
+    facing: 0.6
+    arrives: { path: [[-7.75, -1.6], [-9.4, -0.2], [-9.4, 3.8]], flag: srodmiescie.bogdan-at-tram }
     look: { model: bogdan, hat: cap, hatColor: "#1a2230" }
     dialogue: bogdan
   - { id: bridge-terminal, name: Terminal, kind: terminal, at: [-22.4, -1.5], facing: -1.57, dialogue: bridge-terminal }
@@ -168,7 +170,7 @@ turnback: { at: [-44, 2], size: [36, 8], node: bridge-walk, to: [-24.3, 2] }
 tram:
   prop: tramwaj
   driver: bogdan
-  door: [-7.3, 0.35]
+  door: [-0.65, 3.75]
   requires: { flags: [srodmiescie.tram-runs] }
   locked: tram-empty
   end: -57

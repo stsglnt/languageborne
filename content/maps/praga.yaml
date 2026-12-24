@@ -163,8 +163,8 @@ tram:
   end: 60
   lines: []
   to: srodmiescie
-  spawn: [-7.3, 0.3]
-  facing: 3.14
+  spawn: [-0.65, 4]
+  facing: 0
 
 enemies:
   - { id: guard-market, type: guard, at: [11.5, 11], facing: 3.14 }

@@ -54,6 +54,14 @@
   extra: ["wiadro"]
   words: [poprosze, nalesniki, kompot]
 
+- id: bar-treat
+  type: choice
+  prompt: "Pan Bogdan jest głodny. Dokończ: „Poproszę naleśniki i kompot dla…”"
+  hint: "Pan Bogdan is hungry. Finish it: “Pancakes and compote, please, for…”"
+  options: ["…pana Bogdana.", "…pan Bogdan.", "…panem Bogdanem."]
+  words: [poprosze, nalesniki, kompot]
+  explain: "dla + genitive: pan Bogdan → dla pana Bogdana."
+
 - id: bar-price
   type: choice
   prompt: "Naleśniki: sześć. Kompot: dwa. Ile razem?"

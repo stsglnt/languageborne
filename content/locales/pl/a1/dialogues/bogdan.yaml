@@ -1,7 +1,7 @@
-# Pan Bogdan, tram driver, Zosia's father. His tram stopped the day it happened. Once Zosia has her cat back
-# he tells you what he has heard about Praga across the river, the depot and his old colleague Henryk.
-# Once the traveler has turned back from the bridge, he gives Bogdan three words back and the tram runs again (Zosia's cat
-# doesn't matter for that). His line is only over the bridge: the other trams still wait for Kasia's radio.
+# Pan Bogdan, tram driver, Zosia's father. His tram stopped the day it happened. He sits in the milk bar, hungry: he has
+# forgotten how to order. Once Zosia has her cat back he tells you what he has heard about Praga across the river, the depot
+# and his old colleague Henryk. Only when he has eaten (order for him from Pani Jadzia) and the cat is home does he
+# walk to his tram. There, once the traveler has turned back from the bridge, he gets three words back and the tram runs. His line is only over the bridge: the other trams still wait for Kasia's radio.
 id: bogdan
 speaker: bogdan
 start: begin
@@ -10,14 +10,62 @@ nodes:
     branch:
       - { when: { flags: [srodmiescie.bogdan-told], notFlags: [srodmiescie.bogdan-part] }, next: part }
       - { when: { flags: [srodmiescie.zosia-done], notFlags: [srodmiescie.bogdan-told] }, next: grateful }
+      - { next: where }
+  # by his tram, or still at his table
+  where:
+    branch:
       - { when: { flags: [srodmiescie.tram-runs] }, next: ready }
-      - { when: { flags: [srodmiescie.bridge-refused] }, next: tram-ask }
-      - { when: { flags: [srodmiescie.bogdan-told] }, next: again }
+      - { when: { flags: [srodmiescie.bogdan-walks, srodmiescie.bridge-refused] }, next: tram-ask }
+      - { when: { flags: [srodmiescie.bogdan-walks] }, next: at-tram }
+      - { when: { flags: [bar.bogdan-fed, srodmiescie.zosia-done] }, next: go }
+      - { when: { flags: [bar.bogdan-fed] }, next: full }
+      - { when: { flags: [bar.bogdan-asked] }, next: waiting }
+      - { when: { flags: [srodmiescie.zosia-done] }, next: hungry }
       - { next: hello }
   hello:
-    say: "Dobry wieczór. Tramwaj nie jeździ. Ja też nie. Stoję i czekam."
-    en: "Good evening. The tram isn't running. Neither am I. I stand here and wait."
-    next: worry
+    say: "Dobry wieczór. Jestem motorniczym, ale tramwaj nie jeździ. Ja też nie. Siedzę tu i czekam."
+    en: "Good evening. I'm a tram driver, but the tram isn't running. Neither am I. I sit here and wait."
+    next: hello-cat
+  hello-cat:
+    say: "Moja córka Zosia jest na ulicy. Szuka kota."
+    en: "My daughter Zosia is out in the street. She's looking for her cat."
+    next: hungry
+  hungry:
+    say: "Jestem bardzo głodny. Ale nie wiem, jak zamówić. Otwieram usta i… pusto."
+    en: "I'm very hungry. But I don't know how to order. I open my mouth and… it's empty."
+    choices:
+      - { pl: "Zapraszam pana na obiad!", en: "Let me buy you a meal!", next: treat }
+      - { pl: "Może później.", en: "Maybe later.", next: later }
+  treat:
+    say: "Naprawdę? Dziękuję panu! Pani Jadzia jest tam, za ladą."
+    en: "Really? Thank you! Pani Jadzia is over there, behind the counter."
+    effects: [{ set: bar.bogdan-asked }]
+    end: true
+  later:
+    say: "Dobrze. Ja mam czas. Tramwaj też."
+    en: "All right. I have time. So does the tram."
+    end: true
+  waiting:
+    say: "Pan zamówi, tak? U pani Jadzi, za ladą. Ja nie pamiętam słów."
+    en: "You'll order, won't you? From Pani Jadzia, behind the counter. I don't remember the words."
+    end: true
+  full:
+    say: "Pyszne! Dziękuję panu. Ale do tramwaju jeszcze nie idę. Zosia nie ma kota."
+    en: "Delicious! Thank you. But I'm not going to the tram yet. Zosia doesn't have her cat."
+    next: full-cat
+  full-cat:
+    say: "Bez Węgla ona nie pójdzie do domu. Może pan pomoże? Zosia jest na ulicy, przy przystanku."
+    en: "She won't go home without Węgiel. Maybe you could help? Zosia is in the street, by the tram stop."
+    end: true
+  go:
+    say: "Zjadłem i Węgiel jest w domu. Dziękuję panu! Teraz mogę iść do tramwaju. Proszę za mną."
+    en: "I've eaten, and Węgiel is home. Thank you! Now I can go to the tram. Follow me, please."
+    effects: [{ set: srodmiescie.bogdan-walks }]
+    end: true
+  at-tram:
+    say: "Stoję przy tramwaju i patrzę. Most jest tam. Ale czy droga jest wolna? Proszę zobaczyć."
+    en: "I stand by the tram and look. The bridge is over there. But is the way clear? Please go and see."
+    end: true
   worry:
     say: "Moja córka gdzieś tu jest. Zosia. Szuka kota."
     en: "My daughter's around here somewhere. Zosia. She's looking for her cat."
@@ -52,11 +100,7 @@ nodes:
     by: narrator
     say: "Pan Bogdan daje mi mosiężne kółko. Jest na nim litera „A”."
     en: "Pan Bogdan hands me a brass ring. There's a letter “A” on it."
-    next: after-part
-  after-part:
-    branch:
-      - { when: { flags: [srodmiescie.bridge-refused], notFlags: [srodmiescie.tram-runs] }, next: tram-ask }
-      - { next: again }
+    next: where
   # the tram: he drives by hand, but he has lost the names
   tram-ask:
     by: ty

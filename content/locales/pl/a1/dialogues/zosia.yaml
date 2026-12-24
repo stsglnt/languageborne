@@ -1,4 +1,4 @@
-# Zosia, Pan Bogdan's daughter, by the tram stop. Her cat Węgiel ran off into the guarded yard behind the wall.
+# Zosia, Pan Bogdan's daughter, by the tram stop (he sits in the milk bar). Her cat Węgiel ran off into the guarded yard behind the wall.
 id: zosia
 speaker: zosia
 start: begin
@@ -70,8 +70,8 @@ nodes:
     pass: done
     fail: done
   done:
-    say: "Tata jest kierowcą tramwaju. Stoi przy przystanku. Proszę mu powiedzieć, że Węgiel jest w domu!"
-    en: "Dad is a tram driver. He's standing by the stop. Please tell him Węgiel is home!"
+    say: "Tata jest kierowcą tramwaju. Siedzi w barze mlecznym. Proszę mu powiedzieć, że Węgiel jest w domu!"
+    en: "Dad is a tram driver. He's sitting in the milk bar. Please tell him Węgiel is home!"
     effects: [{ take: kot }, { set: srodmiescie.zosia-done }, { slowa: 25 }, { learn: [kot, maly, czarny, nie-ma-za-co] }]
     next: son
   # a child asks it, and he has no doubt yet (docs/story-twist.md, 9)

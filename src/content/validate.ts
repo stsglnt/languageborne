@@ -208,6 +208,9 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
         // (a stop has a bench inside its shelter)
         if (!m.props.some(p => ['bench', 'stop', 'chair'].includes(p.kind) && Math.hypot(p.at[0] - n.at[0], p.at[1] - n.at[1]) < (p.size?.[0] ?? 1.8) / 2)) err(where, `npc ${n.id} sits at [${n.at}], where there is no bench`);
       }
+      cond(`${where} npc ${n.id}`, n.when);
+      if (n.leaves) { cond(`${where} npc ${n.id}`, n.leaves.when); n.leaves.path.forEach(p => inside(p, `npc ${n.id} leaving`)); }
+      if (n.arrives) { flag(`${where} npc ${n.id}`, n.arrives.flag); n.arrives.path.forEach(p => inside(p, `npc ${n.id} arriving`)); }
       if (n.busy && !['lean', 'paint'].includes(n.busy)) err(where, `npc ${n.id}: busy with "${n.busy}"?`);
       if (n.busy && (n.seat || n.kind === 'terminal')) err(where, `npc ${n.id}: cannot ${n.busy} sitting down`);
       if (n.glasses) {
@@ -244,6 +247,13 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       if (!m.exits?.some(e => e.id === v.door)) err(where, `service: no exit "${v.door}"`);
       if (!narrator?.nodes[v.eat]) err(where, `service: no narrator node "${v.eat}"`);
       v.path.forEach(p => inside(p, 'service path'));
+      if (v.treat) {
+        const { ordered, served, meal, chair, line } = v.treat;
+        [ordered, served].forEach(f => flag(`${where} service treat`, f));
+        if (!m.props.some(p => p.id === meal)) err(where, `service treat: no prop with id "${meal}"`);
+        if (!m.props.some(p => p.kind === 'chair' && Math.hypot(p.at[0] - chair[0], p.at[1] - chair[1]) < 0.6)) err(where, `service treat: no chair at [${chair}]`);
+        pl(`${where} service treat`, line.pl);
+      }
       Object.values(v.lines).forEach(l => pl(`${where} service`, l.pl));
     }
     if (m.timetable && !narrator?.nodes[m.timetable.back]) err(where, `timetable: no narrator node "${m.timetable.back}"`);

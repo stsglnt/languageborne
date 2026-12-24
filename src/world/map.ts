@@ -86,6 +86,8 @@ export interface ServiceDef {
   door: string;
   /** narrator node read while he eats */
   eat: string;
+  /** a meal ordered for somebody else: flags (ordered; before them), the plate (a prop by id), their chair, what she says */
+  treat?: { ordered: string; served: string; meal: string; chair: [number, number]; line: { pl: string; en: string } };
   /** what she says: putting it down; he got up; he is leaving; he is back */
   lines: Record<'here' | 'up' | 'door' | 'back', { pl: string; en: string }>;
 }
@@ -216,6 +218,12 @@ export interface NpcDef {
   glasses?: { pickup: string; flag: string };
   /** not a person: a machine you talk to (the bridge terminal) */
   kind?: 'person' | 'terminal';
+  /** they are here only if this holds when he arrives on the map */
+  when?: Condition;
+  /** once this holds they get up and walk out along `path`: [x, z] each, the last one the door */
+  leaves?: { when: Condition; path: [number, number][] };
+  /** the first time (until `flag`) they come walking along `path` to where they stand */
+  arrives?: { path: [number, number][]; flag: string };
   /** the dialogue id they start; dialogues branch on flags themselves */
   dialogue: string;
 }

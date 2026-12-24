@@ -143,21 +143,57 @@ describe('the tram to Praga', () => {
   const names = (id: string) => id;
   const tram = c.maps.get('srodmiescie')!.tram!;
 
-  it('he turns back from the bridge, Bogdan gets three words back, and the tram runs', async () => {
+  /** he has eaten, the cat is home, and he went to his tram */
+  const atTram = () => {
     const g = new GameState(freshSave('t', 0, 0));
+    for (const f of ['bar.bogdan-fed', 'srodmiescie.zosia-done', 'srodmiescie.bogdan-told', 'srodmiescie.bogdan-part', 'srodmiescie.bogdan-walks']) g.set(f);
+    return g;
+  };
+
+  it('he goes to his tram only after a meal and with the cat home, in either order', async () => {
+    const jadzia = c.dialogues.get('jadzia')!, treat = c.maps.get('bar-mleczny')!.service!.treat!;
+    const talk = async (g: GameState) => (await runDialogue(bogdan, scriptedUI({}), g, c, names)).at(-1);
+    const meal = async (g: GameState) => {
+      await runDialogue(jadzia, scriptedUI({}), g, c, names);
+      expect(g.has(treat.ordered)).toBe(true);
+      g.unset(treat.ordered); g.set(treat.served); // (Pani Jadzia brings it)
+    };
+    const a = new GameState(freshSave('t', 0, 0));
+    a.set('srodmiescie.bridge-refused');
+    expect(await talk(a)).toBe('treat');
+    expect(await talk(a)).toBe('waiting');
+    await meal(a);
+    expect(await talk(a)).toBe('full-cat');
+    expect(a.has('srodmiescie.bogdan-walks')).toBe(false);
+    a.set('srodmiescie.zosia-done');
+    expect(await talk(a)).toBe('go');
+    expect(a.has('srodmiescie.bogdan-walks')).toBe(true);
+    expect(await talk(a)).toBe('tram-go');
+
+    const b = new GameState(freshSave('t', 0, 0));
+    b.set('srodmiescie.zosia-done');
+    expect(await talk(b)).toBe('treat');
+    expect(b.has('srodmiescie.bogdan-part')).toBe(true);
+    expect(b.has('srodmiescie.bogdan-walks')).toBe(false);
+    await meal(b);
+    expect(await talk(b)).toBe('go');
+  });
+
+  it('he turns back from the bridge, Bogdan gets three words back, and the tram runs', async () => {
+    const g = atTram();
     // before he has seen the bridge there is no talk of driving
-    expect((await runDialogue(bogdan, scriptedUI({}), g, c, names)).at(-1)).toBe('worry');
+    expect((await runDialogue(bogdan, scriptedUI({}), g, c, names)).at(-1)).toBe('at-tram');
     expect((await runDialogue(narrator, scriptedUI({}), g, c, names, 'bridge-walk')).at(-1)).toBe('bridge-better');
     expect(g.check(tram.requires)).toBe(false);
     expect((await runDialogue(bogdan, scriptedUI({}), g, c, names)).at(-1)).toBe('tram-go');
     expect(g.check(tram.requires)).toBe(true);
     expect(g.s.learned).toEqual(expect.arrayContaining(['hamulec', 'drzwi', 'jechac']));
-    expect((await runDialogue(bogdan, scriptedUI({}), g, c, names))[1]).toBe('ready');
+    expect((await runDialogue(bogdan, scriptedUI({}), g, c, names))).toContain('ready');
     expect((await runDialogue(narrator, scriptedUI({}), g, c, names, 'bridge-walk')).at(-1)).toBe('bridge-tram');
   });
 
   it('a wrong word is asked again', async () => {
-    const g = new GameState(freshSave('t', 0, 0));
+    const g = atTram();
     g.set('srodmiescie.bridge-refused');
     let tries = 0;
     const path = await runDialogue(bogdan, { ...scriptedUI({}), async test(t: Test) { return t.id !== 'tram-brake' || ++tries > 1; } }, g, c, names);
@@ -165,13 +201,13 @@ describe('the tram to Praga', () => {
     expect(path.at(-1)).toBe('tram-go');
   });
 
-  it('with the cat home as well, he gives the brass ring first and then drives', async () => {
+  it('with the cat home and a meal inside him, he gives the brass ring first and then goes', async () => {
     const g = new GameState(freshSave('t', 0, 0));
-    g.set('srodmiescie.bridge-refused');
+    g.set('bar.bogdan-fed');
     g.set('srodmiescie.zosia-done');
     const path = await runDialogue(bogdan, scriptedUI({}), g, c, names);
     expect(path).toContain('got-part');
-    expect(path.at(-1)).toBe('tram-go');
+    expect(path.at(-1)).toBe('go');
   });
 
   it('saves that have been across already find it running', () => {

@@ -1,4 +1,4 @@
-# Pani Jadzia, the cook of the milk bar on the corner (an Easter egg: no case leads here).
+# Pani Jadzia, the cook of the milk bar on the corner (where Pan Bogdan sits hungry: order for him, too).
 # Order naleśniki and kompot (the accusative: poproszę + kogo/co). The first
 # plate is on the house, later ones cost eight słowa; sit down and she brings it (`service` on the map); eating it
 # (narrator, bar-je) puts you back on your feet.
@@ -8,10 +8,41 @@ start: begin
 nodes:
   begin:
     branch:
+      - { when: { flags: [bar.bogdan-asked], notFlags: [bar.bogdan-ordered, bar.bogdan-fed] }, next: treat }
       - { when: { flags: [bar.served] }, next: waiting }
       - { when: { flags: [bar.ordered] }, next: cooking }
       - { when: { flags: [bar.fed] }, next: again }
       - { next: hello }
+
+  # a meal for Pan Bogdan (dla + the genitive)
+  treat:
+    say: "Dobry wieczór! Co podać? I dla kogo?"
+    en: "Good evening! What can I get you? And who is it for?"
+    next: q-treat
+  q-treat:
+    test: bar-treat
+    pass: treat-price
+    fail: treat-right
+  treat-right:
+    say: "Dla kogo? A, dla pana Bogdana! Rozumiem."
+    en: "For whom? Ah, for Pan Bogdan! I see."
+    next: treat-price
+  treat-price:
+    say: "On siedzi tu cały dzień i nic nie je. Naleśniki i kompot, osiem słów."
+    en: "He sits here all day and doesn't eat anything. Pancakes and compote, eight words."
+    choices:
+      - { pl: "Proszę, osiem słów.", en: "Here you are, eight words.", next: treat-pay, when: { slowa: 8 } }
+      - { pl: "Nie mam słów.", en: "I have no words.", next: treat-broke }
+  treat-pay:
+    say: "Dziękuję. Zaraz przyniosę. Pan jest dobrym człowiekiem."
+    en: "Thank you. I'll bring it right away. You're a good man."
+    effects: [{ slowa: -8 }, { set: bar.bogdan-ordered }]
+    end: true
+  treat-broke:
+    say: "Nie szkodzi. Dla pana Bogdana jest za darmo. Zaraz przyniosę."
+    en: "Never mind. For Pan Bogdan it's free. I'll bring it right away."
+    effects: [{ set: bar.bogdan-ordered }]
+    end: true
 
   hello:
     say: "O, klient! Dobry wieczór. Co podać? Są naleśniki i jest kompot."

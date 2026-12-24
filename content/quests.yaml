@@ -72,6 +72,8 @@ flags:
   srodmiescie.code-known: "Pani Halina told you tonight's code"
   srodmiescie.bridge-open: "The terminal let you onto the bridge"
   srodmiescie.bridge-refused: "You turned back from the bridge: too long and too dark to walk"
+  srodmiescie.bogdan-walks: "Pan Bogdan has eaten, the cat is home: he goes to his tram"
+  srodmiescie.bogdan-at-tram: "Pan Bogdan stands by his tram"
   srodmiescie.tram-runs: "Pan Bogdan has his words back and his tram runs over the bridge"
   srodmiescie.tram-ridden: "You rode Pan Bogdan's tram over the bridge"
   centralna.ola-asked: "Pani Ola asked for help with the announcement"
@@ -102,7 +104,10 @@ flags:
   palac.exam-open: "The Voice is silent and it turns white: the lift now leads to the hospital bed"
   palac.exam-passed: "You passed the exam by the bed and said his name"
   palac.awake: "You woke up: nobody stands over the city any more"
-  # the milk bar (an Easter egg)
+  # the milk bar
+  bar.bogdan-asked: "You offered Pan Bogdan a meal"
+  bar.bogdan-ordered: "Pan Bogdan's meal is paid for: Pani Jadzia brings it"
+  bar.bogdan-fed: "Pan Bogdan has his meal"
   bar.ordered: "Naleśniki and kompot are paid for: sit down and Pani Jadzia brings them"
   bar.left: "He walked out of the milk bar before his food came"
   bar.served: "Naleśniki and kompot wait on the table in the milk bar"
@@ -221,10 +226,18 @@ quests:
   - id: tramwaj
     pl: Tramwaj na Pragę
     en: The tram to Praga
-    note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tramwaj stoi na ulicy, ale nie ma motorniczego. Ktoś na przystanku może coś wie."
+    note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tramwaj stoi na ulicy, ale nie ma motorniczego. Gdzie on jest? W barze mlecznym pali się światło."
     notes:
       - when: { flags: [srodmiescie.zosia-done] }
-        note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tata Zosi jest motorniczym. Stoi przy przystanku."
+        note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tata Zosi jest motorniczym. Siedzi w barze mlecznym."
+      - when: { flags: [bar.bogdan-asked] }
+        note: "Motorniczy, pan Bogdan, siedzi w barze mlecznym. Jest głodny. Trzeba zamówić dla niego obiad u pani Jadzi."
+      - when: { flags: [bar.bogdan-fed] }
+        note: "Pan Bogdan już je, ale nie pójdzie do tramwaju bez dobrej wiadomości. Jego córka Zosia szuka kota."
+      - when: { flags: [bar.bogdan-fed, srodmiescie.zosia-done] }
+        note: "Pan Bogdan ma obiad, a kot Zosi jest w domu. Trzeba mu to powiedzieć. Siedzi w barze mlecznym."
+      - when: { flags: [srodmiescie.bogdan-walks] }
+        note: "Pan Bogdan stoi przy tramwaju, ale zapomniał słowa. Trzeba mu je przypomnieć."
     open: { flags: [srodmiescie.bridge-refused] }
     done: { flags: [srodmiescie.tram-runs] }
   - id: komunikat

@@ -1,4 +1,5 @@
-# An Easter egg: the milk bar on Śródmieście's corner is open, if you try its door. Nothing in the case leads here.
+# The milk bar on Śródmieście's corner. Pan Bogdan, the tram driver, sits here hungry: he has forgotten how to order. Order for
+# him (`service.treat`) and bring Zosia her cat, and he gets up and walks to his tram (`leaves`).
 # One warm room: the counter and the letter board along the north wall, three painted tables. Order naleśniki and
 # kompot from Pani Jadzia and sit down at any table: she brings the plate (src/game/waitress.ts).
 # Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
@@ -44,6 +45,8 @@ props:
   - { kind: table, at: [3.6, 1.0] }
   - { kind: chair, at: [3.6, 0.25] }
   - { kind: chair, at: [3.6, 1.75], rot: 180 }
+  # Pan Bogdan's, once somebody orders for him; cleared away when he goes
+  - { kind: meal, id: plate-bogdan, at: [3.6, 0.8, 0.74], rot: 180, shown: { flags: [bar.bogdan-fed], notFlags: [srodmiescie.bogdan-walks] } }
 
 npcs:
   - id: jadzia
@@ -59,6 +62,15 @@ npcs:
     seat: 0.45
     look: { model: sweater, glasses: true, stoop: 0.1 }
     dialogue: bywalec
+  - id: bogdan
+    name: Pan Bogdan
+    when: { notFlags: [srodmiescie.bogdan-walks] }
+    at: [3.6, 0.23]
+    facing: 0
+    seat: 0.45
+    look: { model: bogdan, hat: cap, hatColor: "#1a2230" }
+    dialogue: bogdan
+    leaves: { when: { flags: [srodmiescie.bogdan-walks] }, path: [[2.7, 0.2], [2.2, -1.1], [-1.6, -1.3], [-4.6, -1.9]] }
 
 service:
   by: jadzia
@@ -70,6 +82,12 @@ service:
   path: [[-1.45, -3.4], [-1.45, -1.9]]
   door: street
   eat: bar-je
+  treat:
+    ordered: bar.bogdan-ordered
+    served: bar.bogdan-fed
+    meal: plate-bogdan
+    chair: [3.6, 0.25]
+    line: { pl: "Proszę, panie Bogdanie. Naleśniki i kompot. Smacznego!", en: "Here you are, Pan Bogdan. Pancakes and compote. Enjoy!" }
   lines:
     here: { pl: "Proszę bardzo. Smacznego!", en: "Here you are. Enjoy your meal!" }
     up: { pl: "Już pan wstaje? Naleśniki są prawie gotowe!", en: "Getting up already? The pancakes are almost ready!" }

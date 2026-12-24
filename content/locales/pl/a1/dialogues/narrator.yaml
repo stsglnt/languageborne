@@ -104,8 +104,16 @@ nodes:
     en: "On foot? No. The tram to Praga is waiting."
     end: true
   tram-empty:
-    say: "Tramwaj. Światło się pali, ale w środku nikogo nie ma. Nie ma motorniczego."
-    en: "A tram. The light is on, but there's nobody inside. There's no driver."
+    branch:
+      - { when: { flags: [srodmiescie.bogdan-walks] }, next: tram-waits }
+      - { next: tram-nobody }
+  tram-waits:
+    say: "Drzwi są zamknięte. Pan Bogdan stoi obok i czeka."
+    en: "The door is closed. Pan Bogdan is standing beside it, waiting."
+    end: true
+  tram-nobody:
+    say: "Tramwaj. Światło się pali, ale w środku nikogo nie ma. Gdzie jest motorniczy? Może w barze mlecznym?"
+    en: "A tram. The light is on, but there's nobody inside. Where is the driver? Maybe in the milk bar?"
     end: true
   tram-start:
     by: bogdan
@@ -194,7 +202,7 @@ nodes:
     en: "Day 3. We have a new job. We're making a machine. It translates everything, fast and well. It's called LEKSYKON."
     end: true
 
-  # the milk bar (an Easter egg): he sits down to eat
+  # the milk bar: he sits down to eat
   bar-je:
     say: "Słodki ser. Gorące masło. Kompot jak u babci. Przez chwilę nic nie jest zgubione."
     en: "Sweet cheese. Hot butter. Compote like at grandma's. For a moment nothing is lost."
