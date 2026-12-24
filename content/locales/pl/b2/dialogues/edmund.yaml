@@ -1,0 +1,126 @@
+# Pan Edmund, the Palace's cloakroom attendant, with the other red glove (docs/story-twist.md, 10). He wants to be asked properly,
+# in the passive and the formal register. He tells his own story only to somebody who already knows most of it.
+id: edmund
+speaker: edmund
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [roza.done] }, next: again }
+      - { when: { flags: [roza.told] }, next: together }
+      - { when: { flags: [roza.token] }, next: waiting }
+      - { when: { flags: [defilad.coat-done] }, next: seven }
+      - { when: { items: [plaszcz] }, next: has-coat }
+      - { when: { flags: [defilad.coat-asked] }, next: which }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Szatnia czynna, choć nic się tu już nie wystawia. Każda rzecz oddana na przechowanie zostanie zwrócona. Taki jest regulamin."
+    en: "Good evening. The cloakroom is open, though nothing is staged here any more. Every item left for safekeeping will be returned. Those are the rules."
+    next: hello-glove
+  hello-glove:
+    by: narrator
+    say: "Na lewej dłoni ma czerwoną rękawiczkę, spraną, cerowaną na kciuku. Prawa jest goła. Widzi, że patrzę, i chowa rękę pod ladę."
+    en: "On his left hand he wears a red glove, washed out, darned at the thumb. The right one is bare. He sees me looking and hides the hand under the counter."
+    effects: [{ set: roza.edmund }, { set: roza.open }]
+    end: true
+  which:
+    say: "Bez numerka? Hm. Płaszczy granatowych wiszą tu trzy. O który chodzi szanownemu panu?"
+    en: "Without a number? Hm. Three navy coats are hanging here. Which one do you have in mind, sir?"
+    effects: [{ set: roza.edmund }, { set: roza.open }]
+    next: q-which
+  q-which:
+    test: szatnia-ktory
+    pass: formal
+    fail: wrong
+  wrong:
+    say: "Takiego płaszcza nie przyjmowano. Proszę ustalić szczegóły i wrócić."
+    en: "No such coat was ever taken in. Kindly establish the details and come back."
+    end: true
+  formal:
+    say: "Owszem, jest taki. Pozostaje kwestia formy. Rzeczy zwraca się temu, kto umie o nie poprosić."
+    en: "Indeed, there is one. There remains the matter of form. Things are returned to those who know how to ask for them."
+    next: q-formal
+  q-formal:
+    test: szatnia-prosba
+    pass: give
+    fail: rude
+  rude:
+    say: "Pan wybaczy, ale nie takim tonem. Za tą ladą czas się zatrzymał, maniery również."
+    en: "Forgive me, but not in that tone. Behind this counter time has stopped, and so have manners."
+    end: true
+  give:
+    say: "Od razu lepiej. Oto on. Proszę przekazać tej pani, że nie był noszony. Płaszcze tego nie lubią."
+    en: "Much better. Here it is. Please tell the lady it hasn't been worn. Coats don't care for that."
+    effects: [{ give: plaszcz }, { learn: [zwrocic, uprzejmie-prosze] }]
+    end: true
+  has-coat:
+    say: "Płaszcz został wydany, więc sprawa jest zamknięta. Chyba że ktoś wciąż marznie."
+    en: "The coat has been handed over, so the matter is closed. Unless somebody is still cold."
+    end: true
+  # the empty hook: he talks once the traveler has all four pieces
+  seven:
+    by: ty
+    say: "Siódmy wieszak jest pusty. Jedyny w całej szatni."
+    en: "The seventh hook is empty. The only one in the whole cloakroom."
+    next: seven-know
+  seven-know:
+    branch:
+      - { when: { items: [list-edmunda], flags: [roza.ledger, roza.room, roza.wool] }, next: confront }
+      - { when: { items: [list-edmunda] }, next: half }
+      - { next: reserved }
+  reserved:
+    say: "Nie pusty. Zajęty przez kogoś, kto jeszcze nie przyszedł. Zgubione są tylko te rzeczy, o które nikt już nie pyta."
+    en: "Not empty. Taken by someone who hasn't come yet. Only those things are lost that nobody asks about any more."
+    end: true
+  half:
+    say: "Ma pan mój list. A skąd mam wiedzieć, że trafił w dobre ręce? Kto na dworcu zapisuje moje telefony? Za co płacę w hotelu? Z czyjej wełny jest ta siódemka? Kto nie zna początku, ten nie powinien pisać końca."
+    en: "You have my letter. And how am I to know it has come into good hands? Who at the station writes down my calls? What do I pay for at the hotel? Whose wool is this seven made of? Whoever doesn't know the beginning shouldn't write the end."
+    end: true
+  confront:
+    by: ty
+    say: "Co roku dzwoni pan na dworzec i pyta o prawą rękawiczkę. Płaci pan za pokój, w którym nikt nie śpi. I napisał pan list, który nigdy nie został przeczytany."
+    en: "Every year you ring the station and ask about a right-hand glove. You pay for a room nobody sleeps in. And you wrote a letter that was never read."
+    next: q-why
+  q-why:
+    test: szatnia-dlaczego
+    pass: never-read
+    fail: not-yet
+  not-yet:
+    say: "Blisko, a jednak obok. Proszę pomyśleć, co by to znaczyło, gdyby rękawiczka została tam znaleziona."
+    en: "Close, and yet wide of the mark. Think what it would mean if the glove had been found there."
+    end: true
+  never-read:
+    say: "Nigdy nie został… Dwadzieścia lat byłem przekonany, że przeczytała. Że wie, gdzie jestem, i po prostu nie przychodzi. Ale rękawiczki nie oddała, więc czekałem."
+    en: "It was never… For twenty years I was convinced she had read it. That she knew where I was and simply didn't come. But she hadn't handed in the glove, so I waited."
+    next: afraid
+  afraid:
+    say: "A jeśli ona czeka na kogoś, kim już nie jestem?"
+    en: "And if she's waiting for someone I no longer am?"
+    next: afraid-me
+  afraid-me:
+    by: ty
+    say: "O to trzeba zapytać ją. Mnie też ktoś mógłby o to zapytać."
+    en: "That's a question for her. Somebody could ask me the same."
+    next: token
+  token:
+    say: "Proszę jej to dać. Bez słowa. Jeżeli weźmie, będzie wiedziała, gdzie powiesić płaszcz."
+    en: "Give her this. Without a word. If she takes it, she'll know where to hang her coat."
+    effects: [{ give: numerek }, { set: roza.token }, { slowa: 40 }]
+    next: got-token
+  got-token:
+    by: narrator
+    say: "Mosiężny numerek. Siódemka, wytarta od trzymania w dłoni."
+    en: "A brass cloakroom number. A seven, worn smooth from being held."
+    end: true
+  waiting:
+    say: "Mam wrażenie, że od pana wyjścia minęła wieczność. Trzymam kciuki. Ten w rękawiczce też."
+    en: "It feels as though an eternity has passed since you left. I'm keeping my fingers crossed. The gloved ones too."
+    end: true
+  together:
+    say: "Niech pan nie patrzy na mnie, tylko na nią. Ja patrzę od godziny i wciąż nie wierzę."
+    en: "Don't look at me, look at her. I've been looking for an hour and I still can't believe it."
+    end: true
+  again:
+    say: "Siódemka zajęta. Po raz pierwszy od dwudziestu lat regulamin został w pełni zrealizowany."
+    en: "Number seven is taken. For the first time in twenty years the rules have been carried out in full."
+    end: true

@@ -56,8 +56,8 @@ nodes:
     pass: plan
     fail: wrong
   plan:
-    say: "Pamięta pan. To dobrze. Dlaczego zapomnieli? Nie wiem. Ale myślę, że słowa nie zniknęły. One gdzieś czekają. Moja sąsiadka Kasia chce je zawołać przez radio. Buduje je w garażu obok. Chyba brakuje jej anteny."
-    en: "You remember. Good. Why did they forget? I don't know. But I think the words haven't disappeared. They're waiting somewhere. My neighbour Kasia wants to call them back by radio. She's building one in the garage next door. I think she's missing an antenna."
+    say: "Pamięta pan. To dobrze. Dlaczego zapomnieli? Nie wiem. Ale myślę, że słowa nie zniknęły. One gdzieś czekają. Moja sąsiadka Kasia chce je zawołać. Tam, gdzie kiedyś stał samochód, buduje coś, co szumi. Tylko że nikt go nie słyszy. Chyba brakuje jej anteny."
+    en: "You remember. Good. Why did they forget? I don't know. But I think the words haven't disappeared. They're waiting somewhere. My neighbour Kasia wants to call them back. Where a car used to stand, she's building something that hisses. Only nobody can hear it. I think she's missing an antenna."
     next: q-must
   q-must:
     test: ryszard-must
@@ -68,8 +68,8 @@ nodes:
     en: "Not “wants”. “Must”. Without an antenna the radio is silent."
     next: done
   done:
-    say: "Jakaś antena była kiedyś w zajezdni. Ale tam jest teraz Henryk. Był kontrolerem, dobry człowiek. Dzisiaj słucha tylko ciszy. Kasia może wiedzieć więcej."
-    en: "There used to be an antenna at the depot. But Henryk is there now. He was an inspector, a good man. Today he listens only to the silence. Kasia may know more."
+    say: "Każda rzecz kiedyś gdzieś mieszkała. Antena też: tam, gdzie tramwaje chodziły spać. Ale teraz jest tam Henryk. Był kontrolerem, dobry człowiek. Dzisiaj słucha tylko ciszy."
+    en: "Everything used to live somewhere. The antenna too: where the trams went to sleep. But Henryk is there now. He was an inspector, a good man. Today he listens only to the silence."
     effects: [{ set: praga.ryszard-done }, { slowa: 30 }, { learn: [bylem, wczoraj, zapomnieli, nauczyciel, musze, kapliczka, na-podworku] }]
     next: part
   part:
@@ -90,17 +90,17 @@ nodes:
       - { pl: "Pójdę do apteki. Kupię panu syrop.", en: "I'll go to the pharmacy. I'll buy you some syrup.", next: cough-yes }
       - { pl: "Przykro mi. Teraz nie mogę pomóc.", en: "I'm sorry. I can't help right now.", next: again }
   cough-yes:
-    say: "Naprawdę? Ja nie mogę iść, muszę pilnować świeczek. Apteka jest obok, od ulicy. Pani Wanda na pewno coś ma."
-    en: "Really? I can't go, I have to watch the candles. The pharmacy is next door, on the street side. Pani Wanda is sure to have something."
+    say: "Naprawdę? Ja nie mogę iść, muszę pilnować świeczek. Za tą ścianą ktoś ma tysiąc butelek i dobre serce."
+    en: "Really? I can't go, I have to watch the candles. Behind this wall someone has a thousand bottles and a good heart."
     effects: [{ set: praga.cough-asked }]
     end: true
   cough-waiting:
-    say: "Khe, khe… Był pan w aptece? Jest obok, od ulicy. Potrzebuję czegoś na kaszel."
-    en: "Cough, cough… Have you been to the pharmacy? It's next door, on the street side. I need something for my cough."
+    say: "Khe, khe… Ona mnie słyszy przez ścianę, wie pan? Ta pani od butelek. Potrzebuję czegoś na kaszel."
+    en: "Cough, cough… She can hear me through the wall, you know? The lady with the bottles. I need something for my cough."
     end: true
   how-much:
-    say: "Ma pan syrop! Ale ile mam brać? Lepiej zapytać panią Wandę."
-    en: "You have the syrup! But how much should I take? Better ask Pani Wanda."
+    say: "Ma pan syrop! Ale ile mam brać? Za mało nie pomoże, za dużo zaszkodzi. Ktoś to musi wiedzieć."
+    en: "You have the syrup! But how much should I take? Too little won't help, too much will harm. Someone must know."
     end: true
   syrup-me:
     by: ty

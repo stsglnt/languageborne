@@ -67,3 +67,10 @@ words:
   - { id: kontroler, pl: kontroler, en: ticket inspector, topic: work, note: "był kontrolerem (instrumental)" }
   - { id: kolega, pl: kolega, en: "colleague, friend (m.)", topic: work, note: "z kolegą (instrumental)" }
   - { id: sasiad, pl: sąsiad / sąsiadka, en: "neighbour (m. / f.)", topic: work }
+
+  # the yarn shop
+  - { id: welna, pl: wełna, en: wool, topic: work, note: "noun, f." }
+  - { id: klebek, pl: kłębek, en: ball of wool, topic: work, note: "noun, m." }
+  - { id: szalik, pl: szalik, en: scarf, topic: work, note: "noun, m.; robić na drutach: to knit" }
+  - { id: zaplacil, pl: zapłacił / zapłaciła, en: "he / she paid", topic: past, note: "zapłacić za + accusative" }
+  - { id: zgubilem, pl: zgubiłem / zgubiłam, en: "I lost", topic: past, ex: "Zgubiłem klucz.", exEn: "I lost my key." }

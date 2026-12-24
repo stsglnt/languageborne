@@ -53,3 +53,30 @@ nodes:
     say: "Dzień 22. Podpisałem. Dopiero teraz rozumiem, co zrobiłem. Rozłożyłem klucz do nadajnika na trzy części i zostawiłem je u ludzi, którym ufam. Jeśli zapomnę, kim jestem, oni mi przypomną."
     en: "Day 22. I signed. Only now do I understand what I've done. I took the transmitter key apart into three pieces and left them with people I trust. If I forget who I am, they will remind me."
     end: true
+
+  # Pan Konstanty's last page, at the Mermaid's feet
+  note-strona:
+    say: "Pod Syrenką leży zapisana kartka. Deszcz rozmazał litery, ale jedno zdanie jeszcze widać: gdyby wróciła, powiedziałby jej wszystko."
+    en: "A written page lies under the Mermaid. The rain has smudged the letters, but one sentence can still be read: if she came back, he would tell her everything."
+    end: true
+  # the letter behind the photograph (docs/story-twist.md, 10)
+  list-1:
+    say: "Zdejmuję zdjęcie ze ściany. Za ramą jest koperta: „Dla Róży”. Klej puścił dawno temu. Nikt jej nigdy nie otworzył."
+    en: "I take the photograph off the wall. Behind the frame is an envelope: “For Róża”. The glue gave way long ago. Nobody ever opened it."
+    next: list-2
+  list-2:
+    by: list
+    say: "„Różo, umówmy się tak. Gdybyś kiedyś przestała czekać, oddaj swoją rękawiczkę do biura na dworcu. Ja zrobiłbym to samo. Dopóki ich tam nie ma, oboje wiemy.”"
+    en: "“Róża, let's agree on this. If you ever stopped waiting, hand your glove in at the office at the station. I would do the same. As long as they aren't there, we both know.”"
+    next: list-3
+  list-3:
+    by: list
+    say: "„Znalazłem pracę w domu, w którym tańczyliśmy. Pilnuję cudzych płaszczy. Twój wieszak jest zawsze wolny. Edmund.”"
+    en: "“I've found work in the building where we danced. I look after other people's coats. Your hook is always free. Edmund.”"
+    next: list-4
+  list-4:
+    by: ty
+    say: "Umowę znała. Adresu nie poznała nigdy."
+    en: "She knew about the agreement. She never learned the address."
+    effects: [{ set: roza.letter }, { set: roza.open }]
+    end: true

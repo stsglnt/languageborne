@@ -5,6 +5,7 @@ import type { Content } from './index';
 import type { Condition, DialogueNode, Effect } from './types';
 import type { MapDef } from '../world/map';
 import { inArea, territoryOf } from '../world/collision';
+import { WORK } from '../actors/work';
 
 export interface Problem { where: string; msg: string; warn?: boolean }
 
@@ -23,6 +24,24 @@ export function polishLooksWrong(text: string): string | null {
   }
   return null;
 }
+
+/** what stands as a tall box; anything else is low, thin or open enough to see somebody behind it. The FADING ones let him see
+ *  through them (render/occlusion.ts), unless they say `occlude: false` */
+const TALL = ['block', 'wall', 'tilewall', 'pillar', 'townhouse', 'tram', 'locker', 'bookshelf', 'lostshelf', 'yarnshelf'];
+const FADING = ['block', 'wall', 'tilewall', 'pillar', 'townhouse', 'tram'];
+/** the tall thing between the camera (which looks from +x +z, 35° down) and somebody whose shoulders are at `y`, if any */
+export function hiddenBy(m: MapDef, [x, z]: [number, number], y: number) {
+  return m.props.find(p => {
+    if (!TALL.includes(p.kind) || !p.size || p.size[2] === undefined || (FADING.includes(p.kind) && p.occlude !== false)) return false;
+    const turned = Math.abs(Math.sin(((p.rot ?? 0) * Math.PI) / 180)) > 0.7, w = (turned ? p.size[1] : p.size[0]) / 2, d = (turned ? p.size[0] : p.size[1]) / 2;
+    // along the ray (x + k, z + k): where it goes in and out of the box
+    const into = Math.max(p.at[0] - w - x, p.at[1] - d - z, 0.05), out = Math.min(p.at[0] + w - x, p.at[1] + d - z);
+    const lift = p.at[2] ?? 0;
+    return into < out && y + into * RISE < lift + p.size[2] && y + out * RISE > lift;
+  });
+}
+/** how much a ray to the camera climbs for every metre in x (and in z) */
+const RISE = Math.SQRT2 * Math.tan((35 * Math.PI) / 180);
 
 function within(m: MapDef, p: [number, number]) {
   const [cx, cz] = m.center ?? [0, 0];
@@ -211,8 +230,15 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       cond(`${where} npc ${n.id}`, n.when);
       if (n.leaves) { cond(`${where} npc ${n.id}`, n.leaves.when); n.leaves.path.forEach(p => inside(p, `npc ${n.id} leaving`)); }
       if (n.arrives) { flag(`${where} npc ${n.id}`, n.arrives.flag); n.arrives.path.forEach(p => inside(p, `npc ${n.id} arriving`)); }
-      if (n.busy && !['lean', 'paint'].includes(n.busy)) err(where, `npc ${n.id}: busy with "${n.busy}"?`);
-      if (n.busy && (n.seat || n.kind === 'terminal')) err(where, `npc ${n.id}: cannot ${n.busy} sitting down`);
+      if (n.busy) {
+        const can = n.busy === 'lean' || n.busy === 'paint' ? { sit: false, stand: true } : WORK[n.busy];
+        if (!can) err(where, `npc ${n.id}: busy with "${n.busy}"?`);
+        else if (n.kind === 'terminal') err(where, `npc ${n.id}: a terminal is not busy`);
+        else if (n.seat ? !can.sit : !can.stand) err(where, `npc ${n.id}: cannot ${n.busy} ${n.seat ? 'sitting down' : 'standing up'}`);
+      }
+      // (a place without a way out is a scene with a camera of its own: the ward)
+      const wall = m.exits?.length && hiddenBy(m, n.at, n.seat ? 1.05 : 1.45);
+      if (wall) err(where, `npc ${n.id} stands hidden behind the ${wall.kind} at [${wall.at}]: nobody will find them`);
       if (n.glasses) {
         flag(`${where} npc ${n.id}`, n.glasses.flag);
         if (!m.pickups?.some(p => p.id === n.glasses!.pickup && p.item)) err(where, `npc ${n.id}: no pickup "${n.glasses.pickup}" with an item on this map`);

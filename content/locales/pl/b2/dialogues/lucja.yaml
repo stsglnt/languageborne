@@ -1,0 +1,41 @@
+# Pani Łucja came for a show that was called off twenty years ago and can't leave: she has lost her cloakroom number.
+id: lucja
+speaker: lucja
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [defilad.coat-done] }, next: again }
+      - { when: { items: [plaszcz] }, next: coat }
+      - { when: { flags: [defilad.coat-asked] }, next: describe }
+      - { next: hello }
+  hello:
+    say: "Proszę sobie wyobrazić: spektakl został odwołany dwadzieścia lat temu, a ja wciąż nie mogę wyjść. Numerek przepadł jak kamień w wodę."
+    en: "Just imagine: the show was called off twenty years ago, and I still can't leave. My cloakroom number has vanished without trace."
+    next: describe
+  describe:
+    say: "Bez numerka jestem dla niego nikim. A przecież to nie numerek marznie. Granatowy, z biletem w kieszeni. Bilet nigdy nie został skasowany, bo i po co?"
+    en: "Without a number I'm nobody to him. And yet it isn't the number that gets cold. Navy blue, with a ticket in the pocket. The ticket was never punched, for what would have been the point?"
+    effects: [{ set: defilad.coat-asked }]
+    end: true
+  coat:
+    say: "Mój płaszcz! Pachnie jeszcze tamtym wieczorem. Jak pan to zrobił?"
+    en: "My coat! It still smells of that evening. How did you do it?"
+    next: q-coat
+  q-coat:
+    test: lucja-zwrocony
+    pass: done
+    fail: done
+  done:
+    say: "Zwrócony! Cóż za piękne słowo. Tyle rzeczy w tym mieście zostało zabranych, a ta jedna została zwrócona."
+    en: "Returned! What a beautiful word. So many things in this city were taken, and this one has been returned."
+    effects: [{ take: plaszcz }, { set: defilad.coat-done }, { slowa: 60 }, { learn: [zwrocony, plaszcz, szatnia, numerek] }]
+    next: rumour
+  rumour:
+    say: "Przyglądałam mu się latami. Wiesza płaszcze na każdym haku, prócz jednego. I zawsze ma zajętą lewą rękę, choć nic w niej nie trzyma."
+    en: "I've been watching him for years. He hangs coats on every hook but one. And his left hand is always taken, though he holds nothing in it."
+    end: true
+  again:
+    say: "Mogłabym już iść. Ale skoro czekałam dwadzieścia lat, poczekam jeszcze chwilę. Mam przeczucie, że coś jednak zostanie wystawione."
+    en: "I could go now. But since I've waited twenty years, I'll wait a little longer. I have a feeling something will be staged after all."
+    end: true

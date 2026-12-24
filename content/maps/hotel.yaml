@@ -1,0 +1,71 @@
+# The lobby of the hotel in Śródmieście. Pan Hubert keeps the keys and answers a telephone nobody speaks into; Pan Olek
+# has forgotten which room is his; and a lady sits before two glasses of tea (docs/story-twist.md, 10).
+# Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
+id: hotel
+name: Hotel
+size: [10.8, 8.8]
+center: [0, 0]
+spawn: { at: [-3.9, -0.6], facing: 1.57 }
+
+env:
+  sky: none
+  fog: { color: "#0b0707", near: 2, far: 34 }
+  ambient: { sky: "#d8b8a4", ground: "#341e1a", intensity: 1.2 }
+  key: { color: "#ffd8b0", intensity: 0.7 }
+  reflections: 0.15
+  exposure: 1.0
+
+props:
+  - { kind: floor, at: [0, 0], size: [10.8, 8.8], color: "#6a3a34", seed: 51 }
+  - { kind: tilewall, at: [0, -4.2], size: [10.8, 0.4, 3.2], color: "#a88a78", glow: "#6a4a2a", occlude: false, seed: 34 }
+  - { kind: tilewall, at: [-5.2, 0], size: [0.4, 8.8, 3.2], color: "#a88a78", glow: "#6a4a2a", occlude: false, seed: 35 }
+  - { kind: wall, at: [0, 4.3], size: [10.8, 0.2, 0.5], color: "#4a2a26", occlude: false }
+  - { kind: wall, at: [5.3, 0], size: [0.2, 8.8, 0.5], color: "#4a2a26", occlude: false }
+  - { kind: shopdoor, at: [-4.97, -0.6], rot: 90, text: "WYJŚCIE" }
+
+  # the reception desk, and the board with the keys
+  - { kind: counter, at: [2.3, -2.4], size: [4.4, 0.7, 1.05] }
+  - { kind: keyrack, id: klucze, at: [2.3, -3.97, 1.25], size: [1.7, 1.15] }
+  - { kind: neon, at: [2.3, -3.95, 2.6], size: [2.4, 0.45], script: pl, text: "RECEPCJA", glow: amber, seed: 5 }
+  - { kind: bookshelf, at: [-3.2, -3.75], size: [1.6, 0.4, 2], seed: 9 }
+  # her table: two chairs, two glasses
+  - { kind: table, at: [-1.9, 1.7] }
+  - { kind: chair, at: [-1.9, 0.95] }
+  - { kind: chair, at: [-1.9, 2.45], rot: 180 }
+  - { kind: teaset, at: [-1.9, 1.7, 0.74] }
+  # his chair, his two suitcases
+  - { kind: chair, at: [2.6, 1.3] }
+  - { kind: crate, at: [3.5, 1.5], size: [0.55, 0.3, 0.45], rot: 12 }
+  - { kind: chair, at: [4.2, -0.3], rot: -90 }
+  - { kind: tube, at: [2.2, -1.4, 3.8], glow: "#e8b888" }
+  - { kind: tube, at: [-1.4, 1.2, 4], glow: "#e8b888", seed: 22 }
+
+npcs:
+  - id: hubert
+    name: Pan Hubert
+    at: [2.3, -3.2]
+    facing: 0
+    busy: phone
+    look: { model: argyle, glasses: true, tint: "#c0a8a0" }
+    dialogue: hubert
+  - id: olek
+    name: Pan z gazetą
+    at: [2.6, 1.28]
+    facing: 0
+    seat: 0.45
+    busy: read
+    look: { model: sweater, hat: fedora, hatColor: "#3a322a" }
+    dialogue: olek
+  - id: roza
+    name: Pani Róża
+    when: { notFlags: [srodmiescie.tram-ridden] }
+    at: [-1.9, 0.93]
+    facing: 0
+    seat: 0.45
+    look: { model: brown, hat: beret, hatColor: "#20222a", scarf: "#3a3f4a", tint: "#b8b4c4", glove: R }
+    dialogue: roza-hotel
+
+exits:
+  - { id: street, at: [-4.75, -0.6], radius: 0.6, to: srodmiescie, spawn: [-19.3, -6.2], facing: 0 }
+
+life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }

@@ -1,0 +1,69 @@
+# The lost-property office under Centralna. Pan Feliks keeps what people lose. Pan Wacław has forgotten the word for what he
+# lost; and a lady in one red glove asks for the other, as she does every year (docs/story-twist.md, 10).
+# Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
+id: rzeczy-znalezione
+name: Biuro Rzeczy Znalezionych
+size: [9.4, 8]
+center: [0, 0]
+spawn: { at: [-3.1, 1.6], facing: 1.57 }
+
+env:
+  sky: none
+  fog: { color: "#0a0906", near: 2, far: 34 }
+  ambient: { sky: "#d0c4a4", ground: "#2e2618", intensity: 1.15 }
+  key: { color: "#ffe6bc", intensity: 0.7 }
+  reflections: 0.25
+  exposure: 1.0
+
+props:
+  - { kind: floor, at: [0, 0], size: [9.4, 8], color: "#6e6450", seed: 41 }
+  - { kind: tilewall, at: [0, -3.8], size: [9.4, 0.4, 3], color: "#b8ae92", glow: "#4a5a3a", occlude: false, seed: 24 }
+  - { kind: tilewall, at: [-4.5, 0], size: [0.4, 8, 3], color: "#b8ae92", glow: "#4a5a3a", occlude: false, seed: 25 }
+  - { kind: wall, at: [0, 3.9], size: [9.4, 0.2, 0.5], color: "#4a4030", occlude: false }
+  - { kind: wall, at: [4.6, 0], size: [0.2, 8, 0.5], color: "#4a4030", occlude: false }
+  - { kind: shopdoor, at: [-4.27, 1.6], rot: 90, text: "WYJŚCIE" }
+
+  # the counter; behind it everything Warsaw has lost
+  - { kind: counter, at: [1.9, -1.8], size: [4.4, 0.7, 1.02] }
+  - { kind: lostshelf, at: [0.9, -3.35], size: [2.6, 0.5, 2.2], seed: 3 }
+  - { kind: lostshelf, at: [3.3, -3.35], size: [2, 0.5, 2.2], seed: 11 }
+  - { kind: lostshelf, at: [-4.02, -1.3], rot: 90, size: [2.4, 0.5, 2], seed: 19 }
+  - { kind: crate, at: [-2.9, -3.2], size: [0.8, 0.8, 0.7], rot: 8 }
+  - { kind: chair, at: [-1.9, -2.4] }
+  # wet things stand in a bucket, in the near corner
+  - { kind: bucket, at: [3.5, 2.3] }
+  - { kind: crate, at: [3.9, 0.9], size: [0.7, 0.7, 0.5], rot: 14 }
+  - { kind: tube, at: [2, -0.9, 3.7], glow: "#e8d8a0" }
+  - { kind: tube, at: [-1.6, 1, 3.9], glow: "#e8d8a0", seed: 12 }
+
+pickups:
+  - { id: parasol, at: [3.0, 2.2], item: parasol, look: umbrella, note: note-parasol, when: { flags: [centralna.umbrella-known] } }
+
+npcs:
+  - id: feliks
+    name: Pan Feliks
+    at: [1.9, -2.6]
+    facing: 0
+    busy: read
+    look: { model: clerk, glasses: true, tint: "#c8bca0", stoop: 0.08 }
+    dialogue: feliks
+  - id: waclaw
+    name: Pan Wacław
+    at: [-1.9, -2.42]
+    facing: 0
+    seat: 0.45
+    look: { model: ryszard, hat: cap, hatColor: "#3a3a30", tint: "#b0b8b0", stoop: 0.1 }
+    dialogue: waclaw
+  - id: roza
+    name: Pani w rękawiczce
+    when: { notFlags: [roza.left, srodmiescie.tram-ridden] }
+    at: [0.7, -0.75]
+    facing: 3.14
+    look: { model: brown, hat: beret, hatColor: "#20222a", scarf: "#3a3f4a", tint: "#b8b4c4", glove: R }
+    dialogue: roza
+    leaves: { when: { flags: [roza.left] }, path: [[-1.2, 0.8], [-4.1, 1.6]] }
+
+exits:
+  - { id: hall, at: [-4.05, 1.6], radius: 0.6, to: centralna, spawn: [-13.2, 5], facing: 1.57 }
+
+life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }

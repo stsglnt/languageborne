@@ -8,7 +8,7 @@ describe('content validation', () => {
   it('has every map, starting underground', () => {
     const c = indexContent();
     expect(c.startMap).toBe('centralna');
-    expect([...c.maps.keys()].sort()).toEqual(['apteka', 'bar-mleczny', 'centralna', 'palac', 'plac-defilad', 'praga', 'srodmiescie', 'stare-miasto', 'szpital']);
+    expect([...c.maps.keys()].sort()).toEqual(['apteka', 'bar-mleczny', 'centralna', 'hotel', 'kawiarnia', 'palac', 'pasmanteria', 'plac-defilad', 'praga', 'rzeczy-znalezione', 'srodmiescie', 'stare-miasto', 'szatnia', 'szpital']);
     expect(c.maps.get('centralna')!.env?.rain).toBe(false);
     expect(c.maps.get('srodmiescie')!.env?.rain).toBe(false);
     expect(c.maps.get('praga')!.env?.rain).toBe(true);
@@ -45,6 +45,13 @@ describe('content validation', () => {
     delete map.enemies!.find(e => e.boss)!.boss!.arena;
     const msgs = validate(c, [map, ...maps.filter(m => m.id !== map.id)]).filter(p => !p.warn).map(p => p.msg);
     expect(msgs).toEqual(expect.arrayContaining([expect.stringContaining('there is no bench'), expect.stringContaining('cannot lean sitting down'), expect.stringContaining('needs an `arena`')]));
+  });
+
+  it('keeps everybody he can talk to in sight', () => {
+    const map = structuredClone(maps.find(m => m.id === 'hotel')!);
+    map.props.push({ kind: 'wall', at: [3.3, -2.2], size: [2, 0.2, 2.5], occlude: false });
+    const msgs = validate(indexContent(), [map]).filter(p => !p.warn).map(p => p.msg);
+    expect(msgs).toEqual(expect.arrayContaining([expect.stringContaining('npc hubert stands hidden behind the wall')]));
   });
 
   it('needs ids on breakables and real narrator notes on pickups', () => {

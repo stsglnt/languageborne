@@ -1,0 +1,69 @@
+# Pani Teresa, who knits in her yarn shop. The last ball of wool ran off with a cat; where the cat goes is for him to work out.
+# She made the pair of red gloves, long ago (docs/story-twist.md, 10).
+id: teresa
+speaker: teresa
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [roza.wool] }, next: again }
+      - { when: { flags: [praga.wool-done] }, next: story }
+      - { when: { items: [welna] }, next: found }
+      - { when: { flags: [praga.wool-asked] }, next: waiting }
+      - { next: hello }
+  hello:
+    say: "Proszę wejść! Tylko niech pan uważa na nitkę. Robię szalik, ale nie mogę go skończyć. Uciekł mi ostatni kłębek."
+    en: "Come in! Only mind the thread. I'm knitting a scarf, but I can't finish it. My last ball of wool has run away."
+    next: hello-2
+  hello-2:
+    say: "Czerwony. Kot go wziął i wyszedł. To stary kot, on nie lubi deszczu ani hałasu. Lubi, kiedy pali się małe światło i ktoś mówi szeptem."
+    en: "A red one. The cat took it and walked out. He's an old cat, he doesn't like rain or noise. He likes it when a little light is burning and someone's whispering."
+    effects: [{ set: praga.wool-asked }]
+    end: true
+  waiting:
+    say: "I co, nie ma? Ten kot chodzi tam, gdzie chodziły stare babcie. Siadał przy nich i słuchał, jak się modlą."
+    en: "Well, nothing? That cat goes where the old grannies used to go. He'd sit beside them and listen to them pray."
+    end: true
+  found:
+    say: "Mój kłębek! Trochę mokry, ale cały. Gdzie pan go znalazł?"
+    en: "My ball of wool! A bit wet, but all there. Where did you find it?"
+    next: q-where
+  q-where:
+    test: teresa-gdzie
+    pass: thanks
+    fail: thanks-soft
+  thanks-soft:
+    say: "Przy kapliczce, tak? Wiedziałam! Dziękuję panu."
+    en: "By the shrine, was it? I knew it! Thank you."
+    next: done
+  thanks:
+    say: "Przy kapliczce! Wiedziałam. Dziękuję panu. Teraz skończę szalik."
+    en: "By the shrine! I knew it. Thank you. Now I'll finish the scarf."
+    next: done
+  done:
+    by: narrator
+    say: "Pani Teresa trzyma wełnę w dłoni i długo na nią patrzy. Druty stoją."
+    en: "Pani Teresa holds the wool in her hand and looks at it for a long time. The needles have stopped."
+    effects: [{ take: welna }, { set: praga.wool-done }, { slowa: 35 }, { learn: [welna, klebek, szalik, kapliczka] }]
+    next: story
+  story:
+    say: "Z takiej samej wełny zrobiłam kiedyś rękawiczki. Przyszedł młody pan, był bardzo zakochany. Chciał, żebym w środku zrobiła numer: siedem."
+    en: "I once made gloves out of this same wool. A young man came in, very much in love. He wanted me to work a number inside: seven."
+    next: story-2
+  story-2:
+    say: "Zapłacił za parę, ale wziął tylko lewą. Po prawą przyszła pani. Śmiała się, bo był sierpień."
+    en: "He paid for the pair, but took only the left one. A lady came for the right. She was laughing, because it was August."
+    next: q-story
+  q-story:
+    test: roza-welna
+    pass: story-3
+    fail: story-3
+  story-3:
+    say: "Zapytałam: „Po co panu jedna?” A on powiedział: „Kiedy każde z nas ma jedną, żadna nie jest zgubiona.” Nie zrozumiałam. A pan?"
+    en: "I asked: “What do you want with one?” And he said: “When each of us has one, neither is lost.” I didn't understand. Do you?"
+    effects: [{ set: roza.wool }, { set: roza.open }, { slowa: 15 }, { learn: [zaplacil, zgubilem] }]
+    end: true
+  again:
+    say: "Skończyłam szalik i zaczęłam nowy. Kiedy robię na drutach, pamiętam wszystkie słowa. Ręce mówią głowie, co było."
+    en: "I finished the scarf and started a new one. When I knit, I remember all my words. The hands tell the head what was."
+    end: true

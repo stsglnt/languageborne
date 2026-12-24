@@ -1,0 +1,32 @@
+# Pani Róża in the hotel lobby, before two glasses of tea (docs/story-twist.md, 10).
+id: roza-hotel
+speaker: roza
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [roza.tea] }, next: again }
+      - { next: hello }
+  hello:
+    by: narrator
+    say: "Jedna pani, dwie herbaty. Ona pije tylko jedną. Prawa ręka w czerwonej rękawiczce, lewa jest zimna."
+    en: "One lady, two teas. She drinks only one of them. Her right hand in a red glove, her left hand cold."
+    next: seat
+  seat:
+    say: "Przepraszam, to miejsce nie jest wolne."
+    en: "I'm sorry, this seat isn't free."
+    next: seat-me
+  seat-me:
+    by: ty
+    say: "Ale tu nikt nie siedzi."
+    en: "But nobody's sitting here."
+    next: name
+  name:
+    say: "Jeszcze nie. Mam na imię Róża. On pije herbatę z cytryną. Albo pił. Zapomniałam, jak to się mówi, kiedy ktoś… no właśnie."
+    en: "Not yet. My name is Róża. He drinks his tea with lemon. Or drank. I've forgotten how you say it when somebody… well, exactly."
+    effects: [{ set: roza.tea }, { set: roza.open }, { learn: [herbata, rekawiczka] }]
+    end: true
+  again:
+    say: "Zimna herbata też czeka. Tylko ciszej."
+    en: "Cold tea waits too. Only more quietly."
+    end: true

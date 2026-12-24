@@ -1,0 +1,27 @@
+# Pan Olgierd, the café's waiter. He has dusted the photograph for twenty years and never wondered why it came without a letter.
+id: olgierd
+speaker: olgierd
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { items: [list-edmunda] }, next: guilty }
+      - { when: { flags: [stare.waiter-met] }, next: photo }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Szarlotka wyszła, została tylko karta. Gdyby przyszedł pan w niedzielę… chociaż niedzieli też już dawno nie było."
+    en: "Good evening. The apple cake has run out, only the menu is left. If you'd come on a Sunday… though there hasn't been a Sunday for a long time either."
+    next: writer
+  writer:
+    say: "Tamten pan pisze powieść od trzech lat. Gdyby ją skończył, musiałby zapłacić rachunek. Dlatego nikt go nie pogania."
+    en: "That gentleman has been writing a novel for three years. If he finished it, he'd have to pay his bill. That's why nobody hurries him."
+    effects: [{ set: stare.waiter-met }]
+    end: true
+  photo:
+    say: "Zdjęcie? Przyszło pocztą, lata temu. Ładna rama, ciężka. Ale bez listu, bez ani jednego słowa. Kto wysyła ramę i nic nie pisze?"
+    en: "The photograph? It came by post, years ago. A nice frame, heavy. But no letter, not a single word. Who sends a frame and writes nothing?"
+    end: true
+  guilty:
+    say: "To było za ramą? Cały czas? Wycierałem ją co tydzień. Gdybym choć raz ją zdjął…"
+    en: "It was behind the frame? All that time? I dusted it every week. If I'd taken it down just once…"
+    end: true

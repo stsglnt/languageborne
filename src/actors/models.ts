@@ -3,7 +3,9 @@
 // hats, scarves and glasses on top (wear.ts).
 import * as THREE from 'three';
 import { Actor, type ActorOptions } from './people';
-import { FEDORA, glasses, hat, mesh as put, scarf, solid, type HatKind } from './wear';
+import { kneelTo, toolFor, work } from './poses';
+import { WORK, type Work } from './work';
+import { FEDORA, cloth, glasses, hat, mesh as put, scarf, solid, type HatKind } from './wear';
 
 const std = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...extra });
@@ -34,6 +36,8 @@ export interface Look {
   young?: number;
   /** dark clothes in this colour instead (see people.ts) */
   dye?: string;
+  /** a red knitted glove, on this hand only (docs/story-twist.md, 10) */
+  glove?: 'L' | 'R';
 }
 
 export interface Rig {
@@ -46,6 +50,10 @@ export interface Rig {
   lean?(on: boolean): void;
   /** carry something in front of them with both hands; null: hands free again */
   carry?(thing: THREE.Object3D | null): void;
+  /** take up what they are busy with (a newspaper), or put it away */
+  work?(on: boolean): void;
+  /** down on one knee to stroke an animal, by the top of its head; null: up again */
+  pet?(crown: THREE.Object3D | null): void;
   /** put the glasses on, or take them off */
   glasses?(on: boolean): void;
 }
@@ -70,6 +78,17 @@ function wearGlasses(a: Actor): THREE.Group {
   return g;
 }
 
+/** the red glove: a knitted shell over the back of the hand and every finger, and a ribbed cuff */
+function wearGlove(a: Actor, side: 'L' | 'R') {
+  const red = cloth('#b3202c', 0.95), hand = `${side}_Hand`;
+  a.sleeve(hand, `${side}_Finger2`, 0.043, red, 1.05);
+  a.sleeve(`${side}_Forearm`, hand, 0.04, red, 0.2, 0.84);
+  for (const f of ['1', '2', '3', '4']) {
+    a.sleeve(`${side}_Finger${f}`, `${side}_Finger${f}1`, 0.0145, red, 1.1);
+    a.sleeve(`${side}_Finger${f}1`, `${side}_Finger${f}2`, 0.0135, red, 1.9);
+  }
+}
+
 function dress(a: Actor, look: Look) {
   a.whenReady(() => {
     const k = a.headScale;
@@ -79,6 +98,7 @@ function dress(a: Actor, look: Look) {
       a.wear('Head', h, 0.08 * k, a.female ? 0 : 0.012);
       if (look.hat === 'fedora') a.tuckHair(FEDORA, 0.08 * k, a.female ? 0 : 0.012, h.scale.x);
     }
+    if (look.glove) wearGlove(a, look.glove);
     if (look.scarf) { const s = scarf(look.scarf); s.scale.setScalar(a.female ? 0.88 : 1); a.wear('Neck', s, 0.01, 0.01); }
   });
 }
@@ -91,7 +111,8 @@ const LAP: Record<string, number> = { halina: 0.06, kuba: 0.05 };
 export const LEAN_GAP = 0.32;
 
 /** what somebody is busy with while nobody talks to them: leaning on what is behind them, or painting at an easel in front */
-export type Busy = 'lean' | 'paint';
+export type Busy = 'lean' | 'paint' | Work;
+const isWork = (b?: Busy): b is Work => !!b && b in WORK;
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -142,6 +163,17 @@ export function person(look: Look, seat = 0, busy?: Busy): Rig {
     brush.visible = false;
     a.root.add(brush);
   }
+  // a newspaper, knitting, a broom…: in their hands unless they talk or put it away
+  const job = isWork(busy) ? busy : null, tool = job ? toolFor(job, a.female) : null, phase = Math.random() * 30;
+  if (tool) a.root.add(tool);
+  let working = true, jobK = 1;
+  const doJob = (t: number, dt: number, still: boolean) => {
+    if (!job || !tool) return;
+    jobK = THREE.MathUtils.clamp(jobK + (working && still && !talking ? dt : -dt) * 2, 0, 1);
+    work(a, job, tool, t + phase, THREE.MathUtils.smoothstep(jobK, 0, 1), !!seat);
+  };
+  let crown: THREE.Object3D | null = null, petK = 0, petT = 0;
+  const petAt = v(0.05, 0.5, 0.55);
   let load: THREE.Object3D | null = null, loadK = 0;
   let leaning = busy === 'lean', leanK = leaning ? 1 : 0, workK = 1;
   // the old keep both feet on the ground
@@ -163,6 +195,7 @@ export function person(look: Look, seat = 0, busy?: Busy): Rig {
         a.root.updateWorldMatrix(true, false);
         a.settle(seat);
         if (LAP[look.model]) for (const s of ['L', 'R'] as const) a.reach(s, a.at(`${s}_Hand`).add(v(0, LAP[look.model], 0.02)), v(s === 'L' ? 1 : -1, -0.6, -0.4), a.weight('sit'));
+        if (a.ready) doJob(t, dt, true);
         lookRound(dt);
         return;
       }
@@ -177,12 +210,21 @@ export function person(look: Look, seat = 0, busy?: Busy): Rig {
         for (const s of ['L', 'R'] as const) { const x = s === 'L' ? 1 : -1; a.reach(s, v(x * 0.15, chest.y - 0.2, chest.z + 0.3), v(x * 0.6, -1, -0.3), k); a.grip(s, 0.4 * k); }
         load?.position.copy(a.at('L_Finger2')).lerp(a.at('R_Finger2'), 0.5).add(v(0, 0.02, 0.03));
       }
+      doJob(t, dt, pace < 0.1);
+      petK = THREE.MathUtils.clamp(petK + (crown ? dt : -dt) * 1.7, 0, 1);
+      if (petK) {
+        petT += dt;
+        if (crown) petAt.lerp(a.root.worldToLocal(crown.getWorldPosition(v(0, 0, 0))), petT < 0.1 ? 1 : 1 - Math.exp(-dt * 10));
+        kneelTo(a, petAt, petK, petT, true);
+      } else petT = 0;
       if (brush) {
         workK = THREE.MathUtils.clamp(workK + (talking ? -dt : dt) * 1.8, 0, 1);
         paintOn(a, brush, t, THREE.MathUtils.smoothstep(workK, 0, 1));
       }
     },
     lean(on) { leaning = on; },
+    work(on) { working = on; },
+    pet(at) { crown = at; },
     talk(on, to = 0) { talking = on; toward = THREE.MathUtils.clamp(to, -TURN_HEAD, TURN_HEAD); },
     carry(thing) {
       if (load && load !== thing && load.parent === a.root) load.removeFromParent();

@@ -44,3 +44,11 @@ words:
   - { id: rozlozony, pl: rozłożony, en: taken apart, topic: craft }
   - { id: czesc-klucza, pl: część / części, en: "part / parts", topic: craft }
   - { id: pasowac, pl: pasować, en: "to fit", topic: craft, note: "pasuje, pasują" }
+
+  # the cloakroom
+  - { id: szatnia, pl: szatnia, en: cloakroom, topic: formal, note: "noun, f.; oddać do szatni, odebrać z szatni" }
+  - { id: numerek, pl: numerek, en: cloakroom ticket, topic: formal, note: "noun, m.; literally: a little number" }
+  - { id: plaszcz, pl: płaszcz, en: coat, topic: formal, note: "noun, m.; płaszcza (gen.)" }
+  - { id: zwrocic, pl: zwrócić, en: "to return, to give back (formal)", topic: formal, note: "zwrot: a return" }
+  - { id: zwrocony, pl: zwrócony, en: returned, topic: passive, ex: "Płaszcz został zwrócony.", exEn: "The coat has been returned." }
+  - { id: doreczony, pl: doręczony, en: delivered, topic: passive, ex: "List nie został doręczony.", exEn: "The letter wasn't delivered." }

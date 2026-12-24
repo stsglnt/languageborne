@@ -1462,6 +1462,138 @@ const builders: Record<string, Builder> = {
     return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
   },
 
+  /** shelves of what people have lost: suitcases, bags, umbrellas, hats, a clock; size [width, depth, height]; faces +z */
+  lostshelf(def, g) {
+    const [w, d, h] = def.size ?? [2.4, 0.5, 2.1], r = rng(def.seed ?? 3), rows = 4, gap = h / rows;
+    for (const x of [-w / 2 + 0.03, 0, w / 2 - 0.03]) g.add(box(0.06, h, d, M.wood, x, 0, 0));
+    for (let k = 0; k <= rows; k++) g.add(box(w, 0.04, d, M.wood, 0, Math.min(h - 0.04, k * gap), 0));
+    g.add(box(w, h, 0.03, M.woodDark, 0, 0, -d / 2 + 0.02));
+    const colors = [0x5a3424, 0x2e3a44, 0x4a4a3a, 0x6a2a2a, 0x3a2e3c, 0x7a6244];
+    for (let k = 0; k < rows; k++) for (let x = -w / 2 + 0.12; x < w / 2 - 0.3;) {
+      const c = M.paint(colors[Math.floor(r() * colors.length)]), kind = r(), y = k * gap + 0.04;
+      if (kind < 0.45) {
+        const sw = 0.34 + r() * 0.16, sh = gap * (0.5 + r() * 0.22);
+        g.add(box(sw, sh, d * 0.55, c, x + sw / 2, y, 0.03), box(sw * 0.3, 0.025, 0.03, M.darkMetal, x + sw / 2, y + sh, 0.06));
+        for (const o of [0.25, 0.75]) g.add(box(0.035, sh, d * 0.56, M.woodDark, x + sw * o, y, 0.032));
+        x += sw + 0.05;
+      } else if (kind < 0.65) {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.012, 24), c), top = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.1, 20), c);
+        brim.position.set(x + 0.16, y + 0.01, 0.04); top.position.set(x + 0.16, y + 0.06, 0.04); g.add(brim, top);
+        x += 0.36;
+      } else if (kind < 0.85) {
+        for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.012, d * 0.9, 8), c); b.rotation.x = Math.PI / 2; b.position.set(x + 0.05 + i * 0.07, y + 0.03 + (i % 2) * 0.04, 0.02); g.add(b); }
+        x += 0.28;
+      } else x += 0.2;
+      // a paper label on the edge of the shelf
+      g.add(box(0.07, 0.035, 0.005, M.paint(0xb8b09a), x - 0.1, k * gap + 0.003, d / 2));
+    }
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** a hotel's board of keys: hooks 1 to 9, a brass key on each; the seventh has a red thread; size [width, height]; faces +z */
+  keyrack(def, g) {
+    const [w, h] = def.size ?? [1.5, 1], brass = new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.8, roughness: 0.35 });
+    g.add(box(w, h, 0.05, M.woodDark, 0, 0, 0), box(w + 0.08, 0.05, 0.08, M.wood, 0, h, 0), box(w + 0.08, 0.05, 0.08, M.wood, 0, -0.05, 0));
+    for (let i = 0; i < 9; i++) {
+      const x = ((i % 3) - 1) * w * 0.31, y = h - 0.14 - Math.floor(i / 3) * h * 0.31, c = document.createElement('canvas'), q = c.getContext('2d')!;
+      c.width = c.height = 64;
+      q.fillStyle = '#c8bfa4'; q.fillRect(0, 0, 64, 64); q.fillStyle = '#2a2018'; q.font = '600 46px Oswald, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(String(i + 1), 32, 34);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })); plate.position.set(x - 0.1, y, 0.03);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.006, 8, 18), brass); ring.position.set(x + 0.04, y - 0.03, 0.045);
+      g.add(plate, ring, box(0.013, 0.11, 0.01, brass, x + 0.04, y - 0.165, 0.045), box(0.035, 0.022, 0.01, brass, x + 0.052, y - 0.16, 0.045));
+      if (i === 6) g.add(box(0.012, 0.16, 0.012, M.paint(0xb3202c), x + 0.075, y - 0.17, 0.05));
+    }
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a yarn shop's pigeonholes, full of balls of wool; size [width, depth, height]; faces +z */
+  yarnshelf(def, g) {
+    const [w, d, h] = def.size ?? [2.4, 0.36, 2.1], r = rng(def.seed ?? 5), cols = Math.max(2, Math.round(w / 0.5)), rows = 5, cw = w / cols, gap = h / rows;
+    g.add(box(w, h, 0.03, M.woodDark, 0, 0, -d / 2 + 0.02));
+    for (let i = 0; i <= cols; i++) g.add(box(0.035, h, d, M.wood, -w / 2 + i * cw, 0, 0));
+    for (let k = 0; k <= rows; k++) g.add(box(w, 0.035, d, M.wood, 0, Math.min(h - 0.035, k * gap), 0));
+    const colors = [0x5a6a7a, 0x7a4a5a, 0x4a6a54, 0x8a7a68, 0x6a5a7a, 0x9a8f84, 0x3a4658, 0x8a4434], ball = new THREE.SphereGeometry(0.075, 14, 10);
+    for (let k = 0; k < rows; k++) for (let i = 0; i < cols; i++) {
+      if (r() < 0.12) continue;
+      const wool = new THREE.MeshStandardMaterial({ color: colors[Math.floor(r() * colors.length)], roughness: 1 }), n = 3 + Math.floor(r() * 4);
+      const heap = new THREE.InstancedMesh(ball, wool, n), at = new THREE.Matrix4();
+      for (let b = 0; b < n; b++) heap.setMatrixAt(b, at.makeTranslation(-w / 2 + (i + 0.5) * cw + ((b % 3) - 1) * cw * 0.27, k * gap + 0.11 + Math.floor(b / 3) * 0.12, 0.05));
+      g.add(heap);
+    }
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** a framed photograph: a couple dancing under paper lanterns, each with one red glove, the number seven on his back;
+   *  size [width, height]; faces +z */
+  photo(def, g) {
+    const [w, h] = def.size ?? [0.8, 0.6], c = document.createElement('canvas'), x = c.getContext('2d')!;
+    c.width = 512; c.height = 384;
+    const sky = x.createLinearGradient(0, 0, 0, 384); sky.addColorStop(0, '#2c2620'); sky.addColorStop(1, '#8d7f68');
+    x.fillStyle = sky; x.fillRect(0, 0, 512, 384);
+    for (let i = 0; i < 9; i++) { x.fillStyle = 'rgba(232,214,178,0.8)'; x.beginPath(); x.ellipse(28 + i * 57, 42 + 14 * Math.sin(i * 1.4), 11, 14, 0, 0, 7); x.fill(); }
+    x.fillStyle = '#5a4f40'; x.fillRect(0, 312, 512, 72);
+    const limb = (color: string, wide: number, ...p: number[]) => { x.strokeStyle = color; x.lineWidth = wide; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
+    // he, his back to us
+    limb('#1d1a18', 26, 212, 230, 200, 330); limb('#1d1a18', 26, 232, 230, 244, 332);
+    x.fillStyle = '#1d1a18'; x.beginPath(); x.roundRect(188, 130, 66, 112, 16); x.fill();
+    limb('#1d1a18', 18, 194, 148, 160, 178, 148, 132); limb('#1d1a18', 18, 248, 150, 288, 178);
+    x.fillStyle = '#b79b7c'; x.beginPath(); x.arc(221, 106, 21, 0, 7); x.fill(); x.fillStyle = '#17120f'; x.beginPath(); x.arc(221, 100, 22, Math.PI, 0); x.fill();
+    x.fillStyle = '#e6dcc4'; x.fillRect(204, 160, 34, 40); x.fillStyle = '#17120f'; x.font = '700 36px Oswald, sans-serif'; x.textAlign = 'center'; x.fillText('7', 221, 193);
+    // she, her skirt swinging
+    x.fillStyle = '#cfc0a2'; x.beginPath(); x.moveTo(284, 150); x.lineTo(322, 150); x.lineTo(330, 212); x.quadraticCurveTo(392, 288, 380, 306); x.quadraticCurveTo(318, 322, 262, 300); x.quadraticCurveTo(280, 250, 280, 212); x.fill();
+    limb('#b79b7c', 11, 300, 304, 294, 340); limb('#b79b7c', 11, 330, 306, 346, 336); limb('#b79b7c', 12, 318, 156, 352, 132, 372, 96);
+    x.fillStyle = '#b79b7c'; x.beginPath(); x.arc(303, 122, 19, 0, 7); x.fill(); x.fillStyle = '#3a2418'; x.beginPath(); x.arc(307, 114, 21, Math.PI * 0.9, Math.PI * 2.1); x.fill();
+    // the only colour somebody painted in
+    for (const [gx, gy] of [[148, 128], [374, 92]]) { x.fillStyle = '#b3202c'; x.beginPath(); x.arc(gx, gy, 13, 0, 7); x.fill(); }
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25 }));
+    pic.position.set(0, h / 2, 0.035);
+    g.add(pic, box(w + 0.12, h + 0.12, 0.05, M.wood, 0, -0.06, 0));
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a cloakroom rail with coats on numbered hooks, one of them (`text`) always empty;
+   *  size [width, height]; faces +z */
+  coatrack(def, g) {
+    const [w, h] = def.size ?? [4, 1.9], n = Math.max(3, Math.round(w / 0.32)), r = rng(def.seed ?? 7), empty = Number(def.text ?? 0);
+    g.add(box(w, 0.045, 0.045, M.metal, 0, h, 0));
+    for (const x of [-w / 2, w / 2]) g.add(box(0.05, h + 0.05, 0.05, M.metal, x, 0, 0), box(0.05, 0.04, 0.5, M.metal, x, 0, 0));
+    const colors = [0x2a2e38, 0x3a322c, 0x1f2a3a, 0x4a443c, 0x30222a, 0x26342e, 0x55504a];
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + (i + 0.5) * (w / n), no = i + 1;
+      const tag = new THREE.Mesh(new THREE.CircleGeometry(0.055, 20), new THREE.MeshBasicMaterial({ map: neonText(String(no), no === empty ? 0xff5a50 : 0xd8c8a0, { width: 64, height: 64 }), toneMapped: false }));
+      tag.position.set(x, h + 0.1, 0.03); g.add(tag, box(0.02, 0.1, 0.02, M.darkMetal, x, h - 0.08, 0));
+      if (no === empty || r() < 0.08) continue;
+      // shoulders narrow, hem a little wider, hanging sideways on the rail
+      const long = 0.95 + r() * 0.3, cloth = new THREE.MeshStandardMaterial({ color: colors[Math.floor(r() * colors.length)], roughness: 0.95 });
+      const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, long, 14, 1), cloth);
+      coat.scale.set(0.62, 1, 1.5); coat.position.set(x, h - 0.12 - long / 2, 0); coat.rotation.y = (r() - 0.5) * 0.4;
+      const yoke = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), cloth); yoke.scale.set(0.62, 0.7, 1.5); yoke.position.set(x, h - 0.12, 0); yoke.rotation.y = coat.rotation.y;
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, long * 0.5, 4, 10), cloth); arm.position.set(x, h - 0.42, 0.15); arm.rotation.x = -0.1;
+      for (const m of [coat, yoke, arm]) { m.castShadow = m.receiveShadow = true; g.add(m); }
+    }
+    return { colliders: [rotatedBox(def.at[0], def.at[1], w, 0.45, def.rot ?? 0)], anchors: [], occluder: false };
+  },
+
+  /** two glasses of tea in metal holders, a pot between them; `at` y is the table's height; faces both sides of the table */
+  teaset(_def, g) {
+    const tin = new THREE.MeshStandardMaterial({ color: 0x9a9da4, metalness: 0.75, roughness: 0.35 }), tea = new THREE.MeshStandardMaterial({ color: 0x8a3a10, roughness: 0.1, emissive: 0x2a0e04 }), glass = new THREE.MeshStandardMaterial({ color: 0xe0ece8, transparent: true, opacity: 0.28, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false }), china = new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.4 });
+    for (const s of [-1, 1]) {
+      const at = (geo: THREE.BufferGeometry, m: THREE.Material, y: number, dx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(s * 0.06 + dx, y, s * 0.2); o.castShadow = m !== glass; g.add(o); return o; };
+      at(new THREE.CylinderGeometry(0.075, 0.055, 0.012, 24), china, 0.008);
+      at(new THREE.CylinderGeometry(0.034, 0.03, 0.085, 18), tea, 0.06);
+      at(new THREE.CylinderGeometry(0.038, 0.034, 0.12, 18, 1, true), glass, 0.075);
+      at(new THREE.CylinderGeometry(0.041, 0.038, 0.05, 18, 1, true), tin, 0.042);
+      at(new THREE.TorusGeometry(0.024, 0.005, 8, 16), tin, 0.05, 0.062);
+    }
+    const pot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), china); pot.scale.y = 0.85; pot.position.set(0.25, 0.066, 0); pot.castShadow = true;
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), china); knob.position.set(0.25, 0.138, 0);
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.018, 0.08, 10), china); spout.position.set(0.17, 0.09, 0); spout.rotation.z = 0.9;
+    g.add(pot, knob, spout);
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
   /** a medicine bottle; `at` y is the height of what it stands on; `color` tints the glass */
   bottle(def, g) {
     g.add(bottle(new THREE.Color(def.color ?? '#7a3a14').getHex()));

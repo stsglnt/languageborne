@@ -32,8 +32,8 @@ nodes:
     effects: [{ set: centralna.ola-asked }]
     next: missing-where
   missing-where:
-    say: "Ja też nie. Te słowa były na tablicy odjazdów, na peronie."
-    en: "Neither do I. Those words were on the departures board, on the platform."
+    say: "Ja też nie. Ale każdy pociąg ma swoje słowa: dokąd, kiedy, skąd. Ludzie stali z głową do góry i je czytali."
+    en: "Neither do I. But every train has its words: where to, when, where from. People used to stand with their heads up and read them."
     end: true
   retry:
     say: "Wrócił pan! Spróbujmy jeszcze raz."

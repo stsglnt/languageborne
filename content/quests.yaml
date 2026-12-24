@@ -16,6 +16,14 @@ items:
   - { id: szkic, pl: szkic pani Ireny, en: Pani Irena's sketch, note: "Węglem na szarym papierze: młody mężczyzna w okularach, za nim regały pełne książek. Podpis: „Witold, archiwista, 1989”." }
   - { id: syrop, pl: syrop na kaszel, en: cough syrup, note: "Mała, brązowa butelka. Dla pana Ryszarda." }
   - { id: czapka, pl: żółta czapka, en: a yellow hat, note: "Mała, dziecięca, z pomponem. Ciepła, jakby ktoś zdjął ją przed chwilą." }
+  # the rooms behind the doors, and the red glove (docs/story-twist.md, 10)
+  - { id: parasol, pl: parasol, en: an umbrella, note: "Długi, czarny i jeszcze mokry." }
+  - { id: klucz-szesc, pl: klucz numer 6, en: key number 6, note: "Klucz z hotelu. Ktoś bardzo chce spać." }
+  - { id: welna, pl: czerwony kłębek, en: a red ball of wool, note: "Mokry i trochę pogryziony. Ktoś nie może bez niego skończyć szalika." }
+  - { id: strona, pl: mokra kartka, en: a wet page, note: "Zostało na niej jedno zdanie: „Gdyby wróciła, powiedziałby jej wszystko.”" }
+  - { id: list-edmunda, pl: list dla Róży, en: a letter for Róża, note: "„Dopóki ich tam nie ma, oboje wiemy.” Leżał za ramą. Nikt go nie przeczytał." }
+  - { id: plaszcz, pl: granatowy płaszcz, en: a navy blue coat, note: "W kieszeni bilet, który nigdy nie został skasowany." }
+  - { id: numerek, pl: numerek 7, en: cloakroom number 7, note: "Mosiężny, wytarty od trzymania w dłoni." }
   # the translator's diary, torn up and scattered (see `secret` below); the text is in the narrator node of the same id
   - { id: kartka-1, pl: kartka z dziennika, en: a diary page, note: "Strona pierwsza." }
   - { id: kartka-2, pl: kartka z dziennika, en: a diary page, note: "Strona druga." }
@@ -134,6 +142,36 @@ flags:
   praga.hat-shown: "The yellow hat isn't Pani Basia's; you kept it"
   stare.seat-empty: "The archive's lost property: you remembered the seat beside you, empty"
 
+  # behind the doors: one case in each room
+  centralna.umbrella-asked: "Pan Wacław told you what he lost, but not the word for it"
+  centralna.umbrella-known: "You told Pan Feliks the word: an umbrella"
+  centralna.umbrella-done: "Pan Wacław has his umbrella and its name"
+  srodmiescie.room-asked: "The guest with the newspaper has forgotten his room number"
+  srodmiescie.room-done: "The hotel's guest knows where he sleeps"
+  praga.wool-asked: "Pani Teresa's last ball of wool ran off with a cat"
+  praga.wool-done: "Pani Teresa has her wool back"
+  stare.waiter-met: "Pan Olgierd told you about the writer"
+  stare.page-asked: "Pan Konstanty lost the last sentence of his novel to the wind"
+  stare.page-done: "Pan Konstanty has finished his novel"
+  stare.photo-hint: "Pan Konstanty says nobody looks behind photographs"
+  defilad.coat-asked: "Pani Łucja can't get her coat back without a number"
+  defilad.coat-done: "Pani Łucja has her coat"
+  # the lady in one red glove (docs/story-twist.md, 10): not needed for anything else
+  roza.open: "There is a lady who wears one red glove"
+  roza.left: "She heard that nobody had found her glove, and left happy"
+  roza.ledger: "The ledger: she asks for the left glove, a man rings about the right one"
+  roza.tea: "Pani Róża drinks one tea and orders two"
+  roza.room: "Somebody at a tower pays every year for a room she never sleeps in"
+  roza.bench: "Pani Róża says she never lost the glove"
+  roza.wool: "Pani Teresa made the pair for a young man who took only one"
+  roza.cafe: "Pani Róża was promised a letter"
+  roza.letter: "You found the letter behind the photograph"
+  roza.edmund: "The cloakroom attendant of the Palace wears the left glove"
+  roza.square: "Pani Róża used to dance in the Palace"
+  roza.token: "Pan Edmund gave you the number seven for her"
+  roza.told: "Pani Róża has read the letter"
+  roza.done: "The two red gloves are a pair again"
+
   # said once by a passer-by (voices.yaml, once)
   przechodzien.kapelusz: "A passer-by once had a hat just like yours"
 
@@ -205,15 +243,15 @@ quests:
       - when: { items: [notes-marka] }
         note: "Klucz do kraty ma dyżurny. Mam jego notes. Na okładce jest imię: Marek. Może jeszcze pamięta słowa."
       - when: { flags: [centralna.zenon-done] }
-        note: "Klucz do kraty ma dyżurny, Marek. Pan Zenon mówi: jego notes jest w pokoju dyżurnego. Trzeba mu go przeczytać."
+        note: "Klucz do kraty ma dyżurny, Marek. Dużo pisał, w nocy, sam. Papier nie zapomina. Gdzie on siedział?"
       - when: { flags: [centralna.zenon-done], items: [notes-marka] }
-        note: "Klucz do kraty ma dyżurny, Marek. Mam jego notes. Trzeba mu go przeczytać."
+        note: "Klucz do kraty ma dyżurny, Marek. Mam jego notes. To są jego słowa, nie moje."
     open: { flags: [centralna.met-kiosk] }
     done: { flags: [centralna.boss-down] }
   - id: okulary
     pl: Okulary pana Zenona
     en: Pan Zenon's glasses
-    note: "Zgubił je na peronie, przy tunelu."
+    note: "Zgubił je tam, gdzie jest ciemno i skąd przyjeżdża pociąg."
     open: { flags: [centralna.zenon-asked] }
     done: { flags: [centralna.zenon-done] }
   - id: most
@@ -222,7 +260,7 @@ quests:
     note: "Terminal przy moście chce kodu. Ktoś w mieście musi go znać."
     notes:
       - when: { flags: [centralna.marek-restored] }
-        note: "Terminal przy moście chce kodu. Marek słyszał o pani Halinie, gdzieś nad rzeką. Może ona go zna."
+        note: "Terminal przy moście chce kodu. Marek słyszał o pani Halinie. Siedzi plecami do wody i mówi cicho."
       - when: { flags: [srodmiescie.halina-met] }
         note: "Terminal przy moście chce kodu. Pani Halina nad rzeką pyta o hasło. Może ona zna kod."
       - when: { flags: [srodmiescie.code-known] }
@@ -232,16 +270,16 @@ quests:
   - id: tramwaj
     pl: Tramwaj na Pragę
     en: The tram to Praga
-    note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tramwaj stoi na ulicy, ale nie ma motorniczego. Gdzie on jest? W barze mlecznym pali się światło."
+    note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tramwaj stoi na ulicy, ale nie ma motorniczego. Gdzie on jest? W kabinie pachnie masłem."
     notes:
       - when: { flags: [srodmiescie.zosia-done] }
-        note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tata Zosi jest motorniczym. Siedzi w barze mlecznym."
+        note: "Most jest długi i ciemny, pieszo to nie jest bezpieczne. Tata Zosi jest motorniczym. Siedzi tam, gdzie pachnie masłem."
       - when: { flags: [bar.bogdan-asked] }
-        note: "Motorniczy, pan Bogdan, siedzi w barze mlecznym. Jest głodny. Trzeba zamówić dla niego obiad u pani Jadzi."
+        note: "Motorniczy, pan Bogdan, siedzi w barze mlecznym. Jest głodny, ale nie ma słów. Ja je mam."
       - when: { flags: [bar.bogdan-fed] }
         note: "Pan Bogdan już je, ale nie pójdzie do tramwaju bez dobrej wiadomości. Jego córka Zosia szuka kota."
       - when: { flags: [bar.bogdan-fed, srodmiescie.zosia-done] }
-        note: "Pan Bogdan ma obiad, a kot Zosi jest w domu. Trzeba mu to powiedzieć. Siedzi w barze mlecznym."
+        note: "Pan Bogdan ma obiad, a kot Zosi jest w domu. On jeszcze o tym nie wie."
       - when: { flags: [srodmiescie.bogdan-walks] }
         note: "Pan Bogdan stoi przy tramwaju, ale zapomniał słowa. Trzeba mu je przypomnieć."
     open: { flags: [srodmiescie.bridge-refused] }
@@ -255,32 +293,32 @@ quests:
   - id: kot
     pl: Kot Zosi
     en: Zosia's cat
-    note: "Węgiel jest mały i czarny. Może jest na podwórku za murem, przy strażniku."
+    note: "Węgiel jest mały i czarny. Lubi ciepło i skrzynki. Nie boi się tego, kto tylko stoi i patrzy."
     open: { flags: [srodmiescie.zosia-asked] }
     done: { flags: [srodmiescie.zosia-done] }
   - id: praga
     pl: Praga
     en: Praga
-    note: "Za mostem jest Praga. Bogdan słyszał o nauczycielu, panu Ryszardzie. Mieszka chyba przy kapliczce i podobno pamięta tamten dzień."
+    note: "Za mostem jest Praga. Bogdan słyszał o nauczycielu, panu Ryszardzie. Ma siedem małych świateł i podobno pamięta tamten dzień."
     open: { flags: [srodmiescie.bogdan-told] }
     done: { flags: [praga.ryszard-done] }
   - id: kaszel
     pl: Kaszel pana Ryszarda
     en: Pan Ryszard's cough
-    note: "Pan Ryszard kaszle i nie może odejść od świeczek. Apteka jest obok, od ulicy."
+    note: "Pan Ryszard kaszle i nie może odejść od świeczek. Za jego ścianą ktoś ma tysiąc butelek."
     open: { flags: [praga.cough-asked] }
     done: { flags: [praga.syrup-done] }
     notes:
       - when: { flags: [praga.syrup-asked] }
         note: "Syrop stoi w aptece, w rogu, na półce za krzesłami. Brązowa butelka."
       - when: { flags: [praga.syrup-found] }
-        note: "Mam syrop. Trzeba zapytać panią Wandę, jak go brać."
+        note: "Mam syrop. Ale ile go brać? Na etykiecie litery tańczą."
       - when: { flags: [praga.dose-known] }
-        note: "Jedna łyżka, trzy razy dziennie, po jedzeniu. Pan Ryszard czeka przy kapliczce."
+        note: "Jedna łyżka, trzy razy dziennie, po jedzeniu. Za ścianą ktoś kaszle."
   - id: antena
     pl: Antena
     en: The antenna
-    note: "Kasia musi mieć antenę. Antena jest w zajezdni, a w zajezdni jest Henryk. Na bazarze ktoś go chyba znał."
+    note: "Kasia musi mieć antenę. Jest tam, gdzie kończą się tory, u Henryka. Ktoś mu kiedyś co tydzień ważył jabłka."
     open: { flags: [praga.kasia-asked] }
     done: { flags: [praga.depot-boss-down] }
   - id: radio
@@ -293,7 +331,7 @@ quests:
       - when: { flags: [praga.antenna-in] }
         note: "Antena działa, ale radio tylko szumi. Trzeba znaleźć falę."
       - when: { flags: [praga.wave-found] }
-        note: "Fala jest czysta. Trzeba powiedzieć Kasi."
+        note: "Fala jest czysta. Teraz ktoś musi powiedzieć pierwsze słowa."
   - id: stare-miasto
     pl: Stare Miasto
     en: The Old Town
@@ -303,7 +341,7 @@ quests:
   - id: archiwista
     pl: Archiwista
     en: The archivist
-    note: "W Barbakanie stoi archiwista. Gdybym wiedział, kim był, mógłbym z nim porozmawiać. Marta słyszała, że pani Irena z Rynku go znała."
+    note: "W Barbakanie stoi archiwista. Gdybym wiedział, kim był, mógłbym z nim porozmawiać. Podobno jego twarz pamięta ktoś, komu zostały tylko dwa kolory."
     open: { flags: [stare.marta-done] }
     done: { flags: [stare.archive-down] }
   - id: klucz
@@ -319,7 +357,7 @@ quests:
         note: "Autor dziennika rozłożył klucz do nadajnika na trzy części i zostawił je u ludzi. To kółko to chyba jedna z nich."
       - when: { flags: [defilad.lis-done] }
         pl: Klucz do nadajnika
-        note: "Do nadajnika prowadzą jedne drzwi i otwiera je jeden klucz. Pan Wiesław, ślusarz z placu Defilad, może coś o nim wie."
+        note: "Do nadajnika prowadzą jedne drzwi i otwiera je jeden klucz. Na placu Defilad ktoś całe życie składał to, co zepsuli inni."
       - when: { flags: [defilad.wieslaw-asked] }
         pl: Klucz w trzech częściach
         note: "Uchwyt, trzon i pióro. Pan Wiesław z placu Defilad złoży z nich cały klucz."
@@ -342,6 +380,69 @@ quests:
     note: "Na górze Pałacu coś mówi moim głosem. Może to LEKSYKON. Jeśli będę wiedział, kim jestem, może nie będę musiał z nim walczyć."
     open: { flags: [palac.voice-known] }
     done: { flags: [palac.glos-down] }
+
+  # behind the doors
+  - id: parasol
+    pl: Rzecz bez nazwy
+    en: The thing without a name
+    note: "Pan Wacław coś zgubił i zapomniał słowa. Długie i czarne. Kiedy jest słońce, śpi. Kiedy pada, pracuje."
+    open: { flags: [centralna.umbrella-asked] }
+    done: { flags: [centralna.umbrella-done] }
+    notes:
+      - when: { flags: [centralna.umbrella-known] }
+        note: "Parasol! Suche rzeczy leżą na półce. A mokre?"
+      - when: { items: [parasol] }
+        note: "Mam parasol. Ktoś na niego czeka i nie pamięta słowa."
+  - id: pokoj
+    pl: Zmęczony gość
+    en: The tired guest
+    note: "Gość w hotelu nie wie, gdzie śpi. Pięć to za mało, siedem to za dużo. Pan Hubert nie zgaduje."
+    open: { flags: [srodmiescie.room-asked] }
+    done: { flags: [srodmiescie.room-done] }
+  - id: klebek
+    pl: Uciekł kłębek
+    en: The wool that ran away
+    note: "Kot zabrał czerwoną wełnę pani Teresy. Stary kot. Lubi małe światło i ludzi, którzy mówią szeptem."
+    open: { flags: [praga.wool-asked] }
+    done: { flags: [praga.wool-done] }
+  - id: zdanie
+    pl: Ostatnie zdanie
+    en: The last sentence
+    note: "Wiatr zabrał panu Konstantemu ostatnie zdanie i rzucił je pod nogi damie, która nosi miecz, a nie nosi butów."
+    open: { flags: [stare.page-asked] }
+    done: { flags: [stare.page-done] }
+  - id: plaszcz
+    pl: Płaszcz bez numerka
+    en: The coat without a number
+    note: "Granatowy, w kieszeni nieskasowany bilet. Szatniarz zwraca rzeczy tylko temu, kto umie o nie poprosić."
+    open: { flags: [defilad.coat-asked] }
+    done: { flags: [defilad.coat-done] }
+  # the second mystery: small, somebody else's, and nobody has to solve it (docs/story-twist.md, 10)
+  - id: rekawiczka
+    pl: Czerwona rękawiczka
+    en: The red glove
+    note: "Pani w jednej czerwonej rękawiczce pyta o drugą. Kiedy słyszy „nie ma”, jest szczęśliwa. Dlaczego?"
+    open: { flags: [roza.open] }
+    done: { flags: [roza.done] }
+    notes:
+      - when: { flags: [roza.ledger] }
+        note: "Ona pyta o lewą. Jakiś pan dzwoni i pyta o prawą. Oboje się cieszą, że ich nie ma. Kto dzwoni?"
+      - when: { flags: [roza.room] }
+        note: "Ktoś co rok płaci za pokój numer siedem, dla pani Róży. Ona pije dwie herbaty i nigdy nie bierze klucza. Na kopercie jest wieża."
+      - when: { flags: [roza.wool] }
+        note: "Dwadzieścia lat temu młody pan zapłacił za parę, a wziął jedną. W środku jest siódemka. „Kiedy każde z nas ma jedną, żadna nie jest zgubiona.”"
+      - when: { flags: [roza.cafe] }
+        note: "Obiecał jej list. Nie dostała go. „Albo napisał, a ktoś tego nie zauważył.” Tańczyli z numerem siedem."
+      - when: { flags: [roza.letter] }
+        note: "Oddana rękawiczka znaczyłaby: już nie czekam. Dlatego się cieszą. Edmund pilnuje cudzych płaszczy w domu, w którym tańczyli."
+      - when: { flags: [roza.edmund] }
+        note: "Szatniarz w Pałacu ma lewą rękawiczkę. Nie powie nic komuś, kto nie zna początku: dworca, hotelu, wełny i listu."
+      - when: { flags: [roza.token] }
+        note: "Numerek siedem i list. Oba są dla niej. Bez słowa."
+      - when: { flags: [roza.told] }
+        note: "Pani Róża wie już, gdzie powiesić płaszcz."
+      - when: { flags: [roza.done] }
+        note: "Lewa i prawa leżą na jednej ladzie. Czekali na siebie dwadzieścia lat, o kwadrans drogi."
 
 # the story the player pieces together across the whole journey: eight pages, read in this order
 secret:

@@ -350,6 +350,20 @@ export class Actor {
     });
   }
 
+  /** a tube of cloth round a bone, from it to its `child` joint: `long` of that length, starting at `from` of it (a glove) */
+  sleeve(bone: string, child: string, r: number, m: THREE.Material, long = 1, from = 0) {
+    this.whenReady(() => {
+      const b = this.bones.get(bone), c = this.bones.get(child);
+      if (!b || !c) return;
+      const len = c.position.length(), dir = c.position.clone().normalize();
+      const t = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.002, len * long - r), 4, 12), m);
+      t.castShadow = true;
+      t.position.copy(dir).multiplyScalar(len * (from + long / 2));
+      t.quaternion.setFromUnitVectors(Y, dir);
+      b.add(t);
+    });
+  }
+
   /** press the hair down so it stays inside a hat put on with `wear('Head', …, up, fwd)`: an opening `rx` × `rz` (half width
    *  and length) `base` above the hat's origin, narrowing upward, with `room` above it; `size` scales the hat */
   tuckHair(hat: { rx: number; rz: number; base: number; room: number }, up: number, fwd: number, size = 1) {

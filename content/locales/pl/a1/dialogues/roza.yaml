@@ -1,0 +1,34 @@
+# The lady in one red glove, at the lost-property office. The second mystery of the game begins here (docs/story-twist.md, 10):
+# she asks for her lost glove and is glad that nobody has found it.
+id: roza
+speaker: roza
+start: hello
+nodes:
+  hello:
+    by: narrator
+    say: "Pani w berecie. Na prawej ręce ma czerwoną rękawiczkę. Na lewej ręce nie ma nic."
+    en: "A lady in a beret. She has a red glove on her right hand. On her left hand there is nothing."
+    next: ask
+  ask:
+    say: "Czerwona, lewa. Nie ma jej? Na pewno?"
+    en: "Red, the left one. It isn't here? You're sure?"
+    next: feliks
+  feliks:
+    by: feliks
+    say: "Nie ma, proszę pani. Nikt jej nie przyniósł."
+    en: "It isn't, madam. Nobody has brought it in."
+    next: glad
+  glad:
+    say: "Nie ma! To dobrze. To bardzo dobrze."
+    en: "It isn't! That's good. That's very good."
+    next: why
+  why:
+    by: ty
+    say: "Przepraszam… Pani zgubiła rękawiczkę i to jest dobrze?"
+    en: "Excuse me… You've lost a glove, and that's good?"
+    next: tea
+  tea:
+    say: "Pan dużo pyta. Dobranoc! Czekają na mnie dwie herbaty."
+    en: "You ask a lot of questions. Good night! Two teas are waiting for me."
+    effects: [{ set: roza.open }, { set: roza.left }, { learn: [rekawiczka, czerwony] }]
+    end: true

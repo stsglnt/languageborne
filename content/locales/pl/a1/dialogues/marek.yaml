@@ -50,8 +50,8 @@ nodes:
     en: "Marek hands me a key. Old and heavy. He doesn't say what it's for."
     next: rumour
   rumour:
-    say: "Co się stało? Nie wiem. Ale ludzie na górze może wiedzą więcej. Słyszałem o pani Halinie. Mieszka gdzieś nad rzeką i ma swoją teorię."
-    en: "What happened? I don't know. But the people upstairs may know more. I've heard of a Pani Halina. She lives somewhere by the river and has a theory of her own."
+    say: "Co się stało? Nie wiem. Ale na górze jest jedna pani, Halina. Siedzi plecami do wody i mówi bardzo cicho. Podobno ma swoją teorię."
+    en: "What happened? I don't know. But upstairs there's a lady, Halina. She sits with her back to the water and speaks very quietly. They say she has a theory of her own."
     end: true
   lost:
     script: garbled

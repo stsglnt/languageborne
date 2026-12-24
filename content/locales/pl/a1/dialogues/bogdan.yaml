@@ -37,8 +37,8 @@ nodes:
       - { pl: "Zapraszam pana na obiad!", en: "Let me buy you a meal!", next: treat }
       - { pl: "Może później.", en: "Maybe later.", next: later }
   treat:
-    say: "Naprawdę? Dziękuję panu! Pani Jadzia jest tam, za ladą."
-    en: "Really? Thank you! Pani Jadzia is over there, behind the counter."
+    say: "Naprawdę? Dziękuję panu! Ja czuję masło, ale nie znam słowa. Ktoś tu zna słowa na wszystko, co jest gorące."
+    en: "Really? Thank you! I can smell butter, but I don't know the word. Someone here knows the words for everything that's hot."
     effects: [{ set: bar.bogdan-asked }]
     end: true
   later:
@@ -46,16 +46,16 @@ nodes:
     en: "All right. I have time. So does the tram."
     end: true
   waiting:
-    say: "Pan zamówi, tak? U pani Jadzi, za ladą. Ja nie pamiętam słów."
-    en: "You'll order, won't you? From Pani Jadzia, behind the counter. I don't remember the words."
+    say: "Pan zamówi, tak? Ja nie pamiętam słów. A ona bez słowa nic nie poda."
+    en: "You'll order, won't you? I don't remember the words. And she won't serve anything without a word."
     end: true
   full:
     say: "Pyszne! Dziękuję panu. Ale do tramwaju jeszcze nie idę. Zosia nie ma kota."
     en: "Delicious! Thank you. But I'm not going to the tram yet. Zosia doesn't have her cat."
     next: full-cat
   full-cat:
-    say: "Bez Węgla ona nie pójdzie do domu. Może pan pomoże? Zosia jest na ulicy, przy przystanku."
-    en: "She won't go home without Węgiel. Maybe you could help? Zosia is in the street, by the tram stop."
+    say: "Bez Węgla ona nie pójdzie do domu. Stoi tam, gdzie ludzie czekają na mój tramwaj. Tylko że tramwaju nie ma."
+    en: "She won't go home without Węgiel. She's standing where people wait for my tram. Only there is no tram."
     end: true
   go:
     say: "Zjadłem i Węgiel jest w domu. Dziękuję panu! Teraz mogę iść do tramwaju. Proszę za mną."
@@ -63,8 +63,8 @@ nodes:
     effects: [{ set: srodmiescie.bogdan-walks }]
     end: true
   at-tram:
-    say: "Stoję przy tramwaju i patrzę. Most jest tam. Ale czy droga jest wolna? Proszę zobaczyć."
-    en: "I stand by the tram and look. The bridge is over there. But is the way clear? Please go and see."
+    say: "Stoję i patrzę na most, a most patrzy na mnie. Kto był tam pieszo, ten wie, dlaczego ludzie lubią tramwaje."
+    en: "I stand and look at the bridge, and the bridge looks at me. Whoever has been there on foot knows why people like trams."
     end: true
   worry:
     say: "Moja córka gdzieś tu jest. Zosia. Szuka kota."
@@ -83,8 +83,8 @@ nodes:
     en: "Beyond the bridge. Praga is beyond the bridge."
     next: secret
   secret:
-    say: "Tak. Jest tam jeden stary nauczyciel, pan Ryszard. Mieszka chyba przy kapliczce. Podobno dobrze pamięta tamten dzień."
-    en: "Yes. There's an old teacher there, Pan Ryszard. He lives by the shrine, I think. They say he remembers that day well."
+    say: "Tak. Jest tam jeden stary nauczyciel, pan Ryszard. Nie ma już szkoły, ma tylko siedem małych świateł. Podobno dobrze pamięta tamten dzień."
+    en: "Yes. There's an old teacher there, Pan Ryszard. He has no school any more, only seven little lights. They say he remembers that day well."
     effects: [{ set: srodmiescie.bogdan-told }, { slowa: 15 }, { learn: [za, tramwaj, most] }]
     next: theory
   theory:

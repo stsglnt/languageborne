@@ -1,11 +1,12 @@
-// Buildings and walls that hide the player fade out, and fade back once the player is clear.
+// Buildings and walls that hide the player fade out, and fade back once the player is clear. So do those that hide somebody he can
+// talk to not far away: a person nobody can see is a person nobody finds.
 // Rays go from the player (head, chest and feet) toward the camera; any occluder they hit fades as a whole.
 import * as THREE from 'three';
 
 const FADED = 0.24;
 const SPEED = 6;
 
-interface Faded { mats: THREE.Material[]; glow: number[]; opacity: number; target: number; fading: boolean }
+interface Faded { mats: THREE.Material[]; glow: number[]; /** unlit panes shine by their colour alone */ hue: (THREE.Color | null)[]; opacity: number; target: number; fading: boolean }
 
 export class Occlusion {
   private roots: THREE.Object3D[] = [];
@@ -25,17 +26,19 @@ export class Occlusion {
       m.userData.occRoot = root;
       this.meshes.push(m);
     });
-    this.state.set(root, { mats, glow: mats.map(m => (m as THREE.MeshStandardMaterial).emissiveIntensity ?? 0), opacity: 1, target: 1, fading: false });
+    this.state.set(root, { mats, glow: mats.map(m => (m as THREE.MeshStandardMaterial).emissiveIntensity ?? 0), hue: mats.map(m => ((m as THREE.MeshBasicMaterial).isMeshBasicMaterial ? (m as THREE.MeshBasicMaterial).color.clone() : null)), opacity: 1, target: 1, fading: false });
   }
 
   clear() { this.roots = []; this.meshes = []; this.state.clear(); }
 
-  update(dt: number, player: THREE.Vector3, camera: THREE.Camera) {
+  /** `people`: who is near enough to be looked for */
+  update(dt: number, player: THREE.Vector3, camera: THREE.Camera, people: THREE.Vector3[] = []) {
     for (const s of this.state.values()) s.target = 1;
     const camPos = new THREE.Vector3();
     camera.getWorldPosition(camPos);
-    for (const h of [0.3, 1.0, 1.7]) {
-      const from = player.clone().setY(player.y + h);
+    const seen = [0.3, 1.0, 1.7].map(h => player.clone().setY(player.y + h));
+    for (const p of people) seen.push(p.clone().setY(p.y + 1.2));
+    for (const from of seen) {
       const dir = camPos.clone().sub(from);
       const far = dir.length();
       this.ray.set(from, dir.normalize());
@@ -57,6 +60,7 @@ export class Occlusion {
         m.opacity = s.opacity;
         // lit windows dim with the walls, or they'd hang in the air
         if ('emissiveIntensity' in m) (m as THREE.MeshStandardMaterial).emissiveIntensity = s.glow[i] * s.opacity;
+        if (s.hue[i]) (m as THREE.MeshBasicMaterial).color.copy(s.hue[i]!).multiplyScalar(s.opacity);
         if (!changed) return;
         // switching to and from transparent needs a shader rebuild: only on the switch, not every frame
         m.transparent = fading;

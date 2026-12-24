@@ -1,0 +1,15 @@
+# A2 tests for the yarn shop in Praga: where (przy + locative) and what happened (the past tense).
+- id: teresa-gdzie
+  type: typed
+  prompt: "„Gdzie pan znalazł kłębek?” Dokończ: „Kłębek był przy ___.” (kapliczka)"
+  hint: "“Where did you find the ball of wool?” Finish it: “It was by the shrine.” (przy + locative)"
+  answers: ["kapliczce", "przy kapliczce", "kłębek był przy kapliczce"]
+  words: [kapliczka, klebek]
+  explain: "przy takes the locative: kapliczka → przy kapliczce."
+- id: roza-welna
+  type: choice
+  prompt: "Co zrobił młody pan?"
+  hint: "What did the young man do?"
+  options: ["Zapłacił za dwie rękawiczki, a wziął jedną.", "Zapłacił za jedną rękawiczkę, a wziął dwie.", "Nie zapłacił i nie wziął żadnej."]
+  words: [zaplacil, rekawiczka]
+  explain: "Past tense, he: zapłacił, wziął. She: zapłaciła, wzięła."

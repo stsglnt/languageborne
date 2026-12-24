@@ -1,0 +1,31 @@
+# Pani Róża on a bench in Praga, in the rain (docs/story-twist.md, 10).
+id: roza-praga
+speaker: roza
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [roza.bench] }, next: again }
+      - { next: hello }
+  hello:
+    say: "To znowu pan. Był pan na dworcu, prawda? Ludzie na Pradze mówią, że byłam szpiegiem. Albo że zostałam wdową. Mam trzy życia i w żadnym nie byłam."
+    en: "You again. You were at the station, weren't you? People in Praga say I was a spy. Or that I was widowed. I have three lives, and I wasn't in any of them."
+    next: hello-me
+  hello-me:
+    by: ty
+    say: "A rękawiczka? Kiedy ją pani zgubiła?"
+    en: "And the glove? When did you lose it?"
+    next: not-lost
+  not-lost:
+    say: "Nigdy jej nie zgubiłam. Ja tylko pytam, czy ktoś ją oddał. To nie jest to samo, proszę pana."
+    en: "I never lost it. I only ask whether anyone has handed it in. That isn't the same thing, sir."
+    next: dance
+  dance:
+    say: "Tańczyliśmy tu w niedziele. On zawsze mylił nogi, a ja się śmiałam. Potem wyjechałam na miesiąc. Kiedy wróciłam, jego już nie było."
+    en: "We used to dance here on Sundays. He always mixed up his feet, and I laughed. Then I went away for a month. When I came back, he was gone."
+    effects: [{ set: roza.bench }, { set: roza.open }]
+    end: true
+  again:
+    say: "Pada. W deszczu jedna ręka jest mokra, a druga nie. Tak wygląda pół życia."
+    en: "It's raining. In the rain one hand is wet and the other isn't. That's what half a life looks like."
+    end: true

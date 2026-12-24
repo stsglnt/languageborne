@@ -30,13 +30,13 @@ nodes:
     en: "No, no! Small. And black. Please remember."
     next: promise
   promise:
-    say: "Tata mówi, że koty lubią ciepło. Może jest na podwórku za murem? Tam, gdzie stoi strażnik."
-    en: "Dad says cats like warm places. Maybe he's in the yard behind the wall? Where the guard is."
+    say: "Tata mówi: kot idzie tam, gdzie jest ciepło i gdzie nikt nie chodzi. A nikt nie chodzi tam, gdzie ktoś stoi i patrzy."
+    en: "Dad says: a cat goes where it's warm and where nobody walks. And nobody walks where someone stands and watches."
     effects: [{ set: srodmiescie.zosia-asked }]
     end: true
   waiting:
-    say: "Węgiel jest mały i czarny. Na podwórku za murem, tak? Proszę uważać na strażnika."
-    en: "Węgiel is small and black. In the yard behind the wall, right? Watch out for the guard."
+    say: "Węgiel jest mały i czarny. Lubi skrzynki. I nie boi się tego pana, który tylko stoi i patrzy. A ja się boję."
+    en: "Węgiel is small and black. He likes crates. And he isn't afraid of the man who only stands and watches. But I am."
     end: true
   # he found the cat before he ever spoke to her
   found-first:
@@ -70,8 +70,8 @@ nodes:
     pass: done
     fail: done
   done:
-    say: "Tata jest kierowcą tramwaju. Siedzi w barze mlecznym. Proszę mu powiedzieć, że Węgiel jest w domu!"
-    en: "Dad is a tram driver. He's sitting in the milk bar. Please tell him Węgiel is home!"
+    say: "Mój tata jest kierowcą tramwaju. Kiedy Węgla nie ma, tata się martwi. A kiedy się martwi, siedzi tam, gdzie pachnie masłem."
+    en: "My dad is a tram driver. When Węgiel is gone, Dad worries. And when he worries, he sits where it smells of butter."
     effects: [{ take: kot }, { set: srodmiescie.zosia-done }, { slowa: 25 }, { learn: [kot, maly, czarny, nie-ma-za-co] }]
     next: son
   # a child asks it, and he has no doubt yet (docs/story-twist.md, 9)

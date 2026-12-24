@@ -44,8 +44,8 @@ nodes:
     en: "You're looking into all this, right? I think it's the rain. It falls and falls, and washes the words away."
     next: rumour
   rumour:
-    say: "A moja sąsiadka mówi, że to kara. Za co? Tego już nie pamięta. Może ludzie nad rzeką wiedzą więcej."
-    en: "My neighbour, though, says it's a punishment. What for? She can't remember any more. Maybe the people by the river know more."
+    say: "A moja sąsiadka mówi, że to kara. Za co? Tego już nie pamięta. Kto mówi cicho, ten pamięta dłużej. Tak myślę."
+    en: "My neighbour, though, says it's a punishment. What for? She can't remember any more. Those who speak quietly remember longer. That's what I think."
     next: bye
   bye:
     say: "Smacznego. Ja tu jestem całą noc."

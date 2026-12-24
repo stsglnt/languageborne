@@ -24,8 +24,8 @@ nodes:
     en: "This book? Yes, I… Once I… I'm missing the word."
     next: missing-help
   missing-help:
-    say: "Mnie też czasem brakuje. Ktoś pomieszał mi książki na regale, tam, obok. Gdyby pan je ułożył, może słowo samo by wróciło."
-    en: "I miss them too sometimes. Someone mixed up the books on my shelf, over there. If you put them in order, maybe the word would come back by itself."
+    say: "Mnie też czasem brakuje. Ktoś pomieszał mi książki, a one nie lubią stać obok obcych. Gdyby każda wróciła na swoje miejsce, może słowo wróciłoby razem z nimi."
+    en: "I miss them too sometimes. Someone mixed up my books, and they don't like standing next to strangers. If each one went back to its place, maybe the word would come back with them."
     end: true
   q-aspect:
     test: tadeusz-aspect
@@ -48,8 +48,8 @@ nodes:
     pass: give
     fail: wrong
   give:
-    say: "Pan pisze tak samo. Niech pan ją weźmie. I jeszcze jedno: za deskami obok antykwariatu ktoś chyba coś schował. Słyszałem go w nocy. Ja jestem za stary, żeby tam wchodzić."
-    en: "You write the same way. Take it. And one more thing: I think someone hid something behind the boards next to the shop. I heard them at night. I'm too old to climb in there."
+    say: "Pan pisze tak samo. Niech pan ją weźmie. I jeszcze jedno: w nocy słyszałem przez ścianę, jak ktoś przybija deski. Nikt nie przybija desek po to, żeby pilnować pustego miejsca."
+    en: "You write the same way. Take it. And one more thing: at night, through the wall, I heard someone nailing up boards. Nobody nails up boards to guard an empty space."
     effects: [{ give: kartka-6 }, { set: stare.tadeusz-done }, { slowa: 45 }, { learn: [przeczytalem, czytac, napisal, pisac, zapytal-czy, charakter-pisma, ksiazka, antykwariat] }]
     next: got-page
   got-page:
@@ -81,6 +81,6 @@ nodes:
     en: "Hm. Read a bit more and come back. I'm not going anywhere."
     end: true
   again:
-    say: "Za deskami, obok antykwariatu. A potem niech pan uważa na archiwistę."
-    en: "Behind the boards, next to the shop. And after that, watch out for the archivist."
+    say: "Puste miejsca nie potrzebują desek, proszę pana. A potem niech pan uważa: ktoś pilnuje tu książek, których sam nie pamięta."
+    en: "Empty spaces don't need boards, sir. And after that, watch out: someone here guards books he can't remember himself."
     end: true

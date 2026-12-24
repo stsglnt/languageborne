@@ -16,8 +16,8 @@ nodes:
     en: "Excuse me… Who's there? I can't see a thing. I've lost my glasses."
     next: hello-2
   hello-2:
-    say: "Byłem na peronie, tam, przy tunelu. Potem coś się stało i uciekłem. Nie wiem, co."
-    en: "I was on the platform, over there by the tunnel. Then something happened and I ran. I don't know what."
+    say: "Stałem tam, gdzie jest ciemno i skąd przyjeżdża pociąg. Potem coś się stało i uciekłem. Nie wiem, co."
+    en: "I was standing where it's dark, where the train comes from. Then something happened and I ran. I don't know what."
     next: ask
   ask:
     choices:
@@ -34,8 +34,8 @@ nodes:
     effects: [{ set: centralna.zenon-asked }]
     end: true
   remind:
-    say: "Okulary… Na peronie, przy tunelu. Proszę."
-    en: "My glasses… On the platform, by the tunnel. Please."
+    say: "Moje okulary… Teraz one patrzą w ciemno. Tam, skąd przyjeżdża pociąg."
+    en: "My glasses… They're looking into the dark now. Where the train comes from."
     end: true
 
   # he picked the glasses up before he ever spoke to him
@@ -93,6 +93,6 @@ nodes:
     next: again
 
   again:
-    say: "Dyżurny to Marek. Dawniej ciągle pisał w notesie. Notes chyba jest w jego pokoju, za deskami. Może Marek pozna swoje słowa, jak ktoś mu je przeczyta?"
-    en: "The duty officer is Marek. He was always writing in a notebook. I think it's still in his room, behind the boards. Maybe he'd know his own words if someone read them to him?"
+    say: "Ten przy schodach to Marek. On dużo pisał, zawsze w nocy, zawsze sam. Głowa zapomina, a papier nie. Może Marek pozna swoje słowa, jak ktoś mu je przeczyta?"
+    en: "The one by the stairs is Marek. He wrote a lot, always at night, always alone. The head forgets, but paper doesn't. Maybe Marek would know his own words if someone read them to him?"
     end: true

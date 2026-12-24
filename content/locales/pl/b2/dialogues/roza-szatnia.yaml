@@ -1,0 +1,41 @@
+# The end of the second mystery: the pair is whole again (docs/story-twist.md, 10).
+id: roza-szatnia
+speaker: roza
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [roza.done] }, next: again }
+      - { next: hello }
+  hello:
+    by: narrator
+    say: "Stoją po dwóch stronach lady. Na ladzie leżą dwie czerwone rękawiczki, lewa i prawa. Nikt nic nie mówi i po raz pierwszy w tym mieście to jest dobra cisza."
+    en: "They stand on either side of the counter. On it lie two red gloves, a left and a right. Nobody says anything, and for the first time in this city it is a good silence."
+    next: late
+  late:
+    say: "Powiedziałam „dobry wieczór”. A on na to: „Spóźniła się pani na drugi akt”."
+    en: "I said “good evening”. And he said: “You're late for the second act, madam.”"
+    next: late-him
+  late-him:
+    by: edmund
+    say: "Herbata na pewno wystygła."
+    en: "The tea has surely gone cold."
+    next: cold
+  cold:
+    say: "Zawsze stygnie. Pije się ją mimo to."
+    en: "It always does. One drinks it all the same."
+    next: thanks
+  thanks:
+    say: "Wie pan, co było najtrudniejsze? Nie czekanie. To, że nikt mi nie powiedział, że po drugiej stronie też ktoś czeka. Jeżeli gdzieś czekają na pana, proszę tego nie odkładać."
+    en: "Do you know what the hardest thing was? Not the waiting. That nobody told me someone was waiting on the other side as well. If they're waiting for you somewhere, please don't put it off."
+    effects: [{ set: roza.done }, { slowa: 120 }, { heal: true }]
+    next: after
+  after:
+    by: narrator
+    say: "Na siódmym wieszaku wisi płaszcz. Sprawa czerwonej rękawiczki: zamknięta. Nie wiem, czemu akurat ta tak mnie wzruszyła."
+    en: "A coat hangs on the seventh hook. The case of the red glove: closed. I don't know why this one, of all cases, has moved me so."
+    end: true
+  again:
+    say: "Uczymy się od nowa mylić nogi. Proszę nam wybaczyć, jeśli coś zostanie potrącone."
+    en: "We're learning to mix up our feet again. Forgive us if anything gets knocked over."
+    end: true

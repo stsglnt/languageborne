@@ -1,0 +1,75 @@
+# Pan Feliks, the clerk of the lost-property office under the station. He hands nothing out before he hears what it is
+# called. Once he sees that the traveler can look for things, he shows him his ledger (docs/story-twist.md, 10).
+id: feliks
+speaker: feliks
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [roza.ledger] }, next: again }
+      - { when: { flags: [centralna.umbrella-done] }, next: book }
+      - { when: { items: [parasol] }, next: not-mine }
+      - { when: { flags: [centralna.umbrella-known] }, next: shelf }
+      - { when: { flags: [centralna.umbrella-asked] }, next: what }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Ludzie gubią, a ja czekam. To jest moja praca."
+    en: "Good evening. People lose things, and I wait. That's my job."
+    next: hello-2
+  hello-2:
+    say: "Jeden pan też tu czeka. On nie wie, co zgubił. A ja nie wiem, co mam mu dać. I tak siedzimy."
+    en: "A gentleman is waiting here too. He doesn't know what he lost. And I don't know what to give him. So here we sit."
+    end: true
+  what:
+    say: "Bez słowa nic nie daję. Więc co to jest?"
+    en: "I don't hand over anything without its word. So what is it?"
+    next: q-what
+  q-what:
+    test: zguba-co
+    pass: shelf
+    fail: nope
+  nope:
+    say: "Nie, nie. To coś lubi deszcz. Proszę pomyśleć."
+    en: "No, no. This thing likes the rain. Have a think."
+    end: true
+  shelf:
+    say: "Parasol! Tak, jest. Ale na półce mam tylko suche rzeczy. Mokre stoją tam, gdzie woda nikomu nie przeszkadza."
+    en: "An umbrella! Yes, there is one. But I only keep dry things on the shelves. Wet ones stand where the water bothers nobody."
+    effects: [{ set: centralna.umbrella-known }]
+    end: true
+  not-mine:
+    say: "Ładny parasol. Ale to nie mnie pada na głowę."
+    en: "A nice umbrella. But I'm not the one it rains on."
+    end: true
+  book:
+    say: "Pan umie szukać. To proszę zobaczyć moją książkę. Każdy rok to jedna strona."
+    en: "You know how to look for things. Then have a look at my ledger. Every year is one page."
+    next: book-1
+  book-1:
+    by: narrator
+    say: "Czytam: „Czerwona rękawiczka, lewa. Pani pyta. Nie ma.” I tak co rok."
+    en: "I read: “Red glove, left. A lady asks. Not here.” And so on, every year."
+    next: book-2
+  book-2:
+    by: narrator
+    say: "Niżej, ta sama data: „Czerwona rękawiczka, prawa. Pan dzwoni. Nie ma.”"
+    en: "Below it, the same date: “Red glove, right. A gentleman rings. Not here.”"
+    next: q-pair
+  q-pair:
+    test: roza-para
+    pass: book-3
+    fail: book-3
+  book-3:
+    by: ty
+    say: "Dwie osoby. Jedna para rękawiczek."
+    en: "Two people. One pair of gloves."
+    next: book-4
+  book-4:
+    say: "Ja mówię „nie ma”, a ona się śmieje. Ja mówię „nie ma”, a on mówi: „Dzięki Bogu.” Ja tylko piszę."
+    en: "I say “not here”, and she laughs. I say “not here”, and he says: “Thank God.” I only write it down."
+    effects: [{ set: roza.ledger }, { set: roza.open }, { slowa: 15 }, { learn: [rekawiczka, czerwony, lewa, prawa, para] }]
+    end: true
+  again:
+    say: "Dzisiaj nikt nic nie zgubił. Albo nikt nie wie, że zgubił."
+    en: "Nobody has lost anything today. Or nobody knows they have."
+    end: true

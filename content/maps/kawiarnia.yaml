@@ -1,0 +1,73 @@
+# The café on the Market Square. Pan Konstanty has written a novel here for three years and lost its last sentence to the wind;
+# on the wall hangs a photograph somebody once sent without a word (docs/story-twist.md, 10).
+# Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
+id: kawiarnia
+name: Kawiarnia
+size: [10.8, 8.8]
+center: [0, 0]
+spawn: { at: [-3.9, 0.4], facing: 1.57 }
+
+env:
+  sky: none
+  fog: { color: "#0a0705", near: 2, far: 34 }
+  ambient: { sky: "#e0c098", ground: "#3a2416", intensity: 1.2 }
+  key: { color: "#ffd8a0", intensity: 0.75 }
+  reflections: 0.12
+  exposure: 1.0
+
+props:
+  - { kind: floor, at: [0, 0], size: [10.8, 8.8], color: "#7a5638", seed: 71 }
+  - { kind: tilewall, at: [0, -4.2], size: [10.8, 0.4, 3], color: "#c8a888", glow: "#7a4a24", occlude: false, seed: 54 }
+  - { kind: tilewall, at: [-5.2, 0], size: [0.4, 8.8, 3], color: "#c8a888", glow: "#7a4a24", occlude: false, seed: 55 }
+  - { kind: wall, at: [0, 4.3], size: [10.8, 0.2, 0.5], color: "#5a3420", occlude: false }
+  - { kind: wall, at: [5.3, 0], size: [0.2, 8.8, 0.5], color: "#5a3420", occlude: false }
+  - { kind: shopdoor, at: [-4.97, 0.4], rot: 90, text: "WYJŚCIE" }
+  - { kind: counter, at: [2.8, -2.6], size: [4.2, 0.7, 1.02], seed: 8 }
+  - { kind: menuboard, at: [3, -3.97, 1.55], size: [2.3, 1.1], script: pl, text: "KAWIARNIA", lines: ["KAWA|7", "HERBATA|5", "SZARLOTKA|wyszła"] }
+  # the photograph, low enough to look behind
+  - { kind: photo, id: zdjecie, at: [-1.6, -3.96, 1.15], size: [0.95, 0.71] }
+  # her table; the writer's; an empty one
+  - { kind: table, at: [-2.2, 2.0] }
+  - { kind: chair, at: [-2.2, 1.25] }
+  - { kind: chair, at: [-2.2, 2.75], rot: 180 }
+  - { kind: teaset, at: [-2.2, 2.0, 0.74], shown: { notFlags: [stare.archive-down] } }
+  - { kind: table, at: [1.3, 1.3] }
+  - { kind: chair, at: [1.3, 0.55] }
+  - { kind: chair, at: [1.3, 2.05], rot: 180 }
+  - { kind: table, at: [4, 2.4] }
+  - { kind: chair, at: [4, 1.65] }
+  - { kind: tube, at: [2.4, -1.5, 3.7], glow: "#ffc080" }
+  - { kind: tube, at: [-1.2, 1.5, 3.9], glow: "#ffc080", seed: 32 }
+
+pickups:
+  - { id: list, at: [-1.6, -3.0], item: list-edmunda, look: letter, note: list-1, when: { flags: [stare.photo-hint] } }
+
+npcs:
+  - id: olgierd
+    name: Pan Olgierd
+    at: [0.1, -2.6]
+    facing: 0.5
+    busy: sweep
+    look: { model: clerk, tint: "#a8a4a0" }
+    dialogue: olgierd
+  - id: konstanty
+    name: Pan Konstanty
+    at: [1.3, 0.53]
+    facing: 0
+    seat: 0.45
+    busy: read
+    look: { model: tadeusz, scarf: "#4a2a3a", tint: "#a89cb0", glasses: true }
+    dialogue: konstanty
+  - id: roza
+    name: Pani Róża
+    when: { flags: [praga.radio-on], notFlags: [stare.archive-down] }
+    at: [-2.2, 1.23]
+    facing: 0
+    seat: 0.45
+    look: { model: brown, hat: beret, hatColor: "#20222a", scarf: "#3a3f4a", tint: "#b8b4c4", glove: R }
+    dialogue: roza-kawiarnia
+
+exits:
+  - { id: rynek, at: [-4.75, 0.4], radius: 0.6, to: stare-miasto, spawn: [-1, -8.3], facing: 0 }
+
+life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }

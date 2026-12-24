@@ -1,0 +1,17 @@
+# B1 tests for the café: the conditional and the two aspects of writing.
+- id: konstanty-zdanie
+  type: order
+  prompt: "Ostatnie zdanie powieści. Odczytaj je z mokrej kartki."
+  hint: "The novel's last sentence: “If she came back, he would tell her everything.”"
+  answer: "Gdyby wróciła, powiedziałby jej wszystko."
+  also: ["Gdyby wróciła, wszystko powiedziałby jej.", "Gdyby wróciła, powiedziałby wszystko jej."]
+  extra: ["powie", "wróci"]
+  words: [gdyby, by, zdanie]
+  explain: "An unreal condition: gdyby + past form, and by in the other half: gdyby wróciła, powiedziałby."
+- id: konstanty-aspekt
+  type: choice
+  prompt: "„Trzy lata pisałem tę powieść, a dziś wreszcie ją…” Dokończ."
+  hint: "“For three years I was writing this novel, and today at last I have…” Finish it."
+  options: ["…napisałem.", "…pisałem.", "…piszę."]
+  words: [pisac, napisal]
+  explain: "pisałem: the long work; napisałem: finished, done."

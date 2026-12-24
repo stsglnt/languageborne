@@ -11,13 +11,13 @@ nodes:
       - { when: { flags: [defilad.wieslaw-asked] }, next: missing }
       - { next: hello }
   hello:
-    say: "Dobry wieczór. Wiesław Kowal, ślusarz, do usług. Klucz w częściach? Widziałem taki raz w życiu. Uchwyt, trzon i pióro. Proszę przynieść wszystkie trzy, to złożę."
-    en: "Good evening. Wiesław Kowal, locksmith, at your service. A key in parts? I've seen one like that once in my life. Bow, shaft and bit. Bring all three and I'll put it together."
+    say: "Dobry wieczór. Wiesław Kowal, ślusarz, do usług. Klucz w częściach? Widziałem taki raz w życiu. Uchwyt, trzon i pióro. Osobno to tylko złom, razem to już drzwi."
+    en: "Good evening. Wiesław Kowal, locksmith, at your service. A key in parts? I've seen one like that once in my life. Bow, shaft and bit. Apart they're only scrap, together they're a door."
     effects: [{ set: defilad.wieslaw-asked }, { learn: [do-uslug, slusarz] }]
     end: true
   missing:
-    say: "Jeszcze nie wszystko. Uchwyt, trzon, pióro. Ktoś je zostawił u ludzi, którym ufał. Może u kierowcy tramwaju, może u nauczyciela, może u archiwisty?"
-    en: "Not everything yet. Bow, shaft, bit. Someone left them with people he trusted. Maybe a tram driver, maybe a teacher, maybe an archivist?"
+    say: "Jeszcze nie wszystko. Uchwyt, trzon, pióro. Takich rzeczy nie chowa się w ziemi, tylko u ludzi. Jeden woził, drugi uczył, trzeci zapisywał."
+    en: "Not everything yet. Bow, shaft, bit. Such things aren't hidden in the ground but with people. One drove, one taught, one wrote things down."
     end: true
   # no light in the workshop until the fuse box is mended (puzzles.yaml, bezpieczniki)
   dark:

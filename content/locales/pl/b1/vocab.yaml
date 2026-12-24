@@ -48,3 +48,4 @@ words:
   - { id: archiwista, pl: archiwista, en: archivist, topic: oldtown, note: "był archiwistą (instr.)" }
   - { id: pamiec, pl: pamięć, en: memory, topic: oldtown, note: "noun, f." }
   - { id: brama, pl: brama, en: gate, topic: oldtown }
+  - { id: zdanie, pl: zdanie, en: "sentence; also: opinion", topic: aspect, note: "noun, n.; moim zdaniem: in my opinion" }

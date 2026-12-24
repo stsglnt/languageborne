@@ -1,0 +1,61 @@
+# The cloakroom of the Palace of Culture, on the square's side. Nothing has been staged here for twenty years, but Pan Edmund
+# still minds the coats. He wears one red glove (docs/story-twist.md, 10).
+# Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
+id: szatnia
+name: Szatnia Pałacu
+size: [11.6, 9]
+center: [0, 0]
+spawn: { at: [-4.3, 1.6], facing: 1.57 }
+
+env:
+  sky: none
+  fog: { color: "#07080c", near: 2, far: 34 }
+  ambient: { sky: "#b8bcd0", ground: "#242430", intensity: 1.15 }
+  key: { color: "#e8ecff", intensity: 0.7 }
+  reflections: 0.15
+  exposure: 1.0
+
+props:
+  - { kind: floor, at: [0, 0], size: [11.6, 9], color: "#7a766e", seed: 81 }
+  - { kind: tilewall, at: [0, -4.3], size: [11.6, 0.4, 3.6], color: "#b8b0a0", glow: "#5a2a2a", occlude: false, seed: 64 }
+  - { kind: tilewall, at: [-5.6, 0], size: [0.4, 9, 3.6], color: "#b8b0a0", glow: "#5a2a2a", occlude: false, seed: 65 }
+  - { kind: wall, at: [0, 4.4], size: [11.6, 0.2, 0.5], color: "#54504a", occlude: false }
+  - { kind: wall, at: [5.7, 0], size: [0.2, 9, 0.5], color: "#54504a", occlude: false }
+  - { kind: shopdoor, at: [-5.37, 1.6], rot: 90, text: "WYJŚCIE" }
+  - { kind: neon, at: [1.2, -4.05, 2.6], size: [2.8, 0.55], text: "SZATNIA", glow: "#8e98a2", seed: 7 }
+  # coats nobody has come back for; the seventh hook is empty
+  - { kind: coatrack, at: [1.2, -3.55], size: [6.4, 1.85], text: "7", seed: 7 }
+  - { kind: counter, at: [1.2, -1.6], size: [6.8, 0.7, 1.05] }
+  - { kind: screen, at: [-5.35, -1.8, 1.3], rot: 90, size: [1.6, 0.9], lines: ["DZIŚ:", "SPEKTAKL ODWOŁANY"] }
+  - { kind: bench, at: [2.8, 1.9] }
+  - { kind: chair, at: [-1.6, 2.1], rot: 90 }
+  - { kind: tube, at: [1.4, -0.6, 4], glow: "#c0c8e0" }
+  - { kind: tube, at: [-2, 1.8, 4.1], glow: "#c0c8e0", seed: 42 }
+
+npcs:
+  - id: edmund
+    name: Pan Edmund
+    at: [1.2, -2.45]
+    facing: 0
+    look: { model: zenon, scarf: "#2a2e3a", tint: "#a4a4b4", glove: L }
+    dialogue: edmund
+  - id: lucja
+    name: Pani Łucja
+    at: [2.35, 1.85]
+    facing: 0
+    seat: 0.45
+    busy: read
+    look: { model: knit, hat: fedora, hatColor: "#2a2030", scarf: "#4a3a5a" }
+    dialogue: lucja
+  - id: roza
+    name: Pani Róża
+    when: { flags: [roza.told] }
+    at: [0.3, -0.75]
+    facing: 2.6
+    look: { model: brown, hat: beret, hatColor: "#20222a", scarf: "#3a3f4a", tint: "#b8b4c4", glove: R }
+    dialogue: roza-szatnia
+
+exits:
+  - { id: plac, at: [-5.15, 1.6], radius: 0.6, to: plac-defilad, spawn: [11.8, -13.9], facing: 0.4 }
+
+life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }

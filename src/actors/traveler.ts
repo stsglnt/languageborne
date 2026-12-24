@@ -6,6 +6,7 @@ import { Actor } from './people';
 import { lightAt, setNear } from '../render/darkness';
 import { Torch } from './torch';
 import { FEDORA, hat, mesh, solid } from './wear';
+import { kneelTo } from './poses';
 
 export type Pose = 'idle' | 'walk' | 'attack' | 'sit';
 
@@ -134,23 +135,8 @@ export class Traveler {
     if (!this.petK || !a.ready) { this.petT = 0; return; }
     this.petT += dt;
     if (this.petting) this.petAt.lerp(this.root.worldToLocal(this.petting.getWorldPosition(V(0, 0, 0))), this.petT < 0.1 ? 1 : 1 - Math.exp(-dt * 10));
-    const k = ease(this.petK), hand = ease(this.petK * 2 - 1), low = THREE.MathUtils.clamp((0.75 - this.petAt.y) / 0.4, 0, 1);
-    // the left knee goes to the ground, the right foot stays flat ahead of him
-    const feet = { L: a.at('L_Foot'), R: a.at('R_Foot') };
-    a.shift(0, -0.43 * k, -0.04 * k);
-    a.turn('Spine', SIDE, (0.12 + 0.16 * low) * k);
-    a.turn('Spine1', SIDE, (0.12 + 0.18 * low) * k);
-    a.bend('R_Thigh', 'R_Calf', 'R_Foot', feet.R.lerp(V(-0.12, feet.R.y, 0.26), k), V(-0.15, 0.3, 1), k);
-    a.bend('L_Thigh', 'L_Calf', 'L_Foot', feet.L.lerp(V(0.1, 0.13, -0.4), k), V(0.1, -0.6, 1), k);
-    a.aim('R_Foot', 'R_Toe0', V(-0.15, -0.45, 1), k);
-    a.aim('L_Foot', 'L_Toe0', V(0, -1, 0.35), k);
-    a.turn('Neck', SIDE, 0.18 * k);
-    // the palm lies on the head, slides back over it and comes round again
-    const s = this.petT * 3.4, to = this.petAt.clone().add(V(0.015, 0.045 + Math.max(0, -Math.cos(s)) * 0.035, -0.09 + Math.sin(s) * 0.05));
-    a.reach('L', to, V(0.8, -0.4, -0.3), hand);
-    a.aim('L_Hand', 'L_Finger2', V(-0.1, -0.3, 1), hand);
     // the other forearm rests on the raised knee, unless it holds the torch
-    if (!this.drawn) a.reach('R', a.at('R_Calf').add(V(0, 0.09, -0.02)), V(-1, -0.3, -0.2), k);
+    kneelTo(a, this.petAt, this.petK, this.petT, !this.drawn);
   }
 
   /** a bite every three seconds: down to the plate, up to the mouth, chew; the other hand rests on the table */

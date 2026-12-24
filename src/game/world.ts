@@ -115,7 +115,7 @@ export class World {
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
       if (state.marked('taken', this.key(p.id))) continue;
-      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : p.look === 'bottle' ? makeBottle() : makeParcel();
+      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : p.look === 'bottle' ? makeBottle() : p.look === 'letter' ? makePage() : p.look === 'wool' ? makeWool() : p.look === 'umbrella' ? makeUmbrella() : makeParcel();
       root.position.set(p.at[0], 0, p.at[1]);
       this.map.root.add(root);
       this.pickups.push({ def: p, root });
@@ -297,6 +297,7 @@ export class World {
     const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? (b.kind === 'chair' ? 0.4 : 1.8)) / 2 - 0.4);
     const on = (x: number, z: number) => (x - b.at[0]) * c - (z - b.at[1]) * s;
     const seated = this.npcs.filter(n => n.def.seat && Math.hypot(n.pos.x - b.at[0], n.pos.z - b.at[1]) < half + 0.4).map(n => on(n.pos.x, n.pos.z));
+    for (const p of this.life.seats) if (Math.hypot(p.x - b.at[0], p.z - b.at[1]) < half + 0.4) seated.push(on(p.x, p.z));
     const along = freeSpot(THREE.MathUtils.clamp(on(this.player.pos.x, this.player.pos.z), -half, half), half, seated);
     return [b.at[0] + along * c, b.at[1] - along * s];
   }
@@ -439,6 +440,9 @@ export class World {
 
   private canOpen(g: Gate) { return !!g.def.opens && this.state.check(g.requires); }
 
+  /** where those he can talk to are, within `range` of him */
+  peopleNear(range: number) { return this.npcs.filter(n => n.pos.distanceTo(this.player.pos) < range).map(n => n.pos); }
+
   async interact() {
     if (this.busy || this.dead) return;
     const t = this.target();
@@ -573,6 +577,7 @@ export class World {
     if (id === 'ty') return 'Ty';
     if (id === 'narrator') return '';
     if (id === 'dziennik') return 'Kartka z dziennika';
+    if (id === 'list') return 'List';
     if (id === 'lekarka') return 'Głos lekarki';
     const e = this.enemies.find(x => x.spawn.id === id);
     const peace = e?.spawn.boss?.peace;
@@ -841,6 +846,35 @@ function makeBottle(): THREE.Group {
   const glow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
   g.add(it, glow);
+  return g;
+}
+
+/** the warm light under a find */
+function underglow(color = 0xffb347) {
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
+  return glow;
+}
+
+/** a ball of red wool with its thread hanging out */
+function makeWool(): THREE.Group {
+  const g = new THREE.Group(), it = new THREE.Group(), wool = new THREE.MeshStandardMaterial({ color: 0xb3202c, roughness: 1, emissive: 0x2a0508 });
+  it.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 14), wool));
+  for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.008, 6, 32), wool); r.rotation.set(i * 1.1, i * 0.7, i * 0.4); it.add(r); }
+  it.children.forEach(o => { o.castShadow = true; });
+  g.add(it, underglow(0xff7060));
+  return g;
+}
+
+/** a long black umbrella, rolled */
+function makeUmbrella(): THREE.Group {
+  const g = new THREE.Group(), it = new THREE.Group(), black = new THREE.MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.8 }), wood = new THREE.MeshStandardMaterial({ color: 0x7a4a24, roughness: 0.5 });
+  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.014, 0.62, 14), black), stick = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.92, 8), wood), hook = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 18, Math.PI), wood);
+  hook.position.set(0.045, 0.46, 0);
+  it.add(roll, stick, hook);
+  it.rotation.z = 0.25;
+  it.children.forEach(o => { o.castShadow = true; });
+  g.add(it, underglow());
   return g;
 }
 

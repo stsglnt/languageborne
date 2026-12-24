@@ -1,0 +1,47 @@
+# The yarn shop in Praga, by the depot's wall. Pani Teresa knits a scarf she can't finish: her last ball of wool has run off.
+# Long ago she made a pair of red gloves (docs/story-twist.md, 10).
+# Coordinates: x to the right, z toward the camera, metres. The camera looks from the +x +z corner.
+id: pasmanteria
+name: Pasmanteria
+size: [9, 8]
+center: [0, 0]
+spawn: { at: [-2.9, 1.8], facing: 1.57 }
+
+env:
+  sky: none
+  fog: { color: "#0a080a", near: 2, far: 34 }
+  ambient: { sky: "#d4c0c8", ground: "#30242a", intensity: 1.15 }
+  key: { color: "#ffe0d0", intensity: 0.7 }
+  reflections: 0.25
+  exposure: 1.0
+
+props:
+  - { kind: floor, at: [0, 0], size: [9, 8], color: "#77604e", seed: 61 }
+  - { kind: tilewall, at: [0, -3.8], size: [9, 0.4, 3], color: "#b8a4a0", glow: "#5a3a4a", occlude: false, seed: 44 }
+  - { kind: tilewall, at: [-4.3, 0], size: [0.4, 8, 3], color: "#b8a4a0", glow: "#5a3a4a", occlude: false, seed: 45 }
+  - { kind: wall, at: [0, 3.9], size: [9, 0.2, 0.5], color: "#4a3438", occlude: false }
+  - { kind: wall, at: [4.4, 0], size: [0.2, 8, 0.5], color: "#4a3438", occlude: false }
+  - { kind: shopdoor, at: [-4.07, 1.8], rot: 90, text: "WYJŚCIE" }
+  - { kind: yarnshelf, at: [1.9, -3.4], size: [4, 0.36, 2.2], seed: 5 }
+  - { kind: yarnshelf, at: [-3.9, -1], rot: 90, size: [2.4, 0.36, 2], seed: 15 }
+  - { kind: counter, at: [2.3, -1.9], size: [3.2, 0.7, 1] }
+  - { kind: chair, at: [-0.4, 0.5] }
+  - { kind: table, at: [0.9, 0.9], size: [0.9, 0.7, 0.62] }
+  - { kind: chair, at: [-2.2, -2.6] }
+  - { kind: tube, at: [2, -1, 3.7], glow: "#e0b8b0" }
+  - { kind: tube, at: [-1.2, 1.2, 3.9], glow: "#e0b8b0", seed: 18 }
+
+npcs:
+  - id: teresa
+    name: Pani Teresa
+    at: [-0.4, 0.48]
+    facing: 0
+    seat: 0.45
+    busy: knit
+    look: { model: krysia, glasses: true, scarf: "#5a6a7a", tint: "#c8b0c0", stoop: 0.06 }
+    dialogue: teresa
+
+exits:
+  - { id: street, at: [-3.85, 1.8], radius: 0.6, to: praga, spawn: [-13.7, -4.75], facing: 0 }
+
+life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }

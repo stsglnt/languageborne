@@ -23,8 +23,8 @@ nodes:
     en: "What do I think? I… I know what I think. I don't know how to say it."
     next: missing-help
   missing-help:
-    say: "Spokojnie. Widzisz to kamienne koło na murze, za mną? Litery się obracają. Babcia mówiła, że ono uczy ludzi mówić, co myślą."
-    en: "Take it easy. See that stone wheel on the wall behind me? The letters turn. My grandma used to say it teaches people to say what they think."
+    say: "Spokojnie. Babcia mówiła, że w tym murze jest koło, które uczy ludzi mówić, co myślą. Mało kto je zauważa, bo litery stoją, dopóki ktoś ich nie obróci."
+    en: "Take it easy. My grandma used to say there's a wheel in this wall that teaches people to say what they think. Hardly anyone notices it, because the letters stand still until somebody turns them."
     end: true
   q-opinion:
     test: marta-opinion
@@ -57,14 +57,14 @@ nodes:
     en: "Marta writes four digits on my palm. A code. I don't ask how she knows it."
     next: rumour
   rumour:
-    say: "Aha, na Rynku, przy Syrence, maluje pani Irena. Podobno znała archiwistę, zanim to wszystko się stało. A za archiwum jest już plac Defilad."
-    en: "Oh, and Pani Irena paints on the square, by the Mermaid. They say she knew the archivist before all this happened. And past the archive is Plac Defilad."
+    say: "Aha, on kiedyś miał twarz. Podobno ktoś ją jeszcze pamięta: ktoś, komu zostały tylko dwa kolory. Gdybym miała tam wejść, najpierw chciałabym tę twarz zobaczyć."
+    en: "Oh, and he used to have a face. They say someone still remembers it: someone who has only two colours left. If I had to go in there, I'd want to see that face first."
     end: true
   wrong:
     say: "Hmm, nie do końca cię rozumiem. Pomyśl i wróć, poczekam."
     en: "Hmm, I don't quite get you. Think about it and come back, I'll wait."
     end: true
   again:
-    say: "Mój profesor uważał, że miasta już kiedyś tak milkły, tylko nikt tego nie zapisał. A archiwista? Moim zdaniem nie jest zły, tylko zapomniał. Malarka z Rynku chyba myśli tak samo."
-    en: "My professor believed that cities had fallen silent like this before, only nobody wrote it down. And the archivist? In my opinion he isn't evil, he's just forgotten. I think the painter on the square feels the same."
+    say: "Mój profesor uważał, że miasta już kiedyś tak milkły, tylko nikt tego nie zapisał. A archiwista? Moim zdaniem nie jest zły, tylko zapomniał. Ktoś, kto maluje z pamięci, chyba myśli tak samo."
+    en: "My professor believed that cities had fallen silent like this before, only nobody wrote it down. And the archivist? In my opinion he isn't evil, he's just forgotten. I think someone who paints from memory feels the same."
     end: true

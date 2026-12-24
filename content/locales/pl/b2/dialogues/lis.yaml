@@ -74,8 +74,8 @@ nodes:
     en: "She lays the page in my palm and for a moment does not let go of my hand."
     next: way-up
   way-up:
-    say: "Na górę, do nadajnika, prowadzą tylko jedne drzwi i otwiera je tylko jeden klucz. Po drugiej stronie placu ma warsztat pan Wiesław, ślusarz. Podobno raz w życiu widział taki klucz."
-    en: "Only one door leads up to the transmitter, and only one key opens it. Pan Wiesław, a locksmith, has a workshop across the square. They say he once saw a key like that."
+    say: "Na górę, do nadajnika, prowadzą tylko jedne drzwi i otwiera je tylko jeden klucz. Został rozłożony na części, jak wszystko tutaj. Podobno jest na tym placu człowiek, który całe życie składał to, co zepsuli inni."
+    en: "Only one door leads up to the transmitter, and only one key opens it. It was taken apart, like everything here. They say there's a man on this square who has spent his life putting together what others broke."
     end: true
   wrong:
     say: "Nie… Niech pan się weźmie w garść, panie doktorze. Proszę odpocząć i wrócić."
@@ -83,7 +83,7 @@ nodes:
     effects: [{ learn: [wziac-sie-w-garsc] }]
     end: true
   again:
-    say: "Pan Wiesław jest po drugiej stronie placu. I proszę uważać na górze. On mówi pana głosem."
-    en: "Pan Wiesław is across the square. And be careful up there. It speaks with your voice."
+    say: "Klucze najlepiej rozumie ten, kto słucha zamków. I proszę uważać na górze. On mówi pana głosem."
+    en: "Keys are best understood by those who listen to locks. And be careful up there. It speaks with your voice."
     effects: [{ set: palac.voice-known }]
     end: true

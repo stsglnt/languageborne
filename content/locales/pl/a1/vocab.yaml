@@ -103,3 +103,15 @@ words:
   - { id: czarny, pl: czarny, en: black, topic: describing }
   - { id: bialy, pl: biały, en: white, topic: describing }
   - { id: nie-ma-za-co, pl: nie ma za co, en: "you're welcome, don't mention it", topic: describing, ex: "— Dziękuję! — Nie ma za co.", exEn: "— Thank you! — Don't mention it." }
+  - { id: parasol, pl: parasol, en: umbrella, topic: describing, note: "noun, m." }
+  - { id: deszcz, pl: deszcz, en: rain, topic: describing, ex: "Pada deszcz.", exEn: "It's raining." }
+  - { id: dlugi, pl: długi, en: long, topic: describing }
+  - { id: czerwony, pl: czerwony, en: red, topic: describing, note: "czerwony (m.), czerwona (f.), czerwone (n.)" }
+  - { id: rekawiczka, pl: rękawiczka, en: glove, topic: describing, note: "noun, f.; plural: rękawiczki" }
+  - { id: para, pl: para, en: "a pair, a couple", topic: describing, note: "noun, f.; also: steam" }
+
+  # the hotel, left and right
+  - { id: lewa, pl: lewa, en: "left (feminine)", topic: directions, note: "lewy (m.), lewa (f.)", ex: "To jest lewa ręka.", exEn: "This is the left hand." }
+  - { id: prawa, pl: prawa, en: "right (feminine)", topic: directions, note: "prawy (m.), prawa (f.)", ex: "To jest prawa ręka.", exEn: "This is the right hand." }
+  - { id: pokoj, pl: pokój, en: room, topic: city, note: "noun, m.; w pokoju: in the room" }
+  - { id: numer, pl: numer, en: number, topic: numbers, note: "noun, m.", ex: "Pokój numer sześć.", exEn: "Room number six." }

@@ -78,8 +78,8 @@ nodes:
     effects: [{ set: praga.dose-known }, { learn: [syrop, kaszel, w-aptece] }]
     end: true
   remind:
-    say: "Jedna łyżka, trzy razy dziennie, po jedzeniu. Pan Ryszard czeka przy kapliczce."
-    en: "One spoonful, three times a day, after meals. Pan Ryszard is waiting by the shrine."
+    say: "Jedna łyżka, trzy razy dziennie, po jedzeniu. Słyszy pan? Za ścianą znowu ktoś kaszle."
+    en: "One spoonful, three times a day, after meals. Do you hear that? Someone's coughing behind the wall again."
     end: true
   again:
     say: "Cisza za ścianą! Pan Ryszard już nie kaszle. Piszę teraz nowe etykiety. Powoli, litera po literze."

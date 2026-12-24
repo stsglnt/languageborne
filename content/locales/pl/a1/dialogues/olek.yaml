@@ -1,0 +1,41 @@
+# The hotel's tired guest behind his newspaper: he has forgotten his room number and can only say what it isn't.
+id: olek
+speaker: olek
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [srodmiescie.room-done] }, next: again }
+      - { when: { items: [klucz-szesc] }, next: key }
+      - { when: { flags: [srodmiescie.room-asked] }, next: riddle }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Jestem bardzo zmęczony. Mam tu pokój, ale nie pamiętam numeru. I dlatego czytam."
+    en: "Good evening. I'm very tired. I have a room here, but I don't remember the number. And so I read."
+    next: riddle
+  riddle:
+    say: "Pięć? Nie, to za mało. Siedem? Nie, to za dużo. Gdzie ja śpię, proszę pana?"
+    en: "Five? No, too little. Seven? No, too much. Where do I sleep, sir?"
+    effects: [{ set: srodmiescie.room-asked }]
+    end: true
+  key:
+    say: "Klucz! I numer! Sześć! Oczywiście. Dziękuję. Idę spać."
+    en: "A key! And a number! Six! Of course. Thank you. I'm going to bed."
+    next: q-night
+  q-night:
+    test: hotel-dobranoc
+    pass: done
+    fail: done
+  done:
+    say: "Dobranoc, dobranoc… Ale najpierw jeszcze jedna strona."
+    en: "Good night, good night… But first, one more page."
+    effects: [{ take: klucz-szesc }, { set: srodmiescie.room-done }, { slowa: 25 }, { learn: [dobranoc, szesc, pokoj] }]
+    next: rumour
+  rumour:
+    say: "Ta pani pije dwie herbaty. Jedną gorącą, a jedną zimną. Moja żona mówi, że to szpieg. Szpieg nie płacze do herbaty."
+    en: "That lady drinks two teas. One hot and one cold. My wife says she's a spy. A spy doesn't cry into her tea."
+    end: true
+  again:
+    say: "Sześć. Pokój numer sześć. Czytam jeszcze jedną stronę, bo się boję, że znowu zapomnę."
+    en: "Six. Room number six. I'm reading one more page, because I'm afraid I'll forget again."
+    end: true

@@ -77,8 +77,8 @@ nodes:
       - { when: { items: [czapka] }, next: hat-me }
       - { next: hat-ask }
   hat-ask:
-    say: "I jeszcze jedno. Zgubiłam czapkę! Wiatr ją zabrał, chyba w stronę zajezdni. Dlatego noszę tę chustkę. Znajdzie ją pan?"
-    en: "And one more thing. I've lost my hat! The wind took it, towards the depot, I think. That's why I'm wearing this headscarf. Will you find it?"
+    say: "I jeszcze jedno. Zgubiłam czapkę! Wiatr ją zabrał i poleciała tam, gdzie tramwaje chodzą spać. Dlatego noszę tę chustkę. Znajdzie ją pan?"
+    en: "And one more thing. I've lost my hat! The wind took it, and it flew off to where the trams go to sleep. That's why I'm wearing this headscarf. Will you find it?"
     effects: [{ set: praga.hat-asked }]
     next: hat-ask-me
   hat-ask-me:

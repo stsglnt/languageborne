@@ -44,6 +44,9 @@ props:
   - { kind: lantern, at: [8, 7.6], rot: 180, glow: amber }
   - { kind: lantern, at: [-8.5, 1.5], rot: 90, glow: amber }
   - { kind: neon, at: [-1, -9.45, 4.4], size: [5, 1.0], text: "KAWIARNIA", glow: magenta, seed: 21 }
+  # its door is open (map kawiarnia)
+  - { kind: shopdoor, at: [-1, -9.42] }
+  - { kind: bench, at: [-4.3, -8.6] }
   - { kind: chalk, at: [-8.4, -9.48, 0.8], size: [1.7, 0.9], mark: swan, lines: ["Gdybyś mógł", "mówić — mów."], seed: 41 }
 
   # Pani Irena's easel, facing the north row
@@ -87,6 +90,8 @@ triggers:
   - { id: archive-lost, kind: narrate, at: [-23, -6], radius: 1.4, node: archive-lost, when: { flags: [stare.archive-down, praga.hat-found], notFlags: [stare.seat-empty] } }
 
 pickups:
+  # at the feet of the one with the sword and no shoes
+  - { id: strona, at: [1.35, -0.9], item: strona, look: letter, note: note-strona, when: { flags: [stare.page-asked] } }
   - { id: page-nook, at: [13.4, 1.6], item: kartka-5, note: kartka-5 }
   - { id: note-guide, at: [7.6, -8.4], slowa: 25, meet: [gdyby, ksiazka], note: note-stare }
 
@@ -128,6 +133,7 @@ grounds:
   - { id: wall-north, at: [-14.2, -11.4], size: [5, 5.2], allowed: { flags: [stare.marta-done] }, warn: too-early }
 
 exits:
+  - { id: kawiarnia, at: [-1, -9.3], radius: 0.6, to: kawiarnia, spawn: [-3.9, 0.4], facing: 1.57 }
   - { id: tram, at: [23.4, 11], radius: 0.9, to: praga, spawn: [-20.5, 5.2], facing: 0 }
   - { id: west, at: [-23.6, -6], radius: 0.9, to: plac-defilad, spawn: [23, 4], facing: -1.57, requires: { flags: [stare.archive-down] }, locked: west-locked }
 

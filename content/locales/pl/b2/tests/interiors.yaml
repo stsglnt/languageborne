@@ -1,0 +1,45 @@
+# B2 tests for the Palace cloakroom and the end of the red glove: the passive, the formal register, drawing a conclusion.
+- id: szatnia-ktory
+  type: choice
+  prompt: "Który płaszcz należy do pani Łucji?"
+  hint: "Which coat belongs to Pani Łucja?"
+  options:
+    - "Ten, w którego kieszeni został nieskasowany bilet."
+    - "Ten, w którego kieszeni został skasowany bilet."
+    - "Ten, z którego kieszeni bilet został zabrany."
+  words: [ktory, plaszcz]
+  explain: "w którego kieszeni: in whose pocket. nieskasowany: not punched, never used."
+- id: szatnia-prosba
+  type: order
+  prompt: "Poproś szatniarza o płaszcz, tak jak wymaga regulamin."
+  hint: "“I kindly request the return of the coat left without a number.”"
+  answer: "Uprzejmie proszę o zwrot płaszcza oddanego bez numerka."
+  extra: ["oddany", "dawaj"]
+  words: [uprzejmie-prosze, zwrocic, plaszcz, numerek]
+  explain: "proszę o + accusative: o zwrot; the participle agrees with płaszcza (genitive): oddanego."
+- id: lucja-zwrocony
+  type: typed
+  prompt: "Powiedz to w stronie biernej: „Szatniarz zwrócił płaszcz.” → „Płaszcz został ___.”"
+  hint: "Put it in the passive: “The coat has been returned.” (zwrócić)"
+  answers: ["zwrócony", "płaszcz został zwrócony"]
+  words: [zwrocony, zwrocic]
+  explain: "zwrócić → zwrócony (the ć hardens to c)."
+- id: szatnia-dlaczego
+  type: choice
+  prompt: "Dlaczego oboje cieszyli się, że rękawiczki nie ma w biurze?"
+  hint: "Why were both of them glad that the glove was not at the office?"
+  options:
+    - "Bo oddanie rękawiczki oznaczałoby, że to drugie przestało czekać."
+    - "Bo rękawiczka została skradziona i ktoś mógłby ją rozpoznać."
+    - "Bo za odebranie zguby trzeba by było zapłacić."
+    - "Bo każde z nich chciało zapomnieć o tym drugim."
+  words: [rekawiczka]
+  explain: "oznaczałoby, że…: it would mean that…"
+- id: roza-list
+  type: order
+  prompt: "Co się stało z listem? Ułóż zdanie."
+  hint: "What happened to the letter? “The letter was written but never delivered.”"
+  answer: "List został napisany, ale nigdy nie został doręczony."
+  extra: ["doręczył", "była"]
+  words: [doreczony, zostal-zbudowany]
+  explain: "zostać + participle, twice: został napisany, nie został doręczony."

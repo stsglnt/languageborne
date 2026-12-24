@@ -371,3 +371,32 @@ the giant (the monitor), the letter from L., the tickets and „żadnych cygar�
 - **The way there and back:** `wake()`, `bedside()` and `leaveBed()` in `game/main.ts`.
 - **Comic pages mid-game:** a narrator node with `image:`.
 - **Kuba** is a boy of his own from the same library as everybody else (`people/kuba.glb`, Rocketbox `Male_Child_01`).
+
+## 10. The red glove (the second mystery; built, 2026-12-24)
+
+Small, somebody else's, and optional: no `recovery` flag, no gate and no item of the main story depends on it
+(`systems/interiors.test.ts` checks that). It never touches Adam's own secret except as a mirror: somebody waits on the other side, too.
+
+**What everybody sees.** Pani Róża wears one red glove, on her right hand. Every year she asks at the lost-property office whether
+the left one has been found, and is *glad* that it hasn't. Passers-by have theories: a spy, a widow.
+
+**The truth.** Twenty years ago she and Edmund danced in the Palace as pair number 7. He bought one pair of gloves and they kept one
+each; whoever stopped waiting would hand theirs in at the station. So "not here" means "still waiting". His letter with the
+address hid behind the frame of a photograph he sent to the café, and nobody noticed. He has minded the coats in the Palace since.
+
+| Where | Clue | Flag |
+|---|---|---|
+| Centralna, `rzeczy-znalezione` | the ledger: she asks for the left one, a man rings about the right one, both are glad | `roza.ledger` |
+| Śródmieście, `hotel` | room 7 is paid for every year from "a tower"; she orders two teas and never takes the key | `roza.room` |
+| Praga, `pasmanteria` | Pani Teresa made the pair, a 7 inside each; he took only one | `roza.wool` |
+| Stare Miasto, `kawiarnia` | "nobody looks behind photographs": the letter | `roza.letter` |
+| Plac Defilad, `szatnia` | Pan Edmund, the left glove, the empty seventh hook | `roza.edmund` |
+
+Pan Edmund speaks only to somebody who has all four earlier pieces; then he gives the brass 7 for her (`roza.token`). She reads the
+letter on the square (`roza.told`), crosses it and stands at his counter (`roza.done`). Each clue comes after that room's own quest.
+
+**Where she is** (`npcs.when`): the office, until he has spoken to her → the hotel, until the tram is ridden → a bench in Praga, until
+the radio plays → the café, until the archive is down → a bench on Plac Defilad → the cloakroom.
+
+**How people talk.** Nobody says "go there" or "talk to X". They say what a place or a person is *like* ("Behind this wall someone has a
+thousand bottles and a good heart"). A clue must still be solvable from what stands on the map. Keep new lines that way.

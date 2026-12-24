@@ -65,10 +65,10 @@ export interface MapDef {
   turnback?: TurnbackDef;
   /** somebody who brings what you ordered to your table */
   service?: ServiceDef;
-  /** the street's own life: passers-by, dogs (some on a lead), cats, and voices now and then (from windows,
-   *  or from behind a wall underground). Defaults: 3 people, 1 dog, 1 cat, voices on. */
-  /** street life: passers-by, dogs on leads, cats (above ground) and rats (underground, where `sky` is none) */
-  life?: { people?: number; dogs?: number; cats?: number; rats?: number; voices?: boolean };
+  /** the street's own life: passers-by, dogs on leads and cats (above ground), rats (underground, where `sky` is none), and
+   *  voices now and then (from windows, or from behind a wall underground). `sitters`: people on free benches; `chats`: two of the
+   *  passers-by stand talking. Defaults: 5 people, 1 dog, 1 cat, 1 sitter, a chat, voices on. */
+  life?: { people?: number; sitters?: number; chats?: boolean; dogs?: number; cats?: number; rats?: number; voices?: boolean };
 }
 
 export interface ServiceDef {
@@ -185,8 +185,8 @@ export interface PickupDef {
   note?: string;
   /** it isn't there until this holds */
   when?: Condition;
-  /** what it looks like, if not a parcel: a child's yellow hat, a bottle of syrup */
-  look?: 'hat' | 'bottle';
+  /** what it looks like, if not a parcel: a child's yellow hat, a bottle of syrup, an umbrella, a ball of wool, a sheet of paper */
+  look?: 'hat' | 'bottle' | 'umbrella' | 'wool' | 'letter';
 }
 
 export interface InspectDef {
@@ -211,7 +211,7 @@ export interface NpcDef {
   /** they sit: `at` is their place on a bench or another seat this high (metres), and `facing` the way it faces */
   seat?: number;
   /** what they are at while nobody talks to them: `lean` on the wall or pillar right behind them (heels 0.32 m from it),
-   *  or `paint` at an easel in front of them */
+   *  `paint` at an easel in front of them, `read`, `sweep` or be on the `phone`; on a seat they may `read`, `knit`, `eat` or be on the `phone` */
   busy?: Busy;
   /** glasses they put on once they have them back: the `pickup` of this map you found them in is no longer in your
    *  pocket, or this flag is set */

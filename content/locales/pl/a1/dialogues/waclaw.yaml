@@ -1,0 +1,50 @@
+# Pan Wacław, who has forgotten the word for what he lost: an umbrella. He can only say what it is like.
+id: waclaw
+speaker: waclaw
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [centralna.umbrella-done] }, next: again }
+      - { when: { items: [parasol] }, next: found }
+      - { when: { flags: [centralna.umbrella-asked] }, next: riddle }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. Zgubiłem… no… to. Nie pamiętam słowa. A bez słowa pan Feliks nic nie daje."
+    en: "Good evening. I've lost… well… that thing. I don't remember the word. And without the word Pan Feliks won't give me anything."
+    next: riddle
+  riddle:
+    say: "To jest długie i czarne. Kiedy jest słońce, śpi. Kiedy pada deszcz, pracuje."
+    en: "It's long and black. When the sun is out, it sleeps. When it rains, it works."
+    effects: [{ set: centralna.umbrella-asked }]
+    end: true
+  found:
+    say: "O! To jest to! Jak to się nazywa? Proszę, niech pan powie."
+    en: "Oh! That's it! What's it called? Please, say it."
+    next: q-name
+  q-name:
+    test: zguba-nazwa
+    pass: thanks
+    fail: thanks-soft
+  thanks-soft:
+    say: "Pa… para… Parasol! Tak! Pomógł mi pan."
+    en: "Um… umb… Umbrella! Yes! You've helped me."
+    next: done
+  thanks:
+    say: "Parasol! Tak! Parasol, parasol, parasol."
+    en: "Umbrella! Yes! Umbrella, umbrella, umbrella."
+    next: done
+  done:
+    say: "Dziękuję panu. Teraz może padać cały rok."
+    en: "Thank you. Now it can rain all year."
+    effects: [{ take: parasol }, { set: centralna.umbrella-done }, { slowa: 25 }, { learn: [parasol, deszcz, dlugi] }]
+    next: rumour
+  rumour:
+    say: "Wie pan, co jest dziwne? Jest taka pani w jednej rękawiczce. Pyta o drugą. Słyszy „nie ma” i jest szczęśliwa. Ja płakałem."
+    en: "You know what's odd? There's this lady with one glove. She asks about the other one. She hears “not here” and she's happy. I cried."
+    effects: [{ set: roza.open }]
+    end: true
+  again:
+    say: "Parasol. Widzi pan? Pamiętam. Siedzę tu jeszcze, bo na górze pada."
+    en: "Umbrella. You see? I remember. I'm still sitting here because it's raining upstairs."
+    end: true

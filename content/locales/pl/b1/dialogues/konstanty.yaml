@@ -1,0 +1,65 @@
+# Pan Konstanty, who has lost the last sentence of his novel to the wind. In return for it he gives away the only thing a
+# writer knows about photographs (docs/story-twist.md, 10).
+id: konstanty
+speaker: konstanty
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [stare.page-done], items: [list-edmunda] }, next: letter }
+      - { when: { flags: [roza.letter] }, next: again }
+      - { when: { flags: [stare.page-done] }, next: back }
+      - { when: { items: [strona] }, next: found }
+      - { when: { flags: [stare.page-asked] }, next: waiting }
+      - { next: hello }
+  hello:
+    say: "Ciszej, bardzo proszę. Miałem ostatnie zdanie. Napisałem je godzinę temu, na osobnej kartce. A potem ktoś otworzył drzwi."
+    en: "Quieter, I beg you. I had the last sentence. I wrote it an hour ago, on a separate sheet. And then someone opened the door."
+    next: wind
+  wind:
+    say: "Wiatr to też czytelnik, tylko źle wychowany. Rzucił ją pod nogi damie, która nosi miecz, a nie nosi butów."
+    en: "The wind is a reader too, only a badly brought up one. It threw the page at the feet of a lady who carries a sword but wears no shoes."
+    effects: [{ set: stare.page-asked }]
+    end: true
+  waiting:
+    say: "Poszedłbym sam, ale gdybym wstał, zapomniałbym też przedostatnie. Ona stoi tam od wojny. Dłużej, jeśli liczyć przerwę."
+    en: "I'd go myself, but if I got up I'd forget the last but one as well. She has stood there since the war. Longer, if you count the break."
+    end: true
+  found:
+    say: "Moja kartka! Mokra… Litery się rozpłynęły. Czytał pan? Co tam było?"
+    en: "My page! Wet… The letters have run. Did you read it? What did it say?"
+    next: q-last
+  q-last:
+    test: konstanty-zdanie
+    pass: wrote
+    fail: wrong
+  wrong:
+    say: "Nie, tego bym nie napisał. Gdyby pan spojrzał na nią jeszcze raz, pod światło…"
+    en: "No, I wouldn't have written that. If you looked at it once more, against the light…"
+    end: true
+  wrote:
+    say: "Tak… To jest to. Trzy lata pisałem, a dziś…"
+    en: "Yes… That's it. Three years I've been writing, and today…"
+    next: q-wrote
+  q-wrote:
+    test: konstanty-aspekt
+    pass: done
+    fail: done
+  done:
+    say: "Napisałem! Koniec. Dziwne uczucie. Teraz musiałbym zapłacić rachunek, więc proszę nikomu nie mówić."
+    en: "I've written it! The end. A strange feeling. Now I'd have to pay the bill, so please don't tell anyone."
+    effects: [{ take: strona }, { set: stare.page-done }, { slowa: 45 }, { learn: [zdanie, napisal, gdyby] }]
+    next: back
+  back:
+    say: "W zamian powiem panu coś, co wie tylko pisarz. Ludzie patrzą na zdjęcia, ale nikt nie patrzy za nie. A to, czego nie umiemy powiedzieć w twarz, zawsze chowamy z tyłu."
+    en: "In return I'll tell you something only a writer knows. People look at photographs, but nobody looks behind them. And what we can't say to someone's face, we always hide at the back."
+    effects: [{ set: stare.photo-hint }]
+    end: true
+  letter:
+    say: "Widzę, że pan zajrzał. Proszę mi nie mówić, co tam było. Ja bym to opisał, a to nie jest moja historia. Pana zresztą też nie."
+    en: "I see you had a look. Don't tell me what was there. I'd write about it, and it isn't my story. Nor yours, for that matter."
+    end: true
+  again:
+    say: "Zacząłem nową powieść. O kobiecie, która piła dwie herbaty. Tym razem wiem, jak się skończy."
+    en: "I've started a new novel. About a woman who drank two teas. This time I know how it ends."
+    end: true

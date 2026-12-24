@@ -105,6 +105,10 @@ props:
   - { kind: gate, id: ticket-gate, at: [4, 9.25], rot: 90, size: [3.5], requires: { items: [bilet] }, opens: centralna.gate-open, locked: gate-locked }
   - { kind: tilewall, at: [4, 12], size: [0.4, 2, 1.2], occlude: false, glow: "#7a2a24" }
 
+  # the lost-property office (map rzeczy-znalezione): a door in the hall's west wall
+  - { kind: shopdoor, at: [-14.57, 5], rot: 90 }
+  - { kind: neon, at: [-14.56, 5, 2.5], rot: 90, size: [3.4, 0.5], text: "RZECZY ZNALEZIONE", glow: amber, seed: 15 }
+
   # the way up to the street, behind a grille; the duty officer carries its key
   - { kind: stairs, at: [11.6, 8], size: [5, 3, 3] }
   - { kind: grille, id: stairs-grille, at: [8.95, 8], rot: 90, size: [3.2, 2.8], requires: { items: [klucz] }, opens: centralna.stairs-open, locked: stairs-locked }
@@ -126,9 +130,9 @@ props:
 
   # chalk: words that stay whole however broken the rest is (his own hand, as it turns out)
   - { kind: chalk, at: [-5, -3.18], size: [0.76, 0.9], mark: swan, lines: ["Mów."], seed: 2 }
-  - { kind: chalk, at: [-10, -3.18], size: [0.76, 0.9], lines: ["Pan Zenon", "wie dużo."], seed: 5 }
-  - { kind: chalk, at: [-11.7, 8.72], size: [1.3, 0.9], lines: ["Notes Marka.", "Tutaj."], seed: 8 }
-  - { kind: chalk, at: [4.22, 6.2, 0.3], rot: 90, size: [1.5, 0.75], lines: ["Marek pamięta słowa.", "Czytaj mu."], seed: 11 }
+  - { kind: chalk, at: [-10, -3.18], size: [0.76, 0.9], lines: ["Kto nie widzi,", "ten słyszy."], seed: 5 }
+  - { kind: chalk, at: [-11.7, 8.72], size: [1.3, 0.9], lines: ["Papier pamięta.", "Deski milczą."], seed: 8 }
+  - { kind: chalk, at: [4.22, 6.2, 0.3], rot: 90, size: [1.5, 0.75], lines: ["On zna te słowa.", "Czytaj mu."], seed: 11 }
 
 pickups:
   - { id: zenon-glasses, at: [-13.9, -6.1], item: okulary, meet: [okulary], note: note-glasses }
@@ -147,12 +151,14 @@ npcs:
     name: Strażniczka kiosku
     at: [-6.3, 5.2]
     facing: -0.6
+    busy: read
     look: { model: kiosk, hat: beret, hatColor: "#2a2230", glasses: true, stoop: 0.07 }
     dialogue: kiosk-keeper
   - id: cleaner
     name: Pani Krysia
     at: [-1.6, 6.8]
     facing: -0.5
+    busy: sweep
     look: { model: krysia }
     dialogue: cleaner
   - id: zenon
@@ -178,10 +184,11 @@ enemies:
   - { id: dyzurny, type: station-guard, at: [7.4, 11.2], facing: -2.4, boss: { arena: { at: [9.5, 7.6], size: [11, 10.8] }, flag: centralna.boss-down, drop: klucz, peace: { requires: { items: [bilet, notes-marka] }, dialogue: marek, name: Marek, restored: centralna.marek-restored, human: { model: officer } } } }
 
 exits:
+  - { id: biuro, at: [-14.4, 5], radius: 0.6, to: rzeczy-znalezione, spawn: [-3.1, 1.6], facing: 1.57 }
   - { id: up, at: [8.6, 8], radius: 0.9, to: srodmiescie, spawn: [2, 7.3], facing: 3.14, requires: { flags: [centralna.stairs-open] } }
 
 # two of them wait for the train, pacing the platform or leaning on its pillars
-life: { people: 4 }
+life: { people: 6, sitters: 1 }
 
 # the train leaves through the eastern tunnel now and then, and comes in again from the western one (src/game/trains.ts). He can get on while it stands:
 # it only ever brings him back here (src/game/departure.ts)

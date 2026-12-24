@@ -40,6 +40,8 @@ import { World } from './world';
 
 const params = new URLSearchParams(location.search);
 const guest = params.has('guest');
+/** from how far away (m) a house lets him see who stands behind it */
+const FIND = 17;
 
 /** builds the game and shows its first picture; `loading` is the screen that is up meanwhile (boot.ts) */
 export async function boot(loading: Loading) {
@@ -296,7 +298,7 @@ export async function boot(loading: Loading) {
     const sp = player.pos.clone().setY(1).project(engine.rig.active);
     engine.focusY = vigil?.focusY ?? (ward ? 0.52 : null) ?? THREE.MathUtils.clamp((sp.y + 1) / 2, 0.15, 0.85);
 
-    occlusion.update(dt, player.pos, engine.rig.active);
+    occlusion.update(dt, player.pos, engine.rig.active, engine.rig.thirdPerson ? [] : world.peopleNear(FIND));
     movePuddles(t);
     rain.update(t, engine.rig.focus);
     // a puzzle covers the whole screen: the picture behind it stays as it was, and the device is left to the puzzle

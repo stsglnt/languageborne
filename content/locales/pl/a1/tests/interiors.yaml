@@ -1,0 +1,39 @@
+# A1 tests for the lost-property office and the hotel: what a thing is like, left and right, numbers up to ten.
+- id: zguba-co
+  type: choice
+  prompt: "„To jest długie i czarne. Kiedy jest słońce, śpi. Kiedy pada deszcz, pracuje.” Co to jest?"
+  hint: "“It's long and black. When the sun is out, it sleeps. When it rains, it works.” What is it?"
+  options: ["To jest parasol.", "To jest kot.", "To jest klucz."]
+  words: [parasol, deszcz, dlugi, czarny]
+  explain: "To jest + noun: this is a… Pada deszcz: it's raining."
+- id: zguba-nazwa
+  type: typed
+  prompt: "Pan Wacław pokazuje na swoją zgubę. „Jak to się nazywa?” Napisz słowo."
+  hint: "Pan Wacław points at what he lost. “What is it called?” (umbrella)"
+  answers: ["parasol", "to jest parasol", "to parasol", "to się nazywa parasol"]
+  words: [parasol]
+- id: roza-para
+  type: typed
+  prompt: "Para rękawiczek. Jedna jest lewa. A druga? Druga jest…"
+  hint: "A pair of gloves. One is the left one. And the other? The other is… (right, feminine)"
+  answers: ["prawa", "druga jest prawa"]
+  words: [prawa, lewa, para, rekawiczka]
+  explain: "rękawiczka is feminine: lewa, prawa. Compare w lewo, w prawo."
+- id: hotel-pokoj
+  type: typed
+  prompt: "„Pięć? To za mało. Siedem? To za dużo.” Jaki numer ma pokój? Napisz słowem."
+  hint: "“Five? Too little. Seven? Too much.” Which number is the room? Write it as a word."
+  answers: ["sześć", "numer sześć", "pokój sześć", "pokój numer sześć"]
+  words: [szesc, piec, siedem, numer, pokoj]
+- id: hotel-dobranoc
+  type: choice
+  prompt: "Pan z gazetą idzie spać. Co mówisz?"
+  hint: "The man with the newspaper is going to bed. What do you say?"
+  options: ["Dobranoc!", "Smacznego!", "Dzień dobry!"]
+  words: [dobranoc]
+- id: roza-pokoj
+  type: choice
+  prompt: "Kto śpi w pokoju numer siedem?"
+  hint: "Who sleeps in room number seven?"
+  options: ["Nikt.", "Pani Róża.", "Pan Hubert."]
+  words: [pokoj, numer, siedem]

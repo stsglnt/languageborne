@@ -55,12 +55,12 @@ nodes:
     fail: bye-soft
 
   bye:
-    say: "Proszę bardzo. Z biletem przejdzie pan przez bramkę. Ale na schodach jest krata. Klucz? Chyba widziałam go u dyżurnego. Tylko że on już nie jest sobą."
-    en: "You're welcome. With the ticket you'll get through the gate. But there's a grille across the stairs. The key? I think I saw the duty officer with it. Only he isn't himself any more."
+    say: "Proszę bardzo. Bilet otwiera szlaban, ale nie otwiera schodów. Tam jest krata, a jej klucz dzwoni komuś przy pasku. On kiedyś mówił wszystkim „dobry wieczór”. Teraz tylko stoi."
+    en: "You're welcome. A ticket opens the barrier, but it doesn't open the stairs. There's a grille there, and its key jingles on somebody's belt. He used to say “good evening” to everyone. Now he only stands."
     end: true
   bye-soft:
-    say: "Mówi się „dziękuję”. Nic nie szkodzi. Z biletem przejdzie pan przez bramkę. A klucz do kraty chyba widziałam u dyżurnego."
-    en: "One says “dziękuję” (thank you). Never mind. With the ticket you'll get through the gate. And the key to the grille: I think I saw the duty officer with it."
+    say: "Mówi się „dziękuję”. Nic nie szkodzi. Bilet otwiera szlaban, ale nie otwiera schodów. Tam jest krata, a jej klucz dzwoni komuś przy pasku."
+    en: "One says “dziękuję” (thank you). Never mind. A ticket opens the barrier, but it doesn't open the stairs. There's a grille there, and its key jingles on somebody's belt."
     end: true
 
   fail:

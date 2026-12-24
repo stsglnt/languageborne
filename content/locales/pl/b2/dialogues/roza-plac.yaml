@@ -1,0 +1,52 @@
+# Pani Róża on the square, a few steps from the cloakroom she knows nothing about (docs/story-twist.md, 10).
+id: roza-plac
+speaker: roza
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { items: [numerek] }, next: token }
+      - { when: { items: [list-edmunda] }, next: letter-old }
+      - { when: { flags: [roza.square] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Tu się wszystko zaczęło. Na trzecim piętrze była sala balowa. Parkiet został podobno wywieziony, a lustra zasłonięte. Nie wchodzę. Nie lubię lustra, w którym stoję sama."
+    en: "This is where it all began. There was a ballroom on the third floor. They say the floor was carted away and the mirrors covered. I don't go in. I don't like a mirror I'm standing in alone."
+    effects: [{ set: roza.square }, { set: roza.open }]
+    end: true
+  letter-old:
+    say: "Wciąż nosi pan ten list. Umówmy się: dopóki nie będzie pan wiedział, kto dziś nosi lewą, nic nie zostało powiedziane."
+    en: "You're still carrying that letter. Let's agree: until you know who wears the left one today, nothing has been said."
+    effects: [{ set: roza.square }, { set: roza.open }]
+    end: true
+  again:
+    say: "Dziwne. Od dwudziestu lat siadam przodem do miasta, a mam wrażenie, że to coś za plecami na mnie patrzy."
+    en: "Strange. For twenty years I've sat facing the city, and yet I feel it's something behind my back that's watching me."
+    end: true
+  token:
+    by: narrator
+    say: "Kładę jej na dłoni mosiężną siódemkę, a obok list. Nic nie mówię. Czyta długo, choć to tylko kilka zdań."
+    en: "I lay the brass seven in her palm, and the letter beside it. I say nothing. She reads for a long time, though it's only a few sentences."
+    next: read
+  read:
+    say: "Więc to nie on milczał…"
+    en: "So he wasn't the one who was silent…"
+    next: q-letter
+  q-letter:
+    test: roza-list
+    pass: near
+    fail: near
+  near:
+    say: "Dwadzieścia lat piłam herbatę o kwadrans drogi stąd. Za moimi plecami, powiada pan? Boże drogi. Za moimi plecami."
+    en: "For twenty years I drank tea a quarter of an hour from here. Behind my back, you say? Good Lord. Behind my back."
+    next: words
+  words:
+    say: "Mam w głowie tysiąc zdań i żadne się nie nadaje. Co się mówi po dwudziestu latach?"
+    en: "I have a thousand sentences in my head and none of them will do. What does one say after twenty years?"
+    next: words-me
+  words-me:
+    by: ty
+    say: "„Dobry wieczór”. Od tego zaczęło tu już kilka osób."
+    en: "“Good evening.” Quite a few people here have started with that."
+    effects: [{ take: numerek }, { take: list-edmunda }, { set: roza.told }, { slowa: 40 }, { learn: [doreczony] }]
+    end: true

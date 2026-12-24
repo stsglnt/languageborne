@@ -14,8 +14,8 @@ nodes:
       - { when: { flags: [praga.ryszard-done] }, next: hello }
       - { next: closed }
   closed:
-    say: "Kim pan jest? Nie znam pana, a teraz nikomu nie ufam. Może pan Ryszard pana zna? On zwykle siedzi przy kapliczce."
-    en: "Who are you? I don't know you, and I don't trust anyone these days. Maybe Pan Ryszard knows you? He usually sits by the shrine."
+    say: "Kim pan jest? Nie znam pana, a teraz nikomu nie ufam. No, jednemu człowiekowi. Nauczył mnie czytać, a dzisiaj pilnuje, żeby nic nie zgasło."
+    en: "Who are you? I don't know you, and I don't trust anyone these days. Well, one man. He taught me to read, and now he makes sure that nothing goes out."
     end: true
   hello:
     say: "To ty pytasz wszystkich o słowa? Pan Ryszard mi mówił. Super. Mówmy sobie na ty, dobrze? Jestem Kasia."
@@ -42,13 +42,13 @@ nodes:
     en: "Biletu. “I don't have a ticket.” After “nie mam” always the genitive, remember."
     next: ask
   ask:
-    say: "Ha, Henryk by się ucieszył. To kontroler z zajezdni, tam, na zachodzie, za bramą. Jest tam antena, ale on jej pilnuje. Możesz z nim walczyć… albo porozmawiać. Na bazarze chyba ktoś go dobrze znał."
-    en: "Ha, Henryk would love that. He's the inspector at the depot, over to the west, behind the gate. There's an antenna there, but he guards it. You can fight him… or talk to him. I think someone at the market knew him well."
+    say: "Ha, Henryk by się ucieszył. Całe życie pytał ludzi o bilety. Antena jest u niego, tam, gdzie kończą się tory. Możesz z nim walczyć… albo porozmawiać. Tylko że on sam nie wie, kim jest. Za to ktoś mu kiedyś co tydzień ważył jabłka."
+    en: "Ha, Henryk would love that. All his life he asked people for their tickets. The antenna is with him, where the tracks end. You can fight him… or talk to him. Only he doesn't know himself who he is. Then again, someone used to weigh his apples for him every week."
     effects: [{ set: praga.kasia-asked }, { learn: [radio, antena, bede, nadawac, nie-mam, moge, w-garazu] }]
     end: true
   waiting:
-    say: "I co? Masz antenę? Nie? Zajezdnia jest na zachodzie, za bramą. A na bazarze chyba ktoś znał Henryka."
-    en: "Well? Got the antenna? No? The depot's to the west, behind the gate. And I think someone at the market knew Henryk."
+    say: "I co? Masz antenę? Nie? Tory gdzieś się kończą, tam jej szukaj. A człowiek, który nie wie, kim jest, musi to zobaczyć na papierze."
+    en: "Well? Got the antenna? No? The tracks end somewhere, look for it there. And a man who doesn't know who he is has to see it on paper."
     end: true
   install:
     say: "Masz ją! Dawaj. Podłączam… Gotowe. Słyszysz? Tylko szumi."
@@ -88,10 +88,10 @@ nodes:
     en: "Do you hear that? People are answering. But he hears it too. The giant across the river… turned his head."
     next: tram
   tram:
-    say: "Słuchaj, w zajezdni stoi tramwaj. Kiedy radio gra, tramwaje znowu jeżdżą, aż na Stare Miasto. Podobno jest tam archiwum. Jeśli ktoś zapisał, co się stało, to chyba właśnie tam."
-    en: "Listen, there's a tram standing in the depot. When the radio plays, the trams run again, all the way to the Old Town. They say there's an archive there. If anyone wrote down what happened, it's probably there."
+    say: "Słuchaj, kiedy radio gra, tramwaje znowu pamiętają drogę. Jeden stoi tam, gdzie był Henryk. Pojedzie aż do domów, które są młodsze niż ich obrazy. Podobno ktoś tam wszystko zapisywał."
+    en: "Listen, when the radio plays, the trams remember the way again. One is standing where Henryk was. It'll go all the way to the houses that are younger than their pictures. They say someone there used to write everything down."
     end: true
   again:
-    say: "Radio gra! Jutro też będziemy nadawać. I pojutrze. A olbrzym… patrzy na nas. Tramwaj w zajezdni jedzie na Stare Miasto."
-    en: "The radio's on! We'll be broadcasting tomorrow, too. And the day after. And the giant… is watching us. The tram in the depot goes to the Old Town."
+    say: "Radio gra! Jutro też będziemy nadawać. I pojutrze. A olbrzym… patrzy na nas. Jeden tramwaj już obudził się i pamięta drogę. A ty?"
+    en: "The radio's on! We'll be broadcasting tomorrow, too. And the day after. And the giant… is watching us. One tram has already woken up and remembers the way. Do you?"
     end: true

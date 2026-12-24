@@ -4,6 +4,8 @@
 // to be: to a spot, where they stand a while, then on to the next; a few wait for the train, pacing the platform or
 // leaning on one of its pillars. Rats instead of cats down there: only they
 // run from him. Cats and dogs stay, and can be stroked (`pet`); a dog's owner stops for it.
+// They have things to do, too: some sit on the benches with a newspaper or their knitting, some stop to read standing, two stand
+// talking, somebody gets down on one knee to a cat or somebody's dog; and one or two walk off for good and are not seen again.
 // Speak to a passer-by and they stop, turn to you, say one short line and walk on. The voices are lines from the traveler's own life, and rarely from a ward near
 // by; they come through the same clarity as everything else (systems/aphasia), and never speak to him.
 import * as THREE from 'three';
@@ -14,7 +16,7 @@ import type { Content } from '../content';
 import type { VoiceLine } from '../content/types';
 import { clarity } from '../systems/aphasia';
 import type { GameState } from '../systems/state';
-import type { Collision } from '../world/collision';
+import type { Box, Collision } from '../world/collision';
 import type { MapDef } from '../world/map';
 
 /** how often somebody he talks to with his torch on notices it */
@@ -40,12 +42,21 @@ function randomLook(): Look {
 
 /** how a walker spends their time: strolling about; leaving the screen and coming back in (above ground); going
  *  from spot to spot and standing (underground); pacing the platform, waiting for a train (underground) */
-type Way = 'stroll' | 'leave' | 'commute' | 'pace';
+/** … or on their way out of the district, never to come back */
+type Way = 'stroll' | 'leave' | 'commute' | 'pace' | 'gone';
 /** taking the train: walking to the door and waiting beside it, stepping in, riding, stepping out */
 interface Trip { stage: 'wait' | 'in' | 'aboard' | 'out'; path: THREE.Vector3[]; /** which door they got on at */ door?: number; train?: THREE.Object3D }
 export interface Walker { trip?: Trip; rig: Rig; woman: boolean; pos: THREE.Vector3; to: THREE.Vector3; facing: number; speed: number; pause: number; dog?: Pet; heard: number[]; face?: number; /** has already stopped so he can greet the dog */ met?: boolean; /** has already met him with his torch on, and said something about it or not */ dazzled?: boolean; way: Way; post?: THREE.Vector3; atPost?: boolean;
   /** the pillar they are going to lean on, whether they lean already, and how much longer they talk while leaning */
-  pillar?: Spot; leaning?: boolean; talkT?: number }
+  pillar?: Spot; leaning?: boolean; talkT?: number;
+  look: Look;
+  /** on a bench: which way it faces, how long they stay, and the room they take up */
+  seat?: { facing: number; stay: number; box: Box };
+  /** has a newspaper or a book with them, and reads when standing long enough */ reads?: boolean;
+  /** talking with somebody: whom, for how long yet, who speaks and until when */
+  chat?: { with: Walker; left: number; turn: number; first: boolean };
+  /** stroking a cat or somebody's dog: which, from where, for how long; and how long until they feel like it again */
+  petting?: { pet: Pet; at: THREE.Vector3; t: number; wait: number }; petCool: number }
 interface Spot { at: THREE.Vector3; face: number }
 /** beyond this from the traveler a walker is out of the iso view (it shows about ±8 m up and down, a bit more across) */
 const OFF = 17;
@@ -76,15 +87,17 @@ export class Life {
     const life = def.life ?? {};
     this.under = def.env?.sky === 'none';
     if (this.under) this.findPosts();
-    const people = life.people ?? 3, dogs = this.under ? 0 : Math.min(life.dogs ?? 1, people);
+    const people = life.people ?? 5, dogs = this.under ? 0 : Math.min(life.dogs ?? 1, people);
     const cats = this.under ? 0 : life.cats ?? 1, rats = this.under ? life.rats ?? 3 : 0;
     for (let i = 0; i < people; i++) {
       const start = this.free(this.anchor());
       if (!start) continue;
-      const look = randomLook(), rig = person(look);
-      const way: Way = this.under ? (i % 2 === 1 && this.platform.length ? 'pace' : 'commute') : (i % 2 === 1 ? 'leave' : 'stroll');
+      const reads = i >= dogs && i % 2 === 0, look = randomLook(), rig = person(look, 0, reads ? 'read' : undefined);
+      rig.work?.(false);
+      // (the first has the dog; the fourth is only passing through: once out of sight they are gone)
+      const way: Way = this.under ? (i % 2 === 1 && this.platform.length ? 'pace' : i === 4 ? 'gone' : 'commute') : (i % 4 === 3 ? 'gone' : i % 4 === 1 ? 'leave' : 'stroll');
       const speed = way === 'pace' ? 0.55 + Math.random() * 0.2 : way === 'commute' ? 1.25 + Math.random() * 0.3 : 0.9 + Math.random() * 0.5;
-      const w: Walker = { rig, woman: WOMEN.includes(look.model), pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, pause: Math.random() * 3, heard: [], way };
+      const w: Walker = { rig, woman: WOMEN.includes(look.model), pos: start.clone(), to: start.clone(), facing: Math.random() * 6, speed, pause: Math.random() * 3, heard: [], way, look, reads, petCool: 8 + Math.random() * 25 };
       if (way === 'pace') { const p = pick(this.platform); w.post = p.at.clone(); w.pos.copy(p.at); w.to.copy(p.at); w.facing = p.face; }
       // some have been waiting for a while already
       const pillar = way === 'pace' ? this.freePillar() : undefined;
@@ -99,6 +112,8 @@ export class Life {
       }
       this.walkers.push(w);
     }
+    this.seatSome(life.sitters ?? (people ? 1 : 0));
+    if (life.chats ?? people > 2) this.startChat();
     for (let i = 0; i < cats + rats; i++) {
       const start = this.free(this.anchor());
       if (!start) continue;
@@ -106,6 +121,114 @@ export class Life {
       this.cats.push({ a, pos: start.clone(), to: start.clone(), facing: 0, rest: Math.random() * 4, sitK: 0, rat: i >= cats });
       this.root.add(a.root);
     }
+  }
+
+  /** people on benches nobody else needs: not beside where somebody sits already, nor where he sits down to rest */
+  private seatSome(n: number) {
+    const taken = [...(this.def.npcs ?? []).filter(x => x.seat).map(x => x.at), ...(this.def.checkpoints ?? []).flatMap(c => (c.seat ? [c.seat.at] : []))];
+    const free: { x: number; z: number; facing: number }[] = [];
+    for (const b of this.def.props ?? []) {
+      if (b.kind !== 'bench') continue;
+      const facing = ((b.rot ?? 0) * Math.PI) / 180, half = (b.size?.[0] ?? 1.8) / 2 - 0.45;
+      for (const o of [-half, half]) {
+        const x = b.at[0] + Math.cos(facing) * o - Math.sin(facing) * 0.05, z = b.at[1] - Math.sin(facing) * o - Math.cos(facing) * 0.05;
+        if (taken.every(t => Math.hypot(t[0] - x, t[1] - z) > 0.85)) free.push({ x, z, facing });
+      }
+    }
+    for (let i = 0; i < n && free.length; i++) {
+      const at = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+      const look = randomLook(), woman = WOMEN.includes(look.model);
+      const rig = person({ ...look, hat: look.hat }, 0.45, Math.random() < 0.75 ? (woman && Math.random() < 0.5 ? 'knit' : 'read') : undefined);
+      const pos = new THREE.Vector3(at.x, 0, at.z), fx = Math.sin(at.facing) * 0.45, fz = Math.cos(at.facing) * 0.45;
+      const box: Box = { minX: pos.x - 0.3 + Math.min(0, fx), maxX: pos.x + 0.3 + Math.max(0, fx), minZ: pos.z - 0.3 + Math.min(0, fz), maxZ: pos.z + 0.3 + Math.max(0, fz), low: true };
+      this.collision.boxes.push(box);
+      rig.root.position.copy(pos);
+      rig.root.rotation.y = at.facing;
+      this.root.add(rig.root);
+      this.walkers.push({ rig, woman, look, pos, to: pos.clone(), facing: at.facing, speed: 0.9 + Math.random() * 0.4, pause: 0, heard: [], way: 'gone', petCool: 1e9, seat: { facing: at.facing, stay: 70 + Math.random() * 160, box } });
+    }
+  }
+  /** where passers-by sit, so he sits down beside them and not in their lap */
+  get seats() { return this.walkers.filter(w => w.seat).map(w => w.pos); }
+
+  /** two who know each other have met in the street */
+  private startChat() {
+    const [a, b] = this.walkers.filter(w => !w.dog && !w.seat && !w.pillar && w.way !== 'pace' && w.way !== 'gone');
+    if (!a || !b) return;
+    for (let i = 0; i < 12; i++) {
+      const at = this.free(this.anchor());
+      if (!at) continue;
+      const turn = Math.random() * Math.PI * 2, x = at.x + Math.sin(turn) * 1.05, z = at.z + Math.cos(turn) * 1.05;
+      if (this.collision.blocked(x, z, 0.4) || (this.def.npcs ?? []).some(n => Math.hypot(n.at[0] - at.x, n.at[1] - at.z) < 2.6 || Math.hypot(n.at[0] - x, n.at[1] - z) < 2.6)) continue;
+      const left = 45 + Math.random() * 90;
+      a.pos.copy(at); b.pos.set(x, 0, z);
+      a.facing = turn; b.facing = turn + Math.PI;
+      for (const [w, other] of [[a, b], [b, a]]) { w.to.copy(w.pos); w.pause = 0; w.chat = { with: other, left, turn: 0, first: w === a }; }
+      return;
+    }
+  }
+  private talkOn(w: Walker, dt: number, player: THREE.Vector3) {
+    const c = w.chat!, o = c.with;
+    // he has said something to one of them: they look at him while they answer
+    const at = w.talkT ? player : o.pos, goal = Math.atan2(at.x - w.pos.x, at.z - w.pos.z);
+    w.facing += Math.atan2(Math.sin(goal - w.facing), Math.cos(goal - w.facing)) * Math.min(1, dt * 6);
+    if (c.first && !w.talkT && !o.talkT && (c.turn -= dt) <= 0) {
+      c.turn = 2.5 + Math.random() * 4;
+      const me = Math.random() < 0.5;
+      w.rig.talk?.(me); o.rig.talk?.(!me);
+    }
+    if ((c.left -= dt) > 0 || w.talkT) return;
+    for (const x of [w, o]) { x.chat = undefined; x.rig.talk?.(false); x.pause = 0.6; x.to.copy(x.pos); }
+    // one of them had to be somewhere else (and comes by again: the street must not run empty)
+    o.way = this.under ? 'commute' : 'leave';
+  }
+
+  /** an animal near by that nobody strokes: somebody with time goes up to it */
+  private fancy(w: Walker, dt: number) {
+    if (w.dog || w.way === 'pace' || w.way === 'gone' || (w.petCool -= dt) > 0) return;
+    w.petCool = 3;
+    const pet = this.pets().find(p => p.by === undefined && p.pos.distanceTo(w.pos) < 4.5 && !this.collision.lineBlocked(w.pos.x, w.pos.z, p.pos.x, p.pos.z));
+    if (!pet) return;
+    const at = pet.pos.clone().add(w.pos.clone().sub(pet.pos).setY(0).normalize().multiplyScalar(pet.a.room));
+    if (this.collision.blocked(at.x, at.z, 0.3)) return;
+    w.petting = { pet, at, t: 5 + Math.random() * 4, wait: 5 };
+    w.rig.work?.(false);
+    pet.by = w.pos;
+  }
+  private strokeIt(w: Walker, dt: number) {
+    const s = w.petting!, d = s.at.clone().sub(w.pos).setY(0), far = d.length();
+    if (far > 0.08 && s.wait > 0) {
+      s.wait -= dt;
+      const [nx, nz] = this.collision.move(w.pos.x, w.pos.z, (d.x / far) * Math.min(far, w.speed * dt), (d.z / far) * Math.min(far, w.speed * dt), 0.3);
+      w.pos.set(nx, 0, nz);
+      w.facing = this.turn(w.facing, d, Math.min(1, dt * 8));
+      return;
+    }
+    const reached = s.pet.pos.distanceTo(w.pos) < s.pet.a.room + 0.35;
+    w.facing = this.turn(w.facing, s.pet.pos.clone().sub(w.pos), Math.min(1, dt * 8));
+    s.t -= dt;
+    w.rig.pet?.(reached && s.t > 0.7 ? s.pet.a.crown : null);
+    if (s.t > 0 && reached) return;
+    w.rig.pet?.(null);
+    if (s.pet.by === w.pos) s.pet.by = undefined;
+    w.petting = undefined;
+    w.petCool = 45 + Math.random() * 60;
+    w.pause = 0.8;
+    w.to.copy(w.pos);
+  }
+
+  /** off the bench: the same person on their feet */
+  private getUp(w: Walker) {
+    const { root } = w.rig, box = w.seat!.box;
+    this.collision.boxes = this.collision.boxes.filter(b => b !== box);
+    w.rig = person(w.look);
+    // a step clear of the bench
+    w.pos.add(new THREE.Vector3(Math.sin(w.facing), 0, Math.cos(w.facing)).multiplyScalar(0.55));
+    w.to.copy(w.pos);
+    w.pause = 0.5;
+    w.seat = undefined;
+    root.removeFromParent();
+    this.root.add(w.rig.root);
   }
 
   /** underground: a handful of spots to walk to (near the places people already are), and the platform edge */
@@ -155,10 +278,12 @@ export class Life {
     const far = (p: THREE.Vector3) => Math.hypot(p.x - player.x, p.z - player.z) > OFF;
     switch (w.way) {
       case 'stroll':
-        w.pause = Math.random() < 0.4 ? 1 + Math.random() * 3 : 0;
+        w.pause = w.reads && Math.random() < 0.5 ? 9 + Math.random() * 14 : Math.random() < 0.4 ? 1 + Math.random() * 3 : 0;
         w.to = this.target(w.pos, 5, 16, Math.random() < 0.5 ? player : undefined) ?? w.pos.clone();
         break;
+      case 'gone':
       case 'leave': {
+        if (w.way === 'gone' && far(w.pos)) { this.lost.push(w); return; }
         if (far(w.pos)) {
           // gone out of sight: come back in from somewhere else, heading into the traveler's part of the street
           for (let i = 0; i < 12; i++) {
@@ -246,8 +371,16 @@ export class Life {
     return null;
   }
 
+  /** out of sight and not coming back */
+  private lost: Walker[] = [];
+
   update(dt: number, t: number, player: THREE.Vector3, quiet: boolean) {
     for (const w of this.walkers) this.walk(w, dt, t, player);
+    if (this.lost.length) {
+      for (const w of this.lost) { w.rig.root.removeFromParent(); w.dog?.a.root.removeFromParent(); w.dog?.lead?.removeFromParent(); }
+      this.walkers = this.walkers.filter(w => !this.lost.includes(w));
+      this.lost = [];
+    }
     for (const k of this.cats) this.prowl(k, dt, t, player);
     if (this.def.life?.voices === false || !this.c.voices || quiet) return;
     this.nextVoice -= dt;
@@ -265,6 +398,19 @@ export class Life {
     // enough of leaning: up straight first, then off
     if (w.leaning && w.pause - dt <= 0) { w.leaning = false; w.pillar = undefined; w.rig.lean?.(false); w.pause = 0.8; }
     if (w.trip) { this.go(w, w.trip, dt); return; }
+    if (w.seat) {
+      // enough: up and away, unless he is right there (that would look as if they ran from him)
+      if ((w.seat.stay -= dt) <= 0 && w.pos.distanceTo(player) > 3 && !w.talkT) this.getUp(w);
+      return;
+    }
+    if (w.chat || w.petting) {
+      if (w.chat) this.talkOn(w, dt, player); else this.strokeIt(w, dt);
+      w.rig.root.position.copy(w.pos);
+      w.rig.root.rotation.y = w.facing;
+      return;
+    }
+    if (!w.leaning) this.fancy(w, dt);
+    if (w.reads) w.rig.work?.(w.pause > 1.5 && !w.leaning);
     if (w.dog) {
       const near = Math.hypot(w.dog.pos.x - player.x, w.dog.pos.z - player.z);
       if (near < NOTICE && !w.met) { w.met = true; w.pause = Math.max(w.pause, 4); w.face = Math.atan2(player.x - w.pos.x, player.z - w.pos.z); }
@@ -315,7 +461,7 @@ export class Life {
   /** somebody from the platform goes to stand beside the train's door (`now`: is there already) and looks at the track */
   waitAt(doorX: number, trainZ: number, now = false): Walker | null {
     const at = new THREE.Vector3(doorX - 1.5, 0, trainZ + 2.6);
-    const can = this.walkers.filter(w => !w.trip && (now || !this.collision.lineBlocked(w.pos.x, w.pos.z, at.x, at.z)));
+    const can = this.walkers.filter(w => !w.trip && !w.seat && !w.chat && !w.petting && (now || !this.collision.lineBlocked(w.pos.x, w.pos.z, at.x, at.z)));
     // those who wait for a train anyway come first, and of them the nearest
     const w = can.sort((a, b) => Number(b.way === 'pace') - Number(a.way === 'pace') || a.pos.distanceTo(at) - b.pos.distanceTo(at))[0];
     if (!w) return null;
@@ -431,11 +577,11 @@ export class Life {
     return 0.35;
   }
 
-  /** the cat or dog within `range` of the traveler, if any */
+  private pets(): Pet[] { return [...this.cats.filter(k => !k.rat), ...this.walkers.flatMap(w => (w.dog && !w.trip ? [w.dog] : []))]; }
+  /** the cat or dog within `range` of the traveler, if any (and nobody else strokes it just now) */
   nearPet(player: THREE.Vector3, range: number): Pet | null {
-    const all: Pet[] = [...this.cats.filter(k => !k.rat), ...this.walkers.flatMap(w => (w.dog && !w.trip ? [w.dog] : []))];
     let best: Pet | null = null, bd = range;
-    for (const p of all) { const d = Math.hypot(p.pos.x - player.x, p.pos.z - player.z); if (d < bd) { bd = d; best = p; } }
+    for (const p of this.pets().filter(p => !p.by || p.by === player)) { const d = Math.hypot(p.pos.x - player.x, p.pos.z - player.z); if (d < bd) { bd = d; best = p; } }
     return best;
   }
   /** what is heard while it is stroked: a cat purrs, a dog's owner says something */
@@ -459,7 +605,7 @@ export class Life {
    *  with his `torch` on, perhaps about that) and walk on */
   greet(w: Walker, player: THREE.Vector3, torch = false) {
     const to = Math.atan2(player.x - w.pos.x, player.z - w.pos.z);
-    if (w.leaning) {
+    if (w.leaning || w.seat || w.chat || w.petting) {
       // they stay as they are and only look round
       w.pause = Math.max(w.pause, 3.4);
       w.talkT = 2.6;

@@ -1,0 +1,33 @@
+# Pani Róża in the café, under the photograph she can't bring herself to look at (docs/story-twist.md, 10).
+id: roza-kawiarnia
+speaker: roza
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { items: [list-edmunda] }, next: letter-old }
+      - { when: { flags: [roza.cafe] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Kelner myśli, że przychodzę tu na szarlotkę. Gdybym chciała szarlotki, zamówiłabym jedną, nie dwie."
+    en: "The waiter thinks I come here for the apple cake. If I wanted apple cake, I'd order one, not two."
+    next: promise
+  promise:
+    say: "Obiecał, że napisze. Nie napisał. Albo napisał, a ktoś tego nie zauważył. Wolę to drugie. Z tym drugim da się żyć."
+    en: "He promised he'd write. He didn't. Or he did, and somebody didn't notice. I prefer the second. One can live with the second."
+    next: picture
+  picture:
+    say: "Na tamto zdjęcie nie patrzę. Mieliśmy wtedy numer siedem i zajęliśmy siódme miejsce. On uważał, że to znak."
+    en: "I don't look at that photograph. We were number seven that night, and we came seventh. He thought it was a sign."
+    effects: [{ set: roza.cafe }, { set: roza.open }]
+    end: true
+  # the letter is twenty years old: she won't take it before he has seen the other glove
+  letter-old:
+    say: "List? Od niego? Ile on ma lat, ten list? Nie. Gdyby on już nie czekał, wolałabym nie wiedzieć. Proszę mi go dać dopiero wtedy, kiedy zobaczy pan drugą rękawiczkę."
+    en: "A letter? From him? How old is it, this letter? No. If he weren't waiting any more, I'd rather not know. Give it to me only once you've seen the other glove."
+    effects: [{ set: roza.cafe }, { set: roza.open }]
+    end: true
+  again:
+    say: "Wszyscy pytają, dlaczego nie zdejmę tej rękawiczki. A nikt nie pyta, komu bym wtedy podała rękę."
+    en: "Everyone asks why I won't take this glove off. And nobody asks whose hand I'd be giving mine to then."
+    end: true

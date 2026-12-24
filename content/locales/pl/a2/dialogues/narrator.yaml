@@ -68,3 +68,9 @@ nodes:
     say: "Na stoliku stoją dwie butelki. Niebieska i zielona. Żadna nie jest brązowa."
     en: "Two bottles stand on the little table. A blue one and a green one. Neither is brown."
     end: true
+
+  # Pani Teresa's wool
+  note-klebek:
+    say: "Czerwony kłębek leży tuż przy kapliczce. Na mokrej ziemi widać ślady małych łap. Kot już poszedł."
+    en: "A red ball of wool lies right by the shrine. There are small paw prints on the wet ground. The cat has gone."
+    end: true

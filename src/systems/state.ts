@@ -53,8 +53,8 @@ export function migrate(raw: unknown, fallback: SaveState): SaveState {
 /** has this save been across the river already? Saves from before the tram ran walked there: for them it runs at once */
 export const beenAcross = (s: Pick<SaveState, 'map' | 'flags' | 'taken' | 'broken'>) => {
   const far = ['praga', 'stare', 'defilad', 'palac'];
-  return ['praga', 'apteka', 'stare-miasto', 'plac-defilad', 'palac'].includes(s.map) || s.flags.some(f => far.includes(f.split('.')[0]))
-    || [...s.taken, ...s.broken].some(k => /^(praga|apteka|stare-miasto|plac-defilad|palac):/.test(k));
+  return ['praga', 'apteka', 'pasmanteria', 'stare-miasto', 'kawiarnia', 'plac-defilad', 'szatnia', 'palac'].includes(s.map) || s.flags.some(f => far.includes(f.split('.')[0]))
+    || [...s.taken, ...s.broken].some(k => /^(praga|apteka|pasmanteria|stare-miasto|kawiarnia|plac-defilad|szatnia|palac):/.test(k));
 };
 
 export class GameState {

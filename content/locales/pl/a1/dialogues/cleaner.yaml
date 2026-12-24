@@ -47,8 +47,8 @@ nodes:
     effects: [{ set: centralna.cleaner-done }, { slowa: 25 }, { learn: [jeden, dwa, trzy, cztery, piec, siedem] }]
     next: room
   room:
-    say: "Za deskami, obok kiosku, jest stary pokój. Kiedyś siedział tam dyżurny. Może coś tam zostało? A deski są już słabe."
-    en: "Behind the boards, by the kiosk, is an old room. The duty officer used to sit there. Maybe something was left behind? And those boards are weak by now."
+    say: "Ja myję wszędzie, tylko nie za deskami. Ktoś tam kiedyś siedział i pisał, całą noc. Potem ktoś zamknął ten pokój. Deski są stare, jak ja. Ale ja jestem mocniejsza."
+    en: "I mop everywhere, only not behind the boards. Someone used to sit there and write, all night long. Then someone closed that room. The boards are old, like me. But I'm stronger."
     next: tickets
 
   # someone who knew him; he's sure it's a mistake (docs/story-twist.md, 7b)

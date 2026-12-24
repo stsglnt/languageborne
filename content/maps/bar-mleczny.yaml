@@ -60,6 +60,7 @@ npcs:
     at: [0.4, 1.13]
     facing: 0
     seat: 0.45
+    busy: eat
     look: { model: sweater, glasses: true, stoop: 0.1 }
     dialogue: bywalec
   - id: bogdan

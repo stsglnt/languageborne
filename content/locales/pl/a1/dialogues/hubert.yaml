@@ -1,0 +1,72 @@
+# Pan Hubert, the receptionist. The telephone rings and nobody speaks. He keeps nine keys; he won't guess whose is whose.
+# The seventh is paid for every year and never taken (docs/story-twist.md, 10).
+id: hubert
+speaker: hubert
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [roza.room] }, next: again }
+      - { when: { flags: [srodmiescie.room-done] }, next: seven }
+      - { when: { items: [klucz-szesc] }, next: has-key }
+      - { when: { flags: [srodmiescie.room-asked] }, next: number }
+      - { next: hello }
+  hello:
+    say: "Halo? Halo? …Nikt. Telefon dzwoni, ale nikt nic nie mówi. Dobry wieczór."
+    en: "Hello? Hello? …Nobody. The phone rings, but nobody says anything. Good evening."
+    next: hello-2
+  hello-2:
+    say: "Mam dziewięć kluczy i jednego zmęczonego gościa. On czyta tę samą gazetę od rana. Bo gazeta nie pyta o numer."
+    en: "I have nine keys and one tired guest. He's been reading the same newspaper since morning. Because a newspaper doesn't ask for a number."
+    end: true
+  number:
+    say: "Numer? Ja nie zgaduję. Ja daję klucze."
+    en: "The number? I don't guess. I hand out keys."
+    next: q-number
+  q-number:
+    test: hotel-pokoj
+    pass: key
+    fail: wrong
+  wrong:
+    say: "Nie. W tym pokoju nikt nie śpi. Proszę jeszcze raz posłuchać gościa."
+    en: "No. Nobody sleeps in that room. Listen to the guest once more."
+    end: true
+  key:
+    say: "Sześć! Dobrze. Proszę, klucz."
+    en: "Six! Good. Here's the key."
+    effects: [{ give: klucz-szesc }]
+    end: true
+  has-key:
+    say: "Klucz jest u pana, a gość dalej czyta. Biedny człowiek."
+    en: "You have the key, and the guest is still reading. Poor man."
+    end: true
+  seven:
+    say: "Pan patrzy na siódemkę. Każdy patrzy. Ten klucz wisi tu dwadzieścia lat."
+    en: "You're looking at number seven. Everybody does. That key has hung here for twenty years."
+    next: seven-2
+  seven-2:
+    say: "Jeden pan płaci za ten pokój. Co rok, za jedną noc, dla pani Róży. Pieniądze są w kopercie, a na kopercie jest wieża."
+    en: "A gentleman pays for that room. Every year, for one night, for Pani Róża. The money comes in an envelope, and on the envelope there's a tower."
+    next: seven-me
+  seven-me:
+    by: ty
+    say: "A pani Róża?"
+    en: "And Pani Róża?"
+    next: seven-3
+  seven-3:
+    say: "Siedzi tutaj i pije herbatę. Kiedy mówię o kluczu, ona mówi: „Niech on sam mi powie.” Rano idzie do domu."
+    en: "She sits here and drinks tea. When I mention the key, she says: “Let him tell me himself.” In the morning she goes home."
+    next: q-seven
+  q-seven:
+    test: roza-pokoj
+    pass: seven-end
+    fail: seven-end
+  seven-end:
+    say: "Nikt tam nie śpi. A łóżko jest zawsze gotowe. Smutne, prawda?"
+    en: "Nobody sleeps there. And the bed is always made. Sad, isn't it?"
+    effects: [{ set: roza.room }, { set: roza.open }, { slowa: 15 }, { learn: [pokoj, numer] }]
+    end: true
+  again:
+    say: "Halo? …Nikt. Wie pan, ja lubię ten telefon. Ktoś tam oddycha."
+    en: "Hello? …Nobody. You know, I like this phone. Somebody's breathing there."
+    end: true

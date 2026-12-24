@@ -10,8 +10,8 @@ nodes:
       - { pl: "Idę po bilet.", en: "I'll go and get a ticket.", next: gate-left }
       - { pl: "Podnoszę szlaban sam.", en: "I'll lift the barrier myself.", next: gate-forced }
   gate-left:
-    say: "Kiosk jest obok. Może tam ktoś ma bilet."
-    en: "The kiosk is close by. Maybe someone there has a ticket."
+    say: "Bilet. Ktoś tu jeszcze musi je mieć. Ktoś, kto siedzi przy świetle."
+    en: "A ticket. Someone here must still have them. Someone who sits by a light."
     end: true
   gate-forced:
     say: "Szlaban idzie w górę. Coś głośno trzaska. Przy schodach ktoś odwraca głowę."
@@ -112,8 +112,8 @@ nodes:
     en: "The door is closed. Pan Bogdan is standing beside it, waiting."
     end: true
   tram-nobody:
-    say: "Tramwaj. Światło się pali, ale w środku nikogo nie ma. Gdzie jest motorniczy? Może w barze mlecznym?"
-    en: "A tram. The light is on, but there's nobody inside. Where is the driver? Maybe in the milk bar?"
+    say: "Tramwaj. Światło się pali, ale w środku nikogo nie ma. Na fotelu motorniczego leży serwetka. Pachnie masłem."
+    en: "A tram. The light is on, but there's nobody inside. A paper napkin lies on the driver's seat. It smells of butter."
     end: true
   tram-start:
     by: bogdan
@@ -211,4 +211,10 @@ nodes:
     say: "Ktoś mówi cicho: „Jeszcze jeden kęs.” Patrzę w bok. Nikogo tam nie ma."
     en: "Someone says quietly: “One more bite.” I look to the side. There's nobody there."
     effects: [{ unset: bar.served }, { set: bar.fed }, { heal: true }]
+    end: true
+
+  # the lost-property office
+  note-parasol:
+    say: "Wiadro. W wiadrze stoi długi, czarny parasol. Jeszcze jest mokry."
+    en: "A bucket. In the bucket stands a long black umbrella. It's still wet."
     end: true
