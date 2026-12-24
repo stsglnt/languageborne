@@ -341,6 +341,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
     for (const p of m.pickups ?? []) {
       inside(p.at, `pickup ${p.id}`);
       if (p.item) item(`${where} pickup ${p.id}`, p.item);
+      else if (!p.thing?.pl || !p.thing.en) err(where, `pickup ${p.id}: neither an \`item\` nor a \`thing\` to show`);
       cond(`${where} pickup ${p.id}`, p.when);
       p.meet?.forEach(w => { if (!c.words.has(w)) err(where, `pickup ${p.id}: unknown word "${w}"`); });
       if (p.note && !narrator?.nodes[p.note]) err(where, `pickup ${p.id}: no narrator node "${p.note}"`);

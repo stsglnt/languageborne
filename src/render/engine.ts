@@ -63,6 +63,8 @@ export class Engine {
   private fogFar = 46;
   /** screen height (0..1, bottom to top) the tilt-shift keeps sharp; follows the player */
   focusY = 0.45;
+  /** draws over the finished picture (render/reveal) */
+  overlay: ((dt: number) => void) | null = null;
 
   constructor(host: HTMLElement, readonly quality: Quality) {
     const low = quality === 'low';
@@ -264,6 +266,7 @@ export class Engine {
       p.uniforms.time.value = time;
     }
     this.composer.render(dt);
+    this.overlay?.(dt);
   }
 }
 

@@ -120,11 +120,11 @@ triggers:
   - { id: reveal-palace, kind: camera, at: [5.6, -1.7], radius: 1.4, lookAt: [8, 16, -8.5], hold: 4 }
 
 pickups:
-  - { id: stash-alley, at: [-4, -11.2], slowa: 25, meet: [prosto, w-lewo, wyjscie], note: note-alley }
-  - { id: parcel-corner, at: [6.3, 11.4], slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
+  - { id: stash-alley, at: [-4, -11.2], thing: { model: paczka, pl: paczka, en: "a parcel" }, slowa: 25, meet: [prosto, w-lewo, wyjscie], note: note-alley }
+  - { id: parcel-corner, at: [6.3, 11.4], thing: { model: paragon, pl: stary paragon, en: "an old receipt" }, slowa: 15, meet: [ile-kosztuje, dziesiec], note: note-corner }
   - { id: page-corner, at: [5.4, 9.4], item: kartka-2, note: kartka-2 }
   # behind the yard's low wall, for whoever can't or won't buy one
-  - { id: motor-yard, at: [9.5, -4.4], item: silnik, look: motor, note: note-silnik, when: { flags: [srodmiescie.fan-seen], notFlags: [srodmiescie.motor-have] } }
+  - { id: motor-yard, at: [9.5, -4.4], item: silnik, note: note-silnik, when: { flags: [srodmiescie.fan-seen], notFlags: [srodmiescie.motor-have] } }
   - { id: cat-yard, at: [11.6, -4.4], item: kot, meet: [kot, czarny, maly], note: note-cat }
 
 inspect:

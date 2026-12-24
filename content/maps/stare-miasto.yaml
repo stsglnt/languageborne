@@ -91,9 +91,9 @@ triggers:
 
 pickups:
   # at the feet of the one with the sword and no shoes
-  - { id: strona, at: [1.35, -0.9], item: strona, look: letter, note: note-strona, when: { flags: [stare.page-asked] } }
+  - { id: strona, at: [1.35, -0.9], item: strona, note: note-strona, when: { flags: [stare.page-asked] } }
   - { id: page-nook, at: [13.4, 1.6], item: kartka-5, note: kartka-5 }
-  - { id: note-guide, at: [7.6, -8.4], slowa: 25, meet: [gdyby, ksiazka], note: note-stare }
+  - { id: note-guide, at: [7.6, -8.4], thing: { model: przewodnik, pl: stary przewodnik, en: "an old guidebook" }, slowa: 25, meet: [gdyby, ksiazka], note: note-stare }
 
 inspect:
   - { puzzle: regal, at: [9.8, -6.2], h: 2.3 }

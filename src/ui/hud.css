@@ -125,3 +125,9 @@
 .event.on { opacity: 1; }
 .event span { display: block; font-family: var(--sign); font-weight: 500; font-size: clamp(17px, 1.7vw, 22px); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
 .event em { display: block; margin-top: 4px; font-family: var(--type); font-style: normal; font-size: 13px; color: var(--muted); }
+
+/* what he has just picked up: its name, under the thing in the middle of the picture */
+.found { position: fixed; top: 71%; left: 50%; transform: translate(-50%, 8px); width: max-content; max-width: 90vw; text-align: center; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .3s, transform .3s; }
+.found.on { opacity: 1; transform: translate(-50%, 0); transition: opacity .5s .2s, transform .5s .2s; }
+.found span { display: block; font-family: var(--speech); font-weight: 500; font-size: clamp(32px, 3.4vw, 50px); line-height: 1.1; color: var(--ink); text-shadow: 0 2px 10px #000; }
+.found em { display: block; margin-top: 6px; font-family: var(--type); font-style: normal; font-size: 16px; color: #a8a295; text-shadow: 0 1px 3px #000; }

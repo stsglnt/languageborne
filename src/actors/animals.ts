@@ -246,6 +246,8 @@ const CATS = [undefined, '#1c1a1c', '#66686e', '#c2a888'];
 
 export const dog = (): Animal => (Math.random() < 0.5 ? new Beast('beagle', about(1, 0.08)) : new Beast('shepherd', about(0.85, 0.07)));
 export const cat = (): Animal => new Beast('cat', about(1, 0.08), pick(CATS));
+/** Zosia's cat, in the hand */
+export const blackCat = (): Animal => new Beast('cat', 1, CATS[1]);
 /** a station rat; it "sits" by rearing up to sniff */
 export const rat = (): Animal => new Beast('rat', about(1, 0.12));
 

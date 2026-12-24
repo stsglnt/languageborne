@@ -185,8 +185,8 @@ export interface PickupDef {
   note?: string;
   /** it isn't there until this holds */
   when?: Condition;
-  /** what it looks like, if not a parcel: a child's yellow hat, a bottle of syrup, an umbrella, a ball of wool, a sheet of paper */
-  look?: 'hat' | 'bottle' | 'umbrella' | 'wool' | 'letter' | 'motor';
+  /** what he is shown when he takes it, if it is no `item`: a model of world/finds.ts and its name. (On the ground every find is just a light) */
+  thing?: { model: string; pl: string; en: string };
 }
 
 export interface InspectDef {

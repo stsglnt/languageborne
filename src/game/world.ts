@@ -3,21 +3,22 @@
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import { person, terminal, type Rig } from '../actors/models';
-import { fan, loudness, motor, type FanRig } from '../world/fan';
-import { hat, KUBA } from '../actors/wear';
+import { fan, loudness, type FanRig } from '../world/fan';
+import { find, spark, type Spark } from '../world/finds';
 import type { Content } from '../content';
 import type { Dialogue } from '../content/types';
 import type { Engine } from '../render/engine';
 import type { Occlusion } from '../render/occlusion';
+import { Reveal } from '../render/reveal';
 import { Enemy, makeEnemy, PLAYER_DAMAGE, STAMINA } from '../systems/combat';
-import { itemLabel, secretComplete } from '../content/collect';
+import { foundName, secretComplete } from '../content/collect';
 import { runDialogue, wordsIn } from '../systems/dialogue';
 import { MAX_HP, MAX_STAMINA, type GameState } from '../systems/state';
 import type { DialogueBox } from '../ui/dialogue';
 import type { Hud } from '../ui/hud';
 import { loadMap, type Breakable, type CheckpointDef, type Gate, type GroundDef, type InspectDef, type LoadedMap, type MapDef, type NpcDef, type PickupDef, type TurnbackDef } from '../world/map';
 import { Collision, freeSpot, inArea, territoryOf, type Box } from '../world/collision';
-import { bottle, type PropDef } from '../world/props';
+import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life, NOTICE_TORCH, type Pet } from './life';
 import { Trains } from './trains';
@@ -30,7 +31,7 @@ const NPC_PACE = 1.35;
 
 /** `path`: on the way somewhere, and nobody to talk to until they are there */
 interface Npc { def: NpcDef; rig: Rig; pos: THREE.Vector3; glasses?: boolean; box?: Box; path?: THREE.Vector3[] }
-interface Pickup { def: PickupDef; root: THREE.Group }
+interface Pickup { def: PickupDef; spark: Spark }
 interface Spot { def: InspectDef; glint: THREE.Mesh }
 interface Shard { mesh: THREE.Mesh; vel: THREE.Vector3; spin: THREE.Vector3; life: number }
 
@@ -76,7 +77,7 @@ export class World {
 
   constructor(
     def: MapDef, private engine: Engine, occlusion: Occlusion, private c: Content,
-    private state: GameState, private player: Player, private ui: { dialogue: DialogueBox; hud: Hud; puzzle: PuzzleWindow },
+    private state: GameState, private player: Player, private ui: { dialogue: DialogueBox; hud: Hud; puzzle: PuzzleWindow; reveal: Reveal },
   ) {
     this.map = loadMap(def, engine, occlusion);
     this.life = new Life(def, c, this.map.collision, (from, pl, en, clear) => this.ui.hud.voice(from, pl, en, clear), state);
@@ -116,10 +117,10 @@ export class World {
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
       if (state.marked('taken', this.key(p.id))) continue;
-      const root = this.c.secret?.pages.includes(p.item ?? '') ? makePage() : this.c.key?.parts.includes(p.item ?? '') ? makeKeyPart() : p.look === 'hat' ? makeHat() : p.look === 'bottle' ? makeBottle() : p.look === 'letter' ? makePage() : p.look === 'motor' ? makeMotor() : p.look === 'wool' ? makeWool() : p.look === 'umbrella' ? makeUmbrella() : makeParcel();
-      root.position.set(p.at[0], 0, p.at[1]);
-      this.map.root.add(root);
-      this.pickups.push({ def: p, root });
+      const light = spark(this.pickups.length * 0.37);
+      light.root.position.set(p.at[0], 0, p.at[1]);
+      this.map.root.add(light.root);
+      this.pickups.push({ def: p, spark: light });
     }
 
     ui.puzzle.forget();
@@ -144,7 +145,8 @@ export class World {
   clearStreet() { this.life.root.visible = false; }
 
   get id() { return this.map.def.id; }
-  dispose() { this.map.dispose(); this.ui.hud.setBoss(null); }
+  private gone = false;
+  dispose() { this.gone = true; this.map.dispose(); this.ui.hud.setBoss(null); }
   private key(id: string) { return `${this.id}:${id}`; }
 
   // ---------- breakables and finds ----------
@@ -197,19 +199,44 @@ export class World {
 
   private async takePickup(p: Pickup) {
     this.pickups = this.pickups.filter(x => x !== p);
-    this.map.root.remove(p.root);
+    this.map.root.remove(p.spark.root);
     const d = p.def;
     audio.play('pickup');
     this.state.mark('taken', this.key(d.id));
     if (d.slowa) this.state.addSlowa(d.slowa);
-    if (d.item) this.state.give(d.item, itemLabel(this.c, d.item, i => this.state.count(i), k => this.state.check(k)));
+    const name = d.item ? this.nameOf(d.item) : d.thing;
+    if (d.item) this.state.give(d.item);
     if (d.meet?.length) this.state.meet(d.meet);
     this.onSave();
-    if (d.note && !this.busy) {
-      this.busy = true;
-      this.player.walkTo(null);
-      try { await this.narrate(d.note); } finally { this.busy = false; }
-    }
+    this.busy = true;
+    this.player.walkTo(null);
+    try {
+      if (name) await this.show(d.item ?? d.thing!.model, name);
+      if (d.note) await this.narrate(d.note);
+    } finally { this.busy = false; }
+    await this.revealSecret();
+  }
+
+  private nameOf(item: string) { return foundName(this.c, item, i => this.state.count(i), k => this.state.check(k)); }
+
+  /** what he has just found, large in the middle of the picture for a moment, and its name */
+  private async show(model: string, name: { pl: string; en: string }) {
+    const { hud, reveal } = this.ui, thing = find(model);
+    if (!thing) { hud.notice(`Masz: ${name.pl}`, `You got: ${name.en}`); return; }
+    hud.found(name);
+    const timer = setTimeout(() => hud.found(null), Reveal.SECONDS * 1000);
+    try { await reveal.show(thing); } finally { clearTimeout(timer); hud.found(null); }
+  }
+
+  /** what a boss leaves behind: shown once it has gone down and nobody is talking */
+  private async showDrop(item: string, name: { pl: string; en: string }) {
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+    await wait(1300);
+    while ((this.busy || this.dead || this.paused) && !this.gone) await wait(200);
+    if (this.gone) { this.ui.hud.notice(`Masz: ${name.pl}`, `You got: ${name.en}`); return; }
+    this.busy = true;
+    this.player.walkTo(null);
+    try { await this.show(item, name); } finally { this.busy = false; }
     await this.revealSecret();
   }
 
@@ -333,9 +360,11 @@ export class World {
     this.map.root.remove(s.glint);
     this.mend(s.def);
     this.state.set(p.flag);
-    this.state.apply(p.reward, i => itemLabel(this.c, i, x => this.state.count(x), k => this.state.check(k)));
+    const things = (p.reward ?? []).flatMap(e => (e.give ? [{ item: e.give, name: this.nameOf(e.give) }] : []));
+    this.state.apply(p.reward, () => '');
     this.refreshGates();
     this.onSave();
+    for (const { item, name } of things) await this.show(item, name);
     if (p.after) await this.narrate(p.after);
   }
 
@@ -630,7 +659,7 @@ export class World {
     const b = e.spawn.boss;
     if (e.boss) this.state.onEvent({ kind: 'boss', id: e.spawn.id });
     if (b?.flag) this.state.set(b.flag);
-    if (b?.drop) { this.state.give(b.drop, itemLabel(this.c, b.drop, i => this.state.count(i), k => this.state.check(k))); void this.revealSecret(); }
+    if (b?.drop) { const name = this.nameOf(b.drop); this.state.give(b.drop); void this.showDrop(b.drop, name); }
     if (b) { this.refreshGates(); this.onSave(); }
   }
 
@@ -775,7 +804,7 @@ export class World {
       this.echo.children[0].position.y = 0.9 + Math.sin(t * 2) * 0.12;
       if (!this.dead && Math.hypot(echo.x - this.player.pos.x, echo.z - this.player.pos.z) < ECHO_RANGE) { s.recoverEcho(); audio.play('pickup'); this.onSave(); }
     }
-    // smashed things shake, splinters fall, finds bob and wait
+    // smashed things shake, splinters fall, finds blink and wait
     for (const b of this.map.breakables) {
       if (b.shake <= 0) continue;
       b.shake = Math.max(0, b.shake - dt);
@@ -805,9 +834,8 @@ export class World {
       break;
     }
     for (const p of this.pickups) {
-      if (!(p.root.visible = s.check(p.def.when))) continue;
-      p.root.children[0].position.y = 0.55 + Math.sin(t * 2.2) * 0.07;
-      p.root.children[0].rotation.y = t * 0.8;
+      if (!(p.spark.root.visible = s.check(p.def.when))) continue;
+      p.spark.update(t);
       if (!this.dead && !this.busy && Math.hypot(p.def.at[0] - this.player.pos.x, p.def.at[1] - this.player.pos.z) < PICKUP_RANGE) void this.takePickup(p);
     }
     this.map.update(t, dt);
@@ -819,117 +847,6 @@ function makeGlint(): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdfeaff).multiplyScalar(1.8) }));
   m.geometry.scale(0.6, 1.5, 0.6);
   return m;
-}
-
-/** a small wrapped parcel with a warm glow under it: something someone hid */
-function makeParcel(): THREE.Group {
-  const g = new THREE.Group();
-  const parcel = new THREE.Group();
-  const paper = new THREE.MeshStandardMaterial({ color: 0xc9a36a, roughness: 0.8, flatShading: true, emissive: 0x3a2208 });
-  const string = new THREE.MeshBasicMaterial({ color: 0x2a1a10 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.26), paper);
-  body.castShadow = true;
-  parcel.add(body, new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.21, 0.025), string), new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.21, 0.28), string));
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2;
-  glow.position.y = 0.03;
-  g.add(parcel, glow);
-  return g;
-}
-
-/** a child's knitted hat, yellow in a grey city */
-function makeHat(): THREE.Group {
-  const g = new THREE.Group(), it = new THREE.Group(), h = hat('bobble', KUBA);
-  h.scale.multiplyScalar(1.35);
-  h.position.y = -0.1;
-  it.add(h);
-  const c = document.createElement('canvas'), x = c.getContext('2d')!;
-  c.width = c.height = 128;
-  const soft = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  soft.addColorStop(0, '#fff'); soft.addColorStop(0.35, '#666'); soft.addColorStop(1, '#000');
-  x.fillStyle = soft; x.fillRect(0, 0, 128, 128);
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: 0xffc93a, map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
-  g.add(it, glow);
-  return g;
-}
-
-/** a brown medicine bottle with a warm glow under it */
-function makeBottle(): THREE.Group {
-  const g = new THREE.Group(), it = bottle(0x7a3a14);
-  it.scale.setScalar(1.7);
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
-  g.add(it, glow);
-  return g;
-}
-
-/** the warm light under a find */
-function underglow(color = 0xffb347) {
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
-  return glow;
-}
-
-/** an old electric motor somebody threw away */
-function makeMotor(): THREE.Group {
-  const g = new THREE.Group();
-  g.add(motor(1.5), underglow());
-  return g;
-}
-
-/** a ball of red wool with its thread hanging out */
-function makeWool(): THREE.Group {
-  const g = new THREE.Group(), it = new THREE.Group(), wool = new THREE.MeshStandardMaterial({ color: 0xb3202c, roughness: 1, emissive: 0x2a0508 });
-  it.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 14), wool));
-  for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.008, 6, 32), wool); r.rotation.set(i * 1.1, i * 0.7, i * 0.4); it.add(r); }
-  it.children.forEach(o => { o.castShadow = true; });
-  g.add(it, underglow(0xff7060));
-  return g;
-}
-
-/** a long black umbrella, rolled */
-function makeUmbrella(): THREE.Group {
-  const g = new THREE.Group(), it = new THREE.Group(), black = new THREE.MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.8 }), wood = new THREE.MeshStandardMaterial({ color: 0x7a4a24, roughness: 0.5 });
-  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.014, 0.62, 14), black), stick = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.92, 8), wood), hook = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 18, Math.PI), wood);
-  hook.position.set(0.045, 0.46, 0);
-  it.add(roll, stick, hook);
-  it.rotation.z = 0.25;
-  it.children.forEach(o => { o.castShadow = true; });
-  g.add(it, underglow());
-  return g;
-}
-
-/** a torn diary page, folded, glowing pale blue: part of the secret */
-function makePage(): THREE.Group {
-  const g = new THREE.Group(), page = new THREE.Group();
-  const paper = new THREE.MeshStandardMaterial({ color: 0xe8e2d0, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x30405a, flatShading: true });
-  const a = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.34), paper), b = a.clone();
-  a.rotation.y = 0.35; a.position.x = -0.06; b.rotation.y = -0.35; b.position.x = 0.06;
-  const ink = new THREE.MeshBasicMaterial({ color: 0x24304a });
-  for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.012), ink); l.position.set(0, 0.1 - i * 0.06, 0.002); a.add(l); }
-  page.add(a, b);
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 24), new THREE.MeshBasicMaterial({ color: 0x8ab8ff, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
-  g.add(page, glow);
-  return g;
-}
-
-/** a piece of an old brass key, glinting: part of the key to the Palace */
-function makeKeyPart(): THREE.Group {
-  const g = new THREE.Group(), part = new THREE.Group();
-  const brass = new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: 0.85, roughness: 0.3, emissive: 0x3a2a08 });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 6, 14), brass);
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 6), brass);
-  shaft.rotation.z = Math.PI / 2; shaft.position.x = 0.24;
-  const bit = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.02), brass);
-  bit.position.set(0.36, -0.05, 0);
-  part.add(ring, shaft, bit);
-  part.rotation.x = 0.4;
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 24), new THREE.MeshBasicMaterial({ color: 0xffd070, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03;
-  g.add(part, glow);
-  return g;
 }
 
 /** a slowly turning amber crystal with a halo: the słowa you dropped */

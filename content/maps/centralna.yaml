@@ -136,7 +136,7 @@ props:
 
 pickups:
   - { id: zenon-glasses, at: [-13.9, -6.1], item: okulary, meet: [okulary], note: note-glasses }
-  - { id: storeroom-stash, at: [-18.6, -4.6], slowa: 40, meet: [klucz], note: note-storeroom }
+  - { id: storeroom-stash, at: [-18.6, -4.6], thing: { model: kreda, pl: kawałek kredy, en: "a piece of chalk" }, slowa: 40, meet: [klucz], note: note-storeroom }
   - { id: page-storeroom, at: [-16.6, -0.6], item: kartka-1, note: kartka-1 }
 
 inspect:

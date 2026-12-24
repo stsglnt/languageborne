@@ -113,13 +113,13 @@ triggers:
 
 pickups:
   # by the shrine, where the cat left it
-  - { id: klebek, at: [-7.9, -10.9], item: welna, look: wool, note: note-klebek, when: { flags: [praga.wool-asked] } }
+  - { id: klebek, at: [-7.9, -10.9], item: welna, note: note-klebek, when: { flags: [praga.wool-asked] } }
   # on the step of the depot's tram, the only way on: nobody misses it (docs/story-twist.md, 9)
-  - { id: hat, at: [-20.5, 4.2], item: czapka, look: hat, note: hat-found, when: { flags: [praga.depot-boss-down] } }
-  - { id: stash-courtyard, at: [-2, -14.2], slowa: 30, meet: [mieszkalem, zapomnialem, pamietam], note: note-praga-letter }
+  - { id: hat, at: [-20.5, 4.2], item: czapka, note: hat-found, when: { flags: [praga.depot-boss-down] } }
+  - { id: stash-courtyard, at: [-2, -14.2], thing: { model: list, pl: stary list, en: "an old letter" }, slowa: 30, meet: [mieszkalem, zapomnialem, pamietam], note: note-praga-letter }
   - { id: page-depot, at: [-24, 4.6], item: kartka-3, note: kartka-3 }
   - { id: page-market, at: [-2.6, 12.8], item: kartka-4, note: kartka-4 }
-  - { id: note-kiosk, at: [16.8, 7.6], slowa: 10, meet: [chleb, sasiad, kolega, musze], note: note-praga-list }
+  - { id: note-kiosk, at: [16.8, 7.6], thing: { model: karteczka, pl: kartka od sąsiada, en: "a neighbour's note" }, slowa: 10, meet: [chleb, sasiad, kolega, musze], note: note-praga-list }
 
 inspect:
   - { puzzle: swieczki, at: [-6, -10.8], h: 1.9 }

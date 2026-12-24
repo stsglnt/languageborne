@@ -11,6 +11,7 @@ import { lightAt, setDark } from '../render/darkness';
 import { Occlusion } from '../render/occlusion';
 import { movePuddles, setPuddles } from '../render/puddles';
 import { Rain } from '../render/rain';
+import { Reveal } from '../render/reveal';
 import { clarityOf, setClarity } from '../systems/aphasia';
 import { beenAcross, freshSave, GameState, migrate, type SaveState } from '../systems/state';
 import { DialogueBox } from '../ui/dialogue';
@@ -26,6 +27,7 @@ import { runExam } from '../systems/exam';
 import type { IntroDef } from '../world/map';
 import { BEAT, type Colossus } from '../world/colossus';
 import type { Carriage } from '../world/models';
+import { find } from '../world/finds';
 import { prefetch, preload } from '../actors/people';
 import { settled } from '../platform/files';
 import { inArea } from '../world/collision';
@@ -97,6 +99,7 @@ export async function boot(loading: Loading) {
   void (page ?? Promise.resolve()).then(() => preload(peopleOf(loaded.map)));
 
   const engine = new Engine(document.getElementById('stage')!, detectQuality());
+  const reveal = new Reveal(engine);
   const occlusion = new Occlusion();
   const hudEl = document.getElementById('hud')!;
   const hud = new Hud(hudEl);
@@ -143,7 +146,7 @@ export async function boot(loading: Loading) {
     audio.setFan(0, 1);
     const [cx, cz] = def.center ?? [0, 0];
     rain.setArea(cx - def.size[0] / 2, cx + def.size[0] / 2, cz - def.size[1] / 2, cz + def.size[1] / 2);
-    world = new World(def, engine, occlusion, c, state, player, { dialogue, hud, puzzle });
+    world = new World(def, engine, occlusion, c, state, player, { dialogue, hud, puzzle, reveal });
     world.onSave = save;
     world.onRide = k => void ride(k);
     world.onTram = () => void tramRide();
@@ -540,7 +543,7 @@ export async function boot(loading: Loading) {
   async function home() { cinematic = true; world.busy = true; state.set('palac.awake'); await leaveBed('palac'); }
 
   // for screenshots and debugging in the browser console
-  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get ward() { return ward; }, get world() { return world; } };
+  (window as unknown as { __lb: unknown }).__lb = { engine, player, state, dialogue, hud, reveal, find, travel, audio, get arrival() { return arrival; }, get departure() { return departure; }, get vigil() { return vigil; }, get tram() { return tram; }, get ward() { return ward; }, get world() { return world; } };
   // once things are quiet, the people of the districts next door are fetched ahead
   setTimeout(() => prefetch([...new Set([...(world.map.def.exits ?? []), ...(world.map.def.tram ? [world.map.def.tram] : [])].flatMap(e => peopleOf(e.to)))]), 12000);
 }

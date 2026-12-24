@@ -25,6 +25,12 @@ export function itemLabel(c: C, id: string, has: Has, check: Check): string {
   return name;
 }
 
+/** the words under a thing he has just found, in both languages (`has`: before it is in his hands) */
+export function foundName(c: C, id: string, has: Has, check: Check): { pl: string; en: string } {
+  const d = c.items.get(id);
+  return { pl: itemLabel(c, id, has, check), en: d ? knownAs(d, check).en : id };
+}
+
 /** pages held, in story order */
 export const pagesHeld = (c: C, has: Has) => (c.secret?.pages ?? []).filter(p => has(p) > 0);
 export const secretComplete = (c: C, has: Has) => !!c.secret && c.secret.pages.every(p => has(p) > 0);

@@ -77,7 +77,7 @@ triggers:
   - { id: echo-hand, kind: narrate, at: [0, -8.5], radius: 3, node: echo-hand, when: { flags: [stare.kuba-again], notFlags: [defilad.hand-echo] } }
 
 pickups:
-  - { id: leaflets, at: [14.4, -2.6], slowa: 40, meet: [nie-ma-tego-zlego, cisza], note: defilad-note }
+  - { id: leaflets, at: [14.4, -2.6], thing: { model: ulotki, pl: ulotki, en: "leaflets" }, slowa: 40, meet: [nie-ma-tego-zlego, cisza], note: defilad-note }
 
 inspect:
   - { puzzle: bezpieczniki, powers: warsztat, at: [-14.0, 6.1], h: 1.95 }

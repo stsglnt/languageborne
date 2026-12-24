@@ -40,7 +40,7 @@ props:
   - { kind: tube, at: [-1.2, 1.5, 3.9], glow: "#ffc080", seed: 32 }
 
 pickups:
-  - { id: list, at: [-1.6, -3.0], item: list-edmunda, look: letter, note: list-1, when: { flags: [stare.photo-hint] } }
+  - { id: list, at: [-1.6, -3.0], item: list-edmunda, note: list-1, when: { flags: [stare.photo-hint] } }
 
 npcs:
   - id: olgierd

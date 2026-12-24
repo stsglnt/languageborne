@@ -20,6 +20,7 @@ export class Hud {
   private voiceT = 0;
   private eventEl: HTMLElement;
   private eventT = 0;
+  private foundEl: HTMLElement;
   private lag = 1;
 
   constructor(host: HTMLElement) {
@@ -39,6 +40,7 @@ export class Hud {
     this.notices = el(host, 'notices');
     this.voiceEl = el(host, 'voice');
     this.eventEl = el(host, 'event');
+    this.foundEl = el(host, 'found');
     this.prompt = el(host, 'prompt');
     this.flashEl = el(host, 'hitflash');
     this.deathEl = el(host, 'death');
@@ -87,6 +89,12 @@ export class Hud {
     this.eventEl.classList.add('on');
     clearTimeout(this.eventT);
     this.eventT = window.setTimeout(() => this.eventEl.classList.remove('on'), 5000);
+  }
+
+  /** what he has just picked up: its name under the thing itself (render/reveal); null takes it away */
+  found(name: { pl: string; en: string } | null) {
+    if (name) this.foundEl.innerHTML = `<span lang="pl">${esc(name.pl[0].toUpperCase() + name.pl.slice(1))}</span><em lang="en">${esc(name.en)}</em>`;
+    this.foundEl.classList.toggle('on', !!name);
   }
 
   /** someone's voice from a window (or behind a wall), not to him: as much of it as he can make out */

@@ -59,7 +59,7 @@ describe('content validation', () => {
     map.props.push({ kind: 'crate', at: [0, 0], breakable: {} });
     map.pickups = [{ id: 'x', at: [0, 0], note: 'no-such-note' }];
     const msgs = validate(indexContent(), [map]).filter(p => !p.warn).map(p => p.msg);
-    expect(msgs).toEqual(expect.arrayContaining([expect.stringContaining('needs an id'), 'pickup x: no narrator node "no-such-note"']));
+    expect(msgs).toEqual(expect.arrayContaining([expect.stringContaining('needs an id'), 'pickup x: no narrator node "no-such-note"', expect.stringContaining('pickup x: neither')]));
   });
 
   it('flags Polish that lost its diacritics', () => {

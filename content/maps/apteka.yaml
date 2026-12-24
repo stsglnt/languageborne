@@ -45,7 +45,7 @@ triggers:
   - { id: little-table, kind: narrate, at: [2.4, 0.9], radius: 0.9, node: apteka-table, when: { flags: [praga.syrup-asked], notFlags: [praga.syrup-found] } }
 
 pickups:
-  - { id: syrop, at: [-2.9, -2.75], item: syrop, look: bottle, note: syrup-found, when: { flags: [praga.syrup-asked] } }
+  - { id: syrop, at: [-2.9, -2.75], item: syrop, note: syrup-found, when: { flags: [praga.syrup-asked] } }
 
 npcs:
   - id: wanda
