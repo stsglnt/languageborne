@@ -269,7 +269,7 @@ export function loadMap(def: MapDef, engine: Engine, occlusion: Occlusion): Load
   const updates: ((t: number, dt: number) => void)[] = [];
   const gates: Gate[] = [];
   const breakables: Breakable[] = [];
-  const benches = def.props.filter(p => p.kind === 'bench' || p.kind === 'chair');
+  const benches = def.props.filter(p => ['bench', 'chair', 'armchair'].includes(p.kind));
   const sometimes: LoadedMap['sometimes'] = [];
   const named = new Map<string, THREE.Object3D>();
   for (const p of def.props) {

@@ -225,7 +225,7 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
         if ((n.kind ?? 'person') !== 'person') err(where, `npc ${n.id}: a ${n.kind} cannot sit`);
         if (!(n.seat >= 0.3 && n.seat <= 0.7)) err(where, `npc ${n.id}: a seat ${n.seat} m high is no seat`);
         // (a stop has a bench inside its shelter)
-        if (!m.props.some(p => ['bench', 'stop', 'chair'].includes(p.kind) && Math.hypot(p.at[0] - n.at[0], p.at[1] - n.at[1]) < (p.size?.[0] ?? 1.8) / 2)) err(where, `npc ${n.id} sits at [${n.at}], where there is no bench`);
+        if (!m.props.some(p => ['bench', 'stop', 'chair', 'armchair'].includes(p.kind) && Math.hypot(p.at[0] - n.at[0], p.at[1] - n.at[1]) < (p.size?.[0] ?? 1.8) / 2)) err(where, `npc ${n.id} sits at [${n.at}], where there is no bench`);
       }
       cond(`${where} npc ${n.id}`, n.when);
       cond(`${where} npc ${n.id}`, n.calm);

@@ -330,7 +330,7 @@ export class World {
   /** the place along a bench (or a gate) nearest to him: not over its ends, and not in anybody's lap (null when it is
    *  taken) */
   private spotOn(b: PropDef): [number, number] | null {
-    const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? (b.kind === 'chair' ? 0.4 : 1.8)) / 2 - 0.4);
+    const a = ((b.rot ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), half = Math.max(0, (b.size?.[0] ?? (b.kind === 'bench' ? 1.8 : 0.4)) / 2 - 0.4);
     const on = (x: number, z: number) => (x - b.at[0]) * c - (z - b.at[1]) * s;
     const seated = this.npcs.filter(n => n.def.seat && !n.path && Math.hypot(n.pos.x - b.at[0], n.pos.z - b.at[1]) < half + 0.4).map(n => on(n.pos.x, n.pos.z));
     for (const p of this.life.seats) if (Math.hypot(p.x - b.at[0], p.z - b.at[1]) < half + 0.4) seated.push(on(p.x, p.z));

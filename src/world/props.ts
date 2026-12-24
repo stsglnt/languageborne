@@ -4,6 +4,7 @@
 // player, and an optional per-frame update (flicker, screens, moving beams).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { LightAnchor } from '../render/engine';
 import { pooled } from '../render/puddles';
 import type { Box } from './collision';
@@ -1131,6 +1132,93 @@ const builders: Record<string, Builder> = {
     return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], 0.4, 0.4, def.rot ?? 0), low: true }], anchors: [], occluder: false };
   },
 
+  /** a soft old armchair with a cushion, facing +z: anyone may sit in it; `color` its cloth */
+  armchair(def, g) {
+    const c = new THREE.Color(def.color ?? '#5a4650'), cloth = new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), seat = new THREE.MeshStandardMaterial({ color: c.clone().multiplyScalar(1.25), roughness: 1 });
+    const soft = (w: number, h: number, d: number, r: number, mat: THREE.Material, x: number, y: number, z: number, lean = 0) => {
+      const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat);
+      m.position.set(x, y + h / 2, z); m.rotation.x = lean; m.castShadow = m.receiveShadow = true; g.add(m);
+    };
+    soft(0.78, 0.24, 0.7, 0.05, cloth, 0, 0.1, 0.02);
+    soft(0.54, 0.14, 0.6, 0.06, seat, 0, 0.31, 0.08);
+    soft(0.72, 0.78, 0.17, 0.08, cloth, 0, 0.26, -0.35, -0.12);
+    for (const s of [-1, 1]) {
+      soft(0.14, 0.5, 0.7, 0.065, cloth, s * 0.34, 0.1, 0.02);
+      for (const z of [-0.26, 0.3]) g.add(box(0.05, 0.11, 0.05, M.woodDark, s * 0.32, 0, z));
+    }
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], 0.8, 0.8, 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** a standing lamp with a cloth shade, for reading or needlework */
+  floorlamp(def, g) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.5, 10), M.darkMetal), foot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.03, 24), M.darkMetal);
+    pole.position.y = 0.76; foot.position.y = 0.015; pole.castShadow = foot.castShadow = true;
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.21, 0.25, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xc8a070, emissive: 0xffa858, emissiveIntensity: 0.3, roughness: 1, side: THREE.DoubleSide }));
+    shade.position.y = 1.56;
+    g.add(pole, foot, shade);
+    return { colliders: [rotatedBox(def.at[0], def.at[1], 0.26, 0.26, 0)], anchors: [{ pos: local(def, 0, 1.75, 0.9), color: 0xffb468, intensity: 0.7, distance: 4.5 }], occluder: false };
+  },
+
+  /** a round woven rug; size [across] */
+  rug(def, g) {
+    const r = (def.size?.[0] ?? 2) / 2, base = new THREE.Color(def.color ?? '#6a4a50'), rings = 6;
+    for (let i = 0; i < rings; i++) {
+      const out = r * (1 - i / rings), m = new THREE.Mesh(new THREE.CylinderGeometry(out, out, 0.012 + i * 0.001, 48), new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(i % 2 ? 1.45 : 0.9), roughness: 1 }));
+      m.position.y = 0.006 + i * 0.0005; m.receiveShadow = true; g.add(m);
+    }
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
+  /** a wicker basket of wool, two needles stuck in it (no red ball: the red one has run off) */
+  woolbasket(def, g) {
+    const side = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.24, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x8a6a40, roughness: 1, side: THREE.DoubleSide })), rim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.016, 8, 28), M.wood);
+    side.position.y = 0.12; rim.position.y = 0.24; rim.rotation.x = Math.PI / 2; side.castShadow = true;
+    g.add(side, rim);
+    [0x5a6a7a, 0x9a8f84, 0x4a6a54, 0x7a4a5a, 0x8a7a68, 0x6a5a7a].forEach((color, i) => {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), new THREE.MeshStandardMaterial({ color, roughness: 1 })), a = i * 1.257, k = i === 5 ? 0 : 0.115;
+      b.position.set(Math.cos(a) * k, i === 5 ? 0.28 : 0.21, Math.sin(a) * k); b.castShadow = true; g.add(b);
+    });
+    for (const s of [-1, 1]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.32, 6), M.metal); n.position.set(s * 0.04, 0.38, 0); n.rotation.z = s * 0.35; g.add(n); }
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], 0.4, 0.4, 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** a table with an old black sewing machine, cloth under its needle, and reels of thread; size [width, depth, height];
+   *  whoever sews sits on +z */
+  sewingtable(def, g) {
+    const [w, d, h] = def.size ?? [1.4, 0.65, 0.74], black = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.25, metalness: 0.3 }), gold = new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.8, roughness: 0.35 });
+    thing(g, 'table', [w / 2.4, h / 0.958, d / 1.137]);
+    g.add(box(0.46, 0.05, 0.19, M.wood, 0, h, 0), box(0.42, 0.03, 0.16, black, 0, h + 0.05, 0));
+    g.add(box(0.08, 0.2, 0.09, black, 0.15, h + 0.08, 0), box(0.38, 0.07, 0.08, black, 0, h + 0.25, 0), box(0.065, 0.13, 0.085, black, -0.16, h + 0.17, 0));
+    g.add(box(0.24, 0.012, 0.002, gold, 0, h + 0.28, 0.041), box(0.006, 0.09, 0.006, M.metal, -0.16, h + 0.085, 0));
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.013, 10, 24), gold); wheel.position.set(0.215, h + 0.27, 0); wheel.rotation.y = Math.PI / 2; g.add(wheel);
+    // the piece being sewn runs under the needle and over the edge
+    const piece = new THREE.MeshStandardMaterial({ color: def.color ?? '#5a6a7a', roughness: 1 });
+    g.add(box(0.26, 0.006, 0.36, piece, -0.23, h + 0.081, 0.13), box(0.26, 0.24, 0.006, piece, -0.23, h - 0.155, 0.312));
+    [0x7a4a5a, 0x4a6a54, 0x9a8f84, 0x3a4658].forEach((c, i) => { const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 14), new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 })); reel.position.set(0.36 + (i % 2) * 0.07, h + 0.025, -0.12 + i * 0.05); reel.castShadow = true; g.add(reel); });
+    return { colliders: [{ ...rotatedBox(def.at[0], def.at[1], w, d, def.rot ?? 0), low: true }], anchors: [], occluder: false };
+  },
+
+  /** a dressmaker's dummy on a wooden stand, a tape measure round its neck; `color` its cloth */
+  dressform(def, g) {
+    const body = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0.82], [0.16, 0.82], [0.185, 0.92], [0.17, 1.02], [0.125, 1.13], [0.15, 1.26], [0.165, 1.33], [0.14, 1.42], [0.06, 1.48], [0.05, 1.55], [0.001, 1.555]].map(([r, y]) => new THREE.Vector2(r, y)), 32), new THREE.MeshStandardMaterial({ color: def.color ?? '#a08c74', roughness: 1 }));
+    body.scale.z = 0.72; body.castShadow = body.receiveShadow = true;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.8, 10), M.wood); pole.position.y = 0.43;
+    g.add(body, pole, box(0.42, 0.035, 0.05, M.wood), box(0.05, 0.035, 0.42, M.wood));
+    const tape = new THREE.MeshStandardMaterial({ color: 0xc8a840, roughness: 0.8 });
+    for (const s of [-1, 1]) { const t = box(0.018, 0.34, 0.004, tape, s * 0.06, 1.12, 0.128); t.rotation.x = 0.03; g.add(t); }
+    return { colliders: [rotatedBox(def.at[0], def.at[1], 0.36, 0.36, 0)], anchors: [], occluder: false };
+  },
+
+  /** rolls of cloth lying side by side, for a counter; `at` y is its height; size [width] */
+  clothrolls(def, g) {
+    const w = def.size?.[0] ?? 0.8, colors = [0x4a5a6a, 0x7a4a5a, 0x8a7a68, 0x4a6a54, 0x3a4658];
+    colors.forEach((color, i) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, w, 20), new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+      m.rotation.z = Math.PI / 2; m.position.set((i % 2) * 0.03, i < 3 ? 0.065 : 0.178, i < 3 ? (i - 1) * 0.132 : (i - 3.5) * 0.132); m.castShadow = m.receiveShadow = true; g.add(m);
+    });
+    return { colliders: [], anchors: [], occluder: false };
+  },
+
   /** naleśniki on a plate and a glass of kompot; `at` y is the table's height; the eater sits on +z */
   meal(_def, g) {
     const china = new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.4 }), dough = new THREE.MeshStandardMaterial({ color: 0xd8a24e, roughness: 0.75 }), brown = new THREE.MeshStandardMaterial({ color: 0xa8672a, roughness: 0.8 });
@@ -1610,13 +1698,13 @@ const builders: Record<string, Builder> = {
     return { colliders: [], anchors: [], occluder: false };
   },
 
-  /** a yarn shop's pigeonholes, full of balls of wool; size [width, depth, height]; faces +z */
+  /** a yarn shop's pigeonholes, full of balls of wool (none of them red: that one ran off); size [width, depth, height]; faces +z */
   yarnshelf(def, g) {
     const [w, d, h] = def.size ?? [2.4, 0.36, 2.1], r = rng(def.seed ?? 5), cols = Math.max(2, Math.round(w / 0.5)), rows = 5, cw = w / cols, gap = h / rows;
     g.add(box(w, h, 0.03, M.woodDark, 0, 0, -d / 2 + 0.02));
     for (let i = 0; i <= cols; i++) g.add(box(0.035, h, d, M.wood, -w / 2 + i * cw, 0, 0));
     for (let k = 0; k <= rows; k++) g.add(box(w, 0.035, d, M.wood, 0, Math.min(h - 0.035, k * gap), 0));
-    const colors = [0x5a6a7a, 0x7a4a5a, 0x4a6a54, 0x8a7a68, 0x6a5a7a, 0x9a8f84, 0x3a4658, 0x8a4434], ball = new THREE.SphereGeometry(0.075, 14, 10);
+    const colors = [0x5a6a7a, 0x7a4a5a, 0x4a6a54, 0x8a7a68, 0x6a5a7a, 0x9a8f84, 0x3a4658, 0x8a6e34], ball = new THREE.SphereGeometry(0.075, 14, 10);
     for (let k = 0; k < rows; k++) for (let i = 0; i < cols; i++) {
       if (r() < 0.12) continue;
       const wool = new THREE.MeshStandardMaterial({ color: colors[Math.floor(r() * colors.length)], roughness: 1 }), n = 3 + Math.floor(r() * 4);
