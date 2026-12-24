@@ -5,7 +5,7 @@ Section 9 (the boy in the yellow hat, the hospital exam): built, 2026-12-23. Whe
 
 ## 0. The secret (never stated before the roof)
 
-Adam Wolski, a translator (ten languages; "panie doktorze" because he has a PhD), had a **left-hemisphere stroke at 14:37**
+Adam Wolski, a translator (ten languages; "panie profesorze" on Plac Defilad, where Lis is a professor too, so that nothing says "doctor" before the hospital), had a **left-hemisphere stroke at 14:37**
 and is on an ICU table in a Warsaw hospital whose window faces the Palace of Culture. He has **aphasia**: he lost his
 languages. The whole game is the inside of his recovery. The levels A1 → B2 are, literally, the stages of getting
 language back, and every district is a stage.

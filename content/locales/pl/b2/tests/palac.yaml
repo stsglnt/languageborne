@@ -1,6 +1,6 @@
 # B2 tests for Plac Defilad and the Palace: the passive, the formal register, idioms, the hardest sentences.
 
-# Dr Agnieszka Lis, who worked with you on the thirtieth floor
+# Prof. Agnieszka Lis, who worked with you on the thirtieth floor
 - id: lis-tongue
   type: choice
   prompt: "Wiesz, jak ona ma na imię, ale nie możesz sobie przypomnieć. Jak to się mówi?"

@@ -1,4 +1,5 @@
-# Dr Agnieszka Lis worked beside the translator on the thirtieth floor. She recognises you before you
+# Prof. Agnieszka Lis worked beside the translator on the thirtieth floor (nobody says “doctor” on the square:
+# that she is his doctor is the hospital's reveal). She recognises you before you
 # recognise yourself (idioms, the passive) and gives back a page she kept from your office.
 id: lis
 speaker: lis
@@ -9,8 +10,8 @@ nodes:
       - { when: { flags: [defilad.lis-done] }, next: again }
       - { next: hello }
   hello:
-    say: "Przepraszam… panie doktorze? Nie, to niemożliwe. Pan mnie nie poznaje? Pracowaliśmy razem przez sześć lat. Na trzydziestym piętrze."
-    en: "Excuse me… Doctor? No, it can't be. You don't recognise me? We worked together for six years. On the thirtieth floor."
+    say: "Przepraszam… panie profesorze? Nie, to niemożliwe. Pan mnie nie poznaje? Pracowaliśmy razem przez sześć lat. Nad LEKSYKONEM. Na trzydziestym piętrze."
+    en: "Excuse me… Professor? No, it can't be. You don't recognise me? We worked together for six years. On LEKSYKON. On the thirtieth floor."
     next: name
   name:
     by: ty
@@ -78,8 +79,8 @@ nodes:
     en: "Only one door leads up to the transmitter, and only one key opens it. It was taken apart, like everything here. They say there's a man on this square who has spent his life putting together what others broke."
     end: true
   wrong:
-    say: "Nie… Niech pan się weźmie w garść, panie doktorze. Proszę odpocząć i wrócić."
-    en: "No… Pull yourself together, Doctor. Please rest and come back."
+    say: "Nie… Niech pan się weźmie w garść, panie profesorze. Proszę odpocząć i wrócić."
+    en: "No… Pull yourself together, Professor. Please rest and come back."
     effects: [{ learn: [wziac-sie-w-garsc] }]
     retry: true
   again:

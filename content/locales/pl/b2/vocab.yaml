@@ -20,7 +20,7 @@ words:
   - { id: czy-moglby-pan, pl: czy mógłby pan…?, en: "could you… (formal, to a man)", topic: formal }
   - { id: uprzejmie-prosze, pl: uprzejmie proszę, en: "I kindly ask", topic: formal }
   - { id: do-uslug, pl: do usług, en: at your service, topic: formal }
-  - { id: pan-doktor, pl: panie doktorze, en: "Doctor (addressing)", topic: formal, note: "vocative: panie doktorze, pani doktor" }
+  - { id: pan-doktor, pl: panie profesorze, en: "Professor (addressing)", topic: formal, note: "vocative: panie profesorze, pani profesor" }
   - { id: na-koncu-jezyka, pl: mieć coś na końcu języka, en: to have sth on the tip of your tongue, topic: idioms }
   - { id: jezyk-za-zebami, pl: trzymać język za zębami, en: "to hold your tongue, keep quiet", topic: idioms }
   - { id: nie-ma-tego-zlego, pl: nie ma tego złego…, en: every cloud has a silver lining, topic: idioms, note: "…co by na dobre nie wyszło" }

@@ -1,5 +1,5 @@
 # Map 5: Plac Defilad (B2). A wide, empty parade square under the Palace of Culture. You come in from the
-# east (from the Old Town). Dr Agnieszka Lis on a bench in the east, Pan Wiesław's locksmith booth in the west,
+# east (from the Old Town). Prof. Agnieszka Lis on a bench in the east, Pan Wiesław's locksmith booth in the west,
 # and in the north the Palace's great doors, which only the whole key opens. One of the Silent stands before them.
 id: plac-defilad
 name: Plac Defilad
@@ -54,7 +54,7 @@ props:
   - { kind: lamp, at: [12, 8], rot: 180, glow: "#d8e8ff" }
   - { kind: lamp, at: [0, 11], rot: 180, glow: "#d8e8ff" }
 
-  # east: Dr Lis's bench
+  # east: Prof. Lis's bench
   - { kind: bench, at: [13, -3] }
   - { kind: crate, id: crate-defilad-e, at: [17.5, -6.5], breakable: { drop: 5 } }
 
@@ -84,7 +84,7 @@ inspect:
 
 npcs:
   - id: lis
-    name: Dr Agnieszka Lis
+    name: Prof. Agnieszka Lis
     at: [12.58, -3.05]
     facing: 0
     seat: 0.45
