@@ -16,8 +16,14 @@ nodes:
     en: "The archivist. A long coat, glasses with no lenses, red light instead of eyes. Around him, books nobody can read any more."
     end: true
   west-locked:
-    say: "Dalej jest droga na plac Defilad. Archiwista stoi mi na drodze."
-    en: "Beyond is the road to Plac Defilad. The archivist is standing in my way."
+    say: "Za tymi drzwiami jest droga na plac Defilad. Archiwista stoi mi na drodze."
+    en: "Through this door is the road to Plac Defilad. The archivist is standing in my way."
+    end: true
+  # the archivist no longer stands in the way
+  archive-way:
+    say: "Droga jest wolna. Za drzwiami archiwum jest światło, a na drogowskazie napis: „plac Defilad”. Tam stoi Pałac. Muszę przejść przez te drzwi."
+    en: "The way is clear. There's light behind the archive door, and the signpost says “Plac Defilad”. That's where the Palace stands. I have to go through that door."
+    effects: [{ set: stare.way-known }]
     end: true
   echo-apples:
     say: "Z kawiarni pachnie szarlotką. Kwaśne jabłka, cynamon. Ktoś piekł taką w niedziele i śpiewał przy tym, trochę fałszywie. Znam tę melodię. Nie pamiętam tylko, kto śpiewał."

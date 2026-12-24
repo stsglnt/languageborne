@@ -1720,6 +1720,49 @@ const builders: Record<string, Builder> = {
       occluder: false,
     };
   },
+  /** a post with a wooden finger board that points along +x; `text` is where to */
+  signpost(def, g) {
+    const c = document.createElement('canvas'), x = c.getContext('2d')!;
+    c.width = 768; c.height = 176;
+    x.fillStyle = '#e8dcc0'; x.fillRect(0, 0, 768, 176);
+    x.fillStyle = '#2a1a14'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const text = say(def, def.text ?? '');
+    let px = 112;
+    do x.font = `600 ${px}px Oswald, sans-serif`; while (x.measureText(text).width > 640 && (px -= 4) > 20);
+    x.fillText(text, 360, 94);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const L = 1.9, H = 0.44, tip = 0.28, y = 1.75;
+    const board = (grow: number) => new THREE.Shape(([[-L / 2, -H / 2], [L / 2 - tip, -H / 2], [L / 2, 0], [L / 2 - tip, H / 2], [-L / 2, H / 2]] as const).map(([a, b]) => new THREE.Vector2(a + Math.sign(a) * grow, b + Math.sign(b) * grow)));
+    const face = new THREE.ShapeGeometry(board(0)), uv = face.attributes.uv, at = face.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, at.getX(i) / L + 0.5, at.getY(i) / H + 0.5);
+    const front = new THREE.Mesh(face, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35 }));
+    front.position.set(0.3, y, 0.125);
+    const back = new THREE.Mesh(new THREE.ExtrudeGeometry(board(0.04), { depth: 0.06, bevelEnabled: false }), M.woodDark);
+    back.position.set(0.3, y, 0.06); back.castShadow = true;
+    g.add(front, back, box(0.1, 2.15, 0.1, M.wood));
+    return { colliders: [rotatedBox(def.at[0], def.at[1], 0.2, 0.2, 0)], anchors: [], occluder: false };
+  },
+  /** light that falls out of an open doorway along +z and breathes slowly: this way. `size` [width, length, height] */
+  doorlight(def, g) {
+    const [w, d, h] = def.size ?? [2.2, 3.2, 3], color = new THREE.Color(def.color ?? '#a8c8ff');
+    const sheet = (wide: number, long: number, spread: number, strength: number) => {
+      // bright at the door, nothing at the far end and at the sides
+      const geo = new THREE.PlaneGeometry(1, 1, 12, 12), p = geo.attributes.position, col = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 2, v = p.getY(i) + 0.5, k = strength * (1 - v) ** 1.6 * (1 - Math.abs(u) ** 3);
+        p.setXYZ(i, (u * wide * (1 + spread * v)) / 2, v * long, 0);
+        col.set([color.r * k, color.g * k, color.b * k], i * 3);
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    };
+    const ground = sheet(w, d, 0.5, 0.85), glow = sheet(w * 0.96, h, 0, 0.75);
+    ground.rotation.x = Math.PI / 2; ground.position.y = 0.03;
+    glow.position.z = -0.5;
+    g.add(ground, glow);
+    const mats = [ground.material, glow.material];
+    return { colliders: [], anchors: [], occluder: false, update: t => { for (const m of mats) m.opacity = 0.8 + 0.2 * Math.sin(t * 1.6); } };
+  },
   /** books in piles on the ground, some fallen over: `size` is how far they spread */
   bookpile(def, g) {
     const [w, d] = def.size ?? [1.1, 0.8], r = rng(def.seed ?? 5), pages = M.paint(0xc8b890);
