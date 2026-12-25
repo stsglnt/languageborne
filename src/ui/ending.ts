@@ -21,10 +21,13 @@ export function ending(host: HTMLElement, c: Content, state: GameState): Promise
   const el = document.createElement('div'), pages = c.secret?.pages.length ?? 0, held = pagesHeld(c, i => state.count(i)).length;
   const left = sideCases(c.quests, k => state.check(k)).some(x => x.state !== 'done') || held < pages;
   const row = (pl: string, en: string, n: number, of: number) => `<p>${esc(pl)} <small lang="en">${esc(en)}</small><b>${n}/${of}</b></p>`;
+  const theory = c.exam?.theories?.find(t => state.has(t.flag));
   const diary = c.secret && knownAs(c.secret, k => state.check(k));
   el.className = 'ending';
   el.innerHTML = `<div class="ending-card" role="dialog" aria-label="Koniec">
     ${enButton()}<h2>Languageborne</h2><p class="sub">Sprawa zamknięta. <small lang="en">Case closed.</small></p>
+    ${theory ? `<h3>Twoja teoria <small lang="en">what you wrote down on the roof</small><small class="count">${theory.right ? '✓' : '✗'}</small></h3>
+    <p class="sub">„${esc(theory.pl)}” <small lang="en">${esc(theory.en)} ${theory.right ? 'You were right.' : 'Not quite.'}</small></p>` : ''}
     ${sideCasesHtml(c, state)}
     <div class="totals">${diary ? row(diary.pl, diary.en, held, pages) : ''}${row('Nauczone słowa', 'words learned', state.s.learned.length, c.vocab.words.length)}</div>
     <p class="sub">${left ? 'Miasto nadal tam jest. Można do niego wrócić. <small lang="en">The city is still there. You can go back to it.</small>' : 'Nic już nie zostało do znalezienia. <small lang="en">There is nothing left to find.</small>'}</p>

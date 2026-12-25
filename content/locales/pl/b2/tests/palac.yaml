@@ -135,14 +135,16 @@
   words: [zabrany]
 - id: lis-name
   type: typed
-  prompt: "„Jak się pan nazywa?”"
-  hint: "“What's your name?” Your first name and surname. They're on the last page of the diary, and on the card in the archive."
-  answers: ["adam wolski", "nazywam się adam wolski", "jestem adam wolski", "wolski adam", "jestem adamem wolskim"]
+  # (whoever he believes he is: it is taken down, not judged, and asked again at the end)
+  noted: true
+  prompt: "„Jak się nazywasz?”"
+  hint: "“What's your name?” Say who you believe you are. The professor on the square spoke a name, and there's a surname on the card in the archive."
+  answers: ["adam wolski", "nazywam się adam wolski", "jestem adam wolski", "wolski adam", "jestem adamem wolskim", "adam", "mam na imię adam", "jestem adam", "kuba", "jakub", "kuba wolski", "jakub wolski", "mam na imię kuba", "mam na imię jakub", "nazywam się kuba", "nazywam się jakub", "nazywam się kuba wolski", "nazywam się jakub wolski", "jestem kuba", "jestem jakub", "jestem kuba wolski", "jestem jakub wolski"]
   use: ["nazywać się"]
   words: [tozsamosc]
 - id: lis-where
   type: typed
-  prompt: "„Gdzie pan jest?”"
+  prompt: "„Gdzie jesteś?”"
   hint: "“Where are you?” Look around: the white light, the bed, the beeping, a drip on a stand."
   answers: ["w szpitalu", "jestem w szpitalu", "szpital", "w szpitalu w warszawie", "jestem w szpitalu w warszawie"]
   oneOf: ["dworzec", "hotel", "szpital", "pałac"]
@@ -204,19 +206,19 @@
   explain: "Men and women together: troje lekarzy. (Trzech would be men only.)"
 - id: exam-reported-1
   type: order
-  prompt: "Pani doktor powiedziała: „Proszę dużo mówić!” Co powiedziała?"
-  hint: "The doctor said: “Please talk a lot!” Report it: “The doctor told me to talk a lot.”"
+  prompt: "Pani doktor powiedziała: „Dużo mów!” Co powiedziała?"
+  hint: "The doctor said: “Talk a lot!” Report it: “The doctor told me to talk a lot.”"
   answer: "Pani doktor powiedziała, żebym dużo mówił."
   also: ["Pani doktor powiedziała, żebym mówił dużo."]
   extra: ["mówić", "że"]
   explain: "Reporting a request: żebym + the past form (mówił)."
 - id: exam-reported-2
   type: order
-  prompt: "Pani doktor prosiła: „Proszę nie palić!” O co prosiła?"
-  hint: "The doctor asked: “Please don't smoke!” Report it: “The doctor asked me not to smoke.”"
-  answer: "Pani doktor prosiła, żebym nie palił."
-  extra: ["palić", "że"]
-  explain: "Reporting a request: żebym + the past form (palił)."
+  prompt: "Pani doktor prosiła: „Nie bój się!” O co prosiła?"
+  hint: "The doctor asked: “Don't be afraid!” Report it: “The doctor asked me not to be afraid.”"
+  answer: "Pani doktor prosiła, żebym się nie bał."
+  extra: ["bać", "że"]
+  explain: "Reporting a request: żebym + the past form (bał się)."
 - id: exam-aspect-1
   type: choice
   prompt: "„Przez czterdzieści jeden dni codziennie ___ mi książkę.”"
@@ -273,6 +275,6 @@
 - id: exam-son
   type: typed
   secret: true
-  prompt: "„Tato… a jak ja mam na imię?”"
-  hint: "“Dad… and what's my name?”"
-  answers: ["kuba", "jakub", "kubuś", "masz na imię kuba", "masz na imię jakub", "nazywasz się kuba", "kuba wolski", "jakub wolski", "ty jesteś kuba", "jesteś kuba"]
+  prompt: "„Synku… jak masz na imię?”"
+  hint: "“Son… what's your name?” Not the one that came with the coat. Yours."
+  answers: ["kuba", "jakub", "kubuś", "mam na imię kuba", "mam na imię jakub", "nazywam się kuba", "nazywam się jakub", "kuba wolski", "jakub wolski", "nazywam się kuba wolski", "nazywam się jakub wolski", "jestem kuba", "jestem jakub", "jestem kuba wolski", "jestem jakub wolski"]

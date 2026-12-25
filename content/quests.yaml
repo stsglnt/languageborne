@@ -1,6 +1,6 @@
 # Items, flags and cases (the notebook's "Sprawy"). Ids are stable.
 items:
-  - { id: bilet, pl: bilet, en: a ticket, note: "Na tramwaj i na metro." }
+  - { id: bilet, pl: bilet, en: a ticket, note: "Na tramwaj i na metro. Ulgowy. Pani w kiosku chyba się pomyliła." }
   - { id: klucz, pl: stary klucz, en: an old key, note: "Ciężki, stary klucz. Dyżurny nosił go przy pasie. Do czego?" }
   - { id: notes-marka, pl: notes Marka, en: Marek's notebook, note: "Notes dyżurnego. Ostatnie strony są po polsku, pisane drżącą ręką." }
   - { id: okulary, pl: okulary, en: glasses, note: "Okulary w drucianej oprawie. Jedno szkło pęknięte." }
@@ -29,7 +29,7 @@ items:
   - { id: zegarek, pl: srebrny zegarek, en: a silver watch, note: "Kieszonkowy, bez łańcuszka. Stoi na 14:37. Na kopercie semafor i litery „B.K.”" }
   - { id: czarny-plaszcz, pl: czarny płaszcz, en: a black coat, note: "Płaszcz kolejarza. Ciężki, ciepły i bardzo dobry." }
   # the translator's diary, torn up and scattered (see `secret` below); the text is in the narrator node of the same id
-  - { id: kartka-1, pl: kartka z dziennika, en: a diary page, note: "Strona pierwsza." }
+  - { id: kartka-1, pl: kartka z dziennika, en: a diary page, note: "Strona pierwsza. Papier w trzy linie, równe litery." }
   - { id: kartka-2, pl: kartka z dziennika, en: a diary page, note: "Strona druga." }
   - { id: kartka-3, pl: kartka z dziennika, en: a diary page, note: "Strona trzecia." }
   - { id: kartka-4, pl: kartka z dziennika, en: a diary page, note: "Strona czwarta." }
@@ -151,7 +151,13 @@ flags:
   praga.hat-found: "You found a child's yellow hat, and remembered a boy on a train"
   praga.tram-ridden: "You rode the depot's tram, with nobody in its cab, to the Old Town"
   praga.hat-shown: "The yellow hat isn't Pani Basia's; you kept it"
+  podwale.boy-met: "You sat with a boy at the tram stop; he wouldn't say his name"
   stare.seat-empty: "The archive's lost property: you remembered the seat beside you, empty"
+
+  # what he wrote down on the roof, before anything was confirmed (docs/story-twist.md, 13)
+  teoria.ojciec: "Your theory: the father is missing, and you are the father"
+  teoria.zguba: "Your theory: somebody's son is lost, and you have to find him"
+  teoria.chlopiec: "Your theory: the boy is missing, and you are the boy"
 
   # behind the doors: one case in each room
   centralna.umbrella-asked: "Pan Wacław told you what he lost, but not the word for it"
@@ -218,14 +224,20 @@ quests:
       - when: { flags: [srodmiescie.bridge-open] }
         note: "Wszędzie ta sama godzina: czternasta trzydzieści siedem. Zegary stoją. Co się stało o 14:37? I kim jest L.?"
       - when: { flags: [praga.radio-on] }
-        note: "Radio nadaje liczby: sto czterdzieści na dziewięćdziesiąt, siedemdziesiąt dwa. Szyfr? Wiadomość od L.?"
+        note: "Radio nadaje liczby: sto pięć na sześćdziesiąt pięć, siedemdziesiąt dwa. Szyfr? Wiadomość od L.?"
       # (the record card is only found when Witold remembers)
       - when: { flags: [stare.witold-restored] }
-        note: "W archiwum ktoś założył mi kartę. Numer 4471. „Przyjęty 14:37.” Ktoś mnie śledzi. Od kiedy?"
+        note: "W archiwum leży karta. Numer 4471. „Wolski J. Przyjęty 14:37.” Kto to jest Wolski? I dlaczego znam to nazwisko?"
       - when: { flags: [defilad.lis-done] }
         note: "L. to Lis. Agnieszka Lis. Ona mnie wezwała, to pewne. Ale ona nie wygląda na kogoś, kto prosi o pomoc. Wygląda, jakby na coś czekała."
+      - when: { flags: [teoria.ojciec] }
+        note: "Moja teoria: zniknął ojciec. To ja nim jestem i zapomniałem o synu. Została ostatnia rozmowa."
+      - when: { flags: [teoria.zguba] }
+        note: "Moja teoria: zniknął czyjś syn i ja mam go znaleźć. Została ostatnia rozmowa."
+      - when: { flags: [teoria.chlopiec] }
+        note: "Moja teoria: zniknął syn i to ja nim jestem. Nikt mi nie uwierzy. Została ostatnia rozmowa."
       - when: { flags: [palac.exam-passed] }
-        note: "Sprawa zamknięta. Pacjent: Adam Wolski, sala trzecia. Wezwała mnie lekarka, a ja przyjechałem. Z daleka."
+        note: "Sprawa zamknięta. Pacjent: Jakub Wolski, lat dziesięć, sala trzecia. Wezwała mnie lekarka, a ja wróciłem. Z daleka."
   # the people who take him for someone else: his theory explains it away, a little less each time
   - id: pomylka
     pl: Pomyłka
@@ -256,11 +268,13 @@ quests:
     done: { flags: [palac.exam-passed] }
     notes:
       - when: { flags: [stare.kuba-again] }
-        note: "Pan Tadeusz widział chłopca w żółtej czapce. Miał moje oczy i szukał słownika dla taty. Nie mam syna. Chyba."
+        note: "Pan Tadeusz widział chłopca w żółtej czapce. Miał moje oczy. Szukał słownika dla taty, a dla siebie wziął powieść o detektywie. Nie mam syna. Chyba."
       - when: { flags: [stare.seat-empty] }
         note: "Siedział obok mnie w pociągu, a potem miejsce było puste. Ma na imię Kuba. Skąd to wiem? I gdzie on teraz jest?"
+      - when: { flags: [podwale.boy-met] }
+        note: "Siedzieliśmy razem na przystanku. Mówi do taty, a tata go nie słyszy. Zapytałem o imię. Powiedział, że je znam."
       - when: { flags: [palac.exam-passed] }
-        note: "Chłopiec się nie zgubił. To ja się zgubiłem."
+        note: "Mówiłem prawdę: nie mam syna. Mam dziesięć lat i żółtą czapkę."
   - id: wyjscie
     pl: Krata na schodach
     en: The grille on the stairs

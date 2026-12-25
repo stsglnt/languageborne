@@ -570,7 +570,7 @@ export async function boot(loading: Loading) {
   /** the exam, again and again until he is awake or goes back to the city */
   async function bedside() {
     const exam = c.exam!, whole = (c.secret?.pages ?? []).every(p => state.count(p) > 0), mercy = whole ? exam.pages : exam.mercy;
-    const names: Record<string, string> = { lekarka: 'Doktor Lis', chlopiec: 'Chłopiec', kuba: 'Kuba' };
+    const names: Record<string, string> = { lekarka: 'Doktor Lis', tata: 'Tata', kuba: 'Kuba' };
     inWard = true;
     updateClarity();
     cinematic = true;
@@ -584,9 +584,9 @@ export async function boot(loading: Loading) {
       const awake = await runExam(exam, dialogue, state, c, {
         mercy, attempt, names: id => names[id] ?? id,
         speaks: by => {
-          for (const n of world.npcs) n.rig.talk?.(by === n.def.id || (by === 'kuba' && n.def.id === 'chlopiec'), n.def.seat ? -0.2 : 0);
+          for (const n of world.npcs) n.rig.talk?.(by === n.def.id, n.def.seat ? -0.2 : 0);
           if (by === 'lekarka') room.look(-0.45);
-          else if (by === 'chlopiec' || by === 'kuba') room.look(1.05);
+          else if (by === 'tata') room.look(1.05);
         },
         slipped: n => room.slip(n / (mercy + 1)),
       });

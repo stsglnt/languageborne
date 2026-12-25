@@ -40,8 +40,8 @@ nodes:
     pass: give
     fail: lost
   give:
-    say: "Dziękuję. Lata temu był tu mężczyzna w okularach, tłumacz z Pałacu. Dał mi to na przechowanie i powiedział: „Jeśli wrócę i nie będę pamiętał, niech mi pan to odda.” Proszę. Na plac Defilad idzie się przez bramę w murze. Przez archiwum też można, ale tam łatwo zgubić drogę. I siebie. Ja zostanę z książkami."
-    en: "Thank you. Years ago a man in glasses came here, a translator from the Palace. He gave me this to keep and said: “If I come back and don't remember, give it back to me.” Here. The way to Plac Defilad is through the gateway in the wall. You can go through the archive too, but it's easy to lose your way in there. And yourself. I'll stay with the books."
+    say: "Dziękuję. Lata temu był tu mężczyzna w okularach, tłumacz z Pałacu. Dał mi to na przechowanie i powiedział: „Ktoś po to przyjdzie. Jeśli nie będzie pamiętał po co, niech mu pan to da.” Proszę. Na plac Defilad idzie się przez bramę w murze. Przez archiwum też można, ale tam łatwo zgubić drogę. I siebie. Ja zostanę z książkami."
+    en: "Thank you. Years ago a man in glasses came here, a translator from the Palace. He gave me this to keep and said: “Someone will come for it. If he doesn't remember what for, give it to him.” Here. The way to Plac Defilad is through the gateway in the wall. You can go through the archive too, but it's easy to lose your way in there. And yourself. I'll stay with the books."
     effects: [{ set: stare.witold-restored }, { set: stare.archive-down }, { give: klucz-pioro }, { slowa: 110 }, { learn: [archiwista, gdyby, pamiec, by] }]
     next: got-part
   got-part:
@@ -51,8 +51,8 @@ nodes:
     next: card
   card:
     by: narrator
-    say: "Między książkami leży karta z kartoteki. „Nr 4471. Wolski A. Przyjęty 14:37.” Ktoś założył mi teczkę. Ktoś mnie śledził. Tylko kto? I dokąd mnie przyjęto?"
-    en: "Among the books lies a record card. “No. 4471. Wolski A. Admitted 14:37.” Someone opened a file on me. Someone has been following me. But who? And admitted where?"
+    say: "Między książkami leży karta z kartoteki. „Nr 4471. Wolski J. Przyjęty 14:37.” To nazwisko coś mi mówi. Ale na kluczu jest „A”, nie „J”. Pewnie ktoś się pomylił w literach, jak wszyscy tutaj. Tylko dokąd tego Wolskiego przyjęto?"
+    en: "Among the books lies a record card. “No. 4471. Wolski J. Admitted 14:37.” The surname rings a bell. But the key says “A”, not “J”. Someone probably got the letters wrong, like everyone here. Only, admitted where, this Wolski?"
     end: true
   lost:
     script: garbled

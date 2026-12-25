@@ -73,8 +73,8 @@ nodes:
     effects: [{ set: praga.ryszard-done }, { slowa: 30 }, { learn: [bylem, wczoraj, zapomnieli, nauczyciel, musze, kapliczka, na-podworku] }]
     next: part
   part:
-    say: "Jeszcze jedno. Dwadzieścia lat temu był tu pan w okularach. Dał mi ten kawałek metalu i powiedział: „Kiedy wrócę, nie będę pamiętał.” Nie wrócił. Może to panu pomoże."
-    en: "One more thing. Twenty years ago a man in glasses was here. He gave me this piece of metal and said: “When I come back, I won't remember.” He never came back. Maybe it will help you."
+    say: "Jeszcze jedno. Dwadzieścia lat temu był tu pan w okularach. Dał mi ten kawałek metalu i powiedział: „Ktoś po to przyjdzie i nie będzie pamiętał po co.” Czekałem długo. To chyba pan."
+    en: "One more thing. Twenty years ago a man in glasses was here. He gave me this piece of metal and said: “Someone will come for it, and he won't remember what for.” I waited a long time. I think that's you."
     effects: [{ give: klucz-trzon }, { set: praga.ryszard-part }]
     next: got-part
   got-part:

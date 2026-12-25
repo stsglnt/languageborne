@@ -179,3 +179,16 @@
   answer: "Pamięć jest jak to miasto: można ją odbudować."
   extra: ["odbudowywać", "miasta"]
   words: [pamiec, odbudowac]
+
+# the boy at the tram stop on Podwale
+- id: chlopiec-gdybym
+  type: choice
+  prompt: "„Gdyby pan był moim tatą, co by pan zrobił?”"
+  hint: "“If you were my dad, what would you do?” Say: “If I were your dad, I'd wait until you answered.”"
+  options:
+    - "Gdybym był twoim tatą, czekałbym, aż się odezwiesz."
+    - "Gdybym był twoim tatą, czekałem, aż się odezwiesz."
+    - "Gdybym był twoim tatą, czekałbyś, aż się odezwiesz."
+    - "Gdybym jestem twoim tatą, czekałbym, aż się odezwiesz."
+  words: [gdybym]
+  explain: "gdybym + past form, then the conditional about yourself: czekałbym."

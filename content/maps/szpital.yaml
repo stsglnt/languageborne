@@ -25,7 +25,7 @@ props:
   - { kind: monitor, id: monitor, at: [-1.25, 0.35], rot: 34 }
   - { kind: dripstand, at: [-1.75, 1.0], size: [2] }
   - { kind: chair, at: [0.98, 0.55], rot: -42 }
-  # his jacket and the yellow hat, in the corner: the hat he has been looking for all along
+  # his jacket and the yellow hat, in the corner: the hat was his own all along; and the fedora, his father's
   - { kind: coatstand, at: [2.08, -2.8], rot: -20 }
   - { kind: tube, at: [0, -0.4, 3.1], glow: "#eef4ff" }
 
@@ -37,12 +37,13 @@ npcs:
     facing: 0.15
     look: { model: lis, dye: "#d5dcde" }
     dialogue: lis
-  - id: chlopiec
-    name: Chłopiec
+  # his father: the man the player has been walking about as (docs/story-twist.md, 13)
+  - id: tata
+    name: Tata
     at: [0.98, 0.55]
     facing: -0.62
     seat: 0.45
-    look: { model: kuba, height: 0.86, young: 1.13 }
+    look: { model: traveler, glasses: true }
     dialogue: lis
 
 life: { people: 0, dogs: 0, cats: 0, rats: 0, voices: false }

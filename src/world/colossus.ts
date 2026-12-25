@@ -68,7 +68,7 @@ export function monitorFace(): THREE.Texture {
   for (let x = 120; x < 960; x += 40) { g.beginPath(); g.moveTo(x, 90); g.lineTo(x, 480); g.stroke(); }
   for (let y = 120; y <= 480; y += 40) { g.beginPath(); g.moveTo(80, y); g.lineTo(960, y); g.stroke(); }
   g.fillStyle = '#ff5a60'; g.font = '700 150px "Courier Prime", monospace'; g.fillText('72', 120, 640);
-  g.fillStyle = '#c9d2d2'; g.font = '700 92px "Courier Prime", monospace'; g.textAlign = 'right'; g.fillText('140/90', 920, 630);
+  g.fillStyle = '#c9d2d2'; g.font = '700 92px "Courier Prime", monospace'; g.textAlign = 'right'; g.fillText('105/65', 920, 630);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

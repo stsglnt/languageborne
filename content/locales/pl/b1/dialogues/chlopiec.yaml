@@ -1,0 +1,75 @@
+# The boy at the tram stop on Podwale, until the first ride from there (docs/story-twist.md, 13). Everything he says is true twice:
+# of a boy whose father lies somewhere and cannot hear him, and of a boy who lies there himself and cannot be heard.
+id: chlopiec
+speaker: chlopiec
+start: begin
+nodes:
+  begin:
+    branch:
+      - { when: { flags: [podwale.boy-met] }, next: again }
+      - { next: hello }
+  hello:
+    say: "Dobry wieczór. To moja czapka. Ta, którą ma pan w kieszeni."
+    en: "Good evening. That's my hat. The one you have in your pocket."
+    next: hello-me
+  hello-me:
+    by: ty
+    say: "Twoja? W takim razie weź ją. Pada."
+    en: "Yours? Then take it. It's raining."
+    next: keep
+  keep:
+    say: "Niech pan ją jeszcze ponosi. Na górze będzie zimno."
+    en: "Wear it a little longer. It'll be cold up there."
+    next: lost-me
+  lost-me:
+    by: ty
+    say: "Zgubiłeś się? Gdzie jest twój tata?"
+    en: "Are you lost? Where's your dad?"
+    next: dad
+  dad:
+    say: "Niedaleko. Mówię do niego codziennie, a on mnie nie słyszy."
+    en: "Not far. I talk to him every day, and he can't hear me."
+    next: ask
+  ask:
+    say: "Gdyby pan był moim tatą, co by pan zrobił?"
+    en: "If you were my dad, what would you do?"
+    next: q-if
+  q-if:
+    test: chlopiec-gdybym
+    pass: same
+    fail: wrong
+  wrong:
+    say: "Mój tata powiedziałby to inaczej. On zna wszystkie słowa."
+    en: "My dad would say it differently. He knows all the words."
+    retry: true
+  same:
+    say: "On mówi to samo."
+    en: "That's what he says, too."
+    next: sit
+  # nothing to do here but keep him company
+  sit:
+    by: narrator
+    say: "Staję obok niego, pod dachem. Deszcz stuka w blachę. Jego buty nie sięgają ziemi."
+    en: "I stand beside him, under the roof. The rain taps on the metal. His shoes don't reach the ground."
+    choices:
+      - { pl: "Zostanę jeszcze chwilę.", en: "I'll stay a little longer.", next: stay }
+      - { pl: "Muszę już jechać.", en: "I have to go now.", next: name-me }
+  stay:
+    by: narrator
+    say: "Liczymy krople. Przy jedenastej on się myli. Ja też, w tym samym miejscu. Żaden z nas nic nie mówi i nikomu to nie przeszkadza."
+    en: "We count the drops. At eleven he loses count. So do I, at the same place. Neither of us says anything, and nobody minds."
+    next: name-me
+  name-me:
+    by: ty
+    say: "Jak masz na imię?"
+    en: "What's your name?"
+    next: name
+  name:
+    say: "Przecież pan wie."
+    en: "But you know that."
+    effects: [{ set: podwale.boy-met }, { slowa: 25 }, { learn: [gdybym] }]
+    end: true
+  again:
+    say: "Niech pan jedzie. Ja tu poczekam. Umiem czekać."
+    en: "You go on. I'll wait here. I'm good at waiting."
+    end: true

@@ -98,8 +98,8 @@ nodes:
     next: hat-warm
   hat-warm:
     by: narrator
-    say: "Chowam czapkę do kieszeni. Jest ciepła. Jakby ktoś zdjął ją przed chwilą."
-    en: "I put the hat in my pocket. It's warm. As if someone took it off a moment ago."
+    say: "Przymierzam ją, dla żartu. Pasuje. Wełna się rozciąga. Chowam czapkę do kieszeni. Jest ciepła, jakby ktoś zdjął ją przed chwilą."
+    en: "I try it on, for a joke. It fits. Wool stretches. I put the hat in my pocket. It's warm, as if someone took it off a moment ago."
     end: true
   confused:
     say: "Słucham? Nie rozumiem. Na bazarze trzeba mówić jasno!"

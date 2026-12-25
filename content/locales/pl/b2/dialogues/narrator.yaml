@@ -8,8 +8,8 @@ nodes:
     en: "Plac Defilad. Wide and cold. Men in black coats march to and fro, in step, without a single word. Above them the Palace, taller than I remember. At the very top, a red light. Something tells me I've been up there before."
     end: true
   echo-hand:
-    say: "Przez chwilę czuję w dłoni czyjąś małą rękę. Ktoś pyta, jak jest po niemiecku „pies”. „Der Hund” — odpowiadam, zanim zdążę pomyśleć. Nie mam syna. Prawda?"
-    en: "For a moment I feel someone's small hand in mine. Someone asks what “dog” is in German. “Der Hund,” I answer, before I have time to think. I don't have a son. Do I?"
+    say: "Przez chwilę czuję czyjąś dłoń. Dwie ręce, duża i mała. Ktoś pyta, jak jest po niemiecku „pies”. „Der Hund” — słyszę odpowiedź, zanim zdążę pomyśleć. Nie mam syna. Prawda?"
+    en: "For a moment I feel somebody's hand. Two hands, a big one and a small one. Someone asks what “dog” is in German. “Der Hund”: I hear the answer before I have time to think. I don't have a son. Do I?"
     effects: [{ set: defilad.hand-echo }]
     end: true
   palace-locked:
@@ -21,9 +21,44 @@ nodes:
     en: "Under the bench, a stack of leaflets. Each says the same: “Every minute counts. Don't wait.” On the back someone added in pencil: “Every cloud has a silver lining.”"
     end: true
   taras-arrive:
+    branch:
+      - { when: { flags: [teoria.ojciec] }, next: taras-back }
+      - { when: { flags: [teoria.zguba] }, next: taras-back }
+      - { when: { flags: [teoria.chlopiec] }, next: taras-back }
+      - { next: taras-roof }
+  taras-back:
+    say: "Trzydzieste piętro. Wiatr, maszt i ten sam głos. Moja teoria jest w notesie. Teraz trzeba ją sprawdzić."
+    en: "The thirtieth floor. Wind, the mast and the same voice. My theory is in the notebook. Now it has to be tested."
+    effects: [{ set: palac.voice-known }]
+    end: true
+  taras-roof:
     say: "Trzydzieste piętro. Wiatr. Pode mną całe miasto, ciemne jak zgaszona lampa. Przede mną maszt, a pod masztem… coś, co mówi moim głosem. Tu wszystko piszczy równo, jak zegar."
     en: "The thirtieth floor. Wind. Below me the whole city, dark as a lamp switched off. Ahead of me the mast, and under it… something that speaks with my voice. Up here everything beeps, steady, like a clock."
     effects: [{ set: palac.voice-known }]
+    next: taras-who
+  # he (and the player) commits to an answer before anything is confirmed (docs/story-twist.md, 13)
+  taras-who:
+    say: "Zanim zrobię krok, otwieram notes. Wszystkie tropy mówią to samo: ktoś zniknął, a ktoś inny na niego czeka. Kto zniknął?"
+    en: "Before I take a step I open my notebook. All the clues say the same: somebody is missing, and somebody else is waiting for him. Who is missing?"
+    ask: true
+    choices:
+      - { pl: "Ojciec. Zapomniał o synu. Ten ojciec to ja.", en: "The father. He forgot his son. That father is me.", next: taras-ojciec }
+      - { pl: "Syn. Zgubił się w drodze i to ja mam go znaleźć.", en: "The son. He got lost on the way, and I'm the one who has to find him.", next: taras-zguba }
+      - { pl: "Syn. I wydaje mi się, że to ja nim jestem.", en: "The son. And I think I am him.", next: taras-chlopiec }
+  taras-ojciec:
+    say: "Zapisuję: „Zniknął ojciec. Mówię, że nie mam syna, bo o nim zapomniałem.” Piszę atramentem, żeby się nie wycofać."
+    en: "I write: “The father is missing. I say I have no son because I have forgotten him.” I write it in ink, so that I can't back out."
+    effects: [{ set: teoria.ojciec }]
+    end: true
+  taras-zguba:
+    say: "Zapisuję: „Zniknął syn. Czyjś. Znajdę go na górze albo wcale.” Piszę atramentem, żeby się nie wycofać."
+    en: "I write: “The son is missing. Somebody's son. I'll find him up here or not at all.” I write it in ink, so that I can't back out."
+    effects: [{ set: teoria.zguba }]
+    end: true
+  taras-chlopiec:
+    say: "Zapisuję: „Zniknął syn. Za duży kapelusz, za długie rękawy, ulgowy bilet. To ja.” Brzmi to jak szaleństwo. Piszę atramentem."
+    en: "I write: “The son is missing. A hat too big, sleeves too long, a reduced ticket. It's me.” It sounds like madness. I write it in ink."
+    effects: [{ set: teoria.chlopiec }]
     end: true
   koniec-walka:
     say: "Głos milknie. Pierścienie gasną. Wygrałem. Sprawa zamknięta. Więc dlaczego to wciąż piszczy, równo, tuż przy moim uchu?"
@@ -37,12 +72,12 @@ nodes:
     end: true
   kartka-8:
     by: dziennik
-    say: "Dzień 41. To nie jest moje pismo. „Pan Adam Wolski pisze coraz lepiej. Wszystkie ćwiczenia zostały zrobione, powoli, ale starannie. Proszę nie szukać winnych: to nie była niczyja wina. Jutro zapytam pana, kim pan jest. Proszę być gotowym. A.L.”"
-    en: "Day 41. This isn't my handwriting. “Adam Wolski writes better and better. All the exercises have been done, slowly but carefully. Please don't look for anyone to blame: it was nobody's fault. Tomorrow I'll ask you who you are. Please be ready. A.L.”"
+    say: "Dzień 41. To nie jest moje pismo. „Bohater: Adam Wolski, tłumacz. Bardzo dobrze wymyślone. Wszystkie ćwiczenia zostały zrobione, powoli, ale starannie. Nie szukaj winnych: to nie była niczyja wina. Jutro zapytam, kim jesteś naprawdę. Bądź gotowy. A.L.”"
+    en: "Day 41. This isn't my handwriting. “The hero: Adam Wolski, translator. Very well imagined. All the exercises have been done, slowly but carefully. Don't look for anyone to blame: it was nobody's fault. Tomorrow I'll ask who you really are. Be ready. A.L.”"
     end: true
   dziennik-caly:
-    say: "Kartki pasują do siebie jak części klucza. Siedem stron to moje pismo, ósma nie. Ktoś czytał, co pisałem, i odpowiadał. A.L. Agnieszka Lis. „Dzień 41.” Nie dwadzieścia lat. Czterdzieści jeden dni. Ale czego?"
-    en: "The pages fit together like the parts of the key. Seven pages are my handwriting, the eighth isn't. Someone read what I wrote, and answered. A.L. Agnieszka Lis. “Day 41.” Not twenty years. Forty-one days. But forty-one days of what?"
+    say: "Kartki pasują do siebie jak części klucza. Siedem stron to moje pismo, ósma nie. Ktoś czytał, co pisałem, i odpowiadał. A.L. Agnieszka Lis. „Dzień 41.” Nie dwadzieścia lat. Czterdzieści jeden dni. Ale czego? I dlaczego pisze do mnie na „ty”?"
+    en: "The pages fit together like the parts of the key. Seven pages are my handwriting, the eighth isn't. Someone read what I wrote, and answered. A.L. Agnieszka Lis. “Day 41.” Not twenty years. Forty-one days. But forty-one days of what? And why does she write to me as if we were on first-name terms?"
     end: true
 
   # typed over white between the roof and the hospital bed (main.ts, wake), then the exam (exam.yaml)
@@ -53,26 +88,30 @@ nodes:
 
   # the ending, typed over white once he has said the boy's name (main.ts plays epilogue-1, -2, …)
   epilogue-1:
-    say: "Kuba. Ma dziesięć lat i moje oczy. Żółta czapka na wieszaku jest jego. Trzyma mnie za rękę tak mocno, jakbym mógł znowu odjechać."
-    en: "Kuba. He is ten and he has my eyes. The yellow hat on the stand is his. He holds my hand so tightly, as if I might leave again."
+    say: "Kuba. Mam dziesięć lat i oczy po tacie. Żółta czapka na wieszaku jest moja. Dlatego była ciepła. Tata trzyma mnie za rękę tak mocno, jakbym mógł znowu odjechać."
+    en: "Kuba. I'm ten and I have my dad's eyes. The yellow hat on the stand is mine. That's why it was warm. Dad holds my hand so tightly, as if I might leave again."
     end: true
   epilogue-2:
-    say: "Doktor Agnieszka Lis stoi przy łóżku. Obok niej monitor z jednym czerwonym światłem. Olbrzym nad rzeką. Czuwał nade mną czterdzieści jeden nocy."
-    en: "Doctor Agnieszka Lis is standing by the bed. Beside her, a monitor with one red light. The giant by the river. It watched over me for forty-one nights."
+    say: "Kapelusz, płaszcz, dziesięć języków, trzydzieste piętro: to wszystko jego. Kiedy zabrakło mi słów, pożyczyłem słowa taty. Były na mnie trochę za duże."
+    en: "The hat, the coat, the ten languages, the thirtieth floor: all of it is his. When I ran out of words I borrowed Dad's. They were a little too big for me."
     end: true
   epilogue-3:
-    say: "„Codziennie mówiłam panu to samo: proszę wrócić. Czekamy na pana.” Więc to był ten list. Bez znaczka, bez adresu. Podpis: jedna litera. L."
-    en: "“Every day I told you the same thing: please come back. We're waiting for you.” So that was the letter. No stamp, no address. Signed with one letter. L."
+    say: "Doktor Lis stoi przy łóżku. Obok niej monitor z jednym czerwonym światłem. Olbrzym nad rzeką. Czuwał nade mną czterdzieści jeden nocy."
+    en: "Doctor Lis is standing by the bed. Beside her, a monitor with one red light. The giant by the river. It watched over me for forty-one nights."
     end: true
   epilogue-4:
-    say: "Trzy bilety na niedzielę wciąż leżą w szufladzie. „Pojedziemy, tato? Policzymy krowy?” „Pojedziemy.” „I żadnych cygar, panie Adamie” — dodaje doktor Lis."
-    en: "Three tickets for Sunday are still lying in a drawer. “Will we go, Dad? Will we count the cows?” “We'll go.” “And no cigars, Adam,” adds Doctor Lis."
+    say: "„Codziennie mówiłam ci to samo: wróć. Czekamy na ciebie.” Więc to był ten list. Bez znaczka, bez adresu. Podpis: jedna litera. L."
+    en: "“Every day I told you the same thing: come back. We're waiting for you.” So that was the letter. No stamp, no address. Signed with one letter. L."
     end: true
   epilogue-5:
-    say: "Za oknem stoi Pałac Kultury. Przestało padać. Na korytarzu ktoś rozmawia przez telefon po ukraińsku. Rozumiem każde słowo."
-    en: "Outside the window stands the Palace of Culture. It has stopped raining. In the corridor someone is on the phone in Ukrainian. I understand every word."
+    say: "Trzy bilety na niedzielę wciąż leżą w szufladzie. Dwa normalne i jeden ulgowy. „Pojedziemy, tato? Policzymy krowy?” „Pojedziemy.” „I żadnych cygar pod oknem mojego oddziału, panie Adamie” — dodaje doktor Lis."
+    en: "Three tickets for Sunday are still lying in a drawer. Two full-price and one reduced. “Will we go, Dad? Will we count the cows?” “We'll go.” “And no cigars under my ward's window, Adam,” adds Doctor Lis."
     end: true
   epilogue-6:
-    say: "Nazywam się Adam Wolski. Jestem tłumaczem. Szukałem chłopca w żółtej czapce. A to on szukał mnie. Sprawa zamknięta."
-    en: "My name is Adam Wolski. I am a translator. I was looking for a boy in a yellow hat. And it was he who was looking for me. Case closed."
+    say: "Za oknem stoi Pałac Kultury. Przestało padać. Na korytarzu mama płacze do telefonu: „Powiedział, jak ma na imię.” Rozumiem każde słowo."
+    en: "Outside the window stands the Palace of Culture. It has stopped raining. In the corridor Mum is crying into the phone: “He said his name.” I understand every word."
+    end: true
+  epilogue-7:
+    say: "Nazywam się Kuba Wolski. Nie jestem detektywem. Szukałem chłopca w żółtej czapce i znalazłem go. Sprawa zamknięta."
+    en: "My name is Kuba Wolski. I'm not a detective. I was looking for a boy in a yellow hat, and I found him. Case closed."
     end: true

@@ -17,9 +17,9 @@ family:
   - { pl: "Tato, a ty znasz wszystkie słowa na świecie?", en: "Dad, do you know all the words in the world?", min: 0.4 }
 hospital:
   - { pl: "Siostro, kroplówka na trójce się kończy.", en: "Nurse, the drip in room three is running out.", min: 0.8 }
-  - { pl: "Ciśnienie sto czterdzieści na dziewięćdziesiąt. Proszę zapisać.", en: "Blood pressure a hundred and forty over ninety. Write it down, please.", min: 0.8 }
+  - { pl: "Ciśnienie sto pięć na sześćdziesiąt pięć. Proszę zapisać.", en: "Blood pressure a hundred and five over sixty-five. Write it down, please.", min: 0.8 }
   - { pl: "Proszę do niego mówić. On słyszy więcej, niż myślimy.", en: "Please talk to him. He hears more than we think.", min: 0.85 }
-  - { pl: "Pani doktor, rodzina czeka na korytarzu.", en: "Doctor, the family is waiting in the corridor.", min: 0.85 }
+  - { pl: "Pani doktor, rodzice czekają na korytarzu.", en: "Doctor, the parents are waiting in the corridor.", min: 0.85 }
   - { pl: "Następne ćwiczenia jutro o dziesiątej.", en: "The next exercises are tomorrow at ten.", min: 0.9 }
 # What a passer-by says when you speak to them: one short line, and they walk on. Everyday ways to end a talk
 # (A1–A2), through the same clarity; `dog` lines only from people walking a dog. A few, late, sound like a ward.
@@ -139,6 +139,7 @@ torch:
     mirka: { pl: "Niech pan zgasi, bo mi jabłka dojrzeją przed czasem!", en: "Turn it off, or my apples will ripen too early!" }
     jozef: { pl: "Za jasno, proszę pana. Śliwki wolą cień i ja też.", en: "Too bright, sir. Plums prefer the shade, and so do I." }
     witold: { pl: "Papier nie lubi światła. Proszę zgasić.", en: "Paper doesn't like light. Turn it off." }
+    chlopiec: { pl: "Fajna latarka. Tata ma taką samą.", en: "Cool torch. My dad has one just like it." }
     olgierd: { pl: "Gdyby pan to zgasił, kurzu byłoby tu o połowę mniej.", en: "If you turned that off, there'd be half as much dust in here." }
     konstanty: { pl: "Proszę zgasić! Przy takim świetle widać wszystkie moje błędy.", en: "Turn it off! In that light you can see all my mistakes." }
     roza-kawiarnia: { pl: "Gdybym chciała reflektora, zostałabym na scenie.", en: "If I'd wanted a spotlight, I'd have stayed on the stage." }

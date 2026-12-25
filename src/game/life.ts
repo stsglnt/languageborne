@@ -289,7 +289,7 @@ export class Life {
           for (let i = 0; i < 12; i++) {
             const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 7;
             const goal = new THREE.Vector3(player.x + Math.cos(a) * r, 0, player.z + Math.sin(a) * r);
-            if (this.collision.blocked(goal.x, goal.z, 0.4)) continue;
+            if (this.collision.blocked(goal.x, goal.z, 0.4) || this.crowds(goal.x, goal.z)) continue;
             const from = this.offscreen(player, goal);
             if (!from) continue;
             w.pos.copy(from); w.to = goal; w.pause = 2 + Math.random() * 6;
@@ -338,11 +338,16 @@ export class Life {
     return pick(spots);
   }
 
+  /** right in front of one of the townsfolk: nobody stops there, they would hide them */
+  private crowds(x: number, z: number): boolean {
+    return (this.def.npcs ?? []).some(n => Math.hypot(n.at[0] - x, n.at[1] - z) < 1.8);
+  }
+
   /** a free spot near a known walkable one */
   private free([x, z]: [number, number]): THREE.Vector3 | null {
     for (let i = 0; i < 20; i++) {
       const px = x + (Math.random() - 0.5) * 6, pz = z + (Math.random() - 0.5) * 6;
-      if (!this.collision.blocked(px, pz, 0.4) && !this.collision.lineBlocked(x, z, px, pz)) return new THREE.Vector3(px, 0, pz);
+      if (!this.collision.blocked(px, pz, 0.4) && !this.crowds(px, pz) && !this.collision.lineBlocked(x, z, px, pz)) return new THREE.Vector3(px, 0, pz);
     }
     return this.collision.blocked(x, z, 0.4) ? null : new THREE.Vector3(x, 0, z);
   }
@@ -365,7 +370,7 @@ export class Life {
       }
       if (x < this.x0 || x > this.x1 || z < this.z0 || z > this.z1) continue;
       if (Math.hypot(x - from.x, z - from.z) < min) continue;
-      if (this.collision.blocked(x, z, 0.4) || this.collision.lineBlocked(from.x, from.z, x, z)) continue;
+      if (this.collision.blocked(x, z, 0.4) || this.crowds(x, z) || this.collision.lineBlocked(from.x, from.z, x, z)) continue;
       return new THREE.Vector3(x, 0, z);
     }
     return null;

@@ -2,6 +2,8 @@
 
 Status: built, 2026-12-21 (branch `twist`). Replaces "an occupier came from the sky" as the world's premise.
 Section 9 (the boy in the yellow hat, the hospital exam): built, 2026-12-23. Where it differs from sections 3, 6 and 7b, section 9 wins.
+**Section 13 (the other side of the bed): built, 2026-12-25. The patient is the boy, not the father. It wins over everything above it: sections 0, 5, 6, 7b and 9 tell
+what is now the *false* story, the one the player is meant to work out and believe.**
 
 ## 0. The secret (never stated before the roof)
 
@@ -445,3 +447,74 @@ to wait than to look it in the face. Pan Bronisław's "forty years, or forty day
 **Where it is.** The nodes `train` and `brave` (and Pan Bronisław's `arrivals`) in people's dialogues, mostly after what they say when met again;
 the kiosk keeper says it first, in the first talk of the game. Passers-by too (`voices.yaml`). Pani Róża and Pan Edmund stay out of it:
 their twenty years have to be real for the red glove to work.
+
+## 13. The other side of the bed (the reveal turned round; built, 2026-12-25)
+
+Until now a careful player could work out the whole ending early: the hero is a father, he had a stroke, he has forgotten his son.
+That answer is now the **false story**. It explains almost everything, and it is wrong in one place.
+
+### 13.1 The truth, as a timeline
+
+1. Adam Wolski is a translator: ten languages, an office on the thirtieth floor of the Palace. His son Kuba is ten and loves detective novels.
+2. Tickets are bought for Sunday, for the three of them, to grandma's.
+3. At 14:37 Kuba has a stroke. It is very rare at his age. Mum calls the ambulance.
+4. Kuba lies in room three, the Palace in the window. He hears, but words mean nothing and none come out.
+5. Adam sits by the bed every day, in his long coat, his fedora on the stand beside Kuba's yellow hat. He reads him his book: a detective
+   comes by train to a strange city.
+6. Kuba, who has no words left, borrows his father's: the hat, the coat, the ten languages, the voice. In his head he is the detective.
+7. The levels A1 to B2 are his way back. On day 41 he answers his father's question: „Kuba”.
+
+### 13.2 The false story
+
+*The hero is the father. He had a stroke and forgot his son.* The player wants it to be true, because it makes „nie mam syna” a tragedy
+and gives them somebody to save. The hero denies the boy, everybody pities him, and the hat gets warmer.
+
+### 13.3 The detail that doesn't fit
+
+**He says he has no son, and he never remembers one.** Everything else comes back to him, but not that. It is not forgetting: it is true.
+And before that, in the first ten minutes: the ticket from the machine is „ulgowy”, the reduced one, for children.
+
+### 13.4 Clues that read both ways
+
+| Clue | Where | Read as the father | Read as the boy |
+|---|---|---|---|
+| The ticket is „ulgowy” | Centralna | a machine's mistake | a child's ticket |
+| The hat slips over his eyes | Centralna | a tired man, a wet hat | it is his father's |
+| „One for Mum, one for Dad” | the milk bar | a voice, and nobody there | how he is being fed |
+| The child's hat fits, and is warm | Praga | odd, a loose knit | it is his |
+| The sleeves are too long | Teresa | he has lost weight | it is his father's coat |
+| 105/65 | Kasia's radio, the monitor | a calm pulse | a child's blood pressure |
+| Pages lined in threes | the diary | any old notebook | a school exercise book |
+| A card: „Wolski J.” | the archive | the son's file, misplaced | his own |
+| Drawn „far too young” | Irena | flattery | she drew what she saw |
+| „The parents are waiting in the corridor” | the voices | somebody else's | his |
+| Two hands, one big, one small | the echo | his, and his son's | his father's, and his |
+| The boy at the stop | Podwale | the lost son | himself |
+| „You” as to a child | page 8, the doctor | she is a friend | he is ten |
+
+Rules for new lines: a clue must be true both ways, and nobody may lie. People may be wrong. Each step of the truth (he is a child; the clothes and
+the words are his father's; somebody sits by him) is told at least three times, and at least once where nobody can miss it.
+
+### 13.5 The boy at the stop
+
+He sits at the tram stop on Podwale until the first ride from there. „Mówię do niego codziennie, a on mnie nie słyszy” is
+true of both of them. The rest is a quiet place: rain, a bench, and nothing to win by staying.
+Strangers in the street don't stop in front of the townsfolk (`crowds` in `game/life.ts`), so that he can be seen.
+
+### 13.6 The answer is written down before it is known
+
+On the roof, before the Voice, he writes in ink who is missing: the father, who is him; the son, whom he must find; or the son, who is
+him. Nothing says which is right. It comes back three times: in the notebook, by the bed, and on the page after the ending.
+
+### 13.7 By the bed
+
+The doctor's first question is his name. *Adam Wolski* and *Kuba* are both taken down („Zapisano”), neither is called right. In the chair sits the
+man the player has been walking about as. The last question is the first one again, now from his father: „Synku… jak masz na imię?”
+The questions 4–10 practise what they did before; the father asks them instead of the boy.
+
+### 13.8 Where it is
+
+- **Flags:** `podwale.boy-met`, `teoria.ojciec`, `teoria.zguba`, `teoria.chlopiec`. A save from before has no theory, and loses nothing by it.
+- **The boy:** `b1/dialogues/chlopiec.yaml`, `maps/podwale.yaml`. **The theory:** `taras-who` in `b2/dialogues/narrator.yaml`; `when` on a line and
+  `theories` in `b2/exam.yaml`; `ui/ending.ts`. **The father:** `tata` in `maps/szpital.yaml`, with the hero's own figure.
+- **Left as they were:** the drawn pages (the opening and the two memories). They show what he imagines.

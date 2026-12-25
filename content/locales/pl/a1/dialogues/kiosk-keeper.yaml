@@ -51,12 +51,12 @@ nodes:
   gift:
     say: "Proszę, to dla pana. Może ludzie na górze wiedzą więcej."
     en: "Here, this is for you. Maybe the people upstairs know more."
-    effects: [{ give: bilet }, { slowa: 15 }, { set: centralna.met-kiosk }, { learn: [bilet, prosze] }]
+    effects: [{ give: bilet }, { slowa: 15 }, { set: centralna.met-kiosk }, { learn: [bilet, ulgowy, prosze] }]
     next: got-ticket
   got-ticket:
     by: narrator
-    say: "Daje mi bilet. Nie chce pieniędzy."
-    en: "She hands me a ticket. She doesn't want any money."
+    say: "Daje mi bilet. Nie chce pieniędzy. Na bilecie jest jedno słowo: „ulgowy”."
+    en: "She hands me a ticket. She doesn't want any money. There is one word on it: “reduced”."
     next: q-thanks
   q-thanks:
     test: greet-thank-you

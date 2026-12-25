@@ -49,8 +49,8 @@ nodes:
     pass: hand
     fail: wrong
   hand:
-    say: "No właśnie. Ale proszę popatrzeć na litery. To „A”, te długie ogonki… Czy pan zna ten charakter pisma?"
-    en: "Exactly. But look at the letters. That “A”, those long tails… Do you know this handwriting?"
+    say: "No właśnie. Ale proszę popatrzeć na litery. Papier w trzy linie, jak ze szkolnego zeszytu, i to „A”, te długie ogonki… Czy pan zna ten charakter pisma?"
+    en: "Exactly. But look at the letters. Paper ruled in three lines, as if from a school exercise book, and that “A”, those long tails… Do you know this handwriting?"
     next: q-said
   q-said:
     test: tadeusz-said
@@ -72,8 +72,8 @@ nodes:
     next: son
   # the one time someone speaks of a son: he denies it, not quite sure (docs/story-twist.md, 7b)
   son:
-    say: "Niedawno był tu jakiś chłopak w żółtej czapce. Pytał o słownik niemiecki, na prezent dla taty. Mówił, że tata wszystko zapomniał. Miał pana oczy."
-    en: "There was a boy in a yellow hat here not long ago. He asked about a German dictionary, as a present for his dad. He said his dad had forgotten everything. He had your eyes."
+    say: "Niedawno był tu jakiś chłopak w żółtej czapce. Pytał o słownik niemiecki, na prezent dla taty. A dla siebie wziął powieść o detektywie. Miał pana oczy."
+    en: "There was a boy in a yellow hat here not long ago. He asked about a German dictionary, as a present for his dad. And for himself he took a novel about a detective. He had your eyes."
     next: son-me
   son-me:
     by: ty

@@ -22,8 +22,8 @@ nodes:
     pass: stay
     fail: silence
   stay:
-    say: "Tłumacz, który chce wrócić… Po co? Tam na dole każde słowo boli. Każde trzeba wyciągać z gardła jak drzazgę. Gdybyś tu został…"
-    en: "A translator who wants to go back… What for? Down there every word hurts. You have to pull each one out of your throat like a splinter. If you stayed here…"
+    say: "Tłumacz? Skoro tak mówisz. Kapelusz tłumacza, płaszcz tłumacza… A wracać po co? Tam na dole każde słowo boli. Każde trzeba wyciągać z gardła jak drzazgę. Gdybyś tu został…"
+    en: "A translator? If you say so. A translator's hat, a translator's coat… And go back what for? Down there every word hurts. You have to pull each one out of your throat like a splinter. If you stayed here…"
     next: q-if
   q-if:
     test: glos-if

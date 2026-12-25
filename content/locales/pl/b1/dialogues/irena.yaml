@@ -68,6 +68,6 @@ nodes:
     en: "Hm. I think you're tired. Sit down, rest, and come back."
     retry: true
   again:
-    say: "Maluję dalej. Gdybym skończyła przed świtem, byłoby pięknie. Ale nie skończę. Wie pan, że pana też kiedyś narysowałam? Leżał pan i patrzył w sufit. Nie pamięta pan?"
-    en: "I keep painting. If I finished before dawn, it would be lovely. But I won't. Did you know I drew you once, too? You were lying down, looking at the ceiling. You don't remember?"
+    say: "Maluję dalej. Gdybym skończyła przed świtem, byłoby pięknie. Ale nie skończę. Wie pan, że pana też kiedyś narysowałam? Leżał pan i patrzył w sufit. Tylko wyszedł mi pan o wiele za młodo. Nie pamięta pan?"
+    en: "I keep painting. If I finished before dawn, it would be lovely. But I won't. Did you know I drew you once, too? You were lying down, looking at the ceiling. Only I made you come out far too young. You don't remember?"
     end: true

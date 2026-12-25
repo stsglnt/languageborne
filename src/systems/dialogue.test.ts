@@ -456,6 +456,48 @@ describe('the boy in the yellow hat (docs/story-twist.md, 9)', () => {
   });
 });
 
+describe('the other side of the bed (docs/story-twist.md, 13)', () => {
+  const names = (id: string) => id;
+  const run = async (id: string, start?: string, choice = 0, g = new GameState(freshSave('t', 0, 0))) => {
+    const ui = { ...scriptedUI({}), choose: async () => choice };
+    return { path: await runDialogue(c.dialogues.get(id)!, ui, g, c, names, start), g };
+  };
+  it('he commits to one of three answers on the roof, once, before the Voice', async () => {
+    const flags = c.exam!.theories!.map(t => t.flag);
+    for (const k of [0, 1, 2]) {
+      const { path, g } = await run('narrator', 'taras-arrive', k);
+      expect(path).toContain('taras-who');
+      expect(flags.filter(f => g.has(f))).toEqual([flags[k]]);
+      expect(g.has('palac.voice-known')).toBe(true);
+      expect((await run('narrator', 'taras-arrive', 0, g)).path).toEqual(['taras-arrive', 'taras-back']);
+    }
+  });
+  it('the boy waits at the stop on the only street to the Palace, sits with him or not, and never says his name', async () => {
+    const boy = c.maps.get('podwale')!.npcs!.find(n => n.id === 'chlopiec')!;
+    expect(boy.look!.hat).toBeUndefined();
+    for (const k of [0, 1]) {
+      const { path, g } = await run('chlopiec', undefined, k);
+      expect(path.includes('stay')).toBe(k === 0);
+      expect(path.at(-1)).toBe('name');
+      expect(g.has('podwale.boy-met')).toBe(true);
+    }
+    for (const n of Object.values(c.dialogues.get('chlopiec')!.nodes)) expect(n.say ?? '').not.toMatch(/Kub|szpital|łóżk|udar/);
+  });
+  it('the clues that it is the boy lie on the only way through: the ticket, the hat, the high window, the card', () => {
+    const say = (d: string, n: string) => c.dialogues.get(d)!.nodes[n].say!;
+    expect(say('kiosk-keeper', 'got-ticket')).toContain('ulgowy');
+    expect(say('narrator', 'intro-arrive')).toContain('Kapelusz znowu spada mi na oczy');
+    expect(say('narrator', 'echo-tickets')).toContain('wysoko');
+    expect(say('witold', 'card')).toContain('Wolski J.');
+  });
+  it('nobody tells him he is right that he is Adam, or that he is a child, before the bed', () => {
+    for (const d of c.dialogues.values()) for (const [id, n] of Object.entries(d.nodes)) {
+      if (/^(epilogue|taras)/.test(id)) continue;
+      expect(n.say ?? '', `${d.id}:${id}`).not.toMatch(/panie Adamie|Mam dziesięć lat|jesteś dzieckiem|Wolski A\./);
+    }
+  });
+});
+
 describe('missing words: a puzzle gives them back (content/puzzles.yaml)', () => {
   const talk = (id: string, flags: string[], items: string[] = []) => {
     const g = new GameState(freshSave('t', 0, 0));

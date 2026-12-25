@@ -115,8 +115,8 @@ nodes:
     en: "A tunnel. Light. The seat next to me is empty."
     next: seat-after
   seat-after:
-    say: "Był tam, a potem już go nie było. Kuba. Mam to imię na końcu języka, jakbym wołał je tysiąc razy. Gdybym miał syna, przecież bym go nie zapomniał… Prawda?"
-    en: "He was there, and then he wasn't. Kuba. The name is on the tip of my tongue, as if I'd called it a thousand times. If I had a son, surely I wouldn't have forgotten him… Would I?"
+    say: "Był tam, a potem już go nie było. Kuba. Mam to imię na końcu języka, jakbym słyszał je tysiąc razy. Gdybym miał syna, przecież bym go nie zapomniał… Prawda?"
+    en: "He was there, and then he wasn't. Kuba. The name is on the tip of my tongue, as if I'd heard it a thousand times. If I had a son, surely I wouldn't have forgotten him… Would I?"
     end: true
   note-stare:
     say: "W skrzynce stary przewodnik po Warszawie. Na marginesie ktoś napisał moim pismem: „Gdybyś tu wrócił, idź do Pałacu.”"

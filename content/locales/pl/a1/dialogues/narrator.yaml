@@ -126,8 +126,8 @@ nodes:
     end: true
   # what surfaces later, on its own, from what people told him (docs/story-twist.md, 7b); each is heard once
   echo-tickets:
-    say: "Trzy bilety. Jeden dla mnie. A dwa? Pamiętam okno w pociągu. Ktoś mały liczył krowy. Nie wiem kto."
-    en: "Three tickets. One for me. And the other two? I remember a train window. Someone small was counting cows. I don't know who."
+    say: "Trzy bilety. Jeden dla mnie. A dwa? Pamiętam okno w pociągu. Było wysoko. Ktoś mały liczył krowy. Nie wiem kto."
+    en: "Three tickets. One for me. And the other two? I remember a train window. It was high up. Someone small was counting cows. I don't know who."
     effects: [{ set: srodmiescie.tickets-echo }]
     end: true
   note-cat:
@@ -164,8 +164,8 @@ nodes:
     en: "A note from a neighbour: “Buy bread and a kilo of apples. A friend's coming this evening. We have to talk.”"
     end: true
   intro-arrive:
-    say: "Warszawa Centralna. Zegar na peronie stoi: czternasta trzydzieści siedem. Szukam kogoś, kto jeszcze mówi po polsku."
-    en: "Warszawa Centralna. The platform clock has stopped: 14:37. I'm looking for someone who still speaks Polish."
+    say: "Warszawa Centralna. Zegar na peronie stoi: czternasta trzydzieści siedem. Kapelusz znowu spada mi na oczy. Szukam kogoś, kto jeszcze mówi po polsku."
+    en: "Warszawa Centralna. The platform clock has stopped: 14:37. My hat keeps slipping down over my eyes. I'm looking for someone who still speaks Polish."
     end: true
   # he took the train, and it came in at the same station (centralna.yaml, timetable.back)
   train-back:
@@ -208,8 +208,8 @@ nodes:
     en: "Sweet cheese. Hot butter. Compote like at grandma's. For a moment nothing is lost."
     next: bar-je-2
   bar-je-2:
-    say: "Ktoś mówi cicho: „Jeszcze jeden kęs.” Patrzę w bok. Nikogo tam nie ma."
-    en: "Someone says quietly: “One more bite.” I look to the side. There's nobody there."
+    say: "Ktoś mówi cicho: „Jeszcze jeden kęs. Za mamę, za tatę.” Patrzę w bok. Nikogo tam nie ma."
+    en: "Someone says quietly: “One more bite. One for Mum, one for Dad.” I look to the side. There's nobody there."
     effects: [{ unset: bar.served }, { set: bar.fed }, { heal: true }]
     end: true
 

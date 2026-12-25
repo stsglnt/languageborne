@@ -35,6 +35,8 @@ interface TestBase {
   explain?: string;
   /** no hint and no correction: he has to know it himself */
   secret?: boolean;
+  /** a right answer is only taken down, not called true: what he says there need not be so */
+  noted?: boolean;
 }
 /** pick one; the FIRST option is the correct one (options are shuffled on screen) */
 export interface ChoiceTest extends TestBase { type: 'choice'; options: string[] }
@@ -145,7 +147,7 @@ export interface Voices { family: VoiceLine[]; hospital: VoiceLine[]; passers?: 
   /** what people say when he talks to them with his torch on: by dialogue id (one line, or several to pick from), and passers-by */ torch?: { people: Record<string, VoiceLine | VoiceLine[]>; passers: VoiceLine[] } }
 
 /** the talk by the hospital bed (exam.yaml), run by systems/exam.ts */
-export interface ExamLine { by: string; pl: string; en: string }
+export interface ExamLine { by: string; pl: string; en: string; /** said only if this holds */ when?: Condition }
 export interface ExamStep {
   lines?: ExamLine[];
   /** only the first time, not when he tries again */
@@ -159,6 +161,8 @@ export interface ExamStep {
   /** said after a right answer */
   right?: ExamLine[];
 }
-export interface ExamDef { mercy: number; pages: number; clarity: number[]; steps: ExamStep[]; early: ExamLine[]; slip: ExamLine[]; lost: ExamLine[] }
+export interface ExamDef { mercy: number; pages: number; clarity: number[]; steps: ExamStep[]; early: ExamLine[]; slip: ExamLine[]; lost: ExamLine[];
+  /** what he may have written down on the roof, before anything was confirmed, and whether it was so (ui/ending.ts) */
+  theories?: { flag: string; pl: string; en: string; right: boolean }[] }
 
 export interface LangMeta { code: string; name: string; nameEn: string; diacritics: Record<string, string> }

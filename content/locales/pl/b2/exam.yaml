@@ -1,7 +1,8 @@
-# The last boss (src/systems/exam.ts, src/game/ward.ts): the talk by the hospital bed. He is asked who he is, then the boy
-# reads out the therapist's cards. Every mistake makes their words come apart; one too many and he slips back.
-# Nobody says the boy's name here (docs/story-twist.md, 9): the last question is for it.
+# The last boss (src/systems/exam.ts, src/game/ward.ts): the talk by the hospital bed, and the reveal (docs/story-twist.md, 13).
+# The patient is not the father but the boy. The doctor takes down whatever name he gives first, without judging it; the
+# last question is the same one again. Nobody says his name in this room before he does.
 # `mercy`: mistakes he survives; `pages`: and with every page of the diary. `clarity`: how clear people's words are after 1, 2, … mistakes
+# `when` on a line: said only if it holds (what he wrote down on the roof)
 mercy: 3
 pages: 4
 clarity: [0.72, 0.5, 0.28, 0.12]
@@ -9,69 +10,85 @@ clarity: [0.72, 0.5, 0.28, 0.12]
 steps:
   - once: true
     lines:
-      - { by: lekarka, pl: "…Panie Adamie? Słyszy mnie pan? Proszę nie zasypiać. Proszę na mnie spojrzeć.", en: "…Adam? Can you hear me? Please don't fall asleep. Please look at me." }
-      - { by: narrator, pl: "Znam ten głos. Słyszałem go na placu. Słyszałem go wszędzie.", en: "I know that voice. I heard it in the square. I heard it everywhere." }
-      - { by: lekarka, pl: "Zadam panu kilka pytań. Spokojnie. Mamy czas.", en: "I'm going to ask you a few questions. Take it easy. We have time." }
+      - { by: lekarka, pl: "…Słyszysz mnie? Nie zasypiaj. Popatrz na mnie.", en: "…Can you hear me? Don't fall asleep. Look at me." }
+      - { by: narrator, pl: "Znam ten głos. Słyszałem go na placu. Słyszałem go wszędzie. Tylko dlaczego mówi do mnie na „ty”?", en: "I know that voice. I heard it in the square. I heard it everywhere. But why does she speak to me as you would to a friend, or a child?" }
+      - { by: lekarka, pl: "Zadam ci kilka pytań. Spokojnie. Mamy czas.", en: "I'm going to ask you a few questions. Take it easy. We have time." }
   - tests: [lis-name]
     right:
-      - { by: lekarka, pl: "Bardzo dobrze. Proszę się rozejrzeć. Białe światło, łóżko, ten dźwięk.", en: "Very good. Please look around. The white light, the bed, that sound." }
+      - { by: lekarka, pl: "Dobrze, że mówisz. Do tego pytania jeszcze wrócimy. Teraz się rozejrzyj. Białe światło, łóżko, ten dźwięk.", en: "It's good that you're talking. We'll come back to that question. Now look around. The white light, the bed, that sound." }
   - tests: [lis-where]
     right:
-      - { by: lekarka, pl: "Tak. A pamięta pan, co się stało? O czternastej trzydzieści siedem?", en: "Yes. And do you remember what happened? At 14:37?" }
+      - { by: lekarka, pl: "Tak. A pamiętasz, co się stało? O czternastej trzydzieści siedem?", en: "Yes. And do you remember what happened? At 14:37?" }
   - tests: [lis-what]
+    right:
+      - { by: lekarka, pl: "Tak, udar. W twoim wieku zdarza się bardzo rzadko. Ale się zdarza.", en: "Yes, a stroke. At your age it happens very rarely. But it does happen." }
   - once: true
     whole: true
     lines:
-      - { by: narrator, pl: "Ktoś siedzi przy moim łóżku. Mały. A w rogu, na wieszaku, wisi kurtka i żółta czapka.", en: "Someone is sitting by my bed. Someone small. And in the corner, on a stand, hang a jacket and a yellow hat." }
-      - { by: chlopiec, pl: "Tato? To ja. Miałeś udar. Mama zadzwoniła po karetkę i przywieźli cię tutaj.", en: "Dad? It's me. You had a stroke. Mum called an ambulance and they brought you here." }
-      - { by: chlopiec, pl: "Byłeś tu cały czas. Ja też. Codziennie. Mówiłem do ciebie, a ty patrzyłeś w sufit.", en: "You were here the whole time. So was I. Every day. I talked to you, and you looked at the ceiling." }
+      - { by: narrator, pl: "W moim wieku? Patrzę na swoje ręce na kołdrze. Są małe.", en: "At my age? I look at my hands on the blanket. They are small." }
+      - { by: narrator, pl: "Na wieszaku w rogu wisi żółta czapka, a obok niej kapelusz. Przy łóżku siedzi mężczyzna w długim płaszczu. Znam tę twarz. Widziałem ją w każdej kałuży w tym mieście.", en: "On the stand in the corner hangs a yellow hat, and beside it a fedora. By the bed sits a man in a long coat. I know that face. I saw it in every puddle in that city." }
+      - { by: tata, pl: "Synku? To ja, tata. Miałeś udar. Mama zadzwoniła po karetkę i przywieźli cię tutaj.", en: "Son? It's me, Dad. You had a stroke. Mum called an ambulance and they brought you here." }
+      - { by: narrator, when: { flags: [teoria.ojciec] }, pl: "Zapisałem atramentem: „Ojciec to ja”. Nie. Ojciec siedzi obok. Wszystkie tropy były prawdziwe, tylko czytałem je od złej strony.", en: "I wrote in ink: “The father is me.” No. The father is sitting beside me. Every clue was true, I just read them from the wrong side." }
+      - { by: narrator, when: { flags: [teoria.zguba] }, pl: "Zapisałem atramentem: „Znajdę go na górze albo wcale”. Znalazłem. Szukałem go w całym mieście, a on nosił mój kapelusz.", en: "I wrote in ink: “I'll find him up here or not at all.” I found him. I searched the whole city for him, and he was wearing my hat." }
+      - { by: narrator, when: { flags: [teoria.chlopiec] }, pl: "Zapisałem atramentem: „To ja”. Miałem rację. Za duży kapelusz, za długie rękawy, ulgowy bilet. To nie było szaleństwo.", en: "I wrote in ink: “It's me.” I was right. A hat too big, sleeves too long, a reduced ticket. It wasn't madness." }
+      - { by: narrator, pl: "Wszystkim mówiłem, że nie mam syna. Nikt mi nie wierzył. A to była prawda.", en: "I told everyone I have no son. Nobody believed me. And it was the truth." }
+      - { by: tata, pl: "Byłeś tu cały czas. Ja też. Codziennie. Mówiłem do ciebie, a ty patrzyłeś w sufit.", en: "You were here the whole time. So was I. Every day. I talked to you, and you looked at the ceiling." }
+      - { by: tata, pl: "Czytałem ci twoją książkę. Tę o detektywie, który przyjeżdża do obcego miasta.", en: "I read you your book. The one about the detective who comes to a strange city." }
       - { by: narrator, pl: "Żadnego pociągu. Żadnej sprawy. Tylko on i jego głos.", en: "No train. No case. Only him and his voice." }
-      - { by: chlopiec, pl: "Pani doktor mówi, że słowa wracają, kiedy się ich używa. Mam tu twoje karty z ćwiczeniami. Spróbuj ze mną. Proszę.", en: "The doctor says words come back when you use them. I've got your exercise cards here. Try with me. Please." }
+      - { by: tata, pl: "Pani doktor mówi, że słowa wracają, kiedy się ich używa. Mam tu twoje karty z ćwiczeniami. Spróbuj ze mną. Proszę.", en: "The doctor says words come back when you use them. I've got your exercise cards here. Try with me. Please." }
   - lines:
-      - { by: chlopiec, pl: "Pierwsza karta. Dokończ zdanie, dobrze?", en: "The first card. Finish the sentence, OK?" }
+      - { by: tata, pl: "Pierwsza karta. Dokończ zdanie, dobrze?", en: "The first card. Finish the sentence, OK?" }
     tests: [exam-if-1, exam-if-2]
   - tests: [exam-passive-1, exam-passive-2]
     right:
-      - { by: chlopiec, pl: "Dobrze! Sam bym tego nie wiedział.", en: "Good! I wouldn't have known that myself." }
+      - { by: tata, pl: "Dobrze! Sam bym tego lepiej nie przetłumaczył.", en: "Good! I couldn't have translated that better myself." }
   - lines:
-      - { by: chlopiec, pl: "Tyle osób tu było, tato. Wszystko zapisywałem. Policzysz ze mną?", en: "So many people were here, Dad. I wrote it all down. Will you count with me?" }
+      - { by: tata, pl: "Tyle osób tu było, synku. Wszystko zapisywałem. Policzysz ze mną?", en: "So many people were here, son. I wrote it all down. Will you count with me?" }
     tests: [exam-people-1, exam-people-2]
   - lines:
-      - { by: chlopiec, pl: "A pamiętasz, co mówiła pani doktor? Powiedz to swoimi słowami.", en: "And do you remember what the doctor said? Say it in your own words." }
+      - { by: tata, pl: "A pamiętasz, co mówiła pani doktor? Powiedz to swoimi słowami.", en: "And do you remember what the doctor said? Say it in your own words." }
     tests: [exam-reported-1, exam-reported-2]
   - lines:
-      - { by: chlopiec, pl: "Czytałem ci tę książkę o detektywie. Tę, którą kiedyś ty czytałeś mnie.", en: "I read you that book about the detective. The one you used to read to me." }
+      - { by: tata, pl: "Został nam ostatni rozdział. Nie chciałem go czytać bez ciebie.", en: "We have one chapter left. I didn't want to read it without you." }
     tests: [exam-aspect-1, exam-aspect-2]
   - tests: [exam-idiom-1, exam-idiom-2]
     right:
-      - { by: chlopiec, pl: "Nawet pani od niemieckiego!", en: "Even the German teacher!" }
+      - { by: tata, pl: "Nawet pani od niemieckiego!", en: "Even the German teacher!" }
   - lines:
-      - { by: chlopiec, pl: "Tato… słyszałeś mnie? Wtedy, kiedy spałeś?", en: "Dad… did you hear me? Back when you were asleep?" }
+      - { by: tata, pl: "Synku… słyszałeś mnie? Wtedy, kiedy spałeś?", en: "Son… did you hear me? Back when you were asleep?" }
     tests: [exam-participle-1, exam-participle-2]
   - lines:
-      - { by: lekarka, pl: "Prawie koniec, panie Adamie. Teraz coś do mnie. Oficjalnie, jak dawniej.", en: "Almost done, Adam. Now something to me. Formally, like in the old days." }
+      - { by: lekarka, pl: "Prawie koniec. Teraz powiedz coś do mnie. Grzecznie, jak do pani w szkole.", en: "Almost done. Now say something to me. Politely, as you would to a teacher." }
     tests: [exam-formal-1, exam-formal-2]
   - lines:
-      - { by: narrator, pl: "Chłopiec odkłada karty. Patrzy na żółtą czapkę na wieszaku i długo nic nie mówi.", en: "The boy puts the cards away. He looks at the yellow hat on the stand and says nothing for a long time." }
-      - { by: chlopiec, pl: "Tato… a jak ja mam na imię?", en: "Dad… and what's my name?" }
+      - { by: lekarka, pl: "Zostało jeszcze pierwsze pytanie.", en: "There's still the first question." }
+      - { by: narrator, pl: "Tata odkłada karty. Patrzy na żółtą czapkę na wieszaku i długo nic nie mówi.", en: "Dad puts the cards away. He looks at the yellow hat on the stand and says nothing for a long time." }
+      - { by: tata, pl: "Synku… jak masz na imię?", en: "Son… what's your name?" }
     tests: [exam-son]
     must: true
     right:
-      - { by: kuba, pl: "Tak. Tato, tak! Mamo! Mamo, on mówi!", en: "Yes. Dad, yes! Mum! Mum, he's talking!" }
+      - { by: kuba, pl: "Kuba. Mam na imię Kuba.", en: "Kuba. My name is Kuba." }
+      - { by: tata, pl: "Tak. Tak, synku! Kochanie, chodź tu szybko! On mówi!", en: "Yes. Yes, son! Darling, come here, quick! He's talking!" }
 
-# what is said after the 1st, 2nd, … mistake: by the doctor alone while the boy hasn't spoken yet
+# what is said after the 1st, 2nd, … mistake: by the doctor alone while his father hasn't spoken yet
 early:
-  - { by: lekarka, pl: "Nic nie szkodzi. Proszę się nie spieszyć.", en: "It doesn't matter. Take your time." }
-  - { by: lekarka, pl: "Proszę patrzeć na mnie, panie Adamie. Proszę zostać z nami.", en: "Please look at me, Adam. Please stay with us." }
-  - { by: lekarka, pl: "Panie Adamie, ktoś tu na pana czeka. Proszę nie zasypiać!", en: "Adam, someone here is waiting for you. Please don't fall asleep!" }
+  - { by: lekarka, pl: "Nic nie szkodzi. Nie spiesz się.", en: "It doesn't matter. Take your time." }
+  - { by: lekarka, pl: "Patrz na mnie. Zostań z nami.", en: "Look at me. Stay with us." }
+  - { by: lekarka, pl: "Ktoś tu na ciebie czeka. Nie zasypiaj!", en: "Someone here is waiting for you. Don't fall asleep!" }
 slip:
-  - { by: chlopiec, pl: "Nic nie szkodzi, tato. Próbuj dalej.", en: "It doesn't matter, Dad. Keep trying." }
-  - { by: lekarka, pl: "Proszę patrzeć na mnie, panie Adamie. Proszę zostać z nami.", en: "Please look at me, Adam. Please stay with us." }
-  - { by: chlopiec, pl: "Tato? Tato, nie zasypiaj. Tato, proszę cię!", en: "Dad? Dad, don't fall asleep. Dad, please!" }
-  - { by: chlopiec, pl: "Tato! Popatrz na mnie! Tato!", en: "Dad! Look at me! Dad!" }
+  - { by: tata, pl: "Nic nie szkodzi, synku. Próbuj dalej.", en: "It doesn't matter, son. Keep trying." }
+  - { by: lekarka, pl: "Patrz na mnie. Zostań z nami.", en: "Look at me. Stay with us." }
+  - { by: tata, pl: "Synku? Synku, nie zasypiaj. Proszę cię!", en: "Son? Son, don't fall asleep. Please!" }
+  - { by: tata, pl: "Synku! Popatrz na mnie! Synku!", en: "Son! Look at me! Son!" }
 
 # lost: what he hears in the dark
 lost:
   - { by: narrator, pl: "Ich słowa się rozsypują. Znowu jest ciemno i cicho.", en: "Their words fall apart. It's dark and quiet again." }
   - { by: narrator, pl: "Ktoś mówi bardzo daleko: „Jeszcze nie. Jutro spróbujemy znowu.”", en: "Someone very far away says: “Not yet. We'll try again tomorrow.”" }
-  - { by: narrator, pl: "A potem kobiecy głos, z okna albo z korytarza: „Kuba! Chodź, tata musi odpocząć.”", en: "And then a woman's voice, from a window or a corridor: “Kuba! Come on, Dad needs to rest.”" }
+  - { by: narrator, pl: "A potem kobiecy głos, z okna albo z korytarza: „Adam, chodź. Kuba musi odpocząć.”", en: "And then a woman's voice, from a window or a corridor: “Adam, come on. Kuba needs to rest.”" }
+
+# what he wrote down on the roof, for the page after the ending: which of the three it was, and whether it was so
+theories:
+  - { flag: teoria.ojciec, pl: "Zniknął ojciec, a ja nim jestem.", en: "The father is missing, and I am him.", right: false }
+  - { flag: teoria.zguba, pl: "Zniknął syn, a ja mam go znaleźć.", en: "The son is missing, and I have to find him.", right: false }
+  - { flag: teoria.chlopiec, pl: "Zniknął syn, a ja nim jestem.", en: "The son is missing, and I am him.", right: true }

@@ -171,7 +171,7 @@ export class DialogueBox implements DialogueUI {
       const r = await this.typedTest(t, foot);
       ok = r.ok; expected = r.expected; exact = r.exact;
     }
-    await this.verdict(ok, exact, t.secret && !ok ? null : expected, t.explain);
+    await this.verdict(ok, exact, t.secret && !ok ? null : expected, t.explain, t.noted);
     return ok;
   }
 
@@ -239,10 +239,10 @@ export class DialogueBox implements DialogueUI {
     });
   }
 
-  private async verdict(ok: boolean, exact: boolean, expected: string | null, explain?: string) {
+  private async verdict(ok: boolean, exact: boolean, expected: string | null, explain?: string, noted = false) {
     audio.play(ok ? 'good' : 'bad');
     const body = ok
-      ? `<div class="stamp good">Zgadza się</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected ?? '')}</b></div>`}`
+      ? `<div class="stamp good">${noted ? 'Zapisano' : 'Zgadza się'}</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected ?? '')}</b></div>`}`
       : `<div class="stamp bad">Błąd</div>${expected === null ? '' : `<div class="note">Poprawnie: <b>${esc(expected)}</b></div>`}${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
     this.frame('Sprawdzian', body, '<span class="dlg-next">▸</span>', 'slip');
     await this.waitKey();

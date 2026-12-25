@@ -53,8 +53,8 @@ nodes:
 
   # someone who knew him; he's sure it's a mistake (docs/story-twist.md, 7b)
   tickets:
-    say: "Pan i trzy bilety. W niedzielę, tak? Ja pamiętam liczby."
-    en: "You, and three tickets. On Sunday, was it? I remember numbers."
+    say: "Pan i trzy bilety. Dwa normalne i jeden ulgowy. W niedzielę, tak? Ja pamiętam liczby."
+    en: "You, and three tickets. Two full-price and one reduced. On Sunday, was it? I remember numbers."
     next: tickets-me
   tickets-me:
     by: ty

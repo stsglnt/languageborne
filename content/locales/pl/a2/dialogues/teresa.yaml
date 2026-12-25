@@ -45,6 +45,16 @@ nodes:
     say: "Pani Teresa trzyma wełnę w dłoni i długo na nią patrzy. Druty stoją."
     en: "Pani Teresa holds the wool in her hand and looks at it for a long time. The needles have stopped."
     effects: [{ take: welna }, { set: praga.wool-done }, { slowa: 35 }, { learn: [welna, klebek, szalik, kapliczka] }]
+    next: sleeves
+  # the coat isn't his (docs/story-twist.md, 13)
+  sleeves:
+    say: "A pana rękawy? Za długie. Ten płaszcz ktoś uszył dla wyższego pana. Mogę je skrócić."
+    en: "And your sleeves? Too long. Somebody made this coat for a taller man. I can take them up."
+    next: sleeves-me
+  sleeves-me:
+    by: ty
+    say: "Dziękuję, nie trzeba. Lubię go takim, jaki jest."
+    en: "Thank you, there's no need. I like it the way it is."
     next: story
   story:
     say: "Z takiej samej wełny zrobiłam kiedyś rękawiczki. Przyszedł młody pan, był bardzo zakochany. Chciał, żebym w środku zrobiła numer: siedem."

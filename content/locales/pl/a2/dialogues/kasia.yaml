@@ -80,8 +80,8 @@ nodes:
     next: numbers
   numbers:
     by: narrator
-    say: "Potem w radiu szumi. Z szumu wychodzą liczby, spokojny kobiecy głos: „…sto czterdzieści na dziewięćdziesiąt… siedemdziesiąt dwa… stabilny…” Zapisuję je w notesie. To może być szyfr."
-    en: "Then the radio hisses. Numbers come out of the hiss, a calm woman's voice: “…a hundred and forty over ninety… seventy-two… stable…” I write them down in my notebook. It could be a code."
+    say: "Potem w radiu szumi. Z szumu wychodzą liczby, spokojny kobiecy głos: „…sto pięć na sześćdziesiąt pięć… siedemdziesiąt dwa… stabilny…” Zapisuję je w notesie. To może być szyfr."
+    en: "Then the radio hisses. Numbers come out of the hiss, a calm woman's voice: “…a hundred and five over sixty-five… seventy-two… stable…” I write them down in my notebook. It could be a code."
     next: after
   after:
     say: "Słyszysz? Ludzie odpowiadają. Ale on też słyszy. Ten olbrzym za rzeką… odwrócił głowę."

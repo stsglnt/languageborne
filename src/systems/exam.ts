@@ -24,12 +24,13 @@ export const clarityAfter = (exam: ExamDef, slips: number) => (slips ? exam.clar
 /** true: awake; false: lost */
 export async function runExam(exam: ExamDef, ui: DialogueUI, state: GameState, c: Content, run: ExamRun): Promise<boolean> {
   let slips = 0;
-  /** the boy has spoken to him (on a new try he long has) */
-  let boy = run.attempt > 0;
+  /** his father has spoken to him (on a new try he long has) */
+  let dad = run.attempt > 0;
   const say = async (lines: ExamLine[] = [], whole = false) => {
     for (const l of lines) {
+      if (!state.check(l.when)) continue;
       const clear = whole ? 1 : clarityAfter(exam, slips);
-      boy ||= l.by === 'chlopiec';
+      dad ||= l.by === 'tata';
       if (clear === 1) state.meet(wordsIn(l.pl, c));
       run.speaks?.(l.by);
       // his own thoughts stay whole; once others' words are mostly gone there is nothing left to translate
@@ -52,7 +53,7 @@ export async function runExam(exam: ExamDef, ui: DialogueUI, state: GameState, c
       slips++;
       run.slipped?.(slips);
       if (slips > run.mercy) { ui.close(); return false; }
-      const words = boy ? exam.slip : exam.early;
+      const words = dad ? exam.slip : exam.early;
       await say([words[Math.min(slips, words.length) - 1]]);
       if (!s.must) break;
     }

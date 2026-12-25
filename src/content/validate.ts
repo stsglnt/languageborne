@@ -200,9 +200,10 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
   }
 
   if (c.exam) {
-    const { steps, early, slip, lost, clarity, mercy, pages } = c.exam;
+    const { steps, early, slip, lost, clarity, mercy, pages, theories } = c.exam;
     for (const t of steps.flatMap(s => s.tests ?? [])) if (!c.tests.has(t)) err('exam', `unknown test "${t}"`);
-    for (const l of [...steps.flatMap(s => [...(s.lines ?? []), ...(s.right ?? [])]), ...early, ...slip, ...lost]) { pl('exam', l.pl); if (!l.en) err('exam', `"${l.pl}" has no English`); }
+    for (const l of [...steps.flatMap(s => [...(s.lines ?? []), ...(s.right ?? [])]), ...early, ...slip, ...lost]) { pl('exam', l.pl); cond('exam', l.when); if (!l.en) err('exam', `"${l.pl}" has no English`); }
+    for (const t of theories ?? []) { flag('exam theories', t.flag); pl('exam theories', t.pl); }
     if (clarity.length < Math.max(mercy, pages) || slip.length < Math.max(mercy, pages)) err('exam', 'every mistake he survives needs its `clarity` and its `slip` line');
   }
 

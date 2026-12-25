@@ -55,6 +55,17 @@ props:
 triggers:
   - { id: arrive-line, kind: narrate, at: [8, -7], radius: 1.6, node: podwale-arrive, when: { notFlags: [stare.tram-ridden] } }
 
+npcs:
+  # the boy, at the open end of the stop (its other wall hides whoever sits there), until the first ride from here; his hat is in the traveler's pocket (docs/story-twist.md, 13)
+  - id: chlopiec
+    name: Chłopiec
+    at: [3.65, -0.15]
+    facing: 0
+    seat: 0.45
+    when: { flags: [praga.hat-found], notFlags: [stare.tram-ridden] }
+    look: { model: kuba, height: 0.86, young: 1.13 }
+    dialogue: chlopiec
+
 checkpoints:
   - { id: przystanek-podwale, at: [4.6, 1.6], name: Podwale, seat: { at: [4.6, -0.15], facing: 0, h: 0.45 } }
 

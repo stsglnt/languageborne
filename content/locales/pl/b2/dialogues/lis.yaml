@@ -10,8 +10,8 @@ nodes:
       - { when: { flags: [defilad.lis-done] }, next: again }
       - { next: hello }
   hello:
-    say: "Przepraszam… panie profesorze? Nie, to niemożliwe. Pan mnie nie poznaje? Pracowaliśmy razem przez sześć lat. Nad LEKSYKONEM. Na trzydziestym piętrze."
-    en: "Excuse me… Professor? No, it can't be. You don't recognise me? We worked together for six years. On LEKSYKON. On the thirtieth floor."
+    say: "Przepraszam… panie profesorze? Ten kapelusz, ten płaszcz… Nie, to niemożliwe. Pan mnie nie poznaje? Pracowaliśmy razem przez sześć lat. Nad LEKSYKONEM. Na trzydziestym piętrze."
+    en: "Excuse me… Professor? That hat, that coat… No, it can't be. You don't recognise me? We worked together for six years. On LEKSYKON. On the thirtieth floor."
     next: name
   name:
     by: ty
@@ -40,17 +40,17 @@ nodes:
     en: "I'm from Warsaw. I live in Mokotów, on Puławska. The day… I don't know. Every clock in the city says 14:37."
     next: orient-quiet
   orient-quiet:
-    say: "Tak. Dobrze. Bardzo dobrze, panie Adamie."
-    en: "Yes. Good. Very good, Adam."
+    say: "Tak. Dobrze. Bardzo dobrze. Zupełnie jakbym słyszała Adama Wolskiego. Jego słowa, jego ton."
+    en: "Yes. Good. Very good. It's exactly like listening to Adam Wolski. His words, his tone."
     next: orient-name
   orient-name:
     by: ty
-    say: "Adamie? Skąd pani wie, jak mam na imię? Ja sam nie byłem pewien."
-    en: "Adam? How do you know my first name? I wasn't sure of it myself."
+    say: "Adam Wolski? A więc tak się nazywam. Sam nie byłem pewien."
+    en: "Adam Wolski? So that's my name. I wasn't sure of it myself."
     next: work
   work:
-    say: "Wszyscy pytają, kto to zrobił. Kto zbudował maszynę. Ludzie mówią o chorobie, o karze, o maszynie… A pan? Jak by pan to powiedział, nie mówiąc kto?"
-    en: "Everyone asks who did it. Who built the machine. People talk about an illness, a punishment, a machine… And you? How would you put it, without saying who?"
+    say: "Tego nie powiedziałam. Zapiszmy: „tak uważa”. Ale wróćmy do sprawy. Wszyscy pytają, kto to zrobił. Kto zbudował maszynę. Ludzie mówią o chorobie, o karze, o maszynie… A pan? Jak by pan to powiedział, nie mówiąc kto?"
+    en: "I didn't say that. Let's put down: “so he believes”. But back to the case. Everyone asks who did it. Who built the machine. People talk about an illness, a punishment, a machine… And you? How would you put it, without saying who?"
     next: q-passive
   q-passive:
     test: lis-passive

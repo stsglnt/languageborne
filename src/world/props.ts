@@ -1627,7 +1627,7 @@ const builders: Record<string, Builder> = {
     return { colliders: [], anchors: [], occluder: false };
   },
 
-  /** a coat stand with a child's jacket and his yellow hat on it; faces +z */
+  /** a coat stand with a child's jacket and his yellow hat on it, and his father's fedora; faces +z */
   coatstand(_def, g) {
     const wood = new THREE.MeshStandardMaterial({ color: 0x4a3324, roughness: 0.6 });
     const rod = (r: number, l: number, x: number, y: number, z: number, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 16), wood); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true; g.add(m); };
@@ -1648,7 +1648,9 @@ const builders: Record<string, Builder> = {
     // the hat, on the side arm nearer the bed
     const h = hat('bobble', KUBA);
     h.position.set(-0.165, 1.62, 0.01); h.rotation.set(0.12, 0.3, 0.22); h.scale.multiplyScalar(1.05);
-    g.add(h);
+    const his = hat('fedora', '#3b322b', '#17120f');
+    his.position.set(0.17, 1.63, 0.01); his.rotation.set(0.1, -0.3, -0.24);
+    g.add(h, his);
     return { colliders: [], anchors: [], occluder: false };
   },
 
