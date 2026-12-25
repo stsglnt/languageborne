@@ -3,7 +3,7 @@
   type: typed
   prompt: "Oddajesz mu okulary. Co mówisz?"
   hint: "You hand him his glasses. What does one say when giving something?"
-  answers: ["proszę", "proszę bardzo", "proszę pana"]
+  answers: ["proszę", "proszę bardzo", "proszę, to dla pana", "proszę, to pana okulary"]
   oneOf: ["dziękuję", "przepraszam", "proszę"]
   words: [prosze, okulary]
 

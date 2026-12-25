@@ -57,10 +57,10 @@
   type: typed
   prompt: "Kasia pyta: „Co będziesz robić jutro?” Odpowiedz całym zdaniem."
   hint: "Kasia asks “What will you do tomorrow?” Answer with a whole sentence: “Tomorrow I'll be broadcasting.”"
-  answers: ["jutro będę nadawać", "będę nadawać jutro", "będę nadawać"]
+  answers: ["jutro będę nadawać", "będę nadawać jutro", "będę nadawać", "jutro będę nadawał", "będę nadawał jutro", "będę nadawał", "jutro będę nadawała", "będę nadawała jutro", "będę nadawała"]
   use: ["jutro", "być", "nadawać"]
   words: [bede, nadawac, jutro]
-  explain: "The future of an imperfective verb: będę + infinitive (będę nadawać)."
+  explain: "The future of an imperfective verb: będę + infinitive (będę nadawać). będę nadawał (a woman: nadawała) means the same."
 
 - id: basia-kilo
   type: order
@@ -94,6 +94,7 @@
   prompt: "Legitymacja: „Henryk Nowak. Kontroler biletów.” Przeczytaj mu: ułóż zdanie."
   hint: "The ID card: “Henryk Nowak. Ticket inspector.” Read it to him: “You were a ticket inspector.” (formal)"
   answer: "Pan był kontrolerem biletów."
+  also: ["Był pan kontrolerem biletów."]
   extra: ["kontroler", "jest"]
   words: [byl, kontroler]
   explain: "być + the instrumental for jobs: był kontrolerem."

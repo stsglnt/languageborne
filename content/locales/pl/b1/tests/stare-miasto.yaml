@@ -6,7 +6,7 @@
   prompt: "Pani Irena mówi, skąd wzięło się to miasto. Ułóż zdanie."
   hint: "Pani Irena says where this town came from: “After the war they rebuilt the Old Town from paintings.”"
   answer: "Po wojnie odbudowali Stare Miasto z obrazów."
-  also: ["Po wojnie odbudowali z obrazów Stare Miasto.", "Stare Miasto odbudowali po wojnie z obrazów."]
+  also: ["Po wojnie odbudowali z obrazów Stare Miasto.", "Stare Miasto odbudowali po wojnie z obrazów.", "Po wojnie Stare Miasto odbudowali z obrazów.", "Stare Miasto po wojnie odbudowali z obrazów."]
   extra: ["odbudowywali", "obrazy"]
   words: [wojna, odbudowac, obraz]
   explain: "odbudowali: perfective, the job got done. z + genitive plural: z obrazów."

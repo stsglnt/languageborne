@@ -15,7 +15,7 @@ topics:
 
 words:
   # greetings
-  - { id: dzien-dobry, pl: dzień dobry, en: "good morning, hello (formal)", topic: greetings, ex: "Dzień dobry, pani!", exEn: "Hello, madam!" }
+  - { id: dzien-dobry, pl: dzień dobry, en: "good morning, hello (formal)", topic: greetings, ex: "Dzień dobry pani!", exEn: "Hello, madam!" }
   - { id: dobry-wieczor, pl: dobry wieczór, en: good evening, topic: greetings, ex: "Dobry wieczór, panie Janie.", exEn: "Good evening, Mr Jan." }
   - { id: czesc, pl: cześć, en: "hi, bye (informal)", topic: greetings, ex: "Cześć, Marta!", exEn: "Hi, Marta!" }
   - { id: do-widzenia, pl: do widzenia, en: goodbye (formal), topic: greetings, ex: "Do widzenia, do jutra.", exEn: "Goodbye, see you tomorrow." }

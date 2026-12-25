@@ -121,7 +121,7 @@
   type: typed
   prompt: "„Bałeś się?” — „Nie. Nie trzymałem języka za ___. Po prostu go zgubiłem.”"
   hint: "“Were you afraid?” “No. I wasn't holding my tongue (literally: behind my teeth). I simply lost it.”"
-  answers: ["zębami"]
+  answers: ["zębami", "za zębami"]
   use: ["ząb"]
   words: [jezyk-za-zebami]
   explain: "za + instrumental: za zębami."
