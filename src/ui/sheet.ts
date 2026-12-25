@@ -1,23 +1,25 @@
 // The comic. The opening is one paper page: each press inks in the next panel, and the ones before it stay. What comes back
-// to him later is a single panel in the dark. The words are lettered in the art (each language
-// has its own pages); the English
-// lies over the picture in a caption box, only while "en" is on.
+// to him later is a single panel in the dark. The words are lettered in the art, in Polish. Another language
+// lies over that lettering in a box of the same place; the English is in a caption box of its own, only while "en" is on.
 // A click or Space/Enter/E goes on, T is the English, Escape skips the rest.
 import { audio } from '../audio/audio';
 import { enButton, toggleEnglish } from './english';
 import { esc } from './format';
-import { tr } from '../systems/lang';
+import { lang, tr } from '../systems/lang';
 
 export interface Panel { image: string; pl: string; en: string }
 
 /** pictures lettered at the foot, not at the top: the English goes just above that */
 const LOW = /\/(2|cows|seat)\.jpg$/;
 
+/** the words in the language that is played, over the Polish ones (a line for each who speaks) */
+const over = (p: Panel) => (lang === 'pl' ? '' : `<p class="over over-${/(\w+)\.jpg$/.exec(p.image)?.[1] ?? ''}" lang="${lang}">${esc(p.pl).replace(/ (?=–\s)/g, '<br>')}</p>`);
+
 export function sheet(host: HTMLElement, panels: Panel[]): Promise<void> {
   const el = document.createElement('div');
   el.className = panels.length > 1 ? 'sheet' : 'sheet one';
   el.innerHTML = `<div class="sheet-page">${panels.map(p => `
-    <figure class="${LOW.test(p.image) ? 'low' : ''}" aria-hidden="true"><div class="sheet-art"><img src="${esc(p.image)}" alt="${esc(p.pl)}"></div>
+    <figure class="${LOW.test(p.image) ? 'low' : ''}" aria-hidden="true"><div class="sheet-art"><img src="${esc(p.image)}" alt="${lang === 'pl' ? esc(p.pl) : ''}">${over(p)}</div>
       <figcaption lang="en">${esc(p.en)}</figcaption></figure>`).join('')}</div>
     <div class="sheet-foot">${enButton()}<button type="button" class="sheet-next" tabindex="-1">${tr('dalej')} <small lang="en">next</small> <i>▸</i></button></div>`;
   host.append(el);

@@ -74,9 +74,17 @@ span.word.kept { text-decoration: underline; text-decoration-color: var(--red); 
 .sheet .on .sheet-art { visibility: visible; }
 .sheet-art img { display: block; width: 100%; height: 100%; clip-path: inset(0 0 100% 0); filter: contrast(1.6) brightness(1.5) grayscale(1); }
 .sheet .on img { clip-path: inset(0); filter: none; transition: clip-path .65s cubic-bezier(.3, .7, .3, 1), filter 1s ease .15s; }
+/* another language over the Polish lettering: each box covers it (in parts of the picture) and grows if the text needs more */
+.sheet-art { container-type: inline-size; }
+.over { position: absolute; left: 0; right: 0; top: 0; min-height: 20.4%; box-sizing: border-box; display: flow-root; margin: 0; padding: 1.7cqw 2.4cqw 1.2cqw; background: #faefd6; border-bottom: 2px solid #14110d; color: #14110d; font: 700 max(3.2cqw, 13px)/1.24 var(--type); }
+.over-2, .over-cows, .over-seat { top: auto; bottom: 0; min-height: 11.7%; border-bottom: 0; border-top: 2px solid #14110d; }
+.over-3 { right: auto; width: 67%; min-height: 35.5%; border-right: 2px solid #14110d; }
+.over-4 { min-height: 16.8%; }
+.over-cows { min-height: 10.2%; }
 .sheet figcaption { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 9px 12px 6px; background: #f7efd6; border: 2px solid #14110d; color: #14110d; font: 700 clamp(14px, 1.15vw, 18px)/1.35 var(--type); visibility: hidden; }
 /* lettering at the foot of the picture: just above it, off his face */
 .sheet .low figcaption { bottom: calc(var(--h) * var(--w) * .12 + 6px); }
+.sheet .low .sheet-art:has(.over) + figcaption { bottom: calc(var(--h) * var(--w) * .18 + 6px); }
 .sheet .on figcaption { visibility: visible; animation: lbIn .3s; }
 .sheet-foot { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 14px; box-sizing: border-box; min-height: var(--foot); padding: 4px max(18px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); background: #d8cdb3; }
 .sheet-next { min-height: 36px; padding: 4px 0 2px; border: 0; background: none; color: inherit; font: 18px/1 var(--type); cursor: pointer; }

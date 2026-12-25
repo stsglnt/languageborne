@@ -113,7 +113,7 @@ The start screen asks which language to learn (`src/systems/lang.ts`; the game's
 - **Garbled signs and speech** follow the language's own spelling (`src/systems/aphasia.ts`).
 - **Why French in Warsaw:** the family speaks it at home, and it is the language the book was read to him in. The passers-by wonder about it; the exam and the epilogue give the answer.
 - **A new Polish line needs a French one.** `npm run check` lists what is missing, and `src/content/french.test.ts` fails until it is there (the game would show the Polish).
-- **Comic pages** with lettering are in `public/comic/fr/`, made by `scripts/comic-fr.py`.
+- **The comic** is one set of pictures, lettered in Polish. Another language's words lie over that lettering as text (`over` in `src/ui/sheet.ts`, the places in `game.css`): a new page needs a place there too.
 - **Saves:** each language has its own. In the browser under its own key; on the server in the player's one document, the Polish save at the top as always and the others under `langs` (`src/platform/sync.ts`).
 - **A third language:** its code in `LANGS`, a folder in `content/locales/`, a file like `src/content/fr.ts` in `packs.ts`, its garbling in `aphasia.ts`, and its texts on the start screen (`src/landing.ts`, `index.html`).
 

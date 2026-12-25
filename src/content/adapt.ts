@@ -55,11 +55,7 @@ export function adapt(base: Content, raw: Pack, missing: (where: string, pl: str
   const own = <T>(x: T): T => walk(x, (s, k) => (['en', 'exEn', 'hint', 'explain'].includes(k) ? s : set(s)));
   const strings = Object.fromEntries(Object.entries(raw.strings).map(([k, v]) => [k, set(v)]));
 
-  // (the comic is lettered in the language: its pages are in a folder of their own)
-  const comic = (s: string) => s.replace('/comic/', `/comic/${code}/`);
-
   const shared = <T>(x: T, where: string): T => walk(x, (s, key) => {
-    if (key === 'comic') return comic(s);
     if (!TEXT.has(key) || isId(key, s)) return s;
     if (key === 'en') return strings[s] ?? english(s);
     if (strings[s] !== undefined) return strings[s];
@@ -83,7 +79,7 @@ export function adapt(base: Content, raw: Pack, missing: (where: string, pl: str
       const w = words[nid], o = typeof w === 'string' ? { say: w } : w ?? {}, where = `dialogue ${id}:${nid}`;
       if (n.say && !o.say) missing(where, n.say);
       const out = { ...n };
-      if (n.image) out.image = comic(n.image);
+      if (n.image) out.image = n.image;
       if (n.say) { out.say = set(o.say ?? n.say); out.en = o.en ?? english(n.en ?? ''); }
       if (n.choices) out.choices = n.choices.map((c, i) => {
         const t = o.choices?.[i];
