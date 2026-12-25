@@ -1,5 +1,5 @@
 // The last boss: the talk by the hospital bed (content/locales/<lang>/<level>/exam.yaml). Every wrong answer is a slip, and
-// what people say comes apart a little more; one slip too many and he is lost. The screen is behind DialogueUI and the
+// what people say comes apart a little more (never what leads into a question); one slip too many and he is lost. The screen is behind DialogueUI and the
 // hooks, so this runs in tests without a browser.
 import type { Content } from '../content';
 import type { ExamDef, ExamLine } from '../content/types';
@@ -39,17 +39,19 @@ export async function runExam(exam: ExamDef, ui: DialogueUI, state: GameState, c
       run.speaks?.(null);
     }
   };
-  for (const s of exam.steps) {
+  for (const [i, s] of exam.steps.entries()) {
     if (s.once && run.attempt) continue;
-    await say(s.lines, s.whole);
+    // what leads into a question is part of it: always spelled right, however many slips
+    await say(s.lines, s.whole || !!s.tests);
     if (!s.tests) continue;
+    const next = exam.steps[i + 1], leads = !!next?.tests && !next.lines;
     const t = c.tests.get(s.tests[run.attempt % s.tests.length])!;
     // (the name is the one thing he cannot do without: it is asked until he says it, or is lost)
     for (;;) {
       const ok = await ui.test(t);
       state.testResult(t.id, ok, t.words ?? []);
       // (once he has said the name, every word is whole again)
-      if (ok) { if (s.must) run.slipped?.(0); await say(s.right, s.must); break; }
+      if (ok) { if (s.must) run.slipped?.(0); await say(s.right, s.must || leads); break; }
       slips++;
       run.slipped?.(slips);
       if (slips > run.mercy) { ui.close(); return false; }

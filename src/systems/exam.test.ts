@@ -45,12 +45,22 @@ describe('the exam by the bed', () => {
   });
   it('their words come apart with every mistake', async () => {
     const whole = (await play([])).said, broken = (await play([false, false, false])).said;
-    const last = (s: [string, string, string][]) => s.filter(x => x[1] !== 'Tak. Tak, synku! Kochanie, chodź tu szybko! On mówi!' && x[0] === 'tata').at(-1)!;
-    expect(last(whole)[1]).toBe('Synku… jak masz na imię?');
-    expect(last(broken)[1]).not.toBe(last(whole)[1]);
-    expect(last(broken)[2]).toBe('');
+    // (what he says between two questions: about the German teacher)
+    const chat = whole.find(s => s[2].includes('German teacher'))!;
+    expect(broken.map(s => s[1])).not.toContain(chat[1]);
+    expect(broken.some(s => s[0] === 'tata' && s[2] === '')).toBe(true);
     const ks = [0, 1, 2, 3, 4].map(n => clarityAfter(exam, n));
     expect([...ks].sort((a, b) => b - a)).toEqual(ks);
+  });
+  it('what leads into a question is never misspelled', async () => {
+    const said = (await play([false, false, false])).said.map(s => s[1]);
+    const leads = exam.steps.flatMap((s, i) => [...(s.tests ? s.lines ?? [] : []), ...(s.tests && exam.steps[i + 1]?.tests && !exam.steps[i + 1].lines ? s.right ?? [] : [])]);
+    expect(leads.map(l => l.pl).join()).toContain('Tyle osób tu było');
+    // (the first three were answered wrong, so nobody said what follows a right answer there)
+    const unsaid = exam.steps.slice(0, 4).flatMap(s => s.right ?? []);
+    for (const l of leads) if (!unsaid.includes(l)) expect(said).toContain(l.pl);
+    const later = (await play([false, true, true])).said.map(s => s[1]);
+    for (const l of exam.steps[2].right!) expect(later).toContain(l.pl);
   });
   it('his father says nothing before he is seen, and what happened reaches him whole', async () => {
     const { said } = await play([false, false, false]);

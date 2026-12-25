@@ -349,7 +349,7 @@ was I. Every day.*) „Pani doktor mówi, że musisz mówić. Spróbuj. Proszę.
 Questions 4–10 get a second version each, so that trying again isn't only remembering the answers.
 
 **Mistakes.** He slips a little with each one: the room darkens from the edges, the beep slows, and what people say goes
-through `garble` at a lower clarity (`clarity` in `exam.yaml`). The question itself always stays readable, and so does the
+through `garble` at a lower clarity (`clarity` in `exam.yaml`). The question itself always stays readable, with the lines that lead into it, and so does the
 boy's explanation of the stroke. A right answer doesn't win any of it back, except the last one: the name makes every word whole.
 Until the boy has spoken, only the doctor comments on mistakes. The **fourth** mistake (the fifth with all eight pages) drops him into the void.
 
