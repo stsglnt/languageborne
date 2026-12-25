@@ -52,7 +52,8 @@
 .prompt.on button { pointer-events: auto; }
 .prompt button.now { opacity: 1; border-bottom-color: var(--red); }
 .prompt button:hover { opacity: 1; }
-.prompt .more { margin-left: 10px; opacity: .55; }
+/* how to change between them: on a line of its own, or it reads as one more thing to do */
+.prompt .more { flex-basis: 100%; text-align: center; font-size: 12px; opacity: .55; }
 @media (pointer: coarse) {
   .prompt button { padding: 12px 14px; }
   .prompt button:hover:not(.now) { opacity: .55; }

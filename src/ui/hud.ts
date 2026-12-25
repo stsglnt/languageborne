@@ -130,7 +130,7 @@ export class Hud {
   private shown = '';
 
   /** a quiet hint at the bottom when something can be used, or else `idle`. Where there are several things to do they stand
-   *  side by side, the one E does brighter: Q goes through them, and each can be clicked. With `touch` there are no keys
+   *  side by side, the one E does brighter: Q goes through them (said on a line below), and each can be clicked. With `touch` there are no keys
    *  to name, and one thing alone needs no hint (that is what the button is for) */
   setPrompt(p: { actions: string[]; at: number; hit: string | null } | null, touch: boolean, idle: string | null) {
     const many = !!p && p.actions.length > 1;
