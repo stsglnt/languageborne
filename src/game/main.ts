@@ -19,6 +19,7 @@ import { Hud } from '../ui/hud';
 import { PuzzleWindow } from '../ui/puzzle/window';
 import { Journal } from '../ui/journal';
 import { Settings } from '../ui/settings';
+import { AdminTravel } from '../ui/admintravel';
 import { startGrain } from '../ui/grain';
 import { prologue } from '../ui/prologue';
 import { ending } from '../ui/ending';
@@ -33,6 +34,7 @@ import { find } from '../world/finds';
 import { prefetch, preload } from '../actors/people';
 import { settled } from '../platform/files';
 import { inArea } from '../world/collision';
+import { beside, stopsOf, type Place } from '../world/places';
 import { Arrival } from './arrival';
 import { Departure } from './departure';
 import type { Loading } from './boot';
@@ -74,7 +76,9 @@ export async function boot(loading: Loading) {
   if (loaded.checkpoint && !c.maps.has(loaded.checkpoint.map)) loaded.checkpoint = null;
   const state = new GameState(loaded);
   kept.adopt(loaded.words);
-  state.onEvent = e => events.push(e);
+  /** the owner jumped somewhere with the Admin button: from then on neither the save nor the stats hear of anything */
+  let testing = false;
+  state.onEvent = e => { if (!testing) events.push(e); };
   // an older save that is already past what a puzzle opens is never sent back to it
   for (const p of c.puzzles.values()) if (!state.has(p.flag) && p.past?.some(k => state.check(k))) state.set(p.flag);
   // (nor to the tram that now runs to where it already is)
@@ -125,7 +129,7 @@ export async function boot(loading: Loading) {
   const snapshot = (): SaveState => ({ ...state.s, map: world.id, pos: { x: player.pos.x, z: player.pos.z, facing: player.facing }, words: kept.list });
   /** a new game was asked for: nothing of this one may be written any more */
   let leaving = false;
-  const save = () => { if (!leaving) saves.save(snapshot()); };
+  const save = () => { if (!leaving && !testing) saves.save(snapshot()); };
   let dirty = false, saveTimer = 0, traveling = false, cinematic = false;
   const dress = () => { player.model.black = state.coat === 'czarny-plaszcz'; };
   dress();
@@ -182,9 +186,13 @@ export async function boot(loading: Loading) {
     engine.rig.focus.copy(player.pos);
     fired.clear();
     state.s.map = def.id;
-    events.push({ kind: 'region', id: def.id });
+    if (!testing) events.push({ kind: 'region', id: def.id });
   };
-  const travel = async (to: string, x: number, z: number, facing: number) => {
+  const putBy = (place: Place) => {
+    player.place(...beside(place, world.map.collision, world.map.def.exits));
+    engine.rig.focus.copy(player.pos);
+  };
+  const travel = async (to: string, x: number, z: number, facing: number, place?: Place) => {
     if (traveling) return;
     traveling = true;
     // nothing reaches him here any more: struck down on the way out, he would wake up at this map's beginning on the next one
@@ -198,6 +206,7 @@ export async function boot(loading: Loading) {
     fade.classList.add('wait');
     await Promise.race([people, new Promise(r => setTimeout(r, 5000))]);
     enter(to, x, z, facing);
+    if (place) putBy(place);
     save();
     // it stays dark until everything is there and runs smoothly; nobody does anything meanwhile
     world.busy = true;
@@ -229,11 +238,33 @@ export async function boot(loading: Loading) {
   settings.setVolumes(audio.volume);
   settings.setSound(!audio.muted);
   audio.onMute = m => settings.setSound(!m);
+  let admin: AdminTravel | null = null;
+  const addAdmin = () => {
+    admin = new AdminTravel(hudEl, stopsOf(c.maps, c.startMap, id => c.puzzles.get(id)?.title ?? id));
+    admin.onOpen = () => audio.play('page');
+    // the page opens again from the save as it was before the first jump
+    admin.onEnd = () => location.reload();
+    admin.onGo = async (map, place) => {
+      admin!.close();
+      if (world.busy || world.dead || traveling || cinematic) return;
+      if (!testing) { save(); testing = true; admin!.testing(); }
+      if (engine.rig.thirdPerson) engine.rig.exitThirdPerson();
+      // on this map already: no need to build it again (its name does that)
+      if (place && world.id === map) { putBy(place); return; }
+      const { at, facing } = c.maps.get(map)!.spawn;
+      await travel(map, ...at, facing ?? 0, place);
+      // there is nothing to walk about in by the bed: the exam begins
+      if (map === 'szpital') await bedside();
+    };
+  };
+  if (import.meta.env.DEV) addAdmin();
+  else void api?.me().then(me => { if (me?.is_owner) addAdmin(); });
   addEventListener('keydown', e => {
     if (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement && e.target.type !== 'range')) audio.toggleMute();
     // Escape always closes the settings, also when a talk or a scene began behind them
     if (e.code === 'Escape' && settings.open) { settings.close(); return; }
-    if (dialogue.open || puzzle.isOpen || cinematic) return;
+    if (e.code === 'Escape' && admin?.open) { admin.close(); return; }
+    if (dialogue.open || puzzle.isOpen || cinematic || admin?.open) return;
     if (e.code === 'Tab' && !settings.open) { e.preventDefault(); audio.play('page'); journal.toggle(snapshot()); }
     if (e.code === 'Escape') { if (journal.open) journal.close(); else settings.toggle(); }
   });
@@ -268,11 +299,11 @@ export async function boot(loading: Loading) {
   const frame = () => {
     const dt = Math.min(clock.getDelta(), 1 / 20);
     t += dt;
-    const blocked = world.busy || world.dead || journal.open || settings.open || traveling || cinematic;
+    const blocked = world.busy || world.dead || journal.open || settings.open || !!admin?.open || traveling || cinematic;
     input.enabled = !blocked;
     hudEl.classList.toggle('ui-open', blocked);
     // he stands still while he reads: a walk to where he clicked must not go on behind the notebook
-    if ((journal.open || settings.open) && !cinematic) player.walkTo(null);
+    if ((journal.open || settings.open || admin?.open) && !cinematic) player.walkTo(null);
     const intents = input.poll();
     const basis = engine.rig.groundBasis();
     const move = maze ? maze.steer(intents.stick) : basis.up.clone().multiplyScalar(intents.stick.y).addScaledVector(basis.right, intents.stick.x);
@@ -314,7 +345,7 @@ export async function boot(loading: Loading) {
       if (stepT <= 0) { stepT = player.speed > 2.6 ? 1.25 : 0.78; audio.play('step'); }
     } else stepT = 0.3;
     audio.duck(dialogue.open || journal.open || puzzle.isOpen);
-    world.paused = journal.open || settings.open;
+    world.paused = journal.open || settings.open || !!admin?.open;
     world.update(dt, t);
     // (in the dark it fades with every other lamp: see render/darkness)
     key.position.set(player.pos.x + 1.2, 2.6, player.pos.z + 1.4);

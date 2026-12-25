@@ -16,6 +16,7 @@ copy `.env.example` to `.env.local` and fill in the publishable Supabase key.
 ## Controls
 
 - **Keyboard:** WASD or arrows to walk, Space (held) to run, F to switch the torch on or off, R to attack (with the torch), E to talk, sit on a bench, rest at a kiosk or check a locked door, Tab for the notebook (words and cases), M to mute, Esc for the settings (sound, keys, new game), C to toggle the third-person camera (testing).
+- **Admin** (under the settings button; only the owner's account, and local development): jump to any map, person, puzzle or boss. From the first jump nothing is saved; "Back to my save" reloads the real one.
 - **Dialogue:** Space, Enter, E or a click continues; T or the EN button shows the English line; 1–3 pick an answer; in word-order tests the number keys pick tiles and Backspace takes the last one back.
 - **Mouse:** left click on the ground walks there, right click attacks toward the cursor.
 - **Words:** English is off until you press "en" (or T while somebody talks); it then stays on everywhere until you press it again. Click a word in a conversation to keep it in the notebook ("Moje słowa") with its sentence; click it again to take it out.

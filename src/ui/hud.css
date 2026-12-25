@@ -35,6 +35,14 @@
 .settings dd { margin: 0; }
 .settings kbd { display: inline-block; min-width: 24px; padding: 3px 5px 1px; box-sizing: border-box; text-align: center; font: 700 13px/16px var(--type); border: 1px solid rgba(232,226,212,.45); border-bottom-width: 2px; border-radius: 3px; }
 .settings .new.sure { color: #e0695d; }
+/* the owner's Admin button and its list of places (ui/admintravel) */
+.settings-btn.admin-btn { top: calc(max(14px, env(safe-area-inset-top)) + 36px); }
+.admin-travel .settings-card { width: min(640px, 100%); }
+.admin-travel p { margin: 0 0 12px; font-size: 15px; color: #a8a295; }
+.admin-travel .end { color: #e0695d; }
+.admin-travel section { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 4px 0; border-top: 1px solid rgba(232,226,212,.16); }
+.admin-travel .map { flex-basis: 100%; font-weight: 700; }
+.admin-travel .place { min-height: 32px; font-size: 14px; color: #a8a295; }
 
 .notices { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); display: grid; gap: 4px; justify-items: center; pointer-events: none; }
 .notice { font-family: var(--type); font-size: 17px; color: var(--ink); text-align: center; text-shadow: 0 1px 3px #000, 0 0 12px #000;
