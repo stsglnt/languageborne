@@ -17,3 +17,13 @@ h1 span { color: var(--muted); }
 .who { min-height: 1.4em; margin: 0; font-size: 14px; }
 .who button { margin-left: 6px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; text-decoration: underline; }
 footer { position: relative; text-align: center; padding: 24px; font-size: 13px; }
+/* which language: two big words side by side, the picked one inked and underlined */
+.langs { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 26px 0 0; padding: 0; border: 0; min-width: 0; }
+.langs legend { padding: 0; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+.langs label { position: relative; display: grid; grid-template-columns: auto auto; column-gap: 12px; align-items: baseline; padding: 6px 0 8px; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s; }
+.langs input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.langs b { grid-row: span 2; font-family: var(--sign); font-weight: 500; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; letter-spacing: .04em; }
+.langs span, .langs i { font-size: 13px; font-style: normal; line-height: 1.25; }
+.langs label:hover { color: var(--ink); }
+.langs label:has(:checked) { color: var(--ink); border-color: var(--red); }
+.langs label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }

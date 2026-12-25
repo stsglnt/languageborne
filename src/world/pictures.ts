@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 // The two pictures that come in pieces (docs/puzzles.md): the torn tram map and the skyline on the book spines.
 // Drawn once into a canvas; the puzzle window cuts it up, and the poster on the wall shows it torn.
+import { tr } from '../systems/lang';
 import { scramble } from '../systems/puzzles';
 
 const cache = new Map<string, HTMLCanvasElement>();
@@ -40,13 +41,13 @@ function tramMap(c: HTMLCanvasElement) {
   const stop = (x: number, y: number, name: string, dx = 18, dy = -16, size = 27) => {
     g.fillStyle = '#efe7d2'; g.strokeStyle = '#2a2621'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.stroke();
     g.font = `600 ${size}px Oswald, 'Arial Narrow', sans-serif`; g.lineWidth = 7; g.strokeStyle = '#d9cfb4'; g.fillStyle = '#2a2621';
-    g.strokeText(name, x + dx, y + dy); g.fillText(name, x + dx, y + dy);
+    g.strokeText(tr(name), x + dx, y + dy); g.fillText(tr(name), x + dx, y + dy);
   };
   stop(230, 400, 'CENTRUM', -130, 46); stop(330, 110, 'RYNEK', 20, 36); stop(230, 520, 'HOTEL', 24, 12); stop(110, 640, 'DWORZEC', 24, 14);
   stop(745, 360, 'PRAGA', 20, 34); stop(860, 250, 'BAZAR', -112, 10); stop(860, 120, 'ZOO', -70, 10);
   g.font = "600 92px Oswald, 'Arial Narrow', sans-serif"; g.lineWidth = 14; g.strokeStyle = '#d9cfb4'; g.fillStyle = '#8f231a';
-  g.strokeText('MOST', 498, 316); g.fillText('MOST', 498, 316);
-  g.save(); g.translate(452, 628); g.rotate(-1.35); g.font = "italic 500 46px 'Cormorant Garamond', Georgia, serif"; g.fillStyle = '#e6ecea'; g.fillText('rzeka Wisła', -44, 62); g.restore();
+  g.strokeText(tr('MOST'), 498, 316); g.fillText(tr('MOST'), 498, 316);
+  g.save(); g.translate(452, 628); g.rotate(-1.35); g.font = "italic 500 46px 'Cormorant Garamond', Georgia, serif"; g.fillStyle = '#e6ecea'; g.fillText(tr('rzeka Wisła'), -44, 62); g.restore();
   // a compass and the title
   g.strokeStyle = g.fillStyle = '#2a2621'; g.lineWidth = 3; g.beginPath(); g.arc(700, 600, 38, 0, 7); g.stroke();
   g.beginPath(); g.moveTo(700, 552); g.lineTo(711, 600); g.lineTo(689, 600); g.fill();

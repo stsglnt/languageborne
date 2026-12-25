@@ -2,9 +2,14 @@
 import type { MapDef } from '../world/map';
 import type { Dialogue, EnemyType, ItemDef, KeyDef, QuestDef, LangMeta, QuestData, SecretDef, Test, Vocab, Word, RecoveryDef, Voices, ExamDef } from './types';
 import { mergeDialogues } from './merge';
+import { adapt } from './adapt';
+import { packs } from './packs';
+import { lang, setStrings, type Lang } from '../systems/lang';
+import { setVoice } from '../systems/aphasia';
 import type { PuzzleDef } from '../systems/puzzles';
 
-const yaml = import.meta.glob<{ default: unknown }>('../../content/**/*.yaml', { eager: true });
+// (the Polish and what all languages share; the others come only when they are played: packs.ts)
+const yaml = import.meta.glob<{ default: unknown }>(['../../content/*.yaml', '../../content/maps/*.yaml', '../../content/locales/pl/**/*.yaml'], { eager: true });
 
 function files(prefix: string): unknown[] {
   return Object.entries(yaml).filter(([p]) => p.includes(prefix)).sort(([a], [b]) => a.localeCompare(b)).map(([, m]) => m.default);
@@ -35,6 +40,8 @@ export interface Content {
   maps: Map<string, MapDef>;
   /** where a new game starts */
   startMap: string;
+  /** the interface in another language, by its Polish text (adapt.ts); none for Polish */
+  strings?: Record<string, string>;
 }
 
 /** the level folders of a language in order (a1, a2, …): the journey goes through them one after another */
@@ -81,4 +88,15 @@ export function indexContent(lang = 'pl'): Content {
 }
 
 let cached: Content | null = null;
+/** the game's content in the language that was loaded, Polish unless `loadContent` has brought another */
 export const content = () => (cached ??= indexContent());
+
+/** fetches the words of the language being learned and lays them over the Polish game */
+export async function loadContent(l: Lang = lang): Promise<Content> {
+  if (l === 'pl') return content();
+  const { default: pack } = await packs[l]();
+  cached = adapt(indexContent(), pack);
+  setStrings(cached.strings ?? {});
+  setVoice(l);
+  return cached;
+}

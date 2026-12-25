@@ -26,6 +26,7 @@ import { Marches } from './march';
 import { Trains } from './trains';
 import { Waitress } from './waitress';
 import type { PuzzleWindow } from '../ui/puzzle/window';
+import { tr } from '../systems/lang';
 
 const TALK_RANGE = 1.9, REST_RANGE = 1.6, GATE_RANGE = 2.4, ECHO_RANGE = 1.1, BENCH_RANGE = 1.3, INSPECT_RANGE = 1.6, PET_RANGE = 1.7, TRAM_RANGE = 1.5, SIGHT_RANGE = 5;
 /** metres a second, for people going somewhere */
@@ -236,7 +237,7 @@ export class World {
   /** what he has just found, large in the middle of the picture for a moment, and its name */
   private async show(model: string, name: { pl: string; en: string }) {
     const { hud, reveal } = this.ui, thing = find(model);
-    if (!thing) { hud.notice(`Masz: ${name.pl}`, `You got: ${name.en}`); return; }
+    if (!thing) { hud.notice(`${tr('Masz:')} ${name.pl}`, `You got: ${name.en}`); return; }
     hud.found(name);
     const timer = setTimeout(() => hud.found(null), Reveal.SECONDS * 1000);
     try { await reveal.show(thing); } finally { clearTimeout(timer); hud.found(null); }
@@ -247,7 +248,7 @@ export class World {
     const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
     await wait(1300);
     while ((this.busy || this.dead || this.paused) && !this.gone) await wait(200);
-    if (this.gone) { this.ui.hud.notice(`Masz: ${name.pl}`, `You got: ${name.en}`); return; }
+    if (this.gone) { this.ui.hud.notice(`${tr('Masz:')} ${name.pl}`, `You got: ${name.en}`); return; }
     this.busy = true;
     this.player.walkTo(null);
     try { await this.show(item, name); } finally { this.busy = false; }
@@ -310,7 +311,7 @@ export class World {
   /** a sign says that something opened, but only if it opened out of his sight */
   private tellOpened() {
     if (!this.opened.length || this.ui.dialogue.open) return;
-    if (this.opened.some(g => !this.inSight(g))) this.ui.hud.event('Gdzieś coś się otworzyło.', 'Somewhere, something opened.');
+    if (this.opened.some(g => !this.inSight(g))) this.ui.hud.event(tr('Gdzieś coś się otworzyło.'), 'Somewhere, something opened.');
     this.opened = [];
   }
 
@@ -491,7 +492,8 @@ export class World {
     if (t) { this.choice.pick(idOf(t)); void this.interact(); }
   }
 
-  private label(t: Target): string {
+  private label(t: Target): string { return tr(this.doing(t)); }
+  private doing(t: Target): string {
     switch (t.kind) {
       case 'bench': return this.player.seated ? 'wstań' : 'usiądź';
       case 'pet': return 'pogłaszcz';
@@ -510,7 +512,7 @@ export class World {
   prompt(): { actions: string[]; at: number; hit: string | null } | null {
     if (this.busy || this.dead) return null;
     const { list, at } = this.options();
-    const hit = this.strikeable(false) || (!list.length && this.strikeable(true)) ? HIT_PROMPT : null;
+    const hit = this.strikeable(false) || (!list.length && this.strikeable(true)) ? tr(HIT_PROMPT) : null;
     if (!list.length) return hit ? { actions: [], at, hit } : null;
     if (list.length === 1) return { actions: [['npc', 'enemy', 'passer'].includes(list[0].kind) ? '…' : this.label(list[0])], at, hit };
     // two people side by side: who is meant
@@ -689,11 +691,11 @@ export class World {
   }
 
   private name(id: string): string {
-    if (id === 'ty') return 'Ty';
+    if (id === 'ty') return tr('Ty');
     if (id === 'narrator') return '';
-    if (id === 'dziennik') return 'Kartka z dziennika';
-    if (id === 'list') return 'List';
-    if (id === 'lekarka') return 'Głos lekarki';
+    if (id === 'dziennik') return tr('Kartka z dziennika');
+    if (id === 'list') return tr('List');
+    if (id === 'lekarka') return tr('Głos lekarki');
     const e = this.enemies.find(x => x.spawn.id === id);
     const peace = e?.spawn.boss?.peace;
     if (e) return peace && this.state.has(peace.restored) ? peace.name : e.type.name;

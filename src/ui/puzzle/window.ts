@@ -8,6 +8,7 @@ import type { PuzzleDef } from '../../systems/puzzles';
 import { enButton } from '../english';
 import { esc } from '../format';
 import { views } from './views';
+import { tr } from '../../systems/lang';
 import './puzzle.css';
 
 /** what a puzzle gets to work with */
@@ -73,12 +74,12 @@ export class PuzzleWindow {
     const how = p.type === 'pieces' && p.turn ? ['Dotknij, żeby obrócić. Przeciągnij, żeby zamienić.', 'Tap to turn. Drag to swap.'] : HOW[p.type];
     this.el.innerHTML = `
       <section class="pz-card pz-${p.type}" role="dialog" aria-modal="true" aria-label="${esc(p.title)}">
-        <header><h2>${esc(p.title)} <small lang="en">${esc(p.en)}</small></h2>${enButton()}<button class="pz-x" data-x aria-label="Zamknij (Esc)">✕</button></header>
+        <header><h2>${esc(p.title)} <small lang="en">${esc(p.en)}</small></h2>${enButton()}<button class="pz-x" data-x aria-label="${tr('Zamknij (Esc)')}">✕</button></header>
         ${p.clue ? `<p class="pz-clue">${esc(p.clue)} <small lang="en">${esc(p.clueEn ?? '')}</small></p>` : ''}
         <div class="pz-host" data-host></div>
         <div class="pz-hints" data-hints aria-live="polite"></div>
-        <div class="pz-try"><p class="pz-verdict" data-verdict role="status"></p><button class="pz-check" data-check>sprawdź <small lang="en">check</small></button></div>
-        <footer><span class="pz-how">${esc(how[0])} <small lang="en">${esc(how[1])}</small></span><button class="pz-hint" data-hint></button></footer>
+        <div class="pz-try"><p class="pz-verdict" data-verdict role="status"></p><button class="pz-check" data-check>${tr('sprawdź')} <small lang="en">check</small></button></div>
+        <footer><span class="pz-how">${esc(tr(how[0]))} <small lang="en">${esc(how[1])}</small></span><button class="pz-hint" data-hint></button></footer>
       </section>`;
     const $ = <T extends HTMLElement>(s: string) => this.el.querySelector<T>(s)!;
     return new Promise(resolve => {
@@ -104,7 +105,7 @@ export class PuzzleWindow {
       const verdict = (say: [string, string] | null, ok = false) => {
         const v = $('[data-verdict]');
         v.classList.toggle('ok', ok);
-        v.innerHTML = say ? `<b>${ok ? '✓' : '✕'}</b> ${esc(say[0])} <small lang="en">${esc(say[1])}</small>` : '';
+        v.innerHTML = say ? `<b>${ok ? '✓' : '✕'}</b> ${esc(tr(say[0]))} <small lang="en">${esc(say[1])}</small>` : '';
       };
       const wrong = () => {
         if (over) return;
@@ -116,7 +117,7 @@ export class PuzzleWindow {
       const hints = () => {
         const n = this.hinted.get(p.id) ?? 0;
         $('[data-hints]').innerHTML = p.hints.slice(0, n).map(h => `<p>${esc(h.pl)} <small lang="en">${esc(h.en)}</small></p>`).join('');
-        $('[data-hint]').innerHTML = `podpowiedź <small lang="en">hint</small> ${n + 1}/${p.hints.length}`;
+        $('[data-hint]').innerHTML = `${tr('podpowiedź')} <small lang="en">hint</small> ${n + 1}/${p.hints.length}`;
         $('[data-hint]').hidden = n >= p.hints.length;
       };
       const onKey = (e: KeyboardEvent) => {
@@ -151,9 +152,9 @@ export class PuzzleWindow {
     // a thing matters more than the words that came with it
     const cards = (items.length ? items : words).map(x => ({ pl: x.pl, en: x.en }));
     this.el.innerHTML = `<section class="pz-found" role="dialog" aria-modal="true">
-      <h2>${items.length ? 'Znalezione' : 'Znalezione słowa'} <small lang="en">${items.length ? 'found' : 'words found'}</small> ${enButton()}</h2>
+      <h2>${items.length ? tr('Znalezione') : tr('Znalezione słowa')} <small lang="en">${items.length ? 'found' : 'words found'}</small> ${enButton()}</h2>
       <div class="pz-cards">${cards.map((w, i) => `<div class="pz-word" style="--i:${i}"><b>${esc(w.pl)}</b><span lang="en">${esc(w.en)}</span></div>`).join('')}</div>
-      <button class="btn primary" data-go>dalej</button></section>`;
+      <button class="btn primary" data-go>${tr('dalej')}</button></section>`;
     cards.forEach((_, i) => setTimeout(() => audio.play('type'), 250 + i * 420));
     let gone = false;
     const go = () => { if (gone) return; gone = true; removeEventListener('keydown', onKey, true); audio.play('tick'); then(); };

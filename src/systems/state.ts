@@ -4,6 +4,7 @@ import type { Condition, Effect } from '../content/types';
 import type { LbEvent } from '../platform/api';
 import type { Kept } from './kept';
 import { slowaWord } from './plural';
+import { tr } from './lang';
 
 export const MAX_HP = 100;
 export const MAX_STAMINA = 100;
@@ -96,7 +97,7 @@ export class GameState {
 
   give(item: string, label?: string) {
     this.s.items[item] = this.count(item) + 1;
-    if (label) this.onNotice(`Masz: ${label}`, `You got: ${label}`);
+    if (label) this.onNotice(`${tr('Masz:')} ${label}`, `You got: ${label}`);
     this.onChange();
   }
   take(item: string) {
@@ -208,7 +209,7 @@ export class GameState {
     if (!e) return 0;
     this.s.echo = null;
     this.s.slowa += e.slowa;
-    this.onNotice(`Odzyskane słowa: ${e.slowa}`, `Recovered words: ${e.slowa}`);
+    this.onNotice(`${tr('Odzyskane słowa:')} ${e.slowa}`, `Recovered words: ${e.slowa}`);
     this.onChange();
     return e.slowa;
   }

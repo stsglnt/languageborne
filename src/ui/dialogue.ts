@@ -11,6 +11,7 @@ import { enButton, toggleEnglish } from './english';
 import { esc } from './format';
 import { sheet } from './sheet';
 import { clickable, pressWord } from './words';
+import { tr } from '../systems/lang';
 import './dialogue.css';
 
 export class DialogueBox implements DialogueUI {
@@ -76,14 +77,14 @@ export class DialogueBox implements DialogueUI {
       return;
     }
     // a line without a speaker is his inner monologue; what he says aloud looks like anybody's talk
-    const thought = !speaker, own = thought || speaker === 'Ty';
-    this.frame(thought ? 'w myślach' : speaker, `<div class="pl"></div>${this.en(en)}`, '<span class="dlg-next">▸</span>', thought ? 'thought' : '');
+    const thought = !speaker, own = thought || speaker === tr('Ty');
+    this.frame(thought ? tr('w myślach') : speaker, `<div class="pl"></div>${this.en(en)}`, '<span class="dlg-next">▸</span>', thought ? 'thought' : '');
     const el = this.el.querySelector<HTMLElement>('.pl')!;
     this.said = { pl, en };
     el.innerHTML = clickable(pl);
     const c = clarity();
     if (own) this.slip(el, pl, c);
-    else if (speaker !== 'Kartka z dziennika') this.settle(el, pl, c, speaker);
+    else if (speaker !== tr('Kartka z dziennika')) this.settle(el, pl, c, speaker);
     await this.waitKey();
     this.settling?.();
   }
@@ -155,11 +156,11 @@ export class DialogueBox implements DialogueUI {
   }
 
   async test(t: Test): Promise<boolean> {
-    const foot = t.secret ? '' : '<button class="dlg-hint" data-hint>podpowiedź</button>';
+    const foot = t.secret ? '' : `<button class="dlg-hint" data-hint>${tr('podpowiedź')}</button>`;
     let ok: boolean, expected: string, exact = true;
     if (t.type === 'choice') {
       const order = shuffle(t.options.map((o, i) => ({ o, i })));
-      this.frame('Sprawdzian', `${this.head(t)}<div class="opts">${order.map((x, k) => `<button class="opt" data-i="${k}"><b>${k + 1}</b>${esc(x.o)}</button>`).join('')}</div>`, foot, 'slip');
+      this.frame(tr('Sprawdzian'), `${this.head(t)}<div class="opts">${order.map((x, k) => `<button class="opt" data-i="${k}"><b>${k + 1}</b>${esc(x.o)}</button>`).join('')}</div>`, foot, 'slip');
       this.hintButton();
       const pick = await this.pickButton(order.length);
       ok = order[pick].i === 0;
@@ -178,8 +179,8 @@ export class DialogueBox implements DialogueUI {
   private orderTest(t: Extract<Test, { type: 'order' }>, foot: string) {
     const bank = shuffle([...tiles(t.answer), ...(t.extra ?? [])].map((w, i) => ({ w, i })));
     const picked: number[] = [];
-    this.frame('Sprawdzian', `${this.head(t)}<div class="picked" data-picked></div><div class="bank" data-bank></div>`,
-      `${foot}<button class="dlg-check" data-check disabled>sprawdź</button>`, 'slip');
+    this.frame(tr('Sprawdzian'), `${this.head(t)}<div class="picked" data-picked></div><div class="bank" data-bank></div>`,
+      `${foot}<button class="dlg-check" data-check disabled>${tr('sprawdź')}</button>`, 'slip');
     this.hintButton();
     const P = this.el.querySelector<HTMLElement>('[data-picked]')!, B = this.el.querySelector<HTMLElement>('[data-bank]')!;
     const check = this.el.querySelector<HTMLButtonElement>('[data-check]')!;
@@ -208,12 +209,12 @@ export class DialogueBox implements DialogueUI {
     const letters = Object.keys(this.c.meta.diacritics);
     // the words to answer with, in their base form: the form is the question, not which words are wanted
     const words = t.use ?? t.oneOf;
-    const given = words ? `<div class="given"><span>${t.use ? 'Użyj:' : 'Wybierz jedno:'}</span> ${words.map(w => `<b>${esc(w)}</b>`).join('&nbsp;· ')}
+    const given = words ? `<div class="given"><span>${t.use ? tr('Użyj:') : tr('Wybierz jedno:')}</span> ${words.map(w => `<b>${esc(w)}</b>`).join('&nbsp;· ')}
       ${this.en(t.use ? 'Use this, in the right form.' : 'Pick one, in the right form if it needs to change.')}</div>` : '';
-    this.frame('Sprawdzian', `${this.head(t)}${given}
-      <form class="typed" data-form autocomplete="off"><input data-input lang="${this.c.meta.code}" autocapitalize="off" spellcheck="false" placeholder="po polsku…"></form>
+    this.frame(tr('Sprawdzian'), `${this.head(t)}${given}
+      <form class="typed" data-form autocomplete="off"><input data-input lang="${this.c.meta.code}" autocapitalize="off" spellcheck="false" placeholder="${tr('po polsku…')}"></form>
       <div class="letters">${letters.map(l => `<button class="tile small" data-l="${l}">${l}</button>`).join('')}</div>`,
-      `${foot}<button class="dlg-check" data-check>sprawdź</button>`, 'slip');
+      `${foot}<button class="dlg-check" data-check>${tr('sprawdź')}</button>`, 'slip');
     this.hintButton();
     const input = this.el.querySelector<HTMLInputElement>('[data-input]')!;
     setTimeout(() => input.focus(), 50);
@@ -242,9 +243,9 @@ export class DialogueBox implements DialogueUI {
   private async verdict(ok: boolean, exact: boolean, expected: string | null, explain?: string, noted = false) {
     audio.play(ok ? 'good' : 'bad');
     const body = ok
-      ? `<div class="stamp good">${noted ? 'Zapisano' : 'Zgadza się'}</div>${exact ? '' : `<div class="note">Pisownia: <b>${esc(expected ?? '')}</b></div>`}`
-      : `<div class="stamp bad">Błąd</div>${expected === null ? '' : `<div class="note">Poprawnie: <b>${esc(expected)}</b></div>`}${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
-    this.frame('Sprawdzian', body, '<span class="dlg-next">▸</span>', 'slip');
+      ? `<div class="stamp good">${noted ? tr('Zapisano') : tr('Zgadza się')}</div>${exact ? '' : `<div class="note">${tr('Pisownia:')} <b>${esc(expected ?? '')}</b></div>`}`
+      : `<div class="stamp bad">${tr('Błąd')}</div>${expected === null ? '' : `<div class="note">${tr('Poprawnie:')} <b>${esc(expected)}</b></div>`}${explain ? `<div class="note muted">${esc(explain)}</div>` : ''}`;
+    this.frame(tr('Sprawdzian'), body, '<span class="dlg-next">▸</span>', 'slip');
     await this.waitKey();
   }
 

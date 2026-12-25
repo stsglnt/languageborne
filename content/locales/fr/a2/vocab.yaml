@@ -1,0 +1,76 @@
+# French A2 vocabulary (Praga). The ids are those of the Polish words; where the Polish one is about its cases, the French has its own word or
+# phrase of the same meaning in its place.
+lang: fr
+level: A2
+topics:
+  past: { pl: Le passé, en: The past }
+  future: { pl: Le futur, en: The future }
+  modals: { pl: "Je dois, je peux, je veux", en: "Must, can, want" }
+  market: { pl: Au bazar, en: At the market (quantities) }
+  places: { pl: "Où ?", en: "Where?" }
+  work: { pl: Les gens et le travail, en: People and work }
+  health: { pl: À la pharmacie, en: At the pharmacy }
+
+words:
+  # the past
+  - { id: bylem, pl: j'étais, en: "I was", topic: past, note: "imparfait of être: how things were (tu étais, il était, vous étiez)", ex: "Hier, j'étais à la gare.", exEn: "Yesterday I was at the station." }
+  - { id: byl, pl: il était / elle était, en: "he / she was", topic: past, note: "no article before a job: il était contrôleur" }
+  - { id: widzialem, pl: j'ai vu, en: "I saw", topic: past, note: "voir: passé composé with avoir + vu", ex: "Je l'ai vu de mes propres yeux.", exEn: "I saw it with my own eyes." }
+  - { id: mieszkalem, pl: j'ai habité / j'habitais, en: "I lived", topic: past, note: "habiter: j'ai habité ici quarante ans (over); j'habitais (how it was)", ex: "J'ai habité ici quarante ans.", exEn: "I lived here for forty years." }
+  - { id: pracowalem, pl: j'ai travaillé / travaillé, en: "I worked", topic: past, note: "travailler: vous avez travaillé" }
+  - { id: zapomnieli, pl: ils ont oublié / ont oublié, en: "they forgot", topic: past, note: "future: ils oublieront", ex: "Ils ont oublié en un instant.", exEn: "They forgot in a single moment." }
+  - { id: wczoraj, pl: hier, en: yesterday, topic: past, note: "avant-hier: the day before yesterday" }
+  - { id: pamietam, pl: je me souviens, en: I remember, topic: past, note: "se souvenir de: je me souviens de l'école" }
+  - { id: zapomnialem, pl: j'ai oublié, en: "I forgot", topic: past }
+
+  # the future
+  - { id: bede, pl: je vais, en: "I'm going to", topic: future, note: "je vais + infinitive: je vais émettre. Or the endings -ai, -as, -a, -ons, -ez, -ont: je parlerai", ex: "Demain, je vais émettre.", exEn: "Tomorrow I'm going to broadcast." }
+  - { id: nadawac, pl: émettre / émet, en: to broadcast, topic: future, note: "j'émets, il émet, on émettra" }
+  - { id: radio, pl: la radio, en: radio, topic: future, note: "noun, f." }
+  - { id: antena, pl: l'antenne, en: "aerial, antenna", topic: future, note: "noun, f. (une antenne, pas d'antenne)" }
+  - { id: wciaz, pl: encore / toujours, en: "still", topic: future, note: "encore also means again, toujours also means always", ex: "Nous parlons encore français.", exEn: "We still speak French." }
+
+  # must, can, want
+  - { id: musze, pl: je dois / doit, en: "I must, have to", topic: modals, note: "devoir: je dois, il doit, vous devez + infinitive" }
+  - { id: moge, pl: je peux, en: "I can, may", topic: modals, note: "pouvoir: je peux, tu peux, il peut, vous pouvez", ex: "Je peux voir ?", exEn: "Can I see?" }
+  - { id: chce, pl: je veux / veut, en: I want, topic: modals, note: "vouloir: je veux, il veut, vous voulez" }
+  - { id: trzeba, pl: il faut, en: "one has to, it's necessary", topic: modals, note: "only with il; + infinitive", ex: "Il faut parler clairement.", exEn: "You have to speak clearly." }
+
+  # at the market: de after a quantity, and after pas
+  - { id: kilo, pl: un kilo de, en: a kilo of, topic: market, note: "always de, never des: un kilo de pommes" }
+  - { id: pol-kilo, pl: un demi-kilo, en: half a kilo, topic: market, note: "demi in front of a noun never changes: une demi-heure" }
+  - { id: jablko, pl: la pomme / les pommes, en: "apple", topic: market, note: "noun, f." }
+  - { id: ziemniaki, pl: les pommes de terre, en: "potatoes", topic: market, note: "noun, f.: “apples of the earth”" }
+  - { id: chleb, pl: le pain, en: bread, topic: market, note: "noun, m.; du pain: some bread" }
+  - { id: nie-mam, pl: je n'ai pas de, en: "I don't have any…", topic: market, note: "un, une, des, du turn into de after pas: j'ai un ticket → je n'ai pas de ticket" }
+  - { id: zloty, pl: le zloty / zlotys, en: "złoty (Polish money)", topic: market, note: "noun, m." }
+
+  # where?
+  - { id: dworzec, pl: la gare, en: "railway station", topic: places, note: "noun, f.; à la gare" }
+  - { id: na-podworku, pl: dans la cour, en: in the courtyard, topic: places, note: "la cour (f.); le cours, with an s, is a lesson" }
+  - { id: w-garazu, pl: dans la tente, en: in the tent, topic: places, note: "la tente (f.); la tante is an aunt and sounds the same" }
+  - { id: na-bazarze, pl: au bazar, en: at the market, topic: places, note: "à + le = au" }
+  - { id: w-zajezdni, pl: au dépôt / le dépôt, en: at the tram depot, topic: places, note: "à + le = au" }
+  - { id: kapliczka, pl: la chapelle, en: "chapel, wayside shrine", topic: places, note: "noun, f.; près de la chapelle" }
+
+  # at the pharmacy
+  - { id: w-aptece, pl: la pharmacie, en: "pharmacy", topic: health, note: "noun, f.; à la pharmacie, but chez la pharmacienne" }
+  - { id: syrop, pl: le sirop, en: syrup, topic: health, note: "noun, m.; un sirop pour la toux" }
+  - { id: kaszel, pl: la toux / tousse, en: "a cough", topic: health, note: "noun, f.; il tousse: he is coughing", ex: "Un sirop pour la toux, s'il vous plaît.", exEn: "Some cough syrup, please." }
+  - { id: boli-mnie, pl: j'ai mal, en: "it hurts", topic: health, note: "avoir mal à + the part: j'ai mal à la gorge, au dos, aux yeux", ex: "J'ai mal à la gorge.", exEn: "My throat hurts." }
+  - { id: lyzka, pl: la cuillère, en: "a spoon, a spoonful", topic: health, note: "noun, f.; also written cuiller" }
+  - { id: razy-dziennie, pl: fois par jour, en: times a day, topic: health, note: "une fois, deux fois, trois fois par jour" }
+
+  # people and work
+  - { id: nauczyciel, pl: le professeur / la professeure, en: teacher, topic: work, note: "j'étais professeur: no article" }
+  - { id: kierowca, pl: la conductrice, en: "driver (a woman)", topic: work, note: "le conducteur: a man" }
+  - { id: kontroler, pl: le contrôleur, en: ticket inspector, topic: work, note: "a woman: la contrôleuse" }
+  - { id: kolega, pl: l'ami / le collègue, en: "friend / colleague", topic: work, note: "a woman: l'amie, la collègue" }
+  - { id: sasiad, pl: le voisin / la voisine, en: "neighbour", topic: work }
+
+  # the yarn shop
+  - { id: welna, pl: la laine, en: wool, topic: work, note: "noun, f." }
+  - { id: klebek, pl: la pelote, en: ball of wool, topic: work, note: "noun, f." }
+  - { id: szalik, pl: l'écharpe, en: scarf, topic: work, note: "noun, f.; tricoter: to knit" }
+  - { id: zaplacil, pl: il a payé / a payé, en: "he paid", topic: past, note: "payer takes no “for”: il a payé la paire" }
+  - { id: zgubilem, pl: j'ai perdu / a perdu, en: "I lost", topic: past, ex: "J'ai perdu ma clé.", exEn: "I lost my key." }

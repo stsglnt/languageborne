@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { parse } from 'yaml';
 
-// Content is written in YAML (friendlier for long Polish text) and turned into JSON at build time,
+// Content is written in YAML (friendlier for long texts) and turned into JSON at build time,
 // so the browser never ships a YAML parser.
 function yamlContent(): Plugin {
   return {
@@ -62,6 +62,8 @@ export default defineConfig({
           groups: [
             { name: 'three', test: /node_modules[\\/]three[\\/]/ },
             // the words and stories change often, the engine rarely: kept apart so a visitor fetches only what changed
+            // (each language laid over the Polish is a file of its own, fetched only by who plays it)
+            { name: 'french', test: /[\\/]content[\\/]locales[\\/]fr[\\/].*\.ya?ml$/ },
             { name: 'content', test: /[\\/]content[\\/].*\.ya?ml$/ },
             { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
           ],

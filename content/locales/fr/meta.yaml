@@ -1,0 +1,7 @@
+# French. The Polish game is the story; this folder brings its words (how: src/content/adapt.ts, docs/architecture.md).
+# `diacritics` maps each letter to its plain form: a typed answer without them is accepted with a gentle reminder of the
+# correct spelling. Its keys are also the letter buttons under a typed answer.
+code: fr
+name: français
+nameEn: French
+diacritics: { à: a, â: a, ç: c, é: e, è: e, ê: e, ë: e, î: i, ï: i, ô: o, ù: u, û: u, œ: oe }

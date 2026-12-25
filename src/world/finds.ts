@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { blackCat } from '../actors/animals';
 import { hat, KUBA, mesh, solid } from '../actors/wear';
 import { motor } from './fan';
+import { lang, tr } from '../systems/lang';
 
 export interface Find {
   root: THREE.Object3D;
@@ -99,7 +100,7 @@ function diaryPage(n: number, day: number): Find {
     for (let y = 128; y < h; y += 40) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
     x.strokeStyle = 'rgba(176,55,44,.45)'; x.beginPath(); x.moveTo(64, 0); x.lineTo(64, h); x.stroke();
     x.fillStyle = '#1e2642'; x.font = "italic 500 52px 'Cormorant Garamond', Georgia, serif";
-    x.fillText(`Dzień ${day}.`, 84, 84);
+    x.fillText(`${tr('Dzień')} ${day}${lang === 'pl' ? '.' : ''}`, 84, 84);
     scrawl(x, 84, 164, 340, 11, 40, 91 + n * 13);
   });
   return { root: sheet(map) };
@@ -128,7 +129,7 @@ function envelope(): Find {
   const front = picture('envelope', 700, 460, (x, w, h) => {
     paper(x, w, h, '#d9cba8', 77);
     x.fillStyle = '#2a2430'; x.textAlign = 'center'; x.font = "italic 500 92px 'Cormorant Garamond', Georgia, serif";
-    x.fillText('Dla Róży', w / 2, h * 0.58);
+    x.fillText(tr('Dla Róży'), w / 2, h * 0.58);
   });
   const back = picture('envelope-back', 700, 460, (x, w, h) => {
     paper(x, w, h, '#d2c39e', 78);
@@ -143,10 +144,10 @@ function receipt(): Find {
   const map = picture('receipt', 300, 620, (x, w, h) => {
     paper(x, w, h, '#e6e0d0', 12);
     x.fillStyle = '#33303a'; x.textAlign = 'center'; x.font = "700 40px 'Courier Prime', monospace";
-    x.fillText('PARAGON', w / 2, 76);
+    x.fillText(tr('PARAGON'), w / 2, 76);
     x.font = "400 28px 'Courier Prime', monospace";
     x.fillText('- - - - - - - -', w / 2, 122); x.fillText('- - - - - - - -', w / 2, 400);
-    x.textAlign = 'left'; x.fillText('BILET', 30, 184); x.fillText('SUMA', 30, 356);
+    x.textAlign = 'left'; x.fillText(tr('BILET'), 30, 184); x.fillText(tr('SUMA'), 30, 356);
     x.textAlign = 'right'; x.fillText('10,00', w - 30, 184); x.fillText('10,00 zł', w - 30, 356);
     for (let i = 0, px = 50; px < w - 50; i++) { const b = 2 + ((i * 7) % 5); x.fillRect(px, 450, b, 84); px += b + 3 + ((i * 3) % 4); }
   });
@@ -157,10 +158,10 @@ function leaflets(): Find {
   const map = picture('leaflet', 512, 700, (x, w, h) => {
     paper(x, w, h, '#d8d2c0', 31);
     x.fillStyle = '#a5342a'; x.fillRect(0, 0, w, 120); x.fillRect(0, h - 46, w, 46);
-    x.textAlign = 'center'; x.fillStyle = '#efe8d6'; x.font = "600 62px 'Oswald', sans-serif"; x.fillText('UWAGA!', w / 2, 84);
+    x.textAlign = 'center'; x.fillStyle = '#efe8d6'; x.font = "600 62px 'Oswald', sans-serif"; x.fillText(tr('UWAGA!'), w / 2, 84);
     x.fillStyle = '#1c1a17'; x.font = "600 58px 'Oswald', sans-serif";
-    ['KAŻDA', 'MINUTA', 'JEST WAŻNA.'].forEach((s, i) => x.fillText(s, w / 2, 240 + i * 82));
-    x.fillStyle = '#a5342a'; x.fillText('NIE CZEKAJ.', w / 2, 540);
+    ['KAŻDA', 'MINUTA', 'JEST WAŻNA.'].forEach((s, i) => x.fillText(tr(s), w / 2, 240 + i * 82));
+    x.fillStyle = '#a5342a'; x.fillText(tr('NIE CZEKAJ.'), w / 2, 540);
   });
   const g = new THREE.Group();
   for (let i = 0; i < 5; i++) { const s = sheet(map, 0.3, 0.02); s.position.set((i - 2) * 0.012, 0, -i * 0.006); s.rotation.z = (2 - i) * 0.09; g.add(s); }
@@ -199,8 +200,8 @@ const notebook = (): Find => {
 const guidebook = (): Find => ({ root: book('guide', 0.2, 0.29, 0.036, (x, w, h) => {
   paper(x, w, h, '#8f2f26', 63);
   x.strokeStyle = '#d9bd78'; x.lineWidth = 5; x.strokeRect(34, 34, w - 68, h - 68);
-  x.fillStyle = '#d9bd78'; x.textAlign = 'center'; x.font = "600 82px 'Oswald', sans-serif"; x.fillText('WARSZAWA', w / 2, 170);
-  x.font = "italic 500 50px 'Cormorant Garamond', Georgia, serif"; x.fillText('przewodnik', w / 2, 236);
+  x.fillStyle = '#d9bd78'; x.textAlign = 'center'; x.font = "600 82px 'Oswald', sans-serif"; x.fillText(tr('WARSZAWA'), w / 2, 170);
+  x.font = "italic 500 50px 'Cormorant Garamond', Georgia, serif"; x.fillText(tr('przewodnik'), w / 2, 236);
   // the Palace, in a few strokes
   for (const [bw, y0, y1] of [[210, 640, 560], [120, 560, 450], [70, 450, 370], [34, 370, 320], [7, 320, 268]]) x.fillRect(w / 2 - bw / 2, y1, bw, y0 - y1);
 }, 0x74251e) });
@@ -308,7 +309,7 @@ function syrup(): Find {
     const r = dice(3);
     x.textAlign = 'center';
     const line = (text: string, size: number, y: number, step: number) => [...text].forEach((ch, i) => { x.save(); x.translate(w / 2 + (i - (text.length - 1) / 2) * step, y + (r() - 0.5) * size * 0.4); x.rotate((r() - 0.5) * 0.8); x.font = `600 ${size}px 'Oswald', sans-serif`; x.fillText(ch, 0, 0); x.restore(); });
-    x.fillStyle = '#1c1a17'; line('SYROP', 104, 158, 66); line('NA KASZEL', 48, 236, 32);
+    x.fillStyle = '#1c1a17'; line(tr('SYROP'), 104, 158, 66); line(tr('NA KASZEL'), 48, 236, 32);
   });
   const outline = [[0, 0], [0.034, 0], [0.038, 0.004], [0.038, 0.088], [0.034, 0.1], [0.02, 0.112], [0.0155, 0.118], [0.0155, 0.136]].map(([x, y]) => new THREE.Vector2(x, y));
   const g = group(mesh(new THREE.LatheGeometry(outline, 56), glass), rod(0.019, 0.026, white, 0, 0.146));

@@ -1,23 +1,25 @@
 // The comic. The opening is one paper page: each press inks in the next panel, and the ones before it stay. What comes back
-// to him later is a single panel in the dark. The Polish is lettered in the art; the English
+// to him later is a single panel in the dark. The words are lettered in the art (each language
+// has its own pages); the English
 // lies over the picture in a caption box, only while "en" is on.
 // A click or Space/Enter/E goes on, T is the English, Escape skips the rest.
 import { audio } from '../audio/audio';
 import { enButton, toggleEnglish } from './english';
 import { esc } from './format';
+import { tr } from '../systems/lang';
 
 export interface Panel { image: string; pl: string; en: string }
 
 /** pictures lettered at the foot, not at the top: the English goes just above that */
-const LOW = ['/comic/2.jpg', '/comic/cows.jpg', '/comic/seat.jpg'];
+const LOW = /\/(2|cows|seat)\.jpg$/;
 
 export function sheet(host: HTMLElement, panels: Panel[]): Promise<void> {
   const el = document.createElement('div');
   el.className = panels.length > 1 ? 'sheet' : 'sheet one';
   el.innerHTML = `<div class="sheet-page">${panels.map(p => `
-    <figure class="${LOW.includes(p.image) ? 'low' : ''}" aria-hidden="true"><div class="sheet-art"><img src="${esc(p.image)}" alt="${esc(p.pl)}"></div>
+    <figure class="${LOW.test(p.image) ? 'low' : ''}" aria-hidden="true"><div class="sheet-art"><img src="${esc(p.image)}" alt="${esc(p.pl)}"></div>
       <figcaption lang="en">${esc(p.en)}</figcaption></figure>`).join('')}</div>
-    <div class="sheet-foot">${enButton()}<button type="button" class="sheet-next" tabindex="-1">dalej <small lang="en">next</small> <i>▸</i></button></div>`;
+    <div class="sheet-foot">${enButton()}<button type="button" class="sheet-next" tabindex="-1">${tr('dalej')} <small lang="en">next</small> <i>▸</i></button></div>`;
   host.append(el);
   const figures = [...el.querySelectorAll('figure')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

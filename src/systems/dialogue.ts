@@ -5,6 +5,7 @@ import type { Dialogue, Test } from '../content/types';
 import { normalize } from './grading';
 import type { GameState } from './state';
 import { itemLabel } from '../content/collect';
+import { tr } from './lang';
 
 export interface DialogueUI {
   line(speaker: string, pl: string, en: string, script?: 'garbled'): Promise<void>;
@@ -17,14 +18,18 @@ export interface DialogueUI {
   close(): void;
 }
 
+/** how a word may stand in a line. French words are listed with their article (la gare) and their other form (vieux / vieille):
+ *  the line may have either, with another article or none */
+export function formsOf(word: string, lang: string): string[] {
+  if (lang !== 'fr') return [normalize(word)];
+  return word.split(' / ').map(f => normalize(f).replace(/^(?:le|la|les|l|un|une|des|du) (?=\S{2})/, ''));
+}
+
 /** vocabulary ids whose Polish form appears in a line (so reading counts as meeting the word) */
 export function wordsIn(line: string, c: Content): string[] {
   const text = ` ${normalize(line)} `;
   const out: string[] = [];
-  for (const w of c.words.values()) {
-    const form = normalize(w.pl);
-    if (form.length > 1 && text.includes(` ${form} `)) out.push(w.id);
-  }
+  for (const w of c.words.values()) if (formsOf(w.pl, c.meta.code).some(form => form.length > 1 && text.includes(` ${form} `))) out.push(w.id);
   return out;
 }
 
@@ -85,7 +90,7 @@ export async function runDialogue(d: Dialogue, ui: DialogueUI, state: GameState,
     }
     if (n.retry && asked) {
       state.resumeAt(d.id, { at: asked, line: lead, entry: entryOf(d, state) });
-      if (await ui.choose(AGAIN) !== 0) break;
+      if (await ui.choose(c.strings ? AGAIN.map(({ pl, en }) => ({ pl: tr(pl), en })) : AGAIN) !== 0) break;
       id = asked;
       continue;
     }

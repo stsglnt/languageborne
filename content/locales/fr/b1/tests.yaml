@@ -1,0 +1,214 @@
+# French B1 tests for the Old Town: si + imparfait and the conditional, the first subjunctives, reported speech, agreement, and the
+# spellings that sound alike (tous / tout, ce / se, soit / sois). The first option of a choice is the right one.
+
+# Madame Irena, the painter
+- id: irena-rebuilt
+  type: order
+  prompt: "Madame Irena raconte d'où vient cette ville. Mettez la phrase dans l'ordre."
+  hint: "Madame Irena says where this town came from: “After the war they rebuilt the town from paintings.”"
+  answer: "Après la guerre on a reconstruit la ville d'après des tableaux."
+  also: ["On a reconstruit la ville d'après des tableaux après la guerre.", "On a reconstruit la ville après la guerre d'après des tableaux."]
+  extra: ["ont", "reconstruite"]
+  words: [wojna, odbudowac, obraz]
+  explain: "on (they, people) takes the singular: on a reconstruit. d'après: from, after the model of."
+- id: irena-if
+  type: choice
+  prompt: "« Et vous ? Qu'est-ce que vous feriez si vous aviez de la peinture ? »"
+  hint: "“And you? What would you do if you had paints?” Answer with an unreal “if”."
+  options:
+    - "Si j'avais de la peinture, je peindrais la place."
+    - "Si j'aurais de la peinture, je peindrais la place."
+    - "Si j'aurai de la peinture, je peindrais la place."
+    - "Si j'avais de la peinture, je peindrai la place."
+  words: [gdybym, farby, rynek]
+  explain: "After si, the imparfait (j'avais), never the conditional; the conditional stands in the other half: je peindrais. je peindrai, without -s, is the future."
+- id: irena-dwaj
+  type: choice
+  prompt: "Janek a un pinceau, Staszek aussi. Qu'est-ce qu'ils font dans la vie ?"
+  hint: "Janek has a brush, and so has Staszek. Say that both of them are painters. The wrong ones sound almost the same."
+  options: ["Ils sont peintres tous les deux.", "Ils sont peintres tout les deux.", "Ils sont peintre tous les deux.", "Ils sont peintres toutes les deux."]
+  words: [dwaj, malarze]
+  explain: "tous les deux: both (men, or a man and a woman); toutes les deux: both women. tout les deux doesn't exist, though many write it."
+- id: irena-would
+  type: typed
+  prompt: "Demandez poliment : vous voulez voir son tableau. « ___ voir votre tableau. »"
+  hint: "Ask politely: you want to see her painting. “I would like to see your painting.”"
+  answers: ["je voudrais", "je voudrais voir votre tableau", "je voudrais bien", "je voudrais bien voir votre tableau", "j'aimerais", "j'aimerais voir votre tableau", "j'aimerais bien", "j'aimerais bien voir votre tableau"]
+  use: ["je", "vouloir"]
+  words: [chcialbym]
+  explain: "The polite conditional: je voudrais, or j'aimerais. je veux would sound like an order."
+
+# Monsieur Tadeusz, the bookseller
+- id: tadeusz-aspect
+  type: choice
+  prompt: "« Vous avez lu ce livre ? » — « Oui, je ___ hier. En entier. »"
+  hint: "“Have you read this book?” “Yes, I read it yesterday. All of it.” Which one says it's finished?"
+  options: ["l'ai lu", "le lisais", "le lirai", "le lis"]
+  words: [przeczytalem, czytac, ksiazka]
+  explain: "En entier (all of it) wants the passé composé: je l'ai lu. je le lisais: I was reading it."
+- id: tadeusz-goscie
+  type: choice
+  prompt: "Qui attendait dans la queue ? Des messieurs et des dames, chaque samedi sans changement. Finissez : « Il y avait toujours… »"
+  hint: "Who was waiting in the queue? The same old gentlemen and the same old ladies, every Saturday. Mind the plurals."
+  options:
+    - "…les mêmes vieux messieurs et les mêmes vieilles dames."
+    - "…les même vieux messieurs et les même vieilles dames."
+    - "…les mêmes vieux monsieurs et les mêmes vieilles dames."
+    - "…les mêmes vieilles messieurs et les mêmes vieux dames."
+  words: [panowie-panie, ci-te]
+  explain: "monsieur has mes- inside it: messieurs, as madame has mesdames. mêmes takes an -s, vieux stays, and a lady is vieille."
+- id: tadeusz-write
+  type: choice
+  prompt: "La page est pleine, la dernière phrase a son point. Quelqu'un l'a…"
+  hint: "The page is full, the last sentence has its full stop. Someone has… (la page)"
+  options: ["écrite.", "écrit.", "écrire.", "écrivait."]
+  words: [napisal, pisac]
+  explain: "l' stands for la page and comes before avoir, so the participle agrees: il l'a écrite."
+- id: tadeusz-said
+  type: order
+  prompt: "Monsieur Tadeusz demande : « Est-ce que vous connaissez cette écriture ? » Racontez sa question."
+  hint: "Monsieur Tadeusz asks “Do you know this handwriting?” Report his question: “He asked me whether I knew this handwriting.”"
+  answer: "Il m'a demandé si je connaissais cette écriture."
+  extra: ["que", "connaissait"]
+  words: [zapytal-czy, charakter-pisma]
+  explain: "A yes/no question is reported with si, and after il a demandé the present becomes the imparfait: je connaissais."
+
+# Madame Mirka and Monsieur Józef at the fruit stalls
+- id: mirka-prefer
+  type: choice
+  prompt: "Madame Mirka demande quelles pommes vous choisiriez. Pour une tarte, les acides sont meilleures."
+  hint: "Madame Mirka asks which apples you'd choose. Say politely what you would prefer."
+  options: ["Je préférerais les acides.", "Je préférerai les acides.", "Je préférais les acides.", "J'ai préféré les acides."]
+  words: [wolalbym]
+  explain: "The conditional: -ais on the stem of the future (je préférerais). je préférerai is the future, je préférais the imparfait."
+- id: mirka-bake
+  type: order
+  prompt: "Madame Mirka demande ce que vous feriez de ces pommes. Mais vous n'avez pas de four. Mettez la phrase dans l'ordre."
+  hint: "Madame Mirka asks what you'd do with the apples. You have no oven: “If I had an oven, I would make an apple tart.”"
+  answer: "Si j'avais un four, je ferais une tarte aux pommes."
+  also: ["Je ferais une tarte aux pommes si j'avais un four."]
+  extra: ["j'aurais", "ferai"]
+  words: [gdybym, upiec, szarlotka]
+  explain: "si + imparfait, then the conditional: si j'avais…, je ferais…"
+- id: jozef-sell
+  type: choice
+  prompt: "Monsieur Józef est là depuis ce matin, et ses caisses sont pleines. Finissez pour lui : « Depuis ce matin, ___ des prunes. Personne n'en a acheté une seule. »"
+  hint: "Monsieur Józef has stood here since morning, and he is still standing here, with all his plums. Finish his sentence."
+  options: ["je vends", "j'ai vendu", "je vendrai", "je vend"]
+  words: [sprzedawac, sliwka]
+  explain: "depuis + present for what is still going on: je vends (with -s). j'ai vendu would mean they're sold."
+- id: jozef-order
+  type: choice
+  prompt: "Quelqu'un a dit au gardien : « Sois là jour et nuit ! » Racontez cet ordre à Monsieur Józef."
+  hint: "Someone told the guard: “Be there day and night!” Report it: “Someone wants him to be there day and night.”"
+  options:
+    - "Quelqu'un veut qu'il soit là jour et nuit."
+    - "Quelqu'un veut qu'il sois là jour et nuit."
+    - "Quelqu'un veut qu'il est là jour et nuit."
+    - "Quelqu'un veut qu'il sera là jour et nuit."
+  words: [zeby, pilnowac]
+  explain: "vouloir que takes the subjunctive: que je sois, que tu sois, qu'il soit. soit and sois sound the same."
+
+# Marta, the student by the Barbican (she says tu)
+- id: marta-opinion
+  type: choice
+  prompt: "Marta demande : « Qu'est-ce que tu penses de LEXIQUE ? »"
+  hint: "Marta asks: “What do you think of LEXIQUE?” Give your opinion: one single language is not enough."
+  options:
+    - "À mon avis, une seule langue, ce n'est pas assez."
+    - "À mon avis, une seule langue, se n'est pas assez."
+    - "À mon avie, une seule langue, ce n'est pas assez."
+    - "En mon avis, une seule langue, ce n'est pas assez."
+  words: [moim-zdaniem, za-malo]
+  explain: "À mon avis is a fixed phrase. ce n'est pas: it isn't; se goes only with a verb of oneself (il se souvient)."
+- id: marta-agree
+  type: typed
+  prompt: "Marta dit : « Les mots, il faut les dire à voix haute, sinon ils disparaissent. » Vous pensez la même chose. Dites-le-lui en quelques mots."
+  hint: "Marta says: “Words have to be said out loud, or they disappear.” You think the same. Tell her so, briefly."
+  answers: ["je suis d'accord", "je suis d'accord avec toi", "moi aussi, je suis d'accord", "je suis tout à fait d'accord", "je suis tout à fait d'accord avec toi", "tout à fait d'accord", "d'accord avec toi", "je suis de ton avis", "je pense comme toi", "je pense la même chose", "tu as raison"]
+  use: ["je", "être", "d'accord"]
+  words: [zgadzam-sie]
+  explain: "je suis d'accord (avec toi): I agree. In French one is « in agreement »."
+- id: marta-profesorowie
+  type: typed
+  prompt: "Marta note qui s'est tu en premier : « Nos ___ se sont tus les premiers. »"
+  hint: "Marta is writing down who fell silent first: “Our professors fell silent first.” Mind the letter nobody hears."
+  answers: ["professeurs", "nos professeurs", "nos professeurs se sont tus les premiers", "profs", "nos profs"]
+  use: ["professeur"]
+  words: [profesorowie]
+  explain: "nos + plural: professeurs. Nobody hears the -s, but nos, sont and premiers give it away."
+- id: marta-wszyscy
+  type: choice
+  prompt: "Dans la salle, il y avait trois étudiantes et un étudiant. Puis le silence est venu. Qu'est-ce qui s'est passé ?"
+  hint: "Three women students and one man were sitting in the room. Then came the silence. Which sentence is about the whole group?"
+  options: ["Ils se sont tous tus.", "Elles se sont toutes tues.", "Ils se sont tous tu.", "Ils se sont toutes tues."]
+  words: [wszyscy-wszystkie, zamilknac]
+  explain: "One man is enough for ils and tous, and with être the participle agrees: tus. Only women: elles se sont toutes tues."
+- id: marta-think
+  type: order
+  prompt: "Marta demande ce que tu penses de l'archiviste. Mets la réponse dans l'ordre."
+  hint: "Marta asks what you think about the archivist: “I think the archivist still remembers something.”"
+  answer: "Je crois que l'archiviste se souvient encore de quelque chose."
+  extra: ["souviens", "ce"]
+  words: [uwazam-ze, archiwista]
+  explain: "je crois que + indicative; se souvenir de something: il se souvient (je me souviens)."
+
+# Witold, the archivist, when you show him Irena's sketch
+- id: witold-was
+  type: choice
+  prompt: "Sous le croquis, on lit : « Witold, archiviste ». Dites-lui qui il était."
+  hint: "Under the sketch it says: “Witold, archivist”. Tell him who he was, and what he used to do."
+  options:
+    - "Vous étiez archiviste et vous gardiez les livres."
+    - "Vous étiez archiviste et vous gardier les livres."
+    - "Vous serez archiviste et vous garderez les livres."
+    - "Vous avez étiez archiviste et vous gardiez les livres."
+  words: [archiwista, ksiazka]
+  explain: "What was, and went on: the imparfait, vous étiez, vous gardiez. -iez is its ending for vous."
+- id: witold-if
+  type: typed
+  prompt: "« Si vous vous ___, vous me rendriez le morceau de la clé. »"
+  hint: "“If you remembered, you would give me the piece of the key.” Fill in “remembered” (se souvenir)."
+  answers: ["souveniez", "vous souveniez", "si vous vous souveniez", "rappeliez"]
+  use: ["se souvenir"]
+  words: [gdyby, pamiec]
+  explain: "si + imparfait: si vous vous souveniez. The first vous is the subject, the second belongs to se souvenir."
+- id: witold-memory
+  type: order
+  prompt: "Witold regarde les étagères. Dites-lui quelque chose sur la mémoire. Mettez la phrase dans l'ordre."
+  hint: "Witold looks at the shelves. Tell him: “Memory is like this town, one can rebuild it.”"
+  answer: "La mémoire est comme cette ville, on peut la reconstruire."
+  extra: ["le", "reconstruit", "peux"]
+  words: [pamiec, odbudowac]
+  explain: "la mémoire is feminine, so « it » is la. on peut + infinitive."
+
+# the café
+- id: konstanty-zdanie
+  type: order
+  prompt: "La dernière phrase du roman. Lisez-la sur la page mouillée."
+  hint: "The novel's last sentence: “If she came back, he would tell her everything.”"
+  answer: "Si elle revenait, il lui dirait tout."
+  also: ["Il lui dirait tout si elle revenait."]
+  extra: ["reviendrait", "la"]
+  words: [gdyby, by, zdanie]
+  explain: "si + imparfait (revenait), then the conditional (dirait). One says something à elle, so: lui."
+- id: konstanty-aspekt
+  type: choice
+  prompt: "« J'ai travaillé trois ans à ce roman. Et la fin… regardez, l'encre est encore mouillée ! » Finissez."
+  hint: "“I worked on this novel for three years. And the ending… look, the ink is still wet!” Which one means he has only just done it?"
+  options: ["Je viens de l'écrire.", "Je vais l'écrire.", "Je l'écrivais."]
+  words: [pisac, napisal]
+  explain: "venir de + infinitive: to have just done something. aller + infinitive: to be about to."
+
+# the boy at the tram stop on Podwale
+- id: chlopiec-gdybym
+  type: choice
+  prompt: "« Si vous étiez mon papa, qu'est-ce que vous feriez ? »"
+  hint: "“If you were my dad, what would you do?” Say: “If I were your dad, I'd wait for your answer.”"
+  options:
+    - "Si j'étais ton papa, j'attendrais ta réponse."
+    - "Si je serais ton papa, j'attendrais ta réponse."
+    - "Si j'étais ton papa, tu attendrais ta réponse."
+    - "Si j'étais ton papa, j'ai attendu ta réponse."
+  words: [gdybym]
+  explain: "si + imparfait (j'étais), then the conditional about yourself: j'attendrais."

@@ -3,6 +3,8 @@
 //  - keyboard: WASD / arrows to move, Space (held) to run, F to switch the torch, R to attack, E to talk, Q for another thing to do here
 //  - mouse:    left click on the ground walks there; right click attacks toward the cursor
 //  - touch:    a stick appears where the left thumb lands (pushed all the way: run); buttons on the right; tap the ground to walk
+import { tr } from '../systems/lang';
+
 export interface Intents {
   /** screen-space stick: x right, y up, length 0..1 */
   stick: { x: number; y: number };
@@ -124,9 +126,9 @@ export class Input {
       b.addEventListener('pointerleave', () => b.classList.remove('hit'));
       pad.append(b);
     };
-    btn('atk', '<small>cios</small>', () => { this.intents.attack = true; });
-    btn('torch', '<small>latarka</small>', () => { this.intents.torch = true; });
-    btn('talk', '<small>działaj</small>', () => { this.intents.interact = true; });
+    btn('atk', `<small>${tr('cios')}</small>`, () => { this.intents.attack = true; });
+    btn('torch', `<small>${tr('latarka')}</small>`, () => { this.intents.torch = true; });
+    btn('talk', `<small>${tr('działaj')}</small>`, () => { this.intents.interact = true; });
     hud.append(pad);
   }
 

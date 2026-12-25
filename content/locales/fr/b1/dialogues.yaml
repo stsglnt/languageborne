@@ -1,0 +1,162 @@
+# What everybody says in French, B1 (the Old Town): si + imparfait and the conditional, the first subjunctives, what one thinks and
+# what somebody else said.
+# he says « vous », the detective says « tu » (docs/story-twist.md, 13)
+chlopiec:
+  hello: "Bonsoir. C'est mon bonnet. Celui que vous avez dans votre poche."
+  hello-me: "Le tien ? Alors prends-le. Il pleut."
+  keep: "Portez-le encore un peu. Là-haut, il fera froid."
+  lost-me: "Tu t'es perdu ? Où est ton papa ?"
+  dad: "Pas loin. Je lui parle tous les jours, et il ne m'entend pas."
+  ask: "Si vous étiez mon papa, qu'est-ce que vous feriez ?"
+  wrong: "Mon papa dirait ça autrement. Lui, il connaît tous les mots."
+  same: "Il dit la même chose."
+  sit:
+    say: "Je me mets à côté de lui, sous le toit. La pluie tape sur la tôle. Ses chaussures ne touchent pas le sol."
+    choices: ["Je reste encore un moment.", "Il faut que je parte."]
+  stay: "Nous comptons les gouttes. À onze, il se trompe. Moi aussi, au même endroit. Nous ne disons rien, ni lui ni moi, et cela ne gêne personne."
+  name-me: "Comment tu t'appelles ?"
+  name: "Mais vous le savez bien."
+  again: "Allez-y. Moi, j'attends ici. Je sais attendre."
+
+irena:
+  hello: "Bonsoir. Mettez-vous sur le côté, s'il vous plaît, vous me cachez la lumière. Je peins la place du Marché. Un jour, elle a été détruite, toute, jusqu'au sol. Après ce qui s'est passé, il y a encore quelque chose de détruit. Mais personne ne voit quoi."
+  paints: "Exactement. D'après des tableaux, maison après maison. Je fais la même chose, mais avec des mots. Je n'ai plus de peinture. Il me reste deux couleurs. Et vous ? Qu'est-ce que vous feriez si vous aviez de la peinture ?"
+  wrong-if: { say: "Non, non. Quand ce n'est qu'un rêve, on dit : « Si j'avais de la peinture, je peindrais… » Répétez ça tout bas, et revenez.", en: "No, no. When something is only a dream we say: “Si j'avais… (if I had), je peindrais… (I would paint)”. Say it to yourself a few times and come back." }
+  workers: "Regardez ce petit tableau, dans le coin. Un échafaudage, un seau, des pinceaux. Janek et Staszek, de notre rue. Vous sauriez me dire quel est leur métier ?"
+  show: "Vous parlez bien. J'ai là un carton de vieux croquis. Vous voulez voir ?"
+  sketch: "Tenez. La place, la Sirène, les maisons. Et ça… ça, c'est Witold. L'archiviste de la Barbacane. Je l'ai connu quand il était jeune. Maintenant, il est là-bas, dans le noir, avec des yeux rouges. Si quelqu'un lui montrait ce croquis, il se rappellerait peut-être qui il était."
+  got-sketch: "Elle sort le croquis du carton et me le tend sans le regarder. Comme si elle disait adieu à quelqu'un."
+  theory: "Vous cherchez à savoir ce qui s'est passé, n'est-ce pas ? À mon avis, personne ne nous a rien pris. Le monde a simplement pâli, comme une vieille peinture. Et ce qui a pâli, on peut le repeindre."
+  train: "Un jour, j'ai essayé de peindre le jour où je suis arrivée ici. Un quai, un train, de la vapeur. Mais si je devais dire où j'allais, il faudrait que j'invente."
+  wrong: "Hum. Je crois que vous êtes fatigué. Asseyez-vous, reposez-vous, et revenez."
+  again: "Je continue à peindre. Si je finissais avant l'aube, ce serait beau. Mais je ne finirai pas. Vous savez que je vous ai dessiné, vous aussi, un jour ? Vous étiez couché et vous regardiez le plafond. Seulement, je vous ai fait beaucoup trop jeune. Vous ne vous souvenez pas ?"
+
+jozef:
+  hello: "Des prunes, des prunes ! Mon premier client depuis ce matin. Regardez-moi ces caisses."
+  wall: "C'est exactement ça. Mais quand on s'ennuie, on voit beaucoup de choses. Vous voyez le mur de la Barbacane, là-bas, au nord ? Quelqu'un a laissé une page au pied du mur et a mis à côté un de ces hommes en manteau."
+  tip: "Et il la garde. Il frappe tous ceux qui s'approchent, mais il ne s'éloigne jamais du mur. Quelqu'un de rapide lui prendrait la page sous le nez."
+  wrong: "Il y a quelque chose qui ne va pas. Encore une fois, s'il vous plaît."
+  again: "Celui du mur est toujours là. Faites attention : quand il lève le bras, il faut reculer."
+  brave: "Vous allez au Palais ? D'ici, j'en vois la pointe, et je lui tourne toujours le dos. Si j'avais votre courage, je saurais depuis longtemps ce qu'il y a là-haut."
+  found: "Vous lui avez pris la page ? Et il a arrêté de frapper ? Vous voyez. Le pauvre, il fallait seulement que quelqu'un lui dise de rentrer."
+
+konstanty:
+  hello: "Moins fort, je vous en prie. J'avais la dernière phrase. Je l'avais écrite il y a une heure, sur une feuille à part. Et puis quelqu'un a ouvert la porte."
+  wind: "Le vent aussi est un lecteur, mais il est mal élevé. Il l'a jetée aux pieds d'une dame qui porte une épée, mais pas de chaussures."
+  waiting: "J'irais bien moi-même, mais si je me levais, j'oublierais aussi l'avant-dernière. Elle est là-bas depuis la guerre. Depuis plus longtemps, si on compte l'interruption."
+  found: "Ma page ! Mouillée… Les lettres ont coulé. Vous l'avez lue ? Qu'est-ce qu'il y avait ?"
+  wrong: "Non, ça, je ne l'aurais pas écrit. Si vous la regardiez encore une fois, contre la lumière…"
+  wrote: "Oui… C'est ça. Trois ans que j'écris, et ce soir…"
+  done: { say: "Je l'ai écrit ! Fin. C'est un drôle de sentiment. Maintenant, il faudrait que je paie l'addition, alors n'en parlez à personne." }
+  back: "En échange, je vais vous dire une chose que seuls les écrivains savent. Les gens regardent les photos, mais personne ne regarde derrière. Et ce qu'on n'arrive pas à dire en face, on le cache toujours au dos."
+  letter: "Je vois que vous avez regardé. Ne me dites pas ce qu'il y avait. Je le raconterais, et ce n'est pas mon histoire. Ni la vôtre, d'ailleurs."
+  again: "J'ai commencé un nouveau roman. C'est l'histoire d'une femme qui buvait deux thés. Cette fois, je sais comment il finit."
+
+# she says « tu »
+marta:
+  hello: "Salut ! Moi, c'est Marta. J'étudiais l'histoire avant que tout le monde oublie les mots. C'est toi qui enquêtes ? Super. Les gens disent qu'il y a une machine au Palais, et que c'est elle qui nous a pris notre langue. Qu'est-ce que tu penses de LEXIQUE ?"
+  missing: "Ce que j'en pense ? Je… Je sais ce que je pense. Je ne sais pas comment le dire."
+  missing-help: "Du calme. Ma grand-mère disait qu'il y a dans ce mur une roue qui apprend aux gens à dire ce qu'ils pensent. Presque personne ne la remarque, parce que les lettres ne bougent pas tant que personne ne les tourne."
+  agree: "C'est aussi ce que je pense. Moi, j'ai ma théorie : les mots, il faut les dire à voix haute, sinon ils disparaissent. Comme les gens dont personne ne parle."
+  faculty: "C'est pour ça que je note tout. Qui était à l'université ce jour-là, et ce qui leur est arrivé. Mais je mélange les terminaisons, surtout celles qu'on n'entend pas. Tu m'aides ?"
+  students: "Bien. Et maintenant nous, au dernier cours. Trois filles et Tomek."
+  plan: "La Barbacane, c'est une vieille porte dans les murs. Dedans, il y a les archives, avec des livres de toute la ville. L'archiviste les garde. Tout le monde a peur de lui. Et toi, qu'est-ce que tu penses de lui ?"
+  open: "Je savais qu'on était d'accord ! Donne ta main, je vais te noter quelque chose."
+  got-code: "Marta m'écrit quatre chiffres dans la main. Un code. Je ne demande pas comment elle le connaît."
+  rumour: "Ah, et avant, il avait un visage. Il paraît que quelqu'un s'en souvient encore : quelqu'un à qui il ne reste que deux couleurs. Si je devais entrer là-dedans, je voudrais d'abord voir ce visage."
+  wrong: "Hmm, je ne te comprends pas tout à fait. Réfléchis et reviens, j'attends."
+  again: "Mon professeur pensait que des villes s'étaient déjà tues comme ça, mais que personne ne l'avait noté. Et l'archiviste ? À mon avis, il n'est pas méchant, il a seulement oublié. Quelqu'un qui peint de mémoire pense la même chose, je crois."
+  train: "Tu sais, j'ai demandé aux gens depuis quand ils sont ici. Ils sont tous venus en train, et personne ne sait dire quand. L'un dit qu'il attend depuis dix ans, l'autre depuis dix jours. J'ai l'impression qu'ils disent la vérité tous les deux."
+
+mirka:
+  hello: "Bonsoir ! J'ai des pommes douces et des pommes acides. Les touristes ne viennent plus, mais les pommes ne le savent pas. Lesquelles est-ce que vous choisiriez ?"
+  why: "Oh, quelqu'un qui s'y connaît. Et qu'est-ce que vous voulez en faire ? Personne ne les mange crues."
+  give: "Avant, le dimanche, toute la place sentait la tarte. Prenez-en une, pour cette phrase."
+  bite: "Je croque. Elle est si acide que j'ai les larmes aux yeux. Je crois que c'est à cause de ça."
+  bye: "Les prunes, c'est chez Józef, à l'autre étal. Mais ne lui parlez pas de politique."
+  wrong: "Comment ça ? Redites-le, lentement. Les pommes ne vont pas s'enfuir."
+  again:
+    say: "Encore une pomme ? Quatre mots."
+    choices: ["Oui, une acide, s'il vous plaît.", "Avec plaisir, mais je n'ai pas assez de mots.", "Non, merci."]
+  pay: "Voilà. Vous avez tout de suite meilleure mine."
+  broke: "Alors, revenez quand vous en aurez trouvé. Il y en a un peu partout."
+  later: "Je serai là jusqu'au matin."
+
+narrator:
+  stare-arrive: "La Vieille Ville. Des maisons de toutes les couleurs, belles comme sur un tableau. Parce qu'elles viennent vraiment d'un tableau : après la guerre, on les a reconstruites d'après des peintures. Ici, les gens parlent de ce qui se passerait si…"
+  barbakan-locked: "La porte de la Barbacane. Fermée. À côté, un clavier à code. Quelqu'un en ville doit le connaître."
+  archive-boss: "L'archiviste. Un long manteau, des lunettes sans verres, une lumière rouge à la place des yeux. Autour de lui, des livres que plus personne ne sait lire."
+  west-locked: "Derrière cette porte, il y a la route de la place Defilad. Mais l'archiviste ne me laissera pas passer."
+  archive-way: "La voie est libre. Près de la porte dans le mur, un panneau dit : « place Defilad ». C'est là qu'est le Palais. Et la porte des archives est ouverte. À l'intérieur, il y a de la lumière, alors qu'il n'y a personne."
+  archive-locked: "L'archiviste est devant la porte des archives. Tant qu'il est là, personne n'entrera."
+  maze-3: "J'ai tourné trois fois et je suis toujours au même endroit. Comme si quelqu'un déplaçait les étagères quand je ne regarde pas."
+  maze-5: "Je me retourne, et il y a un autre couloir. Pas celui par lequel je suis venu."
+  maze-7: "Sur chaque livre, le même titre : « Réveille-toi ». Est-ce que je rêve tout ça ? Si je dormais, est-ce que je le saurais ?"
+  maze-9: "« Les » ? Qui est-ce que j'ai oublié ? Je connais cette voix, mais je ne sais pas d'où."
+  maze-10: "Je perds la raison. Je ne sais pas si je marche ici depuis une heure ou depuis un an. Peut-être que je ne marche pas du tout."
+  maze-12: "De la lumière. Là où il devrait y avoir un mur."
+  maze-again: "Encore ce bord. Et encore la place, en bas. Je sais maintenant ce qu'il faut faire."
+  maze-end: "Ici, le sol s'arrête. Et la ville s'arrête aussi. Plus loin, il n'y a rien, même pas de brouillard."
+  maze-model: "Et en bas, la place Defilad. Petite comme une maquette sur une table. Comme si quelqu'un avait construit tout ça : les rues, les trams, la pluie. Et moi ? Moi aussi, quelqu'un m'a inventé ?"
+  maze-dream: "Ou bien je perds la raison, ou bien je dors. Si c'est un rêve, il suffit de se réveiller. Quand on tombe en rêve, on se réveille toujours avant de toucher le sol."
+  maze-jump: { say: "Sauter ?", choices: ["Oui."] }
+  maze-landed: "Je suis sur la place Defilad. Je n'ai mal nulle part, mais mon cœur bat très fort. Je ne me suis pas réveillé. Ou bien c'est ici que je me suis réveillé."
+  podwale-arrive: "La rue Podwale. Une rue sous le vieux mur, de l'autre côté de la porte. À l'arrêt, il y a un tram, comme s'il attendait quelqu'un."
+  tram-palace: "Encore une fois, personne ne conduit. Si j'y allais à pied, je ne serais sur la place qu'au matin. Comme ça, le tram m'emmènera là-bas et me ramènera."
+  echo-apples: "Du café vient une odeur de tarte aux pommes. Des pommes acides, de la cannelle. Quelqu'un en faisait une le dimanche et chantait, un peu faux. Je connais cet air. Mais je ne sais plus qui chantait."
+  archive-lost: "Sur une caisse, près de la sortie, il y a un cahier : « Objets trouvés ». La dernière ligne : « Bonnet d'enfant, jaune. Son propriétaire attend. »"
+  flash-seat: "Un tunnel. Une lumière. La place à côté de moi est vide."
+  seat-after: "Il était là, et puis il n'y était plus. Kuba. J'ai ce prénom sur le bout de la langue, comme si je l'avais entendu mille fois. Si j'avais un fils, je ne l'aurais quand même pas oublié… Si ?"
+  note-stare: "Dans la caisse, un vieux guide de Varsovie. Dans la marge, quelqu'un a noté, de mon écriture : « Si tu revenais ici un jour, va au Palais. »"
+  kartka-5: "Jour 15. On dit que c'est une maladie. Ou une punition. C'est faux. Si quelqu'un me demandait d'où est venu le silence, je devrais répondre : de notre laboratoire. Ceux qui restent dans les rues et se taisent, c'est nous aussi qui les avons faits."
+  kartka-6: "Jour 22. J'ai signé. C'est seulement maintenant que je comprends ce que j'ai fait. J'ai démonté la clé de l'émetteur en trois parties et je les ai laissées chez des gens en qui j'ai confiance. Si j'oublie qui je suis, ils me le rappelleront."
+  wall-guard: "Il vient droit sur moi. Derrière lui, au pied du mur, quelque chose brille. C'est ça qu'il garde, et il ne laisse approcher personne."
+  note-wall: "Une page, et rien que des mots, l'un sous l'autre : « secret, promesse, trésor ». Il les gardait, alors qu'il ne savait plus les lire lui-même. Maintenant, il n'a plus rien à garder."
+  note-zegarek: "Une montre de poche en argent, sans chaîne. Elle est arrêtée à 14 h 37, comme tout dans cette ville. Sur le boîtier, quelqu'un a gravé un sémaphore et deux lettres : « B. K. » Si j'étais son propriétaire, elle me manquerait."
+  note-strona: "Aux pieds de la Sirène, il y a une page écrite. La pluie a brouillé les lettres, mais on voit encore une phrase : si elle revenait, il lui dirait tout."
+  list-1: "Je décroche la photo du mur. Derrière le cadre, il y a une enveloppe : « Pour Róża ». La colle a lâché il y a longtemps. Personne ne l'a jamais ouverte."
+  list-2: "« Róża, mettons-nous d'accord. Si un jour tu cessais d'attendre, rends ton gant au bureau de la gare. Je ferais la même chose. Tant qu'ils ne sont pas là, nous savons tous les deux. »"
+  list-3: "« J'ai trouvé du travail dans la maison où nous dansions. Je garde les manteaux des autres. Ton crochet est toujours libre. Edmund. »"
+  list-4: "L'accord, elle le connaissait. L'adresse, elle ne l'a jamais sue."
+
+olgierd:
+  hello: "Bonsoir. Il n'y a plus de tarte aux pommes, il ne reste que la carte. Si vous veniez un dimanche… mais il n'y a pas eu de dimanche non plus depuis longtemps."
+  writer: "Ce monsieur écrit un roman depuis trois ans. S'il le finissait, il devrait payer l'addition. Voilà pourquoi personne ne le presse."
+  photo: "La photo ? Elle est arrivée par la poste, il y a des années. Un beau cadre, lourd. Mais sans lettre, sans un seul mot. Qui envoie un cadre et n'écrit rien ?"
+  guilty: "C'était derrière le cadre ? Tout ce temps ? Je l'essuyais toutes les semaines. Si je l'avais décroché une seule fois…"
+
+roza-kawiarnia:
+  hello: "Le serveur croit que je viens ici pour la tarte aux pommes. Si je voulais de la tarte, j'en commanderais une part, pas deux."
+  promise: "Il avait promis d'écrire. Il n'a pas écrit. Ou bien il a écrit, et personne ne l'a remarqué. Je préfère la deuxième idée. Avec la deuxième, on peut vivre."
+  picture: "Cette photo-là, je ne la regarde pas. Nous avions le numéro sept, et nous sommes arrivés septièmes. Il pensait que c'était un signe."
+  letter-old: "Une lettre ? De lui ? Quel âge a-t-elle, cette lettre ? Non. S'il n'attendait plus, je préférerais ne pas le savoir. Donnez-la-moi seulement quand vous aurez vu l'autre gant."
+  again: "Tout le monde me demande pourquoi je n'enlève pas ce gant. Et personne ne demande à qui je donnerais la main, alors."
+
+tadeusz:
+  hello: "La librairie est fermée. Plus personne ne sait lire, vous savez ? Mais vous avez l'air de quelqu'un qui lit. Vous connaissez celui-ci ? Vous l'avez lu ?"
+  missing: "Ce livre ? Oui, je l'ai… Un jour, je l'ai… Il me manque le mot."
+  missing-help: "Il me manque parfois, à moi aussi. Quelqu'un a mélangé mes livres, et ils n'aiment pas être à côté d'inconnus. Si chacun retournait à sa place, le mot reviendrait peut-être avec eux."
+  page: "En entier ! Bravo. Avant, il y avait plus de lecteurs comme vous. Le samedi, la queue allait jusqu'à la place, et je voyais toujours les mêmes visages."
+  page-2: "Voilà. Vous les connaissez comme si vous aviez été dans la queue avec eux. Et maintenant, une chose étrange. Il y a des années, quelqu'un m'a vendu une page de journal. Pour trois sous. Regardez : elle est écrite jusqu'au bout."
+  hand: "Justement. Mais regardez les lettres. Du papier réglé, comme dans un cahier d'école, et ce « A », ces longues queues… Est-ce que vous connaissez cette écriture ?"
+  give: "Vous écrivez de la même façon. Prenez-la. Et encore une chose : la nuit, à travers le mur, j'ai entendu quelqu'un clouer des planches. Personne ne cloue des planches pour garder un endroit vide."
+  got-page: "Il me tend la page avec prudence, comme si elle risquait de se réveiller."
+  theory: "Vous savez ce que je pense de tout ça ? Les gens ont d'abord arrêté de lire, et c'est seulement après qu'ils ont oublié. Mais mon voisin jure qu'on a mis quelque chose dans l'eau."
+  son: "Il n'y a pas longtemps, un garçon au bonnet jaune est venu ici. Il voulait un dictionnaire d'allemand, pour l'offrir à son papa. Et pour lui, il a pris un roman policier. Il avait vos yeux."
+  son-me: "Mes yeux ? Non, c'est une erreur. Je n'ai pas de fils. Je crois."
+  son-word: "« Je crois » ? C'est une drôle d'expression dans une phrase pareille."
+  wrong: "Hum. Lisez encore un peu, et revenez. Moi, je ne vais nulle part."
+  again: "Les endroits vides n'ont pas besoin de planches, monsieur. Et après, faites attention : ici, quelqu'un garde des livres dont il ne se souvient pas lui-même."
+  brave: "Tout le monde ici demande ce qu'il y a tout en haut du Palais, et tout le monde espère que personne ne répondra. Moi aussi. Vous êtes le premier qui veuille vraiment le savoir."
+
+witold:
+  halt: "Tous les papiers sont ici. Nouveau, partez."
+  show: "Je lui montre le croquis de Madame Irena. Un jeune homme à lunettes, des étagères derrière lui. Je lis à voix haute ce qui est écrit dessous."
+  stir: "Moi… l'homme des papiers ?"
+  remember: "Witold… Oui. J'étais archiviste. Je gardais les livres. Pas contre les gens, pour les gens. Qu'est-ce qui m'est arrivé ?"
+  give: "Merci. Il y a des années, un homme à lunettes est venu ici, un traducteur du Palais. Il m'a donné ça à garder et il a dit : « Quelqu'un viendra le chercher. S'il ne se souvient plus pourquoi, donnez-le-lui. » Tenez. Pour aller place Defilad, il faut passer par la porte dans le mur. On peut aussi passer par les archives, mais on s'y perd facilement. Et on y perd plus que son chemin. Moi, je reste avec les livres."
+  got-part: "Witold me donne une petite plaque dentée. Il l'a gardée mieux que son propre nom."
+  card: "Entre les livres, il y a une fiche. « N° 4471. Wolski J. Admis à 14 h 37. » Ce nom me dit quelque chose. Mais sur la clé, il y a un « A », pas un « J ». Quelqu'un s'est sans doute trompé de lettre, comme tout le monde ici. Seulement, ce Wolski, où l'a-t-on admis ?"
+  lost: "Mauvais mots. Partez !"
+  again: "Les livres sont en sécurité. Allez au Palais, par la porte dans le mur. Et dites à tout le monde que les livres attendent."
+  train: "J'ai cherché dans les registres le jour où je suis arrivé ici. Le train est noté, le quai aussi. Il n'y a pas de date. Personne n'en a."

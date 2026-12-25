@@ -1,0 +1,332 @@
+# French A1 tests. The ids are the Polish ones (the dialogues ask for them); what they test is French: un / une, ne… pas, the plural,
+# du / au, pour lui, il est dix heures. For `choice`, the FIRST option is correct (shuffled on screen).
+
+# the kiosk
+- id: greet-reply
+  type: choice
+  prompt: "La femme du kiosque. Vous ne la connaissez pas. Vous dites…"
+  hint: "The woman in the kiosk. You don't know her. How do you greet her?"
+  options: ["Bonjour !", "Bonne nuit !", "Au revoir !", "Salut !"]
+  words: [dzien-dobry, dobranoc, do-widzenia]
+  explain: "« Bonne nuit » is for going to bed, « au revoir » for leaving, « salut » for friends. To a stranger: « bonjour »."
+- id: intro-not-from-here
+  type: order
+  prompt: "« D'où venez-vous ? » Mettez la réponse dans l'ordre."
+  hint: "Answer: “I'm not from here.”"
+  answer: "Je ne suis pas d'ici."
+  extra: ["non", "es"]
+  words: [nie, jestem, stad]
+  explain: "French says no in two parts, one on each side of the verb: je ne suis pas."
+- id: greet-thank-you
+  type: typed
+  prompt: "On vous donne quelque chose. Qu'est-ce que vous dites ?"
+  hint: "Someone gives you something. What do you say?"
+  answers: ["merci", "merci beaucoup", "merci bien", "merci madame", "merci beaucoup madame"]
+  oneOf: ["pardon", "merci", "s'il vous plaît"]
+  words: [dziekuje]
+
+# Pan Zenon, the bridge
+- id: zenon-give
+  type: typed
+  prompt: "Vous lui donnez ses lunettes. Qu'est-ce que vous dites ?"
+  hint: "You hand him his glasses. What does one say when giving something?"
+  answers: ["voilà", "tenez", "voici", "voilà vos lunettes", "voici vos lunettes", "tenez, vos lunettes", "tenez, voilà vos lunettes", "tenez, c'est pour vous", "voilà monsieur", "tenez monsieur"]
+  oneOf: ["merci", "pardon", "voilà"]
+  words: [voila, okulary]
+  explain: "« Voilà » or « tenez » goes with a thing you hand over. « S'il vous plaît » is for asking."
+- id: zenon-where
+  type: choice
+  prompt: "« Où les avez-vous trouvées ? »"
+  hint: "“Where did you find them?” Think back to where they were lying."
+  options: ["Sur le quai, près du tunnel.", "Sur le quai, près du kiosque.", "Dans l'escalier, près de la grille.", "Dans la rue, près du pont."]
+  words: [tam, peron, tutaj]
+  explain: "They were on the platform (le quai). près de + le = près du tunnel, but près de la grille."
+- id: bridge-code
+  type: typed
+  prompt: "« Trois plus sept. » Ça fait combien ? Écrivez le mot."
+  hint: "“Three plus seven.” How much is that? Write it as a word."
+  answers: ["dix", "ça fait dix"]
+  oneOf: ["huit", "neuf", "dix", "onze"]
+  words: [trzy, siedem, dziesiec, kod]
+- id: bridge-where
+  type: order
+  prompt: "Le mot de passe : « Où est le pont ? » Mettez la réponse dans l'ordre."
+  hint: "The password: “Where is the bridge?” Give the countersign: “The bridge is straight ahead.”"
+  answer: "Le pont est tout droit."
+  extra: ["et", "la", "droite"]
+  words: [most, prosto]
+  explain: "« est » (is) and « et » (and) are two words. « tout droit » is straight on; « à droite » is to the right."
+
+# Marek, the duty officer: reading him his own notebook
+- id: marek-name
+  type: order
+  prompt: "Première page du carnet : Marek se présente. Mettez la phrase dans l'ordre."
+  hint: "The first page of the notebook: Marek introduces himself. “My name is Marek.”"
+  answer: "Je m'appelle Marek."
+  extra: ["s'appelle", "nom"]
+  words: [nazywam-sie]
+  explain: "s'appeler: je m'appelle, il s'appelle, vous vous appelez."
+- id: marek-platform
+  type: choice
+  prompt: "La dernière note : « Quai 1. Le train est arrêté. Personne ne descend. » Où sont les gens ?"
+  hint: "Last entry: “Platform 1. The train is standing. Nobody gets off.” Where are the people?"
+  options: ["Dans le train.", "Sur le quai.", "Dans l'escalier.", "Dans le tram."]
+  words: [peron]
+  explain: "Personne ne descend: nobody gets off. So they are still inside: dans le train."
+- id: marek-greet
+  type: typed
+  prompt: "Il fait nuit. Marek veut vous saluer, mais il n'a que le début : « Bon… » Dites le mot entier."
+  hint: "It's night. Marek wants to greet you but only has the beginning: “Bon…” Say the whole greeting."
+  answers: ["bonsoir", "bonsoir monsieur", "bonsoir marek"]
+  oneOf: ["bonjour", "bonsoir", "bonne nuit"]
+  words: [dobry-wieczor]
+  explain: "« Bonsoir » is for meeting somebody in the evening, « bonne nuit » for somebody going to bed."
+
+# Pan Bogdan and his tram
+- id: tram-brake
+  type: choice
+  prompt: "La poignée rouge arrête le tram. Comment ça s'appelle ?"
+  hint: "A red handle stops the tram. What is it called?"
+  options: ["C'est le frein.", "C'est le moteur.", "C'est la sonnette.", "C'est le volant."]
+  words: [hamulec, tramwaj]
+  explain: "The brake is le frein. le moteur: the motor, la sonnette: the bell, le volant: the steering wheel."
+- id: tram-door
+  type: choice
+  prompt: "Les gens montent et descendent par là. Bogdan l'ouvre et la ferme. Qu'est-ce que c'est ?"
+  hint: "People get on and off through it. Bogdan opens and closes it. What is it?"
+  options: ["C'est la porte.", "C'est la fenêtre.", "C'est l'escalier.", "C'est l'arrêt."]
+  words: [drzwi]
+  explain: "la porte: the door. It's feminine, so Bogdan says « je la ferme »."
+- id: tram-way
+  type: order
+  prompt: "Où doit aller le tram ? Mettez la phrase dans l'ordre."
+  hint: "Where should the tram go? “Go straight on to Praga, please.”"
+  answer: "Allez tout droit jusqu'à Praga, s'il vous plaît."
+  extra: ["va", "à gauche"]
+  also: ["Allez jusqu'à Praga tout droit, s'il vous plaît.", "S'il vous plaît, allez tout droit jusqu'à Praga.", "S'il vous plaît, allez jusqu'à Praga tout droit."]
+  words: [prosze, jechac, prosto]
+  explain: "To somebody you call « vous »: allez. « Va » is for a child or a friend."
+- id: bogdan-praga
+  type: typed
+  prompt: "Bogdan montre la rivière et le pont. Finissez : « Praga est de l'autre côté … »"
+  hint: "Bogdan points at the river and the bridge. Finish it: “Praga is on the other side … (of the bridge)”"
+  answers: ["du pont", "praga est de l'autre côté du pont", "de l'autre côté du pont"]
+  use: ["de", "le", "pont"]
+  words: [za, most]
+  explain: "de + le always melt into one word: du pont. (de la rivière stays as it is.)"
+
+# the lost-property office and the hotel
+- id: zguba-co
+  type: choice
+  prompt: "« C'est long et noir. Quand il y a du soleil, il dort. Quand il pleut, il travaille. » Qu'est-ce que c'est ?"
+  hint: "“It's long and black. When the sun is out, it sleeps. When it rains, it works.” What is it?"
+  options: ["C'est un parapluie.", "C'est un chat.", "C'est un ventilateur.", "C'est un tram."]
+  words: [parasol, deszcz, dlugi, czarny]
+  explain: "C'est un / une + noun: this is a… Il pleut: it's raining. The answer hides in the word: para-pluie, against the rain."
+- id: zguba-nazwa
+  type: typed
+  prompt: "Monsieur Wacław montre sa chose. « Comment ça s'appelle ? » Écrivez le mot."
+  hint: "Monsieur Wacław points at what he lost. “What is it called?” Think of the riddle: it sleeps in the sun and works in the rain."
+  answers: ["un parapluie", "parapluie", "le parapluie", "c'est un parapluie", "c'est votre parapluie", "ça s'appelle un parapluie"]
+  oneOf: ["lunettes", "clé", "parapluie", "gant"]
+  words: [parasol]
+- id: roza-para
+  type: typed
+  prompt: "La dame cherche le gant gauche. Donc, chez elle, elle a le gant…"
+  hint: "The lady is looking for the left glove. So the one she has at home is the … glove."
+  answers: ["droit", "le gant droit", "le droit", "elle a le gant droit"]
+  oneOf: ["droit", "droite", "gauche"]
+  words: [prawa, lewa, para, rekawiczka]
+  explain: "le gant is masculine: le gant droit. la main is feminine: la main droite. « gauche » never changes."
+- id: hotel-pokoj
+  type: typed
+  prompt: "« Cinq ? Ce n'est pas assez. Sept ? C'est trop. » Quel est le numéro de la chambre ? Écrivez le mot."
+  hint: "“Five? Not enough. Seven? Too much.” Which number is the room? Write it as a word."
+  answers: ["six", "le numéro six", "numéro six", "la chambre six", "chambre six", "la chambre numéro six", "chambre numéro six", "c'est le six", "c'est le numéro six"]
+  oneOf: ["quatre", "six", "huit"]
+  words: [szesc, piec, siedem, numer, pokoj]
+- id: hotel-dobranoc
+  type: choice
+  prompt: "Le monsieur au journal prend sa clé et va au lit. Qu'est-ce que vous dites ?"
+  hint: "The man with the newspaper takes his key and goes off to bed. What do you say?"
+  options: ["Bonne nuit !", "Bonsoir !", "Bonjour !", "Bon appétit !"]
+  words: [dobranoc]
+  explain: "« Bonsoir » is for meeting or leaving somebody in the evening; « bonne nuit » is for somebody going to bed."
+- id: roza-pokoj
+  type: choice
+  prompt: "Qui dort dans la chambre numéro sept ?"
+  hint: "Who sleeps in room number seven?"
+  options: ["Personne.", "Madame Róża.", "Le monsieur qui paie.", "Le monsieur au journal."]
+  words: [pokoj, numer, siedem]
+  explain: "« Personne » alone means nobody. In a sentence it needs ne: personne ne dort là-bas."
+
+# the cleaner, the vendor, the milk bar
+- id: clean-next
+  type: typed
+  prompt: "« Un, deux, trois… » Et après ? Écrivez le mot."
+  hint: "“One, two, three…” What comes next? Write it as a word."
+  answers: ["quatre"]
+  oneOf: ["cinq", "quatre", "six"]
+  words: [cztery]
+- id: clean-sum
+  type: choice
+  prompt: "Cinq seaux et deux seaux. Ça fait combien ?"
+  hint: "Five buckets and two buckets. How many altogether?"
+  options: ["Sept.", "Six.", "Huit."]
+  words: [piec, dwa, siedem]
+- id: clean-benches
+  type: typed
+  prompt: "Combien de bancs y a-t-il sur le quai ? Comptez et écrivez le mot."
+  hint: "How many benches are on the platform? Count them and write the number as a word."
+  answers: ["deux", "deux bancs", "il y a deux bancs", "il y en a deux"]
+  oneOf: ["un", "deux", "trois", "quatre"]
+  words: [dwa]
+  explain: "Two or more: the noun takes an -s that nobody hears. un banc, deux bancs. « il y a »: there is, there are."
+- id: vendor-order
+  type: order
+  prompt: "Vous ne voulez pas de thé, vous ne voulez pas d'eau. Commandez."
+  hint: "You don't want tea or water. Order what is left: “I'd like a coffee, please.”"
+  answer: "Je voudrais un café, s'il vous plaît."
+  also: ["S'il vous plaît, je voudrais un café."]
+  extra: ["une", "thé"]
+  words: [poprosze, kawa]
+  explain: "« Je voudrais » (I'd like) is politer than « je veux » (I want). un café: masculine."
+- id: vendor-ask-price
+  type: choice
+  prompt: "Vous voulez payer, mais vous ne connaissez pas le prix. Quelle est votre question ?"
+  hint: "You want to pay, but you don't know the price. What do you ask?"
+  options: ["Combien ça coûte ?", "Quelle heure est-il ?", "Comment vous appelez-vous ?", "D'où venez-vous ?"]
+  words: [ile-kosztuje]
+- id: vendor-cost
+  type: choice
+  prompt: "« Un café, ça coûte six mots. » Combien coûte le café ?"
+  hint: "“Coffee costs six words.” How much is the coffee?"
+  options: ["6", "7", "9", "16"]
+  words: [szesc]
+- id: bar-order
+  type: order
+  prompt: "Vous avez faim et soif. Commandez les deux."
+  hint: "You are hungry and thirsty. Order both: “I'd like pancakes and a kompot.”"
+  answer: "Je voudrais des crêpes et un kompot."
+  also: ["Je voudrais un kompot et des crêpes."]
+  extra: ["une", "crêpe"]
+  words: [poprosze, nalesniki, kompot]
+  explain: "un kompot, une crêpe; more than one: des crêpes. English has no word for this « des »."
+- id: bar-treat
+  type: choice
+  prompt: "Monsieur Bogdan a faim. Finissez : « Des crêpes et un kompot, s'il vous plaît. C'est pour… »"
+  hint: "Monsieur Bogdan is hungry. Finish it: “Pancakes and a kompot, please. It's for…”"
+  options: ["…lui.", "…il.", "…le."]
+  words: [poprosze, nalesniki, kompot]
+  explain: "After pour, avec, sans, chez: moi, toi, lui, elle, nous, vous, eux, elles. So « pour lui », never « pour il »."
+- id: bar-price
+  type: choice
+  prompt: "Les crêpes : six. Le kompot : deux. Ça fait combien ?"
+  hint: "Pancakes: six. Kompot: two. How much altogether?"
+  options: ["Huit.", "Sept.", "Neuf."]
+  words: [szesc, dwa]
+
+# Pani Ola and Zosia
+- id: ola-time
+  type: typed
+  prompt: "Le tableau : « Cracovie, 10 h 00 ». Quelle heure est-il ?"
+  hint: "The departures board says “Cracovie, 10 h 00”. What time is that? Mind the end of the second word."
+  answers: ["dix heures", "il est dix heures", "c'est dix heures"]
+  use: ["dix", "heure"]
+  words: [ktora-godzina, dziesiata, godzina]
+  explain: "Il est + the number + heures. Only one o'clock has no -s: il est une heure."
+- id: ola-day
+  type: choice
+  prompt: "« Hier, c'était jeudi. Et aujourd'hui, c'est quel jour ? »"
+  hint: "“Yesterday was Thursday. And what day is it today?”"
+  options: ["Aujourd'hui, c'est vendredi.", "Aujourd'hui, c'est mercredi.", "Aujourd'hui, c'est samedi.", "Aujourd'hui, c'est dimanche."]
+  words: [dzisiaj, piatek, sobota, niedziela]
+  explain: "jeudi (Thursday) → vendredi (Friday). Days are written with a small letter."
+- id: ola-announce
+  type: order
+  prompt: "Mettez l'annonce dans l'ordre."
+  hint: "Put the announcement together: “The train to Kraków departs from platform number one.”"
+  answer: "Le train pour Cracovie part du quai numéro un."
+  also: ["Le train part du quai numéro un pour Cracovie.", "Du quai numéro un part le train pour Cracovie."]
+  extra: ["de", "partir"]
+  words: [pociag, odjezdza, peron]
+  explain: "partir: je pars, il part. de + le quai = du quai."
+- id: zosia-describe
+  type: order
+  prompt: "Répétez : comment est Charbon ?"
+  hint: "Say it back: what is Charbon like? “The cat is small and black.”"
+  answer: "Le chat est petit et noir."
+  also: ["Le chat est noir et petit."]
+  extra: ["blanc", "petite", "noire"]
+  words: [kot, maly, czarny]
+  explain: "The adjective follows the noun: le chat est petit, la chatte est petite."
+- id: zosia-which
+  type: choice
+  prompt: "Zosia demande : « C'est lui ? » Regardez le chat. Quelle phrase est vraie ?"
+  hint: "Zosia asks “Is it him?” Look at the cat. Which sentence is true?"
+  options: ["Il n'est pas grand et il n'est pas blanc.", "Il n'est pas grand et il n'est pas noir.", "Il n'est pas petit et il n'est pas blanc.", "Il n'est pas petit et il n'est pas noir."]
+  words: [maly, czarny, duzy, bialy]
+  explain: "Charbon is petit (small) and noir (black): so he is not grand (big) and not blanc (white)."
+- id: zosia-welcome
+  type: typed
+  prompt: "Zosia dit : « Merci, monsieur ! » Qu'est-ce que vous répondez ?"
+  hint: "Zosia thanks you. What do you answer?"
+  answers: ["de rien", "je t'en prie", "je vous en prie", "il n'y a pas de quoi", "pas de quoi", "avec plaisir", "de rien zosia"]
+  oneOf: ["pardon", "de rien", "bonne nuit"]
+  words: [nie-ma-za-co]
+
+# the loud ventilator
+- id: jola-glosny
+  type: choice
+  prompt: "Madame Jola ne dort pas. Pourquoi ?"
+  hint: "Madame Jola isn't sleeping. Why?"
+  options: ["Parce que la nuit n'est pas calme.", "Parce qu'elle travaille la nuit.", "Parce qu'elle a froid.", "Parce qu'elle a peur du silence."]
+  words: [glosny, wentylator, spac]
+  explain: "Le ventilateur est trop bruyant: too loud. So the night isn't calme. Note « avoir froid », « avoir peur »: French has cold and has fear."
+- id: zygmunt-numer
+  type: typed
+  prompt: "Sur le vieux moteur, il y a deux petits ronds, l'un sur l'autre. C'est quel numéro ? Écrivez le mot."
+  hint: "On the old motor there are two little circles, one on top of the other. What number is it? Write it as a word."
+  answers: ["huit", "le huit", "le numéro huit", "numéro huit", "c'est le numéro huit", "c'est le huit", "le moteur numéro huit", "je voudrais le numéro huit"]
+  oneOf: ["six", "huit", "neuf"]
+  words: [osiem, silnik]
+- id: zygmunt-drogo
+  type: order
+  prompt: "Trente mots ? Pour vous, le prix ne va pas. Dites-le."
+  hint: "Thirty words? Tell him: “That is too expensive.”"
+  answer: "C'est trop cher."
+  extra: ["bruyant", "chère", "beaucoup"]
+  words: [za-drogo]
+  explain: "cher: expensive; trop cher: too expensive. After c'est the adjective stays masculine. A polite way to begin haggling."
+- id: wentylator-najpierw
+  type: choice
+  prompt: "J'ai le nouveau moteur. Qu'est-ce que je fais d'abord ?"
+  hint: "I have the new motor. What do I do first?"
+  options: ["D'abord, j'éteins le ventilateur.", "D'abord, j'allume le ventilateur.", "D'abord, je mets le nouveau moteur.", "D'abord, je sors le vieux moteur."]
+  words: [wylaczyc, wentylator]
+  explain: "d'abord: first. j'éteins: I switch off; j'allume: I switch on."
+- id: jola-cichy
+  type: typed
+  prompt: "Le vieux moteur était bruyant. Et le nouveau ? Le nouveau moteur est…"
+  hint: "The old motor was loud. And the new one? The new motor is… (the opposite, masculine)"
+  answers: ["silencieux", "il est silencieux", "le nouveau moteur est silencieux", "le nouveau est silencieux", "très silencieux", "calme"]
+  oneOf: ["grand", "silencieux", "vieux"]
+  words: [cichy, nowy, silnik]
+  explain: "silencieux (m.), silencieuse (f.): un moteur silencieux, une nuit silencieuse."
+
+# Pan Bronisław's watch
+- id: zegarek-napis
+  type: choice
+  prompt: "Qu'est-ce qui est écrit dans la montre ?"
+  hint: "What is written inside the watch?"
+  options: ["« Reviens à l'heure. H. »", "« Tu as le temps. H. »", "« C'est trop tard. H. »", "« Attends-moi. H. »"]
+  words: [na-czas]
+  explain: "The inscription asks him to come back: reviens ! à l'heure: on time."
+- id: zegarek-godzina
+  type: typed
+  prompt: "Il était 14 h 37. Une minute a passé. Quelle heure est-il ? Écrivez en mots."
+  hint: "It was 14:37. One minute has gone by. What time is it? Write it in words."
+  answers: ["quatorze heures trente-huit", "il est quatorze heures trente-huit", "maintenant il est quatorze heures trente-huit"]
+  use: ["quatorze", "heure", "trente", "huit"]
+  words: [ktora-godzina, czternasta, osiem, minuta]
+  explain: "Hours take an -s, the minutes simply follow: quatorze heures trente-huit."

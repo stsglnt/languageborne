@@ -1,0 +1,137 @@
+# French A1 vocabulary. The ids are those of the Polish words (they name a concept, and dialogues, tests and saves refer to them); `pl` is
+# the French. Nouns come with their article, and a second form after « / »; a line may use either (src/systems/dialogue.ts, formsOf).
+lang: fr
+level: A1
+topics:
+  greetings: { pl: Saluer, en: Greetings }
+  intro: { pl: Se présenter, en: Introducing yourself }
+  numbers: { pl: Les nombres, en: Numbers }
+  directions: { pl: Les directions, en: Directions }
+  ordering: { pl: Commander, en: Ordering }
+  tickets: { pl: Les tickets, en: Tickets }
+  city: { pl: La ville, en: The city }
+  time: { pl: Le temps, en: Time and days }
+  describing: { pl: Décrire, en: Describing }
+
+words:
+  # greetings
+  - { id: dzien-dobry, pl: bonjour, en: "good morning, hello", topic: greetings, ex: "Bonjour, madame !", exEn: "Hello, madam!" }
+  - { id: dobry-wieczor, pl: bonsoir, en: good evening, topic: greetings, ex: "Bonsoir, monsieur.", exEn: "Good evening, sir." }
+  - { id: czesc, pl: salut, en: "hi, bye (informal)", topic: greetings, ex: "Salut, Marta !", exEn: "Hi, Marta!" }
+  - { id: do-widzenia, pl: au revoir, en: goodbye, topic: greetings, ex: "Au revoir, à demain.", exEn: "Goodbye, see you tomorrow." }
+  - { id: dobranoc, pl: bonne nuit, en: "good night (to somebody going to bed)", topic: greetings }
+  - { id: dziekuje, pl: merci, en: thank you, topic: greetings, ex: "Merci beaucoup !", exEn: "Thank you very much!" }
+  - { id: prosze, pl: s'il vous plaît, en: "please (to vous)", topic: greetings, note: "to a friend or a child: s'il te plaît", ex: "Un café, s'il vous plaît.", exEn: "A coffee, please." }
+  - { id: voila, pl: voilà / tenez, en: "here you are (when giving something)", topic: greetings, ex: "Tenez, c'est pour vous.", exEn: "Here, it's for you." }
+  - { id: przepraszam, pl: pardon, en: "excuse me; sorry", topic: greetings, ex: "Pardon, où est le quai ?", exEn: "Excuse me, where is the platform?" }
+  - { id: tak, pl: oui, en: "yes", topic: greetings }
+  - { id: nie, pl: non, en: "no", topic: greetings, note: "with a verb: ne … pas, on both sides of it (je ne sais pas)", ex: "Non, je ne sais pas.", exEn: "No, I don't know." }
+
+  # introducing yourself
+  - { id: nazywam-sie, pl: je m'appelle, en: my name is, topic: intro, note: "verb s'appeler (il s'appelle, vous vous appelez)", ex: "Je m'appelle Anna.", exEn: "My name is Anna." }
+  - { id: jak-sie-pan-nazywa, pl: comment vous appelez-vous ?, en: "what's your name? (to vous)", topic: intro, note: "to a child: comment tu t'appelles ?" }
+  - { id: jestem, pl: je suis, en: I am, topic: intro, note: "verb être (tu es, il est, nous sommes, vous êtes, ils sont)", ex: "Je suis fatigué.", exEn: "I am tired." }
+  - { id: milo-mi, pl: enchanté / enchantée, en: nice to meet you, topic: intro, note: "a man says enchanté, a woman enchantée: they sound the same" }
+  - { id: skad, pl: d'où, en: where from, topic: intro, ex: "D'où venez-vous ?", exEn: "Where are you from?" }
+  - { id: stad, pl: d'ici, en: from here, topic: intro, ex: "Je ne suis pas d'ici.", exEn: "I'm not from here." }
+  - { id: pan, pl: monsieur, en: "sir; Mr", topic: intro, note: "to a woman: madame. Both go with vous" }
+
+  # numbers
+  - { id: jeden, pl: un / une, en: "one; a", topic: numbers, note: "un (m.), une (f.): the only number that changes" }
+  - { id: dwa, pl: deux, en: two, topic: numbers }
+  - { id: trzy, pl: trois, en: three, topic: numbers }
+  - { id: cztery, pl: quatre, en: four, topic: numbers, note: "never an -s: quatre bancs" }
+  - { id: piec, pl: cinq, en: five, topic: numbers }
+  - { id: szesc, pl: six, en: six, topic: numbers, note: "said “seess”, but “see” before a consonant: six mots" }
+  - { id: siedem, pl: sept, en: seven, topic: numbers, note: "the p is silent" }
+  - { id: osiem, pl: huit, en: eight, topic: numbers }
+  - { id: dziewiec, pl: neuf, en: nine, topic: numbers, note: "neuf also means brand new" }
+  - { id: dziesiec, pl: dix, en: ten, topic: numbers }
+  - { id: ile, pl: combien, en: "how much, how many", topic: numbers, note: "combien de + noun: combien de bancs ?", ex: "C'est combien ?", exEn: "How much is it?" }
+
+  # directions
+  - { id: gdzie, pl: où, en: where, topic: directions, note: "with an accent; ou without one means or", ex: "Où est la sortie ?", exEn: "Where is the exit?" }
+  - { id: prosto, pl: tout droit, en: straight on, topic: directions }
+  - { id: w-lewo, pl: à gauche, en: (to the) left, topic: directions }
+  - { id: w-prawo, pl: à droite, en: (to the) right, topic: directions, note: "not to be mixed up with tout droit, straight on" }
+  - { id: tutaj, pl: ici, en: here, topic: directions }
+  - { id: tam, pl: là-bas, en: over there, topic: directions }
+  - { id: wyjscie, pl: la sortie, en: exit, topic: directions, note: "noun, f." }
+  - { id: peron, pl: le quai, en: "platform; quay", topic: directions, note: "noun, m." }
+
+  # ordering
+  - { id: poprosze, pl: je voudrais, en: "I'd like", topic: ordering, note: "politer than je veux, I want", ex: "Je voudrais un café.", exEn: "I'd like a coffee." }
+  - { id: kawa, pl: le café, en: coffee, topic: ordering, note: "noun, m. (un café: a cup; du café: some coffee)" }
+  - { id: herbata, pl: le thé, en: tea, topic: ordering, note: "noun, m." }
+  - { id: woda, pl: l'eau, en: water, topic: ordering, note: "noun, f. (de l'eau: some water)" }
+  - { id: nalesniki, pl: la crêpe / les crêpes, en: pancake (thin), topic: ordering, note: "noun, f. (une crêpe, des crêpes)", ex: "Des crêpes au fromage, s'il vous plaît.", exEn: "Pancakes with cheese, please." }
+  - { id: kompot, pl: le kompot, en: "kompot (a Polish fruit drink)", topic: ordering, note: "noun, m. Not la compote, which is stewed fruit and eaten with a spoon" }
+  - { id: smacznego, pl: bon appétit, en: enjoy your meal, topic: ordering }
+  - { id: ile-kosztuje, pl: combien ça coûte ?, en: how much does it cost?, topic: ordering }
+
+  # tickets
+  - { id: bilet, pl: le billet / le ticket, en: ticket, topic: tickets, note: "both m.: un billet for a train or the theatre, un ticket for the tram and the metro" }
+  - { id: ulgowy, pl: tarif réduit, en: "reduced fare", topic: tickets, note: "the cheaper ticket, for a child for example" }
+  - { id: normalny, pl: plein tarif, en: full fare, topic: tickets }
+  - { id: most, pl: le pont, en: bridge, topic: city, note: "noun, m.", ex: "Le pont est fermé.", exEn: "The bridge is closed." }
+  - { id: rzeka, pl: la rivière, en: river, topic: city, note: "noun, f.; a big one that reaches the sea is un fleuve", ex: "La rivière est là-bas.", exEn: "The river is over there." }
+  - { id: klucz, pl: la clé, en: key, topic: city, note: "noun, f.; also written clef", ex: "J'ai la clé.", exEn: "I have the key." }
+  - { id: okulary, pl: les lunettes, en: glasses, topic: city, note: "noun, f. plural", ex: "Où sont mes lunettes ?", exEn: "Where are my glasses?" }
+  - { id: kod, pl: le code, en: code, topic: city, note: "noun, m.", ex: "Entrez le code.", exEn: "Enter the code." }
+  - { id: tramwaj, pl: le tram, en: tram, topic: city, note: "noun, m.", ex: "Le tram ne roule pas.", exEn: "The tram isn't running." }
+  - { id: motorniczy, pl: le conducteur, en: driver, topic: city, note: "noun, m.; a woman: la conductrice", ex: "Où est le conducteur ?", exEn: "Where is the driver?" }
+  - { id: hamulec, pl: le frein, en: brake, topic: city, note: "noun, m.", ex: "Le frein arrête le tram.", exEn: "The brake stops the tram." }
+  - { id: drzwi, pl: la porte, en: door, topic: city, note: "noun, f.", ex: "La porte est ouverte.", exEn: "The door is open." }
+  - { id: jechac, pl: aller, en: "to go", topic: city, note: "je vais, tu vas, il va, nous allons, vous allez, ils vont", ex: "Je dois aller à Praga.", exEn: "I have to go to Praga." }
+  - { id: za, pl: de l'autre côté, en: "on the other side", topic: city, note: "de + le = du: de l'autre côté du pont", ex: "Praga est de l'autre côté du pont.", exEn: "Praga is on the other side of the bridge." }
+
+  # time and days
+  - { id: godzina, pl: l'heure / heures, en: "hour; o'clock", topic: time, note: "noun, f.", ex: "Il est trois heures.", exEn: "It's three o'clock." }
+  - { id: ktora-godzina, pl: quelle heure est-il ?, en: what time is it?, topic: time }
+  - { id: dziesiata, pl: dix heures, en: ten o'clock, topic: time, ex: "Il est dix heures.", exEn: "It's ten o'clock." }
+  - { id: dzisiaj, pl: aujourd'hui, en: today, topic: time }
+  - { id: jutro, pl: demain, en: tomorrow, topic: time }
+  - { id: piatek, pl: vendredi, en: Friday, topic: time, note: "noun, m.; days have a small letter" }
+  - { id: sobota, pl: samedi, en: Saturday, topic: time, note: "noun, m." }
+  - { id: niedziela, pl: dimanche, en: Sunday, topic: time, note: "noun, m." }
+  - { id: pociag, pl: le train, en: train, topic: time, note: "noun, m.; en train: by train" }
+  - { id: odjezdza, pl: partir / part, en: "to leave, to depart", topic: time, note: "je pars, il part, vous partez", ex: "Le train part du quai numéro un.", exEn: "The train departs from platform one." }
+
+  # describing
+  - { id: kot, pl: le chat, en: cat, topic: describing, note: "noun, m.; a she-cat: la chatte" }
+  - { id: maly, pl: petit / petite, en: small, topic: describing, note: "stands before the noun: un petit chat" }
+  - { id: duzy, pl: grand / grande, en: "big, tall", topic: describing, note: "stands before the noun: un grand palais" }
+  - { id: czarny, pl: noir / noire, en: black, topic: describing, note: "colours stand after the noun: un chat noir" }
+  - { id: bialy, pl: blanc / blanche, en: white, topic: describing }
+  - { id: nie-ma-za-co, pl: de rien, en: "you're welcome, don't mention it", topic: describing, note: "more politely: je vous en prie", ex: "— Merci ! — De rien.", exEn: "— Thank you! — Don't mention it." }
+  - { id: parasol, pl: le parapluie, en: umbrella, topic: describing, note: "noun, m.; un parasol keeps off the sun, un parapluie the rain" }
+  - { id: deszcz, pl: la pluie / il pleut, en: "rain; it's raining", topic: describing, note: "noun, f.", ex: "Il pleut.", exEn: "It's raining." }
+  - { id: dlugi, pl: long / longue, en: long, topic: describing }
+  - { id: czerwony, pl: rouge, en: red, topic: describing, note: "the same for m. and f.: un gant rouge, une porte rouge" }
+  - { id: rekawiczka, pl: le gant / les gants, en: glove, topic: describing, note: "noun, m." }
+  - { id: para, pl: la paire, en: "a pair", topic: describing, note: "noun, f.: une paire de gants" }
+
+  # the hotel, left and right
+  - { id: lewa, pl: gauche, en: "left", topic: directions, note: "the same for m. and f.", ex: "C'est la main gauche.", exEn: "This is the left hand." }
+  - { id: prawa, pl: droit / droite, en: "right", topic: directions, note: "droit (m.), droite (f.)", ex: "C'est la main droite.", exEn: "This is the right hand." }
+  - { id: pokoj, pl: la chambre, en: "room (to sleep in)", topic: city, note: "noun, f.; any other room is une pièce" }
+  - { id: numer, pl: le numéro, en: number, topic: numbers, note: "noun, m.; what you count with is un nombre", ex: "La chambre numéro six.", exEn: "Room number six." }
+
+  # the loud ventilator
+  - { id: wentylator, pl: le ventilateur, en: "ventilator, fan", topic: city, note: "noun, m." }
+  - { id: silnik, pl: le moteur, en: "motor, engine", topic: city, note: "noun, m." }
+  - { id: glosny, pl: bruyant / bruyante, en: loud, topic: describing, ex: "Le ventilateur est trop bruyant.", exEn: "The ventilator is too loud." }
+  - { id: cichy, pl: silencieux / silencieuse, en: "quiet, silent", topic: describing }
+  - { id: stary, pl: vieux / vieille, en: old, topic: describing, note: "vieil before a vowel: un vieil homme" }
+  - { id: nowy, pl: nouveau / nouvelle, en: new, topic: describing, note: "nouvel before a vowel: un nouvel ami" }
+  - { id: spac, pl: dormir / dort, en: to sleep, topic: time, note: "je dors, il dort, vous dormez; aller au lit: to go to bed" }
+  - { id: wylaczyc, pl: éteindre / éteins, en: "to switch off, to put out", topic: city, note: "j'éteins: I switch off; j'allume: I switch on" }
+  - { id: za-drogo, pl: trop cher, en: too expensive, topic: ordering }
+  # Pan Bronisław's watch
+  - { id: zegarek, pl: la montre, en: a watch, topic: time, note: "noun, f.; une horloge: a clock" }
+  - { id: minuta, pl: la minute, en: minute, topic: time, note: "noun, f." }
+  - { id: czternasta, pl: quatorze heures, en: "fourteen hours, 2 p.m.", topic: time, ex: "Il est quatorze heures trente.", exEn: "It's half past two." }
+  - { id: na-czas, pl: à l'heure, en: on time, topic: time, ex: "Reviens à l'heure !", exEn: "Come back on time!" }
+  - { id: kieszen, pl: la poche, en: pocket, topic: city, note: "noun, f." }
+  - { id: lancuszek, pl: la chaîne, en: a chain, topic: city, note: "noun, f." }
+  - { id: dwadziescia, pl: vingt, en: twenty, topic: numbers, note: "trente: thirty, quarante: forty" }

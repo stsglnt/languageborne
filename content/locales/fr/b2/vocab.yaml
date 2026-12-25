@@ -1,0 +1,65 @@
+# French B2 vocabulary (Plac Defilad and the Palace). The ids are those of the Polish words; where the Polish one counts men and women,
+# the French has a word or phrase of its own in its place.
+lang: fr
+level: B2
+topics:
+  passive: { pl: Le passif, en: The passive voice }
+  formal: { pl: Le langage soutenu, en: The formal register }
+  idioms: { pl: Expressions, en: Idioms }
+  abstract: { pl: La faute et la liberté, en: Guilt and freedom }
+  craft: { pl: Chez le serrurier, en: At the locksmith's }
+  counting: { pl: "Combien étaient-ils ?", en: "How many were they?" }
+words:
+  - { id: zostal-zbudowany, pl: a été construit, en: was built, topic: passive, note: "avoir été + participle, which agrees: elle a été construite", ex: "LEXIQUE a été construit au Palais.", exEn: "LEXIQUE was built in the Palace." }
+  - { id: zostaly-zabrane, pl: ont été prises / ont été pris, en: were taken (away), topic: passive, note: "les langues ont été prises, les mots ont été pris" }
+  - { id: zostanie-oddany, pl: sera rendu, en: will be given back, topic: passive }
+  - { id: przez-kogo, pl: "par qui ?", en: "by whom?", topic: passive, note: "construit par moi: built by me" }
+  - { id: zabrany, pl: pris / prise, en: taken, topic: passive, note: "prendre; the -s is always there: pris" }
+  - { id: zapomniany, pl: oublié / oubliée, en: forgotten, topic: passive }
+  - { id: mowiacy, pl: en parlant, en: "speaking, while speaking", topic: passive, note: "the gérondif: en + -ant, for two things done at once" }
+  - { id: ktory, pl: dont, en: "whose, of which", topic: passive, note: "le manteau dont la poche…; les gens dont on parle. After a preposition: à laquelle, avec qui" }
+  - { id: czy-moglby-pan, pl: "pourriez-vous ?", en: "could you…? (formal)", topic: formal, note: "+ infinitive" }
+  - { id: uprzejmie-prosze, pl: je vous prie de, en: "I kindly ask you to", topic: formal, note: "je vous prie de bien vouloir + infinitive" }
+  - { id: do-uslug, pl: à votre service, en: at your service, topic: formal }
+  - { id: pan-doktor, pl: professeur, en: "Professor (addressing)", topic: formal, note: "a doctor is addressed: docteur" }
+  - { id: na-koncu-jezyka, pl: sur le bout de la langue, en: on the tip of one's tongue, topic: idioms, note: "avoir un mot sur le bout de la langue" }
+  - { id: jezyk-za-zebami, pl: avaler sa langue, en: "not to say a word (to swallow one's tongue)", topic: idioms }
+  - { id: nie-ma-tego-zlego, pl: à quelque chose malheur est bon, en: every cloud has a silver lining, topic: idioms, note: "literally: misfortune is good for something" }
+  - { id: wziac-sie-w-garsc, pl: se reprendre en main / reprendre en main, en: to pull yourself together, topic: idioms }
+  - { id: odpowiedzialny, pl: responsable, en: responsible, topic: abstract, note: "responsable de quelque chose; the same for men and women" }
+  - { id: wina, pl: la faute, en: "fault", topic: abstract, note: "c'est ma faute: it's my fault; also a mistake: une faute d'orthographe" }
+  - { id: wolnosc, pl: la liberté, en: freedom, topic: abstract, note: "noun, f." }
+  - { id: wladza, pl: le pouvoir, en: power (authority), topic: abstract, note: "noun, m.; the same word as « can »" }
+  - { id: cisza, pl: le silence, en: silence, topic: abstract, note: "noun, m." }
+  - { id: tozsamosc, pl: l'identité, en: identity, topic: abstract, note: "noun, f." }
+  - { id: tlumacz, pl: le traducteur / la traductrice, en: translator, topic: abstract }
+  - { id: nadajnik, pl: l'émetteur, en: transmitter, topic: abstract, note: "noun, m.; émettre: to broadcast" }
+  - { id: tworca, pl: le créateur, en: "maker, creator", topic: abstract }
+  - { id: szpital, pl: l'hôpital, en: hospital, topic: abstract, note: "noun, m.; à l'hôpital", ex: "Je suis à l'hôpital.", exEn: "I'm in hospital." }
+  - { id: udar, pl: l'AVC, en: a stroke, topic: abstract, note: "noun, m.; accident vasculaire cérébral", ex: "J'ai eu un AVC.", exEn: "I had a stroke." }
+  - { id: karetka, pl: l'ambulance, en: an ambulance, topic: abstract, note: "noun, f.; appeler une ambulance", ex: "Maman a appelé l'ambulance.", exEn: "Mum called the ambulance." }
+  - { id: wieszak, pl: le portemanteau, en: a coat stand, topic: abstract, note: "noun, m.; a single hook: un crochet" }
+  - { id: trzymac-kciuki, pl: croiser les doigts, en: to keep your fingers crossed, topic: idioms, note: "pour quelqu'un: for somebody" }
+  - { id: slusarz, pl: le serrurier / les serruriers, en: locksmith, topic: craft, note: "la serrure: a lock" }
+  - { id: zlozyc, pl: assembler, en: "to put together, assemble", topic: craft }
+  - { id: rozlozony, pl: démonté / démontée, en: taken apart, topic: craft, note: "démonter" }
+  - { id: czesc-klucza, pl: la partie / les parties, en: "part / parts", topic: craft, note: "noun, f.; en trois parties" }
+  - { id: pasowac, pl: aller ensemble / vont ensemble, en: "to go together, to fit", topic: craft, note: "elles vont ensemble" }
+
+  # a watch that has stopped
+  - { id: nakrecic, pl: remonter / remontée, en: "to wind up (a watch)", topic: craft, note: "also: to go up again" }
+  - { id: zepsuty, pl: cassé / cassée, en: broken, topic: passive, note: "casser: to break", ex: "La montre n'a pas été cassée.", exEn: "The watch hasn't been broken." }
+
+  # how many were they
+  - { id: pieciu, pl: tous les cinq / les cinq, en: "all five (of them)", topic: counting, note: "numbers take no -s: cinq, quatre", ex: "Ils étaient là tous les cinq.", exEn: "All five of them were there." }
+  - { id: czworo, pl: tous les quatre / toutes les quatre, en: "all four (of them)", topic: counting, note: "toutes only for women", ex: "Tous les quatre buvaient du café froid.", exEn: "All four of them drank cold coffee." }
+  - { id: szescioro, pl: déposer / déposé / déposés, en: "to leave, to hand in", topic: formal, ex: "Six manteaux ont été déposés.", exEn: "Six coats were left." }
+  - { id: lingwisci, pl: le linguiste / les linguistes, en: linguist, topic: counting, note: "la linguiste: a woman" }
+
+  # the cloakroom
+  - { id: szatnia, pl: le vestiaire, en: cloakroom, topic: formal, note: "noun, m.; laisser son manteau au vestiaire" }
+  - { id: numerek, pl: le jeton, en: "token, cloakroom number", topic: formal, note: "noun, m." }
+  - { id: plaszcz, pl: le manteau / les manteaux, en: coat, topic: formal, note: "noun, m.; plural in -x" }
+  - { id: zwrocic, pl: rendre, en: "to return, to give back", topic: formal, note: "je rends, il a rendu" }
+  - { id: zwrocony, pl: rendu / rendue, en: returned, topic: passive, ex: "Le manteau a été rendu.", exEn: "The coat has been returned." }
+  - { id: doreczony, pl: remis / remise, en: "delivered, handed over", topic: passive, note: "remettre", ex: "La lettre n'a pas été remise.", exEn: "The letter wasn't delivered." }

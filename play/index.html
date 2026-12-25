@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#0b0b0c">
-  <script>try { if (localStorage.getItem('lb-english') === '1') document.documentElement.classList.add('en-on'); } catch { /* ok */ }</script>
+  <script>
+    try { if (localStorage.getItem('lb-english') === '1') document.documentElement.classList.add('en-on'); } catch { /* ok */ }
+    // the language being learned, as in src/systems/lang.ts: the loading screen speaks it from the first moment
+    let french = false;
+    try { const l = new URLSearchParams(location.search).get('lang'); french = (l === 'pl' || l === 'fr' ? l : localStorage.getItem('lb-lang')) === 'fr'; } catch { /* ok */ }
+    if (french) document.documentElement.lang = 'fr';
+  </script>
   <title>Languageborne · Gra</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
@@ -42,12 +48,16 @@
     </div>
   </div>
   <script>
+    if (french) {
+      document.querySelector('#boot .say').textContent = 'Le dernier train roule vers la gare centrale…';
+      document.querySelector('#boot .again').textContent = 'Réessayer';
+    }
     // even the first script may fail to arrive: then say so, instead of a train that never gets there
     function stuck() {
       const b = document.getElementById('boot');
       if (!b) return;
       b.classList.add('stuck');
-      b.querySelector('.say').textContent = 'Pociąg utknął w tunelu. Spróbuj jeszcze raz.';
+      b.querySelector('.say').textContent = french ? 'Le train est bloqué dans le tunnel. Réessayez.' : 'Pociąg utknął w tunelu. Spróbuj jeszcze raz.';
       b.querySelector('.en').textContent = 'Something failed to load. Try again.';
       b.querySelector('.again').onclick = async () => {
         // fetch the first files afresh, in case the browser has kept a broken answer

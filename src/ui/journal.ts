@@ -10,6 +10,7 @@ import { kept } from './words';
 import { same } from '../systems/kept';
 import { slowaWord } from './hud';
 import { itemName, keyKnown, knownAs, pagesByPlace, pagesHeld, placeOf, secretComplete } from '../content/collect';
+import { tr } from '../systems/lang';
 
 export class Journal {
   private el: HTMLDivElement;
@@ -46,7 +47,7 @@ export class Journal {
     // cases: open ones first, closed ones struck through
     const holds = (k: Condition = {}) => (k.flags ?? []).every(f => s.flags.includes(f)) && (k.notFlags ?? []).every(f => !s.flags.includes(f)) && (k.items ?? []).every(i => (s.items[i] ?? 0) > 0);
     const cases = this.c.quests.filter(q => holds(q.open) || holds(q.done)).map(q => ({ q, done: holds(q.done) })).sort((a, b) => Number(a.done) - Number(b.done));
-    const casesHtml = cases.length ? `<h3>Sprawy</h3>${cases.map(({ q, done }) => {
+    const casesHtml = cases.length ? `<h3>${tr('Sprawy')}</h3>${cases.map(({ q, done }) => {
       const now = (q.notes ?? []).filter(n => holds(n.when));
       const title = now.filter(n => n.pl).at(-1)?.pl ?? q.pl;
       return `<div class="case${done ? ' done' : ''}"><b>${esc(title)}</b><p>${esc(now.at(-1)?.note ?? q.note)}</p></div>`;
@@ -59,7 +60,7 @@ export class Journal {
     // how many pages, and from where: near the top, so it is plain which ones are still out there
     const pagesHtml = sec && held.length ? `<section class="tally"><h3>${esc(knownAs(sec, holds).pl)} <small lang="en">${esc(knownAs(sec, holds).en)}</small><b>${held.length} / ${sec.pages.length}</b></h3><ul>${pagesByPlace(this.c, has).map(({ place, pages }) => {
       const n = pages.filter(p => p.got).length;
-      return `<li class="${n === pages.length ? 'all' : ''}"><span>${esc(place)}</span><span class="nos">${pages.map(p => `<i class="${p.got ? 'got' : ''}" aria-label="kartka ${p.no}: ${p.got ? 'jest' : 'brakuje'}">${p.no}</i>`).join('')}</span><em>${n === pages.length ? '✓' : `brakuje: ${pages.length - n} <small lang="en">missing</small>`}</em></li>`;
+      return `<li class="${n === pages.length ? 'all' : ''}"><span>${esc(place)}</span><span class="nos">${pages.map(p => `<i class="${p.got ? 'got' : ''}" aria-label="${tr('kartka')} ${p.no}: ${p.got ? tr('jest') : tr('brakuje')}">${p.no}</i>`).join('')}</span><em>${n === pages.length ? '✓' : `${tr('brakuje:')} ${pages.length - n} <small lang="en">missing</small>`}</em></li>`;
     }).join('')}</ul></section>` : '';
     const diaryHtml = sec && held.length ? `<h3>${esc(knownAs(sec, holds).pl)}<small>${held.length}/${sec.pages.length}</small></h3><div class="diary">${sec.pages.map((p, i) => {
       const n = narrator?.nodes[p];
@@ -69,14 +70,14 @@ export class Journal {
     const items = Object.entries(s.items).filter(([id]) => !sec?.pages.includes(id)).map(([id, n]) => `${esc(itemName(this.c, id, holds))}${n > 1 ? ` ×${n}` : ''}`).join(', ') || '—';
     // a second coat, once he has one; and after the ending, what he finished and what not
     const coats = COATS.filter(has);
-    const coatsHtml = coats.length ? `<h3>Płaszcz <small lang="en">coat</small></h3><div class="coats">${['', ...coats].map(id => `<button type="button" data-coat="${id}" aria-pressed="${(s.coat ?? '') === id}">${id ? esc(itemName(this.c, id, holds)) : 'mój stary płaszcz'} <small lang="en">${id ? esc(this.c.items.get(id)?.en ?? '') : 'my old coat'}</small></button>`).join('')}</div>` : '';
+    const coatsHtml = coats.length ? `<h3>${tr('Płaszcz')} <small lang="en">coat</small></h3><div class="coats">${['', ...coats].map(id => `<button type="button" data-coat="${id}" aria-pressed="${(s.coat ?? '') === id}">${id ? esc(itemName(this.c, id, holds)) : tr('mój stary płaszcz')} <small lang="en">${id ? esc(this.c.items.get(id)?.en ?? '') : 'my old coat'}</small></button>`).join('')}</div>` : '';
     const sideHtml = s.flags.includes('palac.awake') ? sideCasesHtml(this.c, new GameState(s)) : '';
     this.el.innerHTML = `<div class="journal-card" tabindex="-1">
-      <button class="btn ghost close" data-close>zamknij</button>
-      ${enButton()}<h2>Notatnik</h2>
-      <div class="stats"><span>Nauczone: <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
-        <span>Sprawdziany: <b>${s.passed.length}</b></span>
-        <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>Przedmioty: <b>${items}</b></span></div>
+      <button class="btn ghost close" data-close>${tr('zamknij')}</button>
+      ${enButton()}<h2>${tr('Notatnik')}</h2>
+      <div class="stats"><span>${tr('Nauczone:')} <b>${s.learned.length}</b> / ${this.c.vocab.words.length}</span>
+        <span>${tr('Sprawdziany:')} <b>${s.passed.length}</b></span>
+        <span><b>${s.slowa}</b> ${slowaWord(s.slowa)}</span><span>${tr('Przedmioty:')} <b>${items}</b></span></div>
       ${pagesHtml}${coatsHtml}<section data-mine></section>${sideHtml}${casesHtml}${keyHtml}${diaryHtml}${topics}</div>`;
     this.mine();
     const buttons = this.el.querySelectorAll<HTMLButtonElement>('[data-coat]');
@@ -91,11 +92,11 @@ export class Journal {
   private mine() {
     const host = this.el.querySelector<HTMLElement>('[data-mine]')!;
     const bold = (say: string, w: string) => { const at = say.search(new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, 'iu')); return at < 0 ? esc(say) : `${esc(say.slice(0, at))}<b>${esc(say.slice(at, at + w.length))}</b>${esc(say.slice(at + w.length))}`; };
-    host.innerHTML = `<h3>Moje słowa <small lang="en">my words</small><small>${kept.list.length}</small></h3>
-      <p class="tip">${kept.list.length ? 'Dotknij słowa, żeby zobaczyć tłumaczenie. <span lang="en">Press a word to see the English.</span>' : 'Kliknij słowo w rozmowie, a zapisze się tutaj. <span lang="en">Click a word in a conversation and it is kept here.</span>'}</p>
+    host.innerHTML = `<h3>${tr('Moje słowa')} <small lang="en">my words</small><small>${kept.list.length}</small></h3>
+      <p class="tip">${kept.list.length ? `${tr('Dotknij słowa, żeby zobaczyć tłumaczenie.')} <span lang="en">Press a word to see the English.</span>` : `${tr('Kliknij słowo w rozmowie, a zapisze się tutaj.')} <span lang="en">Click a word in a conversation and it is kept here.</span>`}</p>
       <ul class="mine">${kept.list.map((k, i) => {
         const known = this.c.vocab.words.find(v => same(v.pl) === same(k.w));
-        return `<li data-i="${i}"><span class="pl">${esc(k.w)}</span><span class="say">${bold(k.say, k.w)}</span><span class="tr" lang="en">${known ? `<b>${esc(known.en)}</b> · ` : ''}${esc(k.en)}</span><button data-drop aria-label="Skreśl: ${esc(k.w)}">✕</button></li>`;
+        return `<li data-i="${i}"><span class="pl">${esc(k.w)}</span><span class="say">${bold(k.say, k.w)}</span><span class="tr" lang="en">${known ? `<b>${esc(known.en)}</b> · ` : ''}${esc(k.en)}</span><button data-drop aria-label="${tr('Skreśl:')} ${esc(k.w)}">✕</button></li>`;
       }).join('')}</ul>`;
     host.querySelectorAll<HTMLLIElement>('li').forEach(li => {
       li.onclick = e => {

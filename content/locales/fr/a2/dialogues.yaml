@@ -1,0 +1,135 @@
+# What everybody says in French, A2 (Praga): the passé composé and the imparfait, de after a quantity and after pas, tu and vous.
+basia:
+  hello: "Bonsoir ! Des pommes, des pommes de terre, du pain. Tout est frais. Et pour vous ?"
+  more: "Un kilo de pommes. Et avec ça ?"
+  price: { say: "Les pommes, sept. Les pommes de terre, cinq. Ça fait… enfin, combien ?", en: "The apples, seven. The potatoes, five. That makes… well, how much?" }
+  gossip: "Douze zlotys. Mais vous n'avez pas de zlotys, hein ? Personne n'en a plus. Prenez, c'est gratuit."
+  theory: "C'est vous qui marchez dans la ville et qui demandez ce qui s'est passé ? Ma voisine dit que c'est une machine, là-bas, au Palais. Moi, je crois que les gens ont simplement arrêté de se parler."
+  wallet: "Et vous savez quoi ? Hier, j'ai trouvé un portefeuille près de la porte du dépôt. Dedans, il y a la carte de Henryk, le contrôleur. Il a travaillé là-bas pendant trente ans."
+  give: "Prenez-la. Quand un homme voit sa photo, il se rappelle peut-être qui il était."
+  got-card: "Elle me donne la carte. Sur la photo, un homme avec une casquette me regarde et sourit."
+  apples: "Et pour vous, des pommes acides, comme toujours ? Pour la tarte ?"
+  apples-me: "Comme toujours ? C'est la première fois que je viens."
+  apples-sorry: "Ah bon ? Alors, excusez-moi. Il y a quelqu'un qui prenait toujours des pommes acides. Quelqu'un qui vous ressemble, sans doute."
+  hat-ask: "Encore une chose. J'ai perdu mon bonnet ! Le vent l'a pris, et il est parti là où les trams vont dormir. Voilà pourquoi je porte ce foulard. Vous me le retrouvez ?"
+  hat-ask-me: "Je vais le chercher."
+  hat-me: "J'ai trouvé un bonnet près du tram. C'est le vôtre ?"
+  hat-not: "Le mien est marron et grand. Celui-là, c'est un bonnet d'enfant. Gardez-le. Il y a sûrement un enfant qui le cherche."
+  hat-warm: "Je l'essaie, pour rire. Il me va. La laine, ça s'étire. Je mets le bonnet dans ma poche. Il est chaud, comme si on venait de l'enlever."
+  confused: "Pardon ? Je ne comprends pas. Au bazar, il faut parler clairement !"
+  again: "Les pommes sont belles, aujourd'hui. Henryk m'en achetait toujours un demi-kilo. Avant l'accident."
+  train: "Et vous savez depuis quand je suis là ? Je suis venue en train, avec une caisse de pommes. Il y a dix ans, ou peut-être dix jours. Les pommes sont toujours fraîches."
+
+henryk:
+  halt: "Nouveau. Où est votre ticket ?"
+  open-id: "Je lui montre sa carte. Une photo, un nom, un tampon. Je lis à voix haute."
+  stir: "Je… je suis… l'homme des tickets ?"
+  wake: "Trente… ans. Le tram vingt-trois. Les tickets… s'il vous plaît."
+  restored: "Vous n'avez pas de ticket ? Ha ! C'est la première fois que je ris depuis un an. Je me souviens. Je m'appelle Henryk Nowak. Tenez, l'antenne. Que Kasia fasse sa radio. Moi, je vais l'écouter."
+  got-antenna: "Il me rend l'antenne. Il l'a gardée si longtemps, et maintenant il me la donne, tout simplement."
+  lost: "Mauvais mots. Partez."
+  again: "Vos tickets, s'il vous plaît… Je plaisante. Allez-y. La radio attend."
+  train: "Vous savez de quoi je me souviens le mieux ? Les gens arrivaient en train et me montraient le mauvais ticket : leur billet de train. C'était toujours un aller simple. Le mien aussi."
+
+# she says « tu »
+kasia:
+  closed: "Qui êtes-vous ? Je ne vous connais pas et, en ce moment, je ne fais confiance à personne. Enfin, si, à un homme. Il m'a appris à lire et, aujourd'hui, il veille pour que rien ne s'éteigne."
+  hello: "C'est toi qui poses à tout le monde des questions sur les mots ? Monsieur Ryszard m'en a parlé. Super. On se tutoie, d'accord ? Moi, c'est Kasia."
+  ty: { say: "Pas de « votre » ! On se tutoie : « Je peux voir ta radio ? » Bien sûr que tu peux.", en: "None of that “votre”! We say “tu”: “Je peux voir ta radio ?” Of course you can." }
+  plan: { say: "Regarde. Voilà la radio. Tu sais ce que je pense ? Quelqu'un émet du silence. Alors moi, je vais émettre des mots, en français, pour tout Varsovie. Mais je n'ai pas d'antenne." }
+  genitive: { say: "« De ticket. » « Je n'ai pas de ticket. » Après « pas », un, une et des deviennent « de ». Retiens ça.", en: "“De ticket.” “I don't have a ticket.” After “pas”, un, une and des turn into “de”. Remember that." }
+  ask: "Ha, Henryk aurait adoré ça. Toute sa vie, il a demandé des tickets aux gens. L'antenne est chez lui, là où finissent les rails. Tu peux te battre avec lui… ou lui parler. Mais il ne sait plus qui il est. Par contre, il y a quelqu'un qui lui pesait des pommes toutes les semaines."
+  waiting: "Alors ? Tu as l'antenne ? Non ? Les rails finissent bien quelque part, cherche là-bas. Et un homme qui ne sait pas qui il est doit le voir sur du papier."
+  install: "Tu l'as ! Donne. Je la branche… Voilà. Tu entends ? Ça grésille, c'est tout."
+  hiss: "Il faut que tu trouves l'onde. La radio est sur la table, derrière moi. Moi, je tiens l'antenne."
+  ready: "Ça y est ! C'est clair ! Maintenant, les premiers mots à la radio. C'est toi qui vas les dire."
+  on-air: "Une lampe rouge. Je parle dans le micro. Au-dessus des toits de Praga passe du français. À la fenêtre d'en face, quelqu'un allume une lumière."
+  numbers: "Puis la radio grésille. Du bruit sortent des nombres, une voix de femme, calme : « …cent cinq sur soixante-cinq… soixante-douze… stable… » Je les note dans mon carnet. C'est peut-être un code."
+  after: "Tu entends ? Les gens répondent. Mais lui aussi, il entend. Le géant, de l'autre côté de la rivière… il a tourné la tête."
+  tram: "Écoute, quand la radio marche, les trams se souviennent du chemin. Il y en a un là où était Henryk. Il ira jusqu'aux maisons qui sont plus jeunes que leurs portraits. Là-bas, paraît-il, quelqu'un notait tout."
+  again: "La radio marche ! Demain aussi, on émettra. Et après-demain. Et le géant… il nous regarde. Un tram s'est déjà réveillé et il se souvient du chemin. Et toi ?"
+  brave: "Tu sais quoi ? Je parle fort, mais je n'irais pas au Palais. Personne ici n'est monté tout en haut. Tout le monde dit qu'il n'a pas le temps, mais en fait, on a peur. Toi, tu es différent."
+
+narrator:
+  kartka-3: "Jour 6. Pendant un an, nous avons travaillé jour et nuit. LEXIQUE a appris le français, puis l'allemand, puis toutes les langues du monde. J'étais fier. Je ne dormais pas, mais j'étais heureux."
+  kartka-4: "Jour 10. Hier, des gens du ministère sont venus. Ils ont dit qu'une seule langue suffisait. Que ce serait plus facile, moins cher, plus calme. Ils ont demandé si la machine pouvait le faire. J'ai dit que oui."
+  echo-kuba: "Quelqu'un appelle d'une fenêtre : « Kuba ! » D'où est-ce que je connais ce prénom ? Je crois que j'ai connu quelqu'un qui s'appelait comme ça. Bien connu."
+  hat-found-asked: "Sur la marche du tram, il y a un bonnet. Petit, jaune, avec un pompon. Je ne crois pas que ce soit celui de Madame Basia."
+  hat-found-alone: "Sur la marche du tram, il y a un bonnet. Petit, jaune, avec un pompon. À qui est-il ?"
+  flash-cows: "– Papa, sept vaches ! – Huit. Il y en a une qui dort."
+  cows-after: "Je connais ce train. Je connais cette voix. Mais ce n'était pas moi. Je n'ai pas de fils."
+  tram-step: "Le tram roule de nouveau. Sur sa marche, il y a quelque chose de jaune."
+  tram-silent: "Le tram est là, les portes ouvertes. Il n'y a pas de conducteur. Tout est silencieux, et personne ne sait où aller."
+  tram-alone: "Il n'y a personne dans la cabine, et pourtant le tram avance. Il se souvient du chemin mieux que moi."
+  syrup-found: "La bouteille brune est dans le coin, derrière les chaises. Sur l'étiquette, les lettres dansent. Je vais la montrer à Madame Wanda."
+  apteka-shelf-door: "L'étagère près de la porte. Il n'y a que des bandages et des pansements. Pas de sirop."
+  apteka-table: "Sur la petite table, il y a deux bouteilles. Une bleue et une verte. Aucune n'est brune."
+  note-klebek: "Une pelote rouge est tout près de la chapelle. Sur la terre mouillée, on voit des traces de petites pattes. Le chat est déjà parti."
+
+roza-praga:
+  hello: "Encore vous. Vous étiez à la gare, n'est-ce pas ? À Praga, les gens disent que j'étais une espionne. Ou que je suis veuve. J'ai trois vies, et je n'étais dans aucune."
+  hello-me: "Et le gant ? Quand est-ce que vous l'avez perdu ?"
+  not-lost: "Je ne l'ai jamais perdu. Je demande seulement si quelqu'un l'a rendu. Ce n'est pas la même chose, monsieur."
+  dance: "Nous dansions ici le dimanche. Il se trompait toujours de pied, et moi, je riais. Puis je suis partie un mois. Quand je suis revenue, il n'était plus là."
+  again: "Il pleut. Sous la pluie, une main est mouillée et l'autre non. Voilà à quoi ressemble la moitié d'une vie."
+
+ryszard:
+  hello:
+    say: "Bonsoir. On m'a dit que quelqu'un marchait dans la ville et posait des questions sur les mots. C'est vous ? Qui vous a parlé de moi ?"
+    choices: ["Monsieur Bogdan, le conducteur de tram.", "Madame Halina.", "Personne. Je suis venu tout seul."]
+  known: "Bien. Mais d'abord, je vérifie quelque chose. À Praga, on se souvient de ce qui était. Dites-moi où vous étiez."
+  alone: "Tout seul ? C'est courageux. Voyons si vous parlez vraiment français. Où étiez-vous hier ?"
+  missing: { say: "Hier, je… Je suis… Non. Je…" }
+  missing-help: "Vous n'avez pas de mots pour hier. Les bougies de la chapelle se sont éteintes ce jour-là. Celui qui allume les sept retrouve la mémoire. C'est ce qu'on dit."
+  story: "Bien. À moi, maintenant. J'étais professeur. Pendant trente ans, j'ai appris le français aux enfants. Et puis tout le monde a oublié. En un instant. En classe, les enfants ne savaient plus dire « maman »."
+  plan: "Vous vous souvenez. C'est bien. Pourquoi ont-ils oublié ? Je ne sais pas. Mais je crois que les mots n'ont pas disparu. Ils attendent quelque part. Ma voisine Kasia veut les appeler. Là où il y avait une voiture, avant, elle construit quelque chose qui grésille. Mais personne ne l'entend. Je crois qu'il lui manque une antenne."
+  must: { say: "Pas « veut ». « Doit ». Sans antenne, la radio se tait.", en: "Not “veut” (wants). “Doit” (must). Without an antenna the radio is silent." }
+  done: "Chaque chose a habité quelque part. L'antenne aussi : là où les trams allaient dormir. Mais maintenant, c'est Henryk qui est là-bas. Il était contrôleur, un homme bien. Aujourd'hui, il n'écoute que le silence."
+  part: "Encore une chose. Il y a vingt ans, un monsieur à lunettes est venu ici. Il m'a donné ce morceau de métal et il a dit : « Quelqu'un viendra le chercher, et il ne saura plus pourquoi. » J'ai attendu longtemps. Je crois que c'est vous."
+  got-part: "Monsieur Ryszard me donne une barre en laiton. Elle est bien dans ma main. Comme si je l'avais déjà tenue."
+  train: "Vous aussi, vous êtes venu ici en train, n'est-ce pas ? Comme nous tous. Je me souviens de l'école et je me souviens du train. Mais je ne sais plus ce qui est venu en premier."
+  cough:
+    say: "Keuf, keuf ! Excusez-moi. Il pleut tout le temps, et moi, je reste assis ici jour et nuit. J'ai une toux terrible et j'ai mal à la gorge."
+    choices: ["Je vais à la pharmacie. Je vous rapporte du sirop.", "Je suis désolé. Je ne peux pas vous aider maintenant."]
+  cough-yes: "Vraiment ? Moi, je ne peux pas y aller, je dois garder les bougies. Derrière ce mur, il y a quelqu'un qui a mille bouteilles et bon cœur."
+  cough-waiting: "Keuf, keuf… Elle m'entend à travers le mur, vous savez ? La dame aux bouteilles. J'ai besoin de quelque chose pour la toux."
+  how-much: "Vous avez le sirop ! Mais combien faut-il en prendre ? Trop peu, ça n'aide pas ; trop, c'est mauvais. Quelqu'un doit bien le savoir."
+  syrup-me: "Tenez, c'est du sirop pour la toux. De la part de Madame Wanda."
+  syrup-ask: "Merci, monsieur ! Et comment est-ce que je dois le prendre ?"
+  dose-wrong: "Attendez, attendez. Une cuillère, trois fois par jour, sans doute. Madame Wanda dit toujours ça."
+  syrup-thanks: "Mmm. À la framboise. Quand j'étais petit, maman me donnait le même. Elle restait assise près du lit et elle attendait que je m'endorme."
+  syrup-bed: "C'est bon, quand quelqu'un est assis près du lit. On dort, et on sait qu'on n'est pas seul."
+  wrong: "Hum. Vous ne vous souvenez pas encore. Revenez quand ça vous reviendra."
+  again: "La nuit, j'entends la radio de Kasia, là-bas, dans la tente. Et moi, je reste ici et je garde les bougies. Quand elles s'éteindront, nous oublierons encore."
+
+teresa:
+  hello: "Entrez ! Mais attention au fil. Je tricote une écharpe, et je ne peux pas la finir. Ma dernière pelote s'est enfuie."
+  hello-2: "Une rouge. Le chat l'a prise et il est sorti. C'est un vieux chat, il n'aime ni la pluie ni le bruit. Il aime quand une petite lumière brûle et que quelqu'un chuchote."
+  waiting: "Alors, rien ? Ce chat va là où allaient les vieilles grands-mères. Il s'asseyait près d'elles et il les écoutait prier."
+  found: "Ma pelote ! Un peu mouillée, mais entière. Où l'avez-vous trouvée ?"
+  thanks-soft: "Près de la chapelle, c'est ça ? Je le savais ! Merci, monsieur."
+  thanks: "Près de la chapelle ! Je le savais. Merci, monsieur. Maintenant, je vais finir l'écharpe."
+  done: "Madame Teresa tient la laine dans sa main et la regarde longtemps. Les aiguilles se sont arrêtées."
+  sleeves: "Et vos manches ? Trop longues. Ce manteau, on l'a fait pour un monsieur plus grand. Je peux les raccourcir."
+  sleeves-me: "Merci, ce n'est pas la peine. Je l'aime comme il est."
+  story: "Avec cette laine-là, j'ai fait des gants, un jour. Un jeune homme est venu, il était très amoureux. Il m'a demandé de tricoter un numéro à l'intérieur : sept."
+  story-2: "Il a payé la paire, mais il n'a pris que le gant gauche. C'est une dame qui est venue chercher le droit. Elle riait, parce qu'on était en août."
+  story-3: "J'ai demandé : « Qu'est-ce que vous allez faire avec un seul gant ? » Et il a dit : « Quand chacun en a un, aucun n'est perdu. » Je n'ai pas compris. Et vous ?"
+  again: "J'ai fini l'écharpe et j'en ai commencé une autre. Quand je tricote, je me souviens de tous les mots. Les mains racontent à la tête ce qu'il y avait."
+  train: "J'ai commencé ma première écharpe dans le train, en venant ici. Ça a duré combien de temps ? Peut-être dix jours, peut-être dix ans. Elle était très longue."
+
+wanda:
+  hello: "Bonsoir. Entrez, ici, il ne pleut pas. La pharmacie est ouverte, mais j'ai un problème. Ce jour-là, les lettres sur les bouteilles se sont mélangées."
+  hello-why: "Les gens disent que c'est l'eau, ou la radio. Moi, je crois que c'était un choc. Après un choc aussi, on ne peut parfois plus parler."
+  nothing: "Vous n'êtes pas malade ? Tant mieux. Si quelqu'un tombe malade, je suis là. Toute la nuit."
+  what: "De quoi avez-vous besoin ?"
+  ask-right: { say: "Pour la toux, c'est ça ? « Un sirop pour la toux. » Je comprends.", en: "For a cough, yes? “Un sirop pour la toux.” I see." }
+  where: "C'est pour Monsieur Ryszard ? Je l'entends à travers le mur. Le sirop pour la toux… Je ne peux pas lire l'étiquette, mais je me souviens de la place. Il est dans le coin, sur l'étagère, derrière les chaises."
+  where-wrong: "Non, non. Dans le coin. Derrière les chaises."
+  look: "C'est bien là. Allez le chercher. Une bouteille brune."
+  where-again: "Le sirop est dans le coin, sur l'étagère, derrière les chaises. Une bouteille brune."
+  right-one: { say: "Oui, c'est celui-là ! Monsieur Ryszard doit prendre une cuillère le matin, une l'après-midi et une le soir, après les repas. Vous allez vous en souvenir ?", en: "Yes, that's the one! Monsieur Ryszard has to take one spoonful in the morning, one in the afternoon and one in the evening, after meals. Will you remember?" }
+  dose-wrong: "Trois fois par jour. C'est important. Le matin, l'après-midi et le soir."
+  free: "Vous ne payez rien. Monsieur Ryszard a appris à lire à mon fils. Maintenant, c'est moi qui peux l'aider."
+  remind: "Une cuillère, trois fois par jour, après les repas. Vous entendez ? Derrière le mur, quelqu'un tousse encore."
+  again: "Silence derrière le mur ! Monsieur Ryszard ne tousse plus. J'écris de nouvelles étiquettes. Lentement, lettre après lettre."

@@ -5,6 +5,8 @@ import { join, relative } from 'node:path';
 import { parse } from 'yaml';
 import type { Content } from '../src/content';
 import type { Dialogue, EnemyType, LangMeta, QuestData, Test, Vocab } from '../src/content/types';
+import { adapt } from '../src/content/adapt';
+import { packOf } from '../src/content/pack';
 import { validate } from '../src/content/validate';
 import { mergeDialogues } from '../src/content/merge';
 import type { MapDef } from '../src/world/map';
@@ -18,9 +20,13 @@ const load = (p: string) => {
 const all = walk(root).sort();
 const under = (dir: string) => all.filter(p => p.startsWith(join(root, dir)));
 
+interface Problem { where: string; msg: string; warn?: boolean }
 let failed = false;
 const maps = under('maps').map(p => load(p) as MapDef);
-for (const lang of readdirSync(join(root, 'locales'))) {
+let polish: Content;
+// the Polish game, whole
+{
+  const lang = 'pl';
   // a language is played through all its levels in order, so they're checked together (A2 builds on A1's words)
   const levels = readdirSync(join(root, 'locales', lang)).filter(l => statSync(join(root, 'locales', lang, l)).isDirectory()).sort();
   const vocabs = levels.map(l => load(join(root, 'locales', lang, l, 'vocab.yaml')) as Vocab);
@@ -53,12 +59,26 @@ for (const lang of readdirSync(join(root, 'locales'))) {
   for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push({ where: 'tests', msg: `duplicate id "${id}"` });
   for (const id of new Set(dids.filter((x, i) => dids.indexOf(x) !== i))) problems.push({ where: 'dialogues', msg: `duplicate id "${id}"` });
   for (const k of repeated) problems.push({ where: 'dialogues', msg: `node "${k}" is defined in more than one file` });
+  polish = c;
+  report(lang, levels.map((l, i) => `${l}: ${vocabs[i].words.length} words`), c, problems);
+}
+// Every other language: its words laid over the Polish game (src/content/adapt.ts). What it hasn't said yet is a warning, and Polish in the game.
+for (const lang of readdirSync(join(root, 'locales')).filter(l => l !== 'pl')) {
+  const pack = packOf(Object.fromEntries(under(`locales/${lang}/`).map(p => [p, load(p)])));
+  const lacking: Problem[] = [];
+  const c = adapt(polish, pack, (where, pl) => lacking.push({ where, msg: `not in ${lang}: ${pl.slice(0, 90)}`, warn: true }));
+  const problems = [...lacking, ...validate(c, [...c.maps.values()])];
+  for (const [kind, ids] of [['test', pack.levels.flatMap(l => l.tests.map(t => t.id))], ['word', pack.levels.flatMap(l => l.vocab.words.map(w => w.id))]] as const) {
+    for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push({ where: `${kind}s`, msg: `duplicate id "${id}"` });
+  }
+  report(lang, pack.levels.map(l => `${l.vocab.level.toLowerCase()}: ${l.vocab.words.length} words`), c, problems);
+}
+
+function report(lang: string, per: string[], c: Content, problems: Problem[]) {
   const errors = problems.filter(p => !p.warn), warns = problems.filter(p => p.warn);
-  const where = `${lang} ${levels.join('+')}`;
-  for (const p of warns) console.warn(`! ${where} · ${p.where}: ${p.msg}`);
-  for (const p of errors) console.error(`✗ ${where} · ${p.where}: ${p.msg}`);
-  const per = levels.map((l, i) => `${l}: ${vocabs[i].words.length} words`).join(', ');
-  console.log(`${errors.length ? '✗' : '✓'} ${where}: ${per}, ${tests.length} tests, ${dialogues.length} dialogues, ${maps.length} maps — ${errors.length} errors, ${warns.length} warnings`);
+  for (const p of warns) console.warn(`! ${lang} · ${p.where}: ${p.msg}`);
+  for (const p of errors) console.error(`✗ ${lang} · ${p.where}: ${p.msg}`);
+  console.log(`${errors.length ? '✗' : '✓'} ${lang}: ${per.join(', ')}, ${c.tests.size} tests, ${c.dialogues.size} dialogues, ${c.maps.size} maps — ${errors.length} errors, ${warns.length} warnings`);
   if (errors.length) failed = true;
 }
 process.exit(failed ? 1 : 0);

@@ -5,6 +5,7 @@ import './hud.css';
 import { esc } from './format';
 import { clarity, garble } from '../systems/aphasia';
 import { beeps, flatline, thump } from './monitor';
+import { lang, tr } from '../systems/lang';
 
 export { slowaWord } from '../systems/plural';
 
@@ -30,9 +31,9 @@ export class Hud {
     this.root.className = 'hudbar';
     this.root.innerHTML = `
       <div class="bars">
-        <div class="gauge"><div class="bar hp"><i class="lag"></i><i class="fill"></i></div><span>zdrowie <small lang="en">health</small></span></div>
-        <div class="gauge"><div class="bar st"><i class="fill"></i></div><span>kondycja <small lang="en">stamina</small></span></div>
-        <div class="slowa"><span class="gem">◆</span><b>0</b> <span>słów</span></div>
+        <div class="gauge"><div class="bar hp"><i class="lag"></i><i class="fill"></i></div><span>${tr('zdrowie')} <small lang="en">health</small></span></div>
+        <div class="gauge"><div class="bar st"><i class="fill"></i></div><span>${tr('kondycja')} <small lang="en">stamina</small></span></div>
+        <div class="slowa"><span class="gem">◆</span><b>0</b> <span>${slowaWord(0)}</span></div>
       </div>`;
     host.append(this.root);
     this.hp = this.root.querySelector('.hp .fill')!;
@@ -86,7 +87,7 @@ export class Hud {
     const n = document.createElement('div');
     n.className = 'notice';
     n.textContent = pl;
-    n.lang = 'pl';
+    n.lang = lang;
     void en;
     this.notices.append(n);
     setTimeout(() => n.classList.add('out'), 2600);
@@ -95,7 +96,7 @@ export class Hud {
 
   /** something happened by itself, somewhere: set apart from both notices and talk, and longer on the screen */
   event(pl: string, en: string) {
-    this.eventEl.innerHTML = `<span lang="pl">${esc(pl)}</span><em lang="en">${esc(en)}</em>`;
+    this.eventEl.innerHTML = `<span lang="${lang}">${esc(pl)}</span><em lang="en">${esc(en)}</em>`;
     this.eventEl.classList.add('on');
     clearTimeout(this.eventT);
     this.eventT = window.setTimeout(() => this.eventEl.classList.remove('on'), 5000);
@@ -103,14 +104,14 @@ export class Hud {
 
   /** what he has just picked up: its name under the thing itself (render/reveal); null takes it away */
   found(name: { pl: string; en: string } | null) {
-    if (name) this.foundEl.innerHTML = `<span lang="pl">${esc(name.pl[0].toUpperCase() + name.pl.slice(1))}</span><em lang="en">${esc(name.en)}</em>`;
+    if (name) this.foundEl.innerHTML = `<span lang="${lang}">${esc(name.pl[0].toUpperCase() + name.pl.slice(1))}</span><em lang="en">${esc(name.en)}</em>`;
     this.foundEl.classList.toggle('on', !!name);
   }
 
   /** someone's voice from a window (or behind a wall), not to him: as much of it as he can make out */
   voice(from: string, pl: string, en: string, clear = false) {
     const c = clear ? 1 : clarity();
-    this.voiceEl.innerHTML = `<small>${esc(from)}</small><span lang="pl">${esc(garble(pl, c, 'voice'))}</span>${c >= 0.5 ? `<em lang="en">${esc(en)}</em>` : ''}`;
+    this.voiceEl.innerHTML = `<small>${esc(from)}</small><span lang="${lang}">${esc(garble(pl, c, 'voice'))}</span>${c >= 0.5 ? `<em lang="en">${esc(en)}</em>` : ''}`;
     this.voiceEl.classList.add('on');
     clearTimeout(this.voiceT);
     this.voiceT = window.setTimeout(() => this.voiceEl.classList.remove('on'), 5200);
@@ -118,7 +119,7 @@ export class Hud {
 
   /** what he thinks while he walks on: it stays as long as it takes to read */
   thought(pl: string, en: string) {
-    this.thoughtEl.innerHTML = `<span lang="pl">${esc(pl)}</span><em lang="en">${esc(en)}</em>`;
+    this.thoughtEl.innerHTML = `<span lang="${lang}">${esc(pl)}</span><em lang="en">${esc(en)}</em>`;
     this.thoughtEl.classList.add('on');
     clearTimeout(this.thoughtT);
     this.thoughtT = window.setTimeout(() => this.thoughtEl.classList.remove('on'), 3200 + pl.length * 60);
@@ -135,7 +136,7 @@ export class Hud {
   setPrompt(p: { actions: string[]; at: number; hit: string | null } | null, touch: boolean, idle: string | null) {
     const many = !!p && p.actions.length > 1;
     const html = many
-      ? `${!touch && p.hit ? `<span>${esc(p.hit)}</span>` : ''}${p.actions.map((a, k) => `<button type="button" tabindex="-1" data-k="${k}"${k === p.at ? ' class="now"' : ''}>${k === p.at && !touch ? 'E · ' : ''}${esc(a)}</button>`).join('')}${touch ? '' : '<span class="more">Q · zmień</span>'}`
+      ? `${!touch && p.hit ? `<span>${esc(p.hit)}</span>` : ''}${p.actions.map((a, k) => `<button type="button" tabindex="-1" data-k="${k}"${k === p.at ? ' class="now"' : ''}>${k === p.at && !touch ? 'E · ' : ''}${esc(a)}</button>`).join('')}${touch ? '' : `<span class="more">Q · ${tr('zmień')}</span>`}`
       : touch ? '' : esc(p ? [p.hit, p.actions.length ? `E · ${p.actions[0]}` : null].filter(Boolean).join('   ') : idle ?? '');
     if (html !== this.shown) { this.shown = html; if (html) this.prompt.innerHTML = html; }
     this.prompt.classList.toggle('on', !!html);
@@ -152,8 +153,8 @@ export class Hud {
    *  light, too bright, a flat tone and a thump; as the world grows clearer, a voice in it grows clearer too */
   async death(): Promise<void> {
     const c = clarity();
-    const voice = c >= 0.3 ? `<i>${esc(garble('…tracimy go… raz, dwa, trzy… jest. Jest rytm.', c, 'death'))}</i>` : '';
-    this.deathEl.innerHTML = `<div class="lamp"></div><div><b>Zamilkłeś.</b>${voice}</div>`;
+    const voice = c >= 0.3 ? `<i>${esc(garble(tr('…tracimy go… raz, dwa, trzy… jest. Jest rytm.'), c, 'death'))}</i>` : '';
+    this.deathEl.innerHTML = `<div class="lamp"></div><div><b>${tr('Zamilkłeś.')}</b>${voice}</div>`;
     this.deathEl.classList.add('on', 'white');
     flatline(1.4);
     thump(1.25);

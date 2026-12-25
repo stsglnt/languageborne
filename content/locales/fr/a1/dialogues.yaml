@@ -1,0 +1,398 @@
+# What everybody says in French, A1 (Centralna and Śródmieście). By dialogue and node id: the line, or { say, en, choices, learn }.
+# `en` only where the English differs from the Polish game's. Everybody says « vous »; Zosia is a child and is told « tu ».
+bogdan-praga:
+  wait: "J'attends ici. Je ne vais pas plus loin, je ne me souviens pas du chemin. Vous voulez rentrer ? Montez, je vous en prie."
+
+bogdan:
+  hello: "Bonsoir. Je suis conducteur de tram, mais le tram ne roule pas. Moi non plus. Je suis assis ici et j'attends."
+  hello-cat: "Ma fille Zosia est dans la rue. Elle cherche son chat."
+  hungry:
+    say: "J'ai très faim. Mais je ne sais pas commander. J'ouvre la bouche et… c'est vide."
+    choices: ["Je vous invite à manger !", "Peut-être plus tard."]
+  treat: "Vraiment ? Merci, monsieur ! Je sens le beurre, mais je ne connais pas le mot. Quelqu'un ici a un mot pour tout ce qui est chaud."
+  later: "D'accord. Moi, j'ai le temps. Le tram aussi."
+  waiting: "Vous commandez, oui ? Je ne me souviens pas des mots. Et sans mots, elle ne sert rien."
+  full: "Délicieux ! Merci, monsieur. Mais je ne vais pas encore au tram. Zosia n'a pas son chat."
+  full-cat: "Sans Charbon, elle ne rentre pas à la maison. Elle est là où les gens attendent mon tram. Mais il n'y a pas de tram."
+  go: "J'ai mangé et Charbon est à la maison. Merci, monsieur ! Maintenant, je peux aller au tram. Suivez-moi."
+  at-tram: "Je regarde le pont, et le pont me regarde. Quand on y va à pied, on comprend pourquoi les gens aiment les trams."
+  worry: "Ma fille est par ici. Zosia. Elle cherche son chat."
+  grateful: "Vous avez trouvé Charbon ? Merci ! Et vous cherchez aussi autre chose, non ? À Praga, il paraît que les gens ont plus de mémoire. Vous savez où est Praga ?"
+  correct: "De l'autre côté du pont. Praga est de l'autre côté du pont."
+  secret: "Oui. Là-bas, il y a un vieux professeur, Monsieur Ryszard. Il n'a plus d'école, il a seulement sept petites lumières. Il paraît qu'il se souvient bien de ce jour-là."
+  theory: "Ce que je pense, moi ? J'étais dans mon tram et, tout à coup, je ne savais plus comment s'appelle le frein. L'eau ? Une machine ? Je ne sais pas. C'était juste… vide."
+  part: "Et encore ça. Il y a longtemps, un monsieur a laissé ça dans mon tram. Il a dit : « Quelqu'un va poser la question. » Et vous, vous posez toutes les questions. Tenez."
+  got-part: "Monsieur Bogdan me donne un anneau en laiton. Dessus, il y a la lettre « A »."
+  tram-ask: "Je dois aller à Praga. À pied, c'est trop loin. Vous êtes conducteur de tram ?"
+  tram-lost: "Avant, oui. Je m'assieds dans la cabine et… c'est vide. La main se souvient, la tête non. Sans mots, je ne roule pas."
+  tram-red: "Il y a une poignée rouge. Elle arrête le tram. Comment ça s'appelle ?"
+  brake-no: "Non, ce n'est pas ça. Fr… frei…"
+  tram-people: "Le frein ! Oui, le frein ! Et là où les gens montent ? Je l'ouvre et je la ferme."
+  door-no: "Non, non. Por… port…"
+  tram-where: "La porte ! Bien sûr, la porte. Le frein, la porte… Et où est-ce qu'on va ? Dites-moi."
+  way-no: "Je ne comprends pas. Où ? Le pont est là-bas, tout droit."
+  tram-go: "Tout droit, jusqu'à Praga ! Bien. Je passe le pont et je reviens. Après, je ne connais plus le chemin. En voiture !"
+  ready: "Le frein, la porte, tout droit. Je me souviens ! Le tram est prêt. En voiture !"
+  again: "À Praga, faites attention près du dépôt. Mon collègue Henryk était contrôleur là-bas. Maintenant… je ne sais pas qui il est."
+
+bridge-terminal:
+  ask: "Passage fermé. Entrez le code."
+  blank: "Je n'ai pas le code. Quelqu'un en ville doit l'avoir."
+  ask-known: "Passage fermé. Entrez le code."
+  type: "Je tape : dix."
+  open: "Le code est bon. Passez."
+  open-again: "Passez."
+
+bronislaw:
+  hello: "Bonsoir. Bronisław Kos, cheminot. Je travaille sur ce quai depuis quarante ans."
+  arrivals: "Quarante ans ou quarante jours. J'ai vu tout le monde arriver ici. Personne ne savait pourquoi."
+  hello-2: "Vous regardez ma poche ? Oui, elle est vide. J'ai la chaîne, mais je n'ai pas la montre."
+  hello-3: "Un monsieur était très pressé. Je lui ai donné ma montre. Il est parti loin et il n'est pas revenu. Il vous ressemblait."
+  hello-me: "Ce n'était pas moi."
+  hello-4: "Quand je finis le travail, je prends mon manteau noir et je rentre à la maison. Mais quand est-ce que je finis ? Les horloges de la gare sont arrêtées."
+  again: "Quelle heure est-il ? Non, ne dites rien. Ici, il est toujours la même heure."
+  back: "Bonsoir. Qu'est-ce que vous avez là ? Quelque chose de petit. Quelque chose d'argenté…"
+  back-2: "C'est ma montre ! Où l'avez-vous trouvée ?"
+  back-me: "Elle était dans le noir. Très loin d'ici."
+  ask: "Et qu'est-ce qui est écrit à l'intérieur ? Moi, je le sais. Et vous ?"
+  ask-no: "Non, non. Ma femme ne parle pas comme ça."
+  inside: "Il ouvre la montre avec une petite clé. À l'intérieur, il est écrit : « Reviens à l'heure. H. »"
+  wife: "« Reviens à l'heure. H. » H, c'est Helena, ma femme. Elle attend."
+  wind: "La petite clé est sur la chaîne. Un, deux, trois. La montre marche ! La première dans cette ville."
+  wind-2: "Il est quatorze heures trente-sept. Silence. Et tout à coup, la grande aiguille avance. Une minute."
+  time: "Je n'ai pas mes lunettes. Dites-moi, s'il vous plaît : quelle heure est-il ?"
+  time-no: "Non, ça, c'était hier. Et avant-hier. Regardez encore une fois."
+  free: "Quatorze heures trente-huit ! Fini, le travail. Après quarante ans, je rentre à la maison."
+  coat: "À la maison il fait chaud, et là-haut il pleut. Prenez mon manteau. Il est noir, vieux et très bon."
+  coat-choice:
+    choices: ["Merci. Je le mets maintenant.", "Merci. Je le mets plus tard."]
+  worn: "Il est lourd et chaud. Mon vieux manteau est dans mon sac. Dans le carnet, je peux choisir un manteau."
+  kept: "Maintenant, j'ai deux manteaux. Dans le carnet, je peux choisir un manteau."
+  bye: "Au revoir, monsieur. Et revenez à l'heure, vous aussi. Quelqu'un vous attend."
+
+bywalec:
+  hush: "Chut. Je mange."
+  friend: "C'est bon, hein ? Ici, personne ne parle. Ici, tout le monde mange."
+
+cleaner:
+  hello: "Un, deux, trois… Oh ! Bonsoir. Je compte tout ce que je vois. Comme ça, je n'oublie pas les nombres."
+  lost: "Mais je suis encore perdue. Un, deux, trois… et après ?"
+  buckets: "Quatre ! Oui. Et maintenant, les seaux. J'ai cinq seaux, vous en apportez deux."
+  benches: "Bien. Le dernier exercice : les bancs du quai. Je ne vois pas bien, c'est Monsieur Zenon qui a des lunettes… enfin, il n'en a plus."
+  thanks: "Merci ! Vous demandez ce qui s'est passé ? Moi, je pense qu'il y a quelque chose dans l'eau. Quelqu'un a mis quelque chose dedans. Alors je bois seulement du kompot."
+  room: "Je lave partout, sauf derrière les planches. Avant, quelqu'un était là et écrivait, toute la nuit. Après, quelqu'un a fermé la pièce. Les planches sont vieilles, comme moi. Mais moi, je suis plus solide."
+  tickets: "Vous et trois billets. Deux plein tarif et un tarif réduit. Dimanche, c'est ça ? Je n'oublie pas les nombres."
+  tickets-me: "Trois billets ? Non. C'est la première fois que je viens ici."
+  tickets-sure: "Ah bon ? C'est bizarre. Les visages, je les confonds parfois. Les nombres, jamais."
+  fail: "Non, non… On compte encore une fois. Revenez plus tard."
+  again: "Huit, neuf, dix… Bonsoir ! Je compte toujours. Et je lave. Ici, tout doit être propre. Alors, peut-être, les mots vont revenir ?"
+  train: "Il y a un nombre que je ne connais pas : je suis ici depuis combien de temps ? Il y avait un train, il y avait une valise. Et après ? Dix jours ou dix ans ?"
+
+feliks:
+  hello: "Bonsoir. Les gens perdent, et moi, j'attends. C'est mon travail."
+  hello-2: "Il y a un monsieur qui attend aussi. Il ne sait pas ce qu'il a perdu. Et moi, je ne sais pas quoi lui donner. Alors on reste assis."
+  watch: "Une montre ? Elle est belle. Mais dans mon livre, il n'y a pas de montre. Personne ne la demande."
+  watch-2: "Parce qu'elle n'est pas perdue. Quelqu'un l'a donnée à quelqu'un. Cette personne ne demande pas une montre. Elle demande l'heure."
+  what: "Sans le mot, je ne donne rien. Alors, qu'est-ce que c'est ?"
+  nope: "Non, non. Cette chose aime la pluie. Réfléchissez."
+  shelf: "Un parapluie ! Oui, il y en a un. Mais sur les étagères, je n'ai que des choses sèches. Les choses mouillées sont là où l'eau ne gêne personne."
+  not-mine: "Beau parapluie. Mais ce n'est pas sur ma tête qu'il pleut."
+  book: "Vous savez chercher. Alors regardez mon livre. Chaque année, c'est une page."
+  book-1: "Je lis : « Gant rouge, main gauche. Une dame demande. Pas ici. » Et c'est comme ça tous les ans."
+  book-2: "Plus bas, la même date : « Gant rouge, main droite. Un monsieur téléphone. Pas ici. »"
+  book-3: "Deux personnes. Une seule paire de gants."
+  book-4: "Je dis « pas ici », et elle rit. Je dis « pas ici », et lui, il dit : « Dieu merci. » Moi, j'écris, c'est tout."
+  again: "Aujourd'hui, personne n'a rien perdu. Ou personne ne sait qu'il a perdu quelque chose."
+  train: "Vous voyez ces valises ? Tout le monde est venu ici en train, et tout le monde avait une valise. Personne ne les demande. Moi non plus, je ne demande pas la mienne."
+
+halina:
+  hello: "Chut. Depuis ce jour-là, tout le monde écoute, ici. C'est vous qui posez des questions sur les mots ? Qui vous a parlé de moi ?"
+  who:
+    choices: ["Marek.", { pl: "Monsieur Zenon.", en: "Monsieur Zenon." }, "Personne."]
+  ask-password: "Bien. Et le mot de passe ?"
+  missing: "Le mot de passe, c'est… Où est… Où est…"
+  missing-where: "Vous n'avez pas le mot de passe. Il était sur un papier, sur un mur, là où les gens paient pour dormir. Quelqu'un a déchiré ce papier."
+  password: "Bien. Le mot de passe : « Où est le pont ? »"
+  theory: "Bien. À vous, je peux le dire. Je pense que quelqu'un nous écoute et prend les mots. D'abord ceux qu'on dit fort. Alors je parle doucement."
+  code: "Le terminal du pont demande un code. Ce soir, le code, c'est trois plus sept."
+  right: "Dix. Oui. Tapez ça. Et ne regardez pas trop longtemps l'autre rive."
+  wrong: "Non. Trois plus sept, ça fait dix. Souvenez-vous : dix."
+  stranger: "Je ne vous connais pas. Partez."
+  again: "Le code, c'est dix. La machine du pont aime les nombres, elle n'aime pas les questions. Il paraît que, de l'autre côté, les gens ont plus de mémoire."
+  train: "Chut. Nous sommes tous venus ici en train. Personne n'en parle, parce que personne ne sait pourquoi."
+
+hubert:
+  hello: "Allô ? Allô ? …Personne. Le téléphone sonne, mais personne ne dit rien. Bonsoir."
+  hello-2: "J'ai neuf clés et un client fatigué. Il lit le même journal depuis ce matin. Parce qu'un journal ne demande pas de numéro."
+  number: "Le numéro ? Moi, je ne devine pas. Moi, je donne les clés."
+  wrong: "Non. Dans cette chambre, personne ne dort. Écoutez encore une fois le client."
+  key: "Six ! Bien. Voilà la clé."
+  has-key: "Vous avez la clé, et le client lit toujours. Pauvre homme."
+  seven: "Vous regardez le numéro sept. Tout le monde le regarde. Cette clé est ici depuis vingt ans."
+  seven-2: "Un monsieur paie cette chambre. Tous les ans, une nuit, pour Madame Róża. L'argent est dans une enveloppe, et sur l'enveloppe il y a une tour."
+  seven-me: "Et Madame Róża ?"
+  seven-3: "Elle est assise ici et elle boit du thé. Quand je parle de la clé, elle dit : « Il doit me le dire lui-même. » Le matin, elle rentre chez elle."
+  seven-end: "Personne ne dort là-bas. Et le lit est toujours fait. C'est triste, non ?"
+  again: "Allô ? …Personne. Vous savez, j'aime bien ce téléphone. Quelqu'un respire."
+  brave: "De la fenêtre, en haut, on voit le Palais. Personne ne veut cette chambre. Les clients ont peur. Et vous, vous regardez et vous continuez. Moi, je ne sais pas faire ça."
+
+jadzia:
+  treat: "Bonsoir ! Qu'est-ce que je vous sers ? Et c'est pour qui ?"
+  treat-right: "Pour qui ? Ah, pour Monsieur Bogdan ! Je comprends."
+  treat-price:
+    say: "Il est assis là toute la journée et il ne mange rien. Des crêpes et un kompot, huit mots."
+    choices: ["Voilà, huit mots.", "Je n'ai pas de mots."]
+  treat-pay: "Merci. J'apporte ça tout de suite. Vous êtes un homme bien."
+  treat-broke: "Ce n'est pas grave. Pour Monsieur Bogdan, c'est gratuit. J'apporte ça tout de suite."
+  hello: "Oh, un client ! Bonsoir. Qu'est-ce que je vous sers ? Il y a des crêpes et il y a du kompot."
+  retry:
+    say: "Pardon, je ne comprends pas. Essayez encore une fois. J'ai le temps."
+    choices: ["D'accord.", "Peut-être plus tard."]
+  price: "Les crêpes, six. Le kompot, deux. Ça fait…"
+  free: "Huit mots. Mais la première fois, c'est gratuit. Personne ne commande si bien depuis longtemps."
+  theory: "Vous posez des questions sur les mots ? Ma théorie est simple. Les gens ne mangent pas, alors ils oublient."
+  serve: "Asseyez-vous à une table. J'arrive tout de suite. Et bon appétit !"
+  waiting: "Les crêpes refroidissent ! Elles sont sur la table. Asseyez-vous."
+  cooking: "Les crêpes sont dans la poêle. Asseyez-vous à une table, je les apporte."
+  again:
+    say: "Bonsoir ! Comme d'habitude ? Des crêpes et un kompot ?"
+    choices: ["Oui, des crêpes et un kompot, s'il vous plaît.", "Oui, mais je n'ai pas de mots.", "Non, merci."]
+  pay: "Huit mots. Asseyez-vous, j'arrive tout de suite."
+  broke: "Ce n'est pas grave. Un homme qui a faim ne cherche pas ses mots. Asseyez-vous."
+  bye: "Au revoir. Le bar est ouvert toute la nuit."
+
+# (with the ventilator on she hears « moteur » as « menteur », « bonsoir » as « du boudin noir »)
+jola:
+  hello: "Bonsoir."
+  what: { say: "Quoi ? Du boudin noir ? Non, merci ! Je n'entends rien ! Ce ventilateur est trop bruyant !", en: "What? Black pudding? No, thank you! I can't hear a thing! This ventilator is too loud!" }
+  sleep: "Brrr, brrr, toute la journée et toute la nuit ! J'habite ici, en haut. Je ne dors pas depuis trois jours !"
+  ask: "Oui ! Trop bruyant ! Vous l'entendez ! Vous m'aidez ? S'il vous plaît ! J'ai peur de lui. Il bouge."
+  waiting: { say: "Quoi ? Trop froid ? Non, ici ! Sur le mur ! Il faut voir ce qu'il a dedans !", en: "What? Too cold? No, here! On the wall! Somebody has to see what's inside it!" }
+  where: { say: "Un vieux menteur ? Quel menteur ? Aaah, un moteur ! Un neuf, personne n'en a. Mais il y a un monsieur : quand les gens n'ont pas d'argent, ils lui donnent leur montre.", en: "An old liar? What liar? Aah, a motor! Nobody has a new one. But there's this man: when people have no money, they give him their watch." }
+  has-motor: { say: "Qu'est-ce que vous avez là ? Un docteur ? Aaah, un moteur ! Pas pour moi, pour lui ! C'est lui qui a faim !", en: "What have you got there? A doctor? Aah, a motor! Not for me, for him! He's the hungry one!" }
+  quiet: "Bonsoir… Oh ! J'entends ! Je vous entends. Je m'entends."
+  thanks: "Oui, maintenant il est silencieux. Vous savez, dans cette ville, tout le monde a peur du silence. Moi, je dis : le silence est bon quand quelqu'un dort à côté."
+  night: "Merci, monsieur. Bonne nuit. Je reste encore un peu ici. J'écoute, et il n'y a rien à entendre."
+  again: "Chut… Il dort. Et moi aussi, je vais dormir."
+
+kiosk-keeper:
+  hello: "Oh, quelqu'un de nouveau ! Ici, les gens ne parlent presque plus. Ils oublient leurs mots. Chaque jour, un mot de moins."
+  from: "Oh ! Vous avez encore vos mots. D'où venez-vous ?"
+  from-me: { say: "Je viens de… de Cracovie. Non. De Gdańsk ?" }
+  from-shrug: "Vous ne savez pas ? Ce n'est pas grave. Ici, les gens oublient des choses plus grandes."
+  train: "Moi non plus, je ne sais pas grand-chose. Je suis venue en train, comme tout le monde. Quand ? Il y a dix ans. Ou dix jours. C'est difficile à dire."
+  train-me: "Moi non plus, je ne me souviens pas du départ."
+  case: "Vous cherchez à comprendre, n'est-ce pas ? Ça se voit au chapeau. Moi, je ne sais pas ce qui s'est passé. Certains disent : c'est l'eau. D'autres : c'est la radio."
+  gift: { say: "Tenez, c'est pour vous. Peut-être que les gens, là-haut, en savent plus.", learn: [bilet, ulgowy, voila] }
+  got-ticket: "Elle me donne un ticket. Elle ne veut pas d'argent. Sur le ticket, il y a deux mots : « tarif réduit »."
+  bye: "Je vous en prie. Le ticket ouvre la barrière, mais il n'ouvre pas l'escalier. Là-bas, il y a une grille, et sa clé sonne à la ceinture de quelqu'un. Avant, il disait « bonsoir » à tout le monde. Maintenant, il reste debout, c'est tout."
+  bye-soft: { say: "On dit « merci ». Ce n'est pas grave. Le ticket ouvre la barrière, mais il n'ouvre pas l'escalier. Là-bas, il y a une grille, et sa clé sonne à la ceinture de quelqu'un.", en: "One says “merci” (thank you). Never mind. The ticket opens the barrier, but it doesn't open the stairs. There's a grille there, and its key jingles on somebody's belt." }
+  fail: "Hum. Vous mélangez les mots. Essayez encore une fois."
+  again: "Vous savez, aujourd'hui j'ai oublié le mot « journal ». Moi, dans un kiosque ! Le banc est à côté, vous pouvez vous reposer."
+  brave: "Vous continuez ? Vous êtes courageux. Nous, on reste assis et on attend."
+
+marek:
+  halt: "Nouveau. Quelle langue parlez-vous ?"
+  open-book: "J'ouvre son carnet. Je lis à voix haute ce qu'il a écrit lui-même, un jour."
+  stir: "Je… je suis… qui ?"
+  wake: { say: "Le quai… Le train. Bon… Bon… ?", en: "Platform… The train. Good… Good…?" }
+  restored: "Bonsoir. Je m'appelle Marek. Je me souviens ! Tenez, c'est pour vous."
+  got-key: "Marek me donne une clé. Vieille et lourde. Il ne dit pas ce qu'elle ouvre."
+  rumour: "Ce qui s'est passé ? Je ne sais pas. Mais là-haut, il y a une dame, Halina. Elle tourne le dos à l'eau et elle parle très doucement. Il paraît qu'elle a sa théorie."
+  lost: "Mauvais mots. Partez."
+  again: "Parlez. Beaucoup, et à voix haute. Quelqu'un vous écoute. Je le sais."
+  brave: "On dit que la réponse est au Palais, tout en haut. Personne n'y va. Moi non plus. J'ai peur. Et vous, vous posez des questions et vous continuez."
+
+narrator:
+  gate-locked:
+    say: "La barrière est fermée. Ici, il faut un ticket."
+    choices: ["Je vais chercher un ticket.", "Je lève la barrière moi-même."]
+  gate-left: "Un ticket. Quelqu'un ici doit encore en avoir. Quelqu'un qui est assis près d'une lumière."
+  gate-forced: "La barrière monte. Quelque chose casse, très fort. Près de l'escalier, quelqu'un tourne la tête."
+  too-early: "Il vient droit sur moi. Qu'est-ce qu'il veut ? Je dois partir d'ici, vite."
+  rested: "Je m'assieds un moment. Le néon bourdonne. Quelque part, quelque chose fait bip, bip, régulier, comme une horloge. Mon souffle revient."
+  note-alley: "Derrière les planches, il y a un paquet. Sur un papier, quelqu'un a écrit : « Tout droit, puis à gauche. La sortie est là. »"
+  note-corner: { say: "Dans le paquet, un vieux reçu : « Un ticket, c'est combien ? Dix zlotys. »" }
+  note-service: "Dans l'armoire du chef de service, il y a un carnet. Sur la couverture : « Marek ». La dernière note : « Quai 1. Le train est arrêté. Personne ne descend. »"
+  stairs-locked: "Une grille dans l'escalier. Fermée à clé. Il vient un air froid d'en haut."
+  storeroom-locked: "Une grille. Derrière, une réserve toute noire. Fermée avec un cadenas."
+  note-glasses-found: "Des lunettes en fil de fer. Elles sont ici, toutes seules. À qui sont-elles ?"
+  note-glasses-zenon: "Des lunettes en fil de fer. Celles de Monsieur Zenon, c'est sûr."
+  note-storeroom: { say: "Sur le mur, quelqu'un a écrit à la craie : « LEXIQUE ne connaît pas les mots qu'on dit à voix haute. Parle. »", en: "Someone wrote on the wall in chalk: “LEXIQUE doesn't know the words we say out loud. Speak.”" }
+  boss-arena: "Quelqu'un est debout près de l'escalier. Une casquette de chef de service. Des yeux comme un feu rouge. Peut-être qu'il se souvient encore de quelque chose."
+  bridge-locked: "Une barrière sur le pont. À côté, un terminal. Son écran rouge me regarde."
+  river: "La Vistule. Noire et silencieuse. Ici, même l'eau ne parle pas."
+  far-bank: "Sur l'autre rive, il y a quelque chose. Haut comme une tour. Ça me regarde."
+  far-bank-bogdan: "Ne regardez pas par la fenêtre, s'il vous plaît. Moi, je ne regarde jamais."
+  bridge-far: "Un long pont. Il fait noir et, dans le brouillard, on ne voit rien. À pied, c'est dangereux."
+  bridge-better: "Je préfère prendre le tram. Il y a un tram dans la rue. Mais où est le conducteur ?"
+  bridge-tram: "À pied ? Non. Le tram pour Praga attend déjà."
+  tram-waits: "La porte est fermée. Monsieur Bogdan est à côté et il attend."
+  tram-nobody: "Un tram. Il y a de la lumière, mais il n'y a personne dedans. Sur le siège du conducteur, une serviette en papier. Ça sent le beurre."
+  tram-start: "La porte est fermée. Le frein… voilà le frein ! On va tout droit."
+  bridge-end: "Le bout du pont. Après, c'est Praga. Là aussi, quelqu'un parle encore français. Plus vite, et avec plus de mots."
+  echo-tickets: "Trois billets. Un pour moi. Et les deux autres ? Je me souviens d'une fenêtre dans un train. Elle était haute. Quelqu'un de petit comptait les vaches. Je ne sais pas qui."
+  note-cat-found: "Derrière les caisses, quelque chose ronronne. Un petit chat noir. Il n'a pas peur de moi. À qui est-il ?"
+  note-cat-wegiel: "Derrière les caisses, quelque chose ronronne. Petit et noir. C'est Charbon, c'est sûr. Zosia attend."
+  praga-arrive: "Praga. Il pleut. Ici, les gens parlent plus vite et ils disent plus de choses. Je dois faire attention à ce que je dis."
+  depot-locked: "La porte du dépôt. Fermée. Derrière, il y a un tram et, à côté, quelqu'un avec une casquette de contrôleur."
+  depot-boss: "Le contrôleur. Une casquette, une lampe, des yeux rouges. Avant, il contrôlait les tickets. Maintenant, il contrôle les mots."
+  note-praga-letter: "Derrière les planches, une lettre : « J'ai habité ici quarante ans. Hier, j'ai oublié le nom de ma rue. Je me souviens seulement de la petite chapelle. »"
+  note-praga-list: "Le mot d'un voisin : « Achète du pain et un kilo de pommes. Un ami vient ce soir. Il faut qu'on parle. »"
+  # why does Warsaw speak French? Nobody in the story asks twice; the answer is who reads to him (docs/story-twist.md)
+  intro-arrive: { say: "Varsovie-Centrale. L'horloge du quai est arrêtée : quatorze heures trente-sept. Mon chapeau me tombe encore sur les yeux. Une ville polonaise, et des affiches en français. Je ne me demande pas pourquoi. Je cherche quelqu'un qui le parle encore.", en: "Warsaw Central. The platform clock has stopped: 14:37. My hat keeps slipping down over my eyes. A Polish city, and posters in French. I don't ask myself why. I'm looking for someone who still speaks it." }
+  train-back: { say: "Un tunnel. Une lumière. Je descends… et c'est encore Varsovie-Centrale. Ce train ne va qu'ici." }
+  prologue-1: { say: "La lettre est arrivée sans timbre et sans adresse. Comme si quelqu'un savait que j'allais la lire quand même. « Venez. La ville oublie les mots. » Signé d'une seule lettre. L." }
+  prologue-2: "Je ne me souviens pas d'être monté dans le train. Seulement du bruit des roues. Régulier. Comme un cœur."
+  prologue-3: "Varsovie. Ici, il pleut toujours. Une pluie qui ne lave rien. Toutes les horloges de cette ville montrent la même heure. 14 h 37. Les gens en parlent tout bas. « Après ce qui s'est passé. » Personne ne dit ce qui s'est passé."
+  prologue-4: "Je suis détective. Je cherche les mots que les gens perdent. Cette fois, c'est toute une ville qui les a perdus. Quelqu'un m'a appelé. Je devais savoir qui. Et pourquoi moi."
+  kartka-1: "Jour 1. Je suis traducteur. Je connais dix langues. J'aime les mots. Je travaille au Palais, au trentième étage."
+  kartka-2: "Jour 3. Nous avons un nouveau travail. Nous faisons une machine. Elle traduit tout, vite et bien. Elle s'appelle LEXIQUE."
+  bar-je: "Du fromage sucré. Du beurre chaud. Un kompot comme chez mamie. Pendant un moment, rien n'est perdu."
+  bar-je-2: "Quelqu'un dit tout bas : « Encore une bouchée. Une pour maman, une pour papa. » Je tourne la tête. Il n'y a personne."
+  note-parasol: "Un seau. Dans le seau, il y a un long parapluie noir. Il est encore mouillé."
+  note-silnik: "Un vieux moteur est par terre. Dessus, un numéro : huit. Quelqu'un me regarde, mais il ne dit rien."
+
+ola:
+  hello:
+    say: "Allô ? Allô ? Monsieur, le micro marche, mais je ne me souviens pas des mots. Avant, je lisais les annonces ici. Vous m'aidez ?"
+    choices: ["Oui, je vous aide.", "Pas maintenant."]
+  still: "Vous avez les mots ? Le micro attend."
+  missing: "C'était comme ça : « Attention… attention… » Et après, je ne sais pas."
+  missing-where: "Moi non plus. Mais chaque train a ses mots : pour où, à quelle heure, d'où. Les gens levaient la tête et ils les lisaient."
+  retry: "Vous êtes revenu ! Essayons encore une fois."
+  start: "D'abord, l'heure. L'horloge est arrêtée, mais sur le tableau, il y a dix, zéro, zéro."
+  day: "Dix heures. Oui ! Maintenant, le jour."
+  announce: "Vendredi. Je me souviens ! Et maintenant, toute l'annonce. Le train pour Cracovie. Le quai numéro un."
+  done: "Madame Ola parle dans le micro. Dans toute la gare, les haut-parleurs parlent français. La première fois depuis longtemps."
+  other-voice: "Et puis une autre voix sort des haut-parleurs. Pas la sienne. Calme et douce : « Docteur, on vous demande salle trois. » Madame Ola regarde le micro. Elle ne comprend pas."
+  boy-voice: "Et encore cette voix : « Un garçon avec un bonnet jaune attend son papa. » Quelqu'un a perdu un enfant. Ou un enfant a perdu son papa."
+  thanks: "Merci, monsieur. Le train ne part pas, je le sais. Mais les gens entendent. Peut-être que les mots disparaissent parce que personne ne les dit ?"
+  lost: "Non… ce n'était pas comme ça. Essayons plus tard."
+  later: "D'accord. Je reste ici. Le micro aussi."
+  again: "Le train pour Cracovie : vendredi, dix heures, quai numéro un. Il ne part pas. L'horloge non plus ne bouge pas, depuis ce jour-là. Mais on parle français."
+  train: "Tout le monde est venu ici en train, moi aussi. Et les départs ? Je ne me souviens pas d'un seul départ."
+
+olek:
+  hello: "Bonsoir. Je suis très fatigué. J'ai une chambre ici, mais je ne me souviens pas du numéro. Alors je lis."
+  riddle: "Cinq ? Non, ce n'est pas assez. Sept ? Non, c'est trop. Où est-ce que je dors, monsieur ?"
+  key: "Une clé ! Et un numéro ! Six ! Bien sûr. Merci. Je vais au lit."
+  done: "Bonne nuit, bonne nuit… Mais d'abord, encore une page."
+  rumour: "Cette dame boit deux thés. Un chaud et un froid. Ma femme dit que c'est une espionne. Une espionne ne pleure pas dans son thé."
+  again: "Six. Chambre numéro six. Je lis encore une page, parce que j'ai peur d'oublier."
+  train: "Je suis venu en train, pour une nuit. Ce journal est de ce jour-là. Je ne sais pas combien de nuits ça fait. Dix ? Mille ?"
+
+roza-hotel:
+  hello: "Une dame, deux thés. Elle n'en boit qu'un. Sa main droite est dans un gant rouge, sa main gauche a froid."
+  seat: "Pardon, cette place n'est pas libre."
+  seat-me: "Mais il n'y a personne ici."
+  name: "Pas encore. Je m'appelle Róża. Il boit son thé avec du citron. Ou il buvait. J'ai oublié comment on dit, quand quelqu'un… enfin, voilà."
+  again: "Le thé froid attend aussi. Mais il fait moins de bruit."
+
+roza:
+  hello: "Une dame avec un béret. À la main droite, elle a un gant rouge. À la main gauche, elle n'a rien."
+  ask: "Rouge, celui de gauche. Il n'est pas là ? Vous êtes sûr ?"
+  feliks: "Non, madame. Personne ne l'a apporté."
+  glad: "Il n'est pas là ! C'est bien. C'est très bien."
+  why: "Pardon… Vous avez perdu un gant, et c'est bien ?"
+  tea: "Vous posez beaucoup de questions. Bonne nuit ! Deux thés m'attendent."
+
+vendor:
+  hello: "Bonsoir. Café, thé, eau. Qu'est-ce que je vous sers ?"
+  price: "Un café. D'accord."
+  cost: "Un café, ça coûte six mots. Mais le premier est gratuit. Voilà."
+  drink: "Amer, chaud. Mes forces reviennent."
+  theory: "Vous cherchez à comprendre, oui ? Moi, je pense que c'est la pluie. Il pleut, il pleut, et la pluie lave les mots."
+  rumour: "Ma voisine, elle, dit que c'est une punition. Pourquoi ? Elle ne se souvient plus. Quand on parle doucement, on garde ses mots plus longtemps. C'est ce que je pense."
+  train: "Comment je suis arrivé ici ? En train, comme tout le monde. Pour une journée. Le café refroidit, et moi, je suis toujours là."
+  bye: "Bonne dégustation. Je suis ici toute la nuit."
+  fail: { say: "Pardon, je ne comprends pas. Ici, on parle français ou on ne parle pas." }
+  again:
+    say: "Bonsoir. Encore un café ?"
+    choices: ["Oui, un café, s'il vous plaît.", "Oui, s'il vous plaît… mais je n'ai pas de mots.", "Non, merci."]
+  pay: "Six mots. Je vous en prie."
+  broke: "Vous n'en avez pas ? Tant pis. Revenez quand vous en aurez."
+  later: "Au revoir. Faites attention à vous. Depuis ce jour-là, c'est bizarre, ici."
+
+waclaw:
+  hello: "Bonsoir. J'ai perdu… euh… le truc. Je ne me souviens pas du mot. Et sans le mot, Monsieur Feliks ne donne rien."
+  riddle: "C'est long et noir. Quand il y a du soleil, il dort. Quand il pleut, il travaille."
+  found: "Oh ! C'est lui ! Comment ça s'appelle ? Dites-le, s'il vous plaît."
+  thanks-soft: "Pa… para… Un parapluie ! Oui ! Vous m'avez aidé."
+  thanks: "Un parapluie ! Oui ! Parapluie, parapluie, parapluie."
+  done: "Merci, monsieur. Maintenant, il peut pleuvoir toute l'année."
+  rumour: "Vous savez ce qui est bizarre ? Il y a une dame avec un seul gant. Elle cherche l'autre. Elle entend « pas ici » et elle est heureuse. Moi, j'ai pleuré."
+  again: "Un parapluie. Vous voyez ? Je me souviens. Je reste ici, parce qu'il pleut là-haut."
+  train: "Je suis venu en train, pour une journée. C'était quand ? Hier ? Il y a longtemps ? Le parapluie était encore sec."
+
+wentylator:
+  loud: "Un ventilateur. Il est très bruyant. Tout le mur bouge."
+  look: "J'ouvre la petite porte. Le moteur est vieux et chaud. Quelque chose tourne dedans : brrr, brrr."
+  plate: "Il y a un numéro. Je vois mal : en haut, un petit rond et, en bas, un petit rond."
+  plate-me: "Il faut un nouveau moteur. Avec le même numéro."
+  need: "Deux petits ronds, l'un sur l'autre. Le nouveau moteur doit avoir ce numéro."
+  ouch: "Aïe ! Non, pas comme ça. Il tourne encore."
+  swap: "Silence. Je sors le vieux moteur, je mets le nouveau. Ça va. Maintenant, je peux l'allumer."
+  breathes: "Il tourne, lentement et sans bruit. Il inspire, il expire. Comme quelqu'un qui dort."
+
+zenon:
+  hello: "Pardon… Qui est là ? Je ne vois rien. J'ai perdu mes lunettes."
+  hello-2: "J'étais là où il fait noir, là d'où vient le train. Et puis il s'est passé quelque chose et je suis parti en courant. Je ne sais pas quoi."
+  ask:
+    choices: ["Je vais les chercher.", "Pas maintenant."]
+  promise: "Merci. Vous posez beaucoup de questions, je l'entends. Peut-être que vous allez trouver les deux : les lunettes et une réponse."
+  later: "Je comprends. Je reste ici. Je ne vais nulle part."
+  remind: "Mes lunettes… Maintenant, elles regardent dans le noir. Là d'où vient le train."
+  found-first: "Pardon… Qui est là ? Je ne vois rien. J'ai perdu mes lunettes sur le quai."
+  found-first-me: "Des lunettes ? Un instant. J'ai des lunettes ici."
+  found: "Qui est-ce ? Vous avez quelque chose pour moi ?"
+  thanks: "Mes lunettes ! Merci. Maintenant, je vous vois… Où les avez-vous trouvées ?"
+  thanks-soft: { say: "Quand on donne quelque chose, on dit « voilà » ou « tenez ». Mes lunettes ! Où les avez-vous trouvées ?", en: "When one gives something, one says “voilà” or “tenez”. My glasses! Where did you find them?" }
+  open: "Oui, là-bas, on perd toujours quelque chose. Merci ! Moi aussi, j'ai quelque chose pour vous."
+  open-soft: "Ça ne fait rien. Merci ! Moi aussi, j'ai quelque chose pour vous."
+  remote: "Monsieur Zenon appuie sur quelque chose dans sa poche. Clic. Il sourit et ne dit rien."
+  theory: "Vous demandez ce qui s'est passé. Moi, je pense que c'était toujours comme ça. Mais personne n'écoutait."
+  train: "Avant, je conduisais les trains. Il paraît que tout le monde est venu ici dans mon train. Mais moi, qui m'a amené ? Je ne sais pas."
+  again: "L'homme près de l'escalier, c'est Marek. Il écrivait beaucoup, toujours la nuit, toujours seul. La tête oublie, le papier non. Peut-être que Marek va reconnaître ses mots, si quelqu'un les lui lit ?"
+
+zosia:
+  hello:
+    say: "Monsieur ! Mon chat est parti. Vous avez vu mon chat ?"
+    choices: ["Non. Il est comment ?", "Je n'ai pas le temps."]
+  describe: { say: "Il est petit et noir. Il s'appelle Charbon. Parce qu'il est noir comme du charbon.", en: "He's small and black. His name is Charbon. Because he's black as coal." }
+  retell: "Non, non ! Petit. Et noir. Il faut bien retenir."
+  promise: "Papa dit : un chat va là où il fait chaud et où personne ne passe. Et personne ne passe là où quelqu'un reste debout et regarde."
+  waiting: "Charbon est petit et noir. Il aime les caisses. Et il n'a pas peur du monsieur qui reste debout et qui regarde. Moi, j'ai peur."
+  found-first: "Monsieur ! Mon chat est parti. Il s'appelle Charbon. Oh ! Vous avez un chat !"
+  found-first-me: "Il était dans la cour, derrière les caisses. C'est ton chat ?"
+  found: "Charbon ! C'est lui ? Montrez-moi."
+  notsure: "Non, non… Mon chat est petit et noir. Oh ! Mais c'est lui !"
+  thanks: "Petit et noir. C'est lui ! Merci, merci, monsieur !"
+  done: "Mon papa est conducteur de tram. Quand Charbon n'est pas là, papa est inquiet. Et quand il est inquiet, il va là où ça sent le beurre."
+  son: "Et votre fils, il est où ?"
+  son-me: "Mon fils ? Non. Je n'ai pas de fils."
+  son-aha: "Non ? C'est bizarre. Vous parlez comme un papa."
+  sad: "Personne n'a le temps…"
+  again: { say: "Charbon dort. Vous savez quoi ? Les chats n'ont rien oublié. Eux, ils disent toujours « miaou », c'est tout." }
+  train: "Papa et moi, on est venus en train. Il y a dix jours ! Papa dit dix ans. Mais moi, j'ai huit ans !"
+
+zygmunt:
+  hello: "Bonsoir. J'achète et je vends. Des montres, des radios, des moteurs. J'ai cent montres, et elles montrent toutes la même heure."
+  hello-2: "Vous ne voulez rien acheter ? Alors regardez. Regarder, c'est gratuit."
+  which: "Un moteur ? Avec plaisir. J'en ai trois : le numéro six, le numéro huit et le numéro neuf. Lequel ?"
+  wrong: "Vous êtes sûr ? Si ça ne va pas, je ne rends pas l'argent. Allez voir encore une fois."
+  right: "Huit. Un bon moteur. Vieux, mais silencieux comme un chat."
+  price:
+    say: "Il coûte trente mots."
+    choices: ["D'accord. Je le prends.", "Hum. Combien ?!", "Non, merci."]
+  firm: "Je ne comprends pas. Trente, c'est trente."
+  haggle: "Trop cher ? Trop cher… Personne ne me dit ça depuis longtemps. Quel plaisir ! D'accord : vingt."
+  offer-low:
+    say: "Le moteur numéro huit. Vingt mots, pour vous."
+    choices: ["D'accord. Je le prends.", "Je n'ai pas assez de mots.", "Non, merci."]
+  pay-high: "Voilà. Il est lourd, hein ?"
+  pay-low: "Voilà. Il est lourd, hein ?"
+  broke: "Tant pis. Avant, j'avais deux numéros huit. J'en ai jeté un, comme un idiot. Il est derrière un petit mur et personne ne le prend. Parce que quelqu'un est là, debout, et regarde."
+  bye: "Au revoir. Moi, j'ai le temps. J'ai cent montres et je n'ai pas l'heure."
+  have: "Vous avez le numéro huit. Bon moteur. Maintenant, c'est à lui de travailler, pas à vous."
+  heard: "Vous entendez ? Rien. J'écoute mes montres pour la première fois. Aucune ne fait tic-tac."

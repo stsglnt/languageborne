@@ -1,0 +1,357 @@
+# French B2 tests for Plac Defilad and the Palace: the passive and its agreements, si + plus-que-parfait, dont and lequel, the formal
+# register, idioms, and the spellings that sound alike (été / était, -er / -é / -ez). The first option of a choice is the right one.
+
+# Prof. Agnieszka Lis
+- id: lis-tongue
+  type: choice
+  prompt: "Vous connaissez son prénom, mais il ne vous revient pas. Qu'est-ce qu'on dit ?"
+  hint: "You know her name but can't bring it to mind. What's the idiom?"
+  options: ["Je l'ai sur le bout de la langue.", "Je donne ma langue au chat.", "J'ai un cheveu sur la langue.", "J'ai la langue bien pendue."]
+  words: [na-koncu-jezyka]
+  explain: "sur le bout de la langue: on the tip of my tongue. The others are real, too: to give up guessing (give one's tongue to the cat); to lisp (a hair on the tongue); to be a great talker."
+- id: lis-passive
+  type: choice
+  prompt: "« Qui a construit LEXIQUE ? » Vous ne savez pas qui, vous savez seulement où. Répondez au passif."
+  hint: "“Who built LEXIQUE?” You don't know who, only where. Answer in the passive."
+  options:
+    - "LEXIQUE a été construit dans ce Palais."
+    - "LEXIQUE a était construit dans ce Palais."
+    - "LEXIQUE sera construit dans ce Palais."
+    - "Quelqu'un a construit LEXIQUE dans ce Palais."
+  words: [zostal-zbudowany]
+  explain: "The passive: être + participle. In the past, a été construit; a était doesn't exist, though it sounds almost the same."
+- id: lis-taken
+  type: typed
+  prompt: "« En un instant, les langues ont été ___ aux gens. »"
+  hint: "“In a single moment the languages were taken from people.” The participle of prendre; mind who it agrees with."
+  answers: ["prises"]
+  use: ["prendre"]
+  words: [zostaly-zabrane, zabrany]
+  explain: "With être the participle agrees with the subject: les langues ont été prises."
+- id: lis-zespol
+  type: choice
+  prompt: "Avec qui avez-vous travaillé sur LEXIQUE ? Quelle phrase est correcte ?"
+  hint: "Who did you work with on LEXIQUE? “The people we worked with were linguists.” Where does « avec » go?"
+  options:
+    - "Les gens avec qui nous travaillions étaient linguistes."
+    - "Les gens que nous travaillions avec étaient linguistes."
+    - "Les gens dont nous travaillions étaient linguistes."
+    - "Les gens avec que nous travaillions étaient linguistes."
+  words: [profesorowie, lingwisci]
+  explain: "The preposition goes before the relative pronoun, never to the end: avec qui, or avec lesquels."
+- id: lis-pieciu
+  type: choice
+  prompt: "Dans l'équipe, il y avait 5 ingénieurs. Dites que, ce jour-là, il n'en manquait aucun."
+  hint: "There were 5 engineers on the team. Say that all five were there that day. Mind the letters nobody hears."
+  options: ["Les cinq ingénieurs étaient tous là.", "Les cinqs ingénieurs étaient tous là.", "Les cinq ingénieurs étaient tout là.", "Les cinq ingénieurs était tous là."]
+  words: [pieciu]
+  explain: "Numbers take no -s: cinq, quatre, huit. tous agrees with the engineers, and étaient ends in -ent."
+- id: lis-czworo
+  type: typed
+  prompt: "Deux traductrices et deux traducteurs, une seule table. « ___ les quatre buvaient du café froid. »"
+  hint: "Two women and two men, all translators, at one table. “All four drank cold coffee.” Which form is for a mixed group?"
+  answers: ["tous", "tous les quatre", "tous les quatre buvaient du café froid"]
+  oneOf: ["tout", "tous", "toutes"]
+  words: [czworo]
+  explain: "One man is enough for the masculine: tous les quatre. Only women: toutes les quatre."
+
+# Monsieur Wiesław, the locksmith
+- id: wieslaw-formal
+  type: choice
+  prompt: "Monsieur Wiesław est un vieux monsieur que vous ne connaissez pas. Demandez-lui d'assembler la clé."
+  hint: "Monsieur Wiesław is an old gentleman you don't know. Ask him to put the key together."
+  options:
+    - "Pourriez-vous assembler cette clé ?"
+    - "Pourriez-vous assemblez cette clé ?"
+    - "Pourrais-tu assembler cette clé ?"
+    - "Assemble cette clé."
+  words: [czy-moglby-pan, zlozyc]
+  explain: "To a stranger: vous and the conditional, pourriez-vous. After it comes the infinitive, in -er."
+- id: wieslaw-parts
+  type: order
+  prompt: "Monsieur Wiesław regarde les morceaux. Expliquez ce qui est arrivé à la clé."
+  hint: "Monsieur Wiesław looks at the pieces. Explain: “The key was taken apart into three parts.”"
+  answer: "La clé a été démontée en trois parties."
+  extra: ["démonté", "à"]
+  words: [rozlozony, czesc-klucza]
+  explain: "la clé is feminine: démontée. a is the verb avoir, à the preposition."
+- id: wieslaw-uczniowie
+  type: choice
+  prompt: "Monsieur Wiesław pense à ses apprentis, Piotr et Paweł. Finissez pour lui : « Aujourd'hui encore, je me souviens… »"
+  hint: "Monsieur Wiesław is thinking of his apprentices, Piotr and Paweł. Finish for him: “To this day I remember those two young locksmiths.”"
+  options: ["…de ces deux jeunes serruriers.", "…de c'est deux jeunes serruriers.", "…ces deux jeunes serruriers.", "…de cette deux jeunes serruriers."]
+  words: [slusarz]
+  explain: "se souvenir de, and ces for « those ». c'est (it is) sounds the same."
+- id: wieslaw-fit
+  type: typed
+  prompt: "Clic. La dernière partie est à sa place. « Toutes les parties ___ ensemble. »"
+  hint: "Click. The last part is in its place. “All the parts go together.” (aller)"
+  answers: ["vont", "vont ensemble", "vont bien", "toutes les parties vont ensemble"]
+  use: ["aller"]
+  words: [pasowac]
+  explain: "aller ensemble: to match, to fit. elle va, elles vont."
+- id: zegarek-zepsuty
+  type: typed
+  prompt: "Dites-le au passif : « Personne n'a cassé la montre. » → « La montre n'a pas été ___. »"
+  hint: "Put it in the passive: “The watch has not been broken.” (casser)"
+  answers: ["cassée", "la montre n'a pas été cassée", "n'a pas été cassée"]
+  use: ["casser"]
+  words: [zepsuty]
+  explain: "la montre is feminine: cassée."
+- id: zegarek-wniosek
+  type: choice
+  prompt: "Qu'est-ce qu'on peut en conclure ?"
+  hint: "What follows from that?"
+  options:
+    - "Le propriétaire porte toujours la chaîne à laquelle plus rien n'est accroché."
+    - "La chaîne a été vendue avec la montre."
+    - "La montre a été abandonnée parce qu'on ne pouvait pas la remonter."
+    - "La petite clé se trouve là où se trouvait la montre."
+  words: [nakrecic, lancuszek]
+  explain: "la chaîne à laquelle: to which. The key stayed on the chain, and the chain on its owner."
+
+# the cloakroom, and the end of the red glove
+- id: szatnia-ktory
+  type: choice
+  prompt: "Quel manteau appartient à Madame Łucja ?"
+  hint: "Which coat belongs to Madame Łucja?"
+  options:
+    - "Celui dont la poche contient un billet non composté."
+    - "Celui dont la poche contient un billet déjà composté."
+    - "Celui dont le billet a été pris."
+  words: [ktory, plaszcz]
+  explain: "dont la poche: whose pocket. non composté: not punched, never used."
+- id: szatnia-ksiega
+  type: choice
+  prompt: "Le dernier soir, trois couples sont venus au vestiaire. Chaque personne a déposé son manteau. Que faut-il écrire dans le registre ?"
+  hint: "On the last evening three couples came to the cloakroom, and everybody left a coat. What should go into the register? Mind the number and the endings."
+  options:
+    - "Six manteaux ont été déposés."
+    - "Six manteaux ont été déposé."
+    - "Six manteaux ont étés déposés."
+    - "Trois manteaux ont été déposés."
+  words: [szescioro, plaszcz]
+  explain: "Three couples are six people. déposés agrees with manteaux; été never changes."
+- id: szatnia-prosba
+  type: order
+  prompt: "Demandez votre manteau, comme le règlement l'exige."
+  hint: "“I beg you to be so kind as to return to me the coat left without a token.”"
+  answer: "Je vous prie de bien vouloir me rendre le manteau déposé sans jeton."
+  extra: ["voulez", "déposer", "rendez"]
+  words: [uprzejmie-prosze, zwrocic, plaszcz, numerek]
+  explain: "je vous prie de bien vouloir + infinitive: the most polite way to ask, in letters too. le manteau déposé: the coat (that was) left."
+- id: lucja-zwrocony
+  type: typed
+  prompt: "Dites-le au passif : « On a rendu le manteau. » → « Le manteau a été ___. »"
+  hint: "Put it in the passive: “The coat has been returned.” (rendre)"
+  answers: ["rendu", "le manteau a été rendu", "a été rendu"]
+  use: ["rendre"]
+  words: [zwrocony, zwrocic]
+  explain: "rendre → rendu; le manteau is masculine, so nothing is added."
+- id: szatnia-dlaczego
+  type: choice
+  prompt: "Pourquoi étaient-ils tous les deux contents que le gant ne soit pas au bureau ?"
+  hint: "Why were both of them glad that the glove was not at the office?"
+  options:
+    - "Parce qu'un gant rendu aurait voulu dire que l'autre n'attendait plus."
+    - "Parce que le gant avait été volé et que quelqu'un aurait pu le reconnaître."
+    - "Parce qu'il aurait fallu payer pour le reprendre."
+    - "Parce que chacun d'eux voulait oublier l'autre."
+  words: [rekawiczka]
+  explain: "aurait voulu dire: would have meant. content que takes the subjunctive: que le gant ne soit pas là."
+- id: roza-list
+  type: order
+  prompt: "Qu'est-ce qui est arrivé à la lettre ? Mettez la phrase dans l'ordre."
+  hint: "What happened to the letter? “The letter was written but it was never delivered.”"
+  answer: "La lettre a été écrite mais elle n'a jamais été remise."
+  extra: ["remis", "écrit"]
+  words: [doreczony, zostal-zbudowany]
+  explain: "The passive twice, and both participles feminine, as la lettre is: écrite, remise."
+
+# the Voice, on the roof (if you have every page); then the doctor's three questions by the bed (exam.yaml)
+- id: glos-who
+  type: choice
+  prompt: "La Voix parle avec votre voix : « Qui es-tu ? »"
+  hint: "The Voice speaks in your own voice: “Who are you?” Say: I'm a translator who wants to go home."
+  options:
+    - "Je suis un traducteur qui veut rentrer."
+    - "Je suis un traducteur que veut rentrer."
+    - "Je suis un traducteur dont veut rentrer."
+    - "Je suis un traducteur qui veux rentrer."
+  words: [tlumacz, ktory]
+  explain: "qui is the subject of veut (que would be its object); un traducteur is « he », so: veut."
+- id: glos-if
+  type: choice
+  prompt: "« Si tu restais ici… » Finissez sa phrase, en parlant de vous."
+  hint: "“If you stayed here…” Finish it, speaking of yourself: …I would never speak again."
+  options: ["…je ne parlerais plus jamais.", "…je ne parlerai plus jamais.", "…je ne parlais plus jamais.", "…je n'ai plus jamais parlé."]
+  words: [by, gdyby]
+  explain: "si + imparfait, then the conditional: je parlerais. je parlerai, without -s, is the future."
+- id: glos-guilt
+  type: typed
+  prompt: "« C'est toi, le responsable. » Dites que non, avec une phrase entière. Commencez par « Personne »."
+  hint: "“You are the one responsible.” Deny it in a full sentence that begins with “Nobody”."
+  answers: ["personne n'est responsable", "personne n'en est responsable", "personne n'est responsable de ça", "personne n'est responsable de cela", "personne n'est coupable", "personne n'en est coupable", "ce n'est la faute de personne", "ce n'était la faute de personne", "c'est la faute de personne"]
+  use: ["personne", "ne", "être", "responsable"]
+  words: [odpowiedzialny, wina]
+  explain: "personne needs ne, but no pas: personne n'est responsable."
+- id: glos-tongue
+  type: typed
+  prompt: "« Tu avais peur ? » — « Non. Je n'avais pas avalé ma ___. Je l'avais perdue. »"
+  hint: "“Were you afraid?” “No. I hadn't swallowed my tongue (kept silent on purpose). I had lost it.”"
+  answers: ["langue", "ma langue"]
+  oneOf: ["voix", "langue", "parole"]
+  words: [jezyk-za-zebami]
+  explain: "avaler sa langue: not to say a word. Tu as avalé ta langue ? Has the cat got your tongue?"
+- id: glos-give
+  type: order
+  prompt: "« Qu'est-ce que tu veux ? » Dites-le-lui."
+  hint: "“What do you want?” Tell it: “Give me back all the words you took.”"
+  answer: "Rends-moi tous les mots que tu as pris."
+  extra: ["prit", "tout", "qui"]
+  words: [zabrany]
+  explain: "tous les mots que tu as pris: que stands for les mots, the object."
+- id: lis-name
+  type: typed
+  # (whoever he believes he is: it is taken down, not judged, and asked again at the end)
+  noted: true
+  prompt: "« Comment t'appelles-tu ? »"
+  hint: "“What's your name?” Say who you believe you are. The professor on the square spoke a name, and there's a surname on the card in the archive."
+  answers: ["adam wolski", "je m'appelle adam wolski", "je suis adam wolski", "wolski adam", "mon nom est adam wolski", "adam", "je m'appelle adam", "je suis adam", "kuba", "jakub", "kuba wolski", "jakub wolski", "je m'appelle kuba", "je m'appelle jakub", "je m'appelle kuba wolski", "je m'appelle jakub wolski", "je suis kuba", "je suis jakub", "je suis kuba wolski", "je suis jakub wolski", "mon nom est kuba wolski", "mon nom est jakub wolski"]
+  use: ["s'appeler"]
+  words: [tozsamosc]
+- id: lis-where
+  type: typed
+  prompt: "« Où es-tu ? »"
+  hint: "“Where are you?” Look around: the white light, the bed, the beeping, a drip on a stand."
+  answers: ["à l'hôpital", "je suis à l'hôpital", "l'hôpital", "hôpital", "dans un hôpital", "je suis dans un hôpital", "à l'hôpital à varsovie", "je suis à l'hôpital à varsovie", "dans une chambre d'hôpital", "je suis dans une chambre d'hôpital"]
+  oneOf: ["gare", "hôtel", "hôpital", "palais"]
+  words: [szpital]
+  explain: "à l'hôpital. The ô keeps the place of an s that was lost: hospital."
+- id: lis-what
+  type: choice
+  prompt: "« Qu'est-ce qui s'est passé à quatorze heures trente-sept ? »"
+  hint: "“What happened at 14:37?” Choose carefully: the letters are close."
+  options: ["J'ai eu un AVC.", "J'ai eu un CV.", "J'ai eu un PV.", "J'ai eu un TGV."]
+  words: [udar]
+  explain: "un AVC, un accident vasculaire cérébral: a stroke. un CV is a résumé, un PV a parking ticket, un TGV a fast train."
+
+# the exam by the bed (exam.yaml): each in two versions, so that a second try isn't only remembering the answers
+- id: exam-if-1
+  type: choice
+  prompt: "« Maman a appelé l'ambulance. Si elle n'avait pas appelé… »"
+  hint: "“Mum called an ambulance. If she hadn't called…” …I wouldn't be here."
+  options: ["…je ne serais pas ici.", "…je ne serai pas ici.", "…je ne suis pas ici.", "…je n'étais pas ici."]
+  words: [gdyby, karetka]
+  explain: "si + plus-que-parfait, and the conditional for what follows today: je ne serais pas ici."
+- id: exam-if-2
+  type: choice
+  prompt: "« Je ne savais pas ce qui m'arrivait. Si j'avais su… »"
+  hint: "“I didn't know what was happening to me. If I had known…” …I would have called for help."
+  options: ["…j'aurais appelé à l'aide.", "…j'aurai appelé à l'aide.", "…j'avais appelé à l'aide.", "…il aurait appelé à l'aide."]
+  words: [gdybym]
+  explain: "si + plus-que-parfait (j'avais su), then the past conditional: j'aurais appelé."
+- id: exam-passive-1
+  type: typed
+  prompt: "« L'ambulance a été ___ tout de suite. »"
+  hint: "“The ambulance was called at once.” The participle of appeler; l'ambulance is feminine."
+  answers: ["appelée"]
+  use: ["appeler"]
+  words: [karetka]
+  explain: "With être the participle agrees: l'ambulance a été appelée."
+- id: exam-passive-2
+  type: typed
+  prompt: "« Tous les exercices ont été ___. »"
+  hint: "“All the exercises have been done.” The participle of faire, plural."
+  answers: ["faits"]
+  use: ["faire"]
+  explain: "faire → fait; les exercices (m. pl.) ont été faits."
+- id: exam-people-1
+  type: typed
+  prompt: "« Trois copains et deux copines sont ___ te voir. »"
+  hint: "“Three friends (boys) and two friends (girls) came to see you.” The participle of venir, for a mixed group."
+  answers: ["venus"]
+  use: ["venir"]
+  explain: "With être the participle agrees, and one boy is enough for the masculine: ils sont venus. (Only girls: venues.)"
+- id: exam-people-2
+  type: typed
+  prompt: "« Deux infirmières et un médecin sont ___ près de toi toute la nuit. »"
+  hint: "“Two nurses (women) and one doctor (a man) stayed with you all night.” The participle of rester, for a mixed group."
+  answers: ["restés"]
+  use: ["rester"]
+  explain: "With être the participle agrees, and one man is enough for the masculine: ils sont restés. (Only women: restées.)"
+- id: exam-reported-1
+  type: order
+  prompt: "Le docteur a dit : « Parle beaucoup ! » Qu'est-ce qu'elle a dit ?"
+  hint: "The doctor said: “Talk a lot!” Report it: “The doctor told me to talk a lot.”"
+  answer: "Le docteur m'a dit de parler beaucoup."
+  also: ["Le docteur m'a dit de beaucoup parler."]
+  extra: ["parle", "que"]
+  explain: "Reporting a request: dire à quelqu'un de + infinitive."
+- id: exam-reported-2
+  type: order
+  prompt: "Le docteur a demandé : « N'aie pas peur ! » Qu'est-ce qu'elle a demandé ?"
+  hint: "The doctor asked: “Don't be afraid!” Report it: “The doctor asked me not to be afraid.”"
+  answer: "Le docteur m'a demandé de ne pas avoir peur."
+  extra: ["ai", "que"]
+  explain: "Reporting a request: demander de + infinitive; ne pas stays together before it."
+- id: exam-aspect-1
+  type: choice
+  prompt: "« Chaque soir, quand je dormais, tu me ___ un chapitre. »"
+  hint: "“Every evening, while I slept, you used to read me a chapter.” Something repeated: which tense?"
+  options: ["lisais", "lisait", "liras", "lis"]
+  explain: "Repeated in the past, chaque soir: the imparfait, tu lisais (il lisait)."
+- id: exam-aspect-2
+  type: choice
+  prompt: "« Et hier, tu t'es ___ juste avant la fin. »"
+  hint: "“And yesterday you stopped just before the end.” One thing that happened: which form comes after t'es?"
+  options: ["arrêté", "arrêter", "arrêtais", "arrêtez"]
+  explain: "Once, yesterday: the passé composé, tu t'es arrêté. arrêté, arrêter and arrêtez sound the same."
+- id: exam-idiom-1
+  type: choice
+  prompt: "« Toute la classe a croisé les ___ pour toi. »"
+  hint: "“The whole class kept their fingers crossed for you.”"
+  options: ["doigts", "bras", "jambes", "mots"]
+  words: [trzymac-kciuki]
+  explain: "croiser les doigts: to keep one's fingers crossed. Whoever crosses their arms (les bras) does nothing."
+- id: exam-idiom-2
+  type: choice
+  prompt: "« Tout le monde me disait : reprends-toi en ___ ! »"
+  hint: "“Everyone told me: pull yourself together!”"
+  options: ["main", "tête", "poche", "doigt"]
+  words: [wziac-sie-w-garsc]
+  explain: "se reprendre en main: literally, to take yourself in hand again."
+- id: exam-participle-1
+  type: typed
+  prompt: "« Même en ___, j'ai entendu chacun de tes mots. »"
+  hint: "“Even while sleeping, I heard your every word.” (dormir)"
+  answers: ["dormant", "en dormant", "même en dormant"]
+  use: ["dormir"]
+  explain: "en + -ant, the gérondif: en dormant. Two things at once, the same person."
+- id: exam-participle-2
+  type: typed
+  prompt: "« J'ai essayé de revenir en ___ ta voix. »"
+  hint: "“Hearing your voice, I tried to come back.” (entendre)"
+  answers: ["entendant", "en entendant", "en entendant ta voix"]
+  use: ["entendre"]
+  explain: "en + -ant, the gérondif: en entendant. Two things at once, the same person."
+- id: exam-formal-1
+  type: choice
+  prompt: "Remercie le docteur. Avec les formes."
+  hint: "Thank the doctor, formally: “I would like to thank you.”"
+  options: ["Je voudrais vous remercier.", "Je voudrais vous remerciez.", "Je voudrais vous remercié.", "Je voudrais te remercier."]
+  words: [chcialbym]
+  explain: "je voudrais + infinitive: remercier. The three spellings sound alike; only the infinitive follows a verb."
+- id: exam-formal-2
+  type: choice
+  prompt: "Demande de l'eau au docteur. Avec les formes."
+  hint: "Ask the doctor for water, formally: “Could you give me some water?”"
+  options: ["Pourriez-vous me donner de l'eau ?", "Pourriez-vous me donnez de l'eau ?", "Pourrais-tu me donner de l'eau ?", "Pourriez-vous me donner d'eau ?"]
+  words: [czy-moglby-pan]
+  explain: "pourriez-vous + infinitive: donner. Some water: de l'eau."
+- id: exam-son
+  type: typed
+  secret: true
+  prompt: "« Mon grand… comment tu t'appelles ? »"
+  hint: "“Son… what's your name?” Not the one that came with the coat. Yours."
+  answers: ["kuba", "jakub", "kubuś", "je m'appelle kuba", "je m'appelle jakub", "kuba wolski", "jakub wolski", "je m'appelle kuba wolski", "je m'appelle jakub wolski", "je suis kuba", "je suis jakub", "je suis kuba wolski", "je suis jakub wolski", "c'est kuba", "moi, c'est kuba", "mon nom est kuba", "mon nom est jakub", "mon nom est kuba wolski", "mon nom est jakub wolski", "mon prénom est kuba", "mon prénom, c'est kuba"]

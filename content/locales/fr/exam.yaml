@@ -1,0 +1,89 @@
+# The last boss in French: the talk by the hospital bed, and the reveal, step for step as content/locales/pl/b2/exam.yaml (its rules are told
+# there). What is this language's own: his father speaks French to him, as they do at home, and read him the book in French. That is
+# why the city did.
+mercy: 3
+pages: 4
+clarity: [0.72, 0.5, 0.28, 0.12]
+
+steps:
+  - once: true
+    lines:
+      - { by: lekarka, pl: "…Tu m'entends ? Ne t'endors pas. Regarde-moi.", en: "…Can you hear me? Don't fall asleep. Look at me." }
+      - { by: narrator, pl: "Je connais cette voix. Je l'ai entendue sur la place. Je l'ai entendue partout. Mais pourquoi est-ce qu'elle me tutoie ?", en: "I know that voice. I heard it in the square. I heard it everywhere. But why does she say “tu” to me, as you would to a friend, or a child?" }
+      - { by: lekarka, pl: "Je vais te poser quelques questions. Du calme. Nous avons le temps.", en: "I'm going to ask you a few questions. Take it easy. We have time." }
+  - tests: [lis-name]
+    right:
+      - { by: lekarka, pl: "C'est bien, tu parles. Nous reviendrons à cette question. Maintenant, regarde autour de toi. La lumière blanche, le lit, ce bruit.", en: "It's good that you're talking. We'll come back to that question. Now look around. The white light, the bed, that sound." }
+  - tests: [lis-where]
+    right:
+      - { by: lekarka, pl: "Oui. Et tu te souviens de ce qui s'est passé ? À quatorze heures trente-sept ?", en: "Yes. And do you remember what happened? At 14:37?" }
+  - tests: [lis-what]
+    right:
+      - { by: lekarka, pl: "Oui, un AVC. Dans ces trois lettres, le A veut dire « accident ». À ton âge, c'est très rare. Mais ça arrive.", en: "Yes, a stroke, an AVC. The A in it stands for “accident”. At your age it's very rare. But it does happen." }
+  - once: true
+    whole: true
+    lines:
+      - { by: narrator, pl: "À mon âge ? Je regarde mes mains sur la couverture. Elles sont petites.", en: "At my age? I look at my hands on the blanket. They are small." }
+      - { by: narrator, pl: "Au portemanteau, dans le coin, il y a un bonnet jaune et, à côté, un chapeau. Près du lit est assis un homme en long manteau. Je connais ce visage. Je l'ai vu dans toutes les flaques de cette ville.", en: "On the stand in the corner hangs a yellow hat, and beside it a fedora. By the bed sits a man in a long coat. I know that face. I saw it in every puddle in that city." }
+      - { by: tata, pl: "Mon grand ? C'est moi, papa. Tu as eu un AVC. Maman a appelé l'ambulance, et on t'a amené ici.", en: "Son? It's me, Dad. You had a stroke. Mum called an ambulance and they brought you here." }
+      - { by: narrator, when: { flags: [teoria.ojciec] }, pl: "J'avais écrit à l'encre : « Le père, c'est moi. » Non. Le père est assis à côté de moi. Tous les indices étaient vrais, mais je les lisais du mauvais côté.", en: "I wrote in ink: “The father is me.” No. The father is sitting beside me. Every clue was true, I just read them from the wrong side." }
+      - { by: narrator, when: { flags: [teoria.zguba] }, pl: "J'avais écrit à l'encre : « Je le trouverai là-haut, ou nulle part. » Je l'ai trouvé. Je l'ai cherché dans toute la ville, et il portait mon chapeau.", en: "I wrote in ink: “I'll find him up here or not at all.” I found him. I searched the whole city for him, and he was wearing my hat." }
+      - { by: narrator, when: { flags: [teoria.chlopiec] }, pl: "J'avais écrit à l'encre : « C'est moi. » J'avais raison. Un chapeau trop grand, des manches trop longues, un ticket à tarif réduit. Ce n'était pas une folie.", en: "I wrote in ink: “It's me.” I was right. A hat too big, sleeves too long, a reduced ticket. It wasn't madness." }
+      - { by: narrator, pl: "Je disais à tout le monde que je n'avais pas de fils. Personne ne me croyait. Et c'était la vérité.", en: "I told everyone I have no son. Nobody believed me. And it was the truth." }
+      - { by: tata, pl: "Tu étais ici tout le temps. Moi aussi. Tous les jours. Je te parlais, et tu regardais le plafond.", en: "You were here the whole time. So was I. Every day. I talked to you, and you looked at the ceiling." }
+      - { by: tata, pl: "Je te lisais ton livre, en français, comme à la maison. Celui du détective qui arrive dans une ville inconnue.", en: "I read you your book, in French, as we do at home. The one about the detective who comes to a strange city." }
+      - { by: narrator, pl: "Pas de train. Pas d'affaire. Seulement lui et sa voix. Voilà pourquoi toute la ville parlait français.", en: "No train. No case. Only him and his voice. That's why the whole city spoke French." }
+      - { by: tata, pl: "Le docteur dit que les mots reviennent quand on s'en sert. J'ai tes fiches d'exercices. Essaie avec moi. S'il te plaît.", en: "The doctor says words come back when you use them. I've got your exercise cards here. Try with me. Please." }
+  - lines:
+      - { by: tata, pl: "La première fiche. Finis la phrase, d'accord ?", en: "The first card. Finish the sentence, OK?" }
+    tests: [exam-if-1, exam-if-2]
+  - tests: [exam-passive-1, exam-passive-2]
+    right:
+      - { by: tata, pl: "Bien ! Je n'aurais pas mieux traduit.", en: "Good! I couldn't have translated that better myself." }
+  - lines:
+      - { by: tata, pl: "Il y a eu tant de monde, ici, mon grand. J'ai tout noté. Tu le lis avec moi ?", en: "So many people were here, son. I wrote it all down. Will you read it with me?" }
+    tests: [exam-people-1, exam-people-2]
+  - lines:
+      - { by: tata, pl: "Et tu te souviens de ce que disait le docteur ? Dis-le avec tes mots.", en: "And do you remember what the doctor said? Say it in your own words." }
+    tests: [exam-reported-1, exam-reported-2]
+  - lines:
+      - { by: tata, pl: "Il nous reste le dernier chapitre. Je ne voulais pas le lire sans toi.", en: "We have the last chapter left. I didn't want to read it without you." }
+    tests: [exam-aspect-1, exam-aspect-2]
+  - tests: [exam-idiom-1, exam-idiom-2]
+    right:
+      - { by: tata, pl: "Même la prof d'allemand !", en: "Even the German teacher!" }
+  - lines:
+      - { by: tata, pl: "Mon grand… tu m'entendais ? Quand tu dormais ?", en: "Son… did you hear me? Back when you were asleep?" }
+    tests: [exam-participle-1, exam-participle-2]
+  - lines:
+      - { by: lekarka, pl: "C'est presque fini. Maintenant, dis-moi quelque chose à moi. Poliment, comme à ta maîtresse.", en: "Almost done. Now say something to me. Politely, as you would to your teacher." }
+    tests: [exam-formal-1, exam-formal-2]
+  - lines:
+      - { by: lekarka, pl: "Il reste encore la première question.", en: "There's still the first question." }
+      - { by: narrator, pl: "Papa pose les fiches. Il regarde le bonnet jaune au portemanteau et ne dit rien pendant longtemps.", en: "Dad puts the cards away. He looks at the yellow hat on the stand and says nothing for a long time." }
+      - { by: tata, pl: "Mon grand… comment tu t'appelles ?", en: "Son… what's your name?" }
+    tests: [exam-son]
+    must: true
+    right:
+      - { by: kuba, pl: "Kuba. Je m'appelle Kuba.", en: "Kuba. My name is Kuba." }
+      - { by: tata, pl: "Oui. Oui, mon grand ! Chérie, viens vite ! Il parle !", en: "Yes. Yes, son! Darling, come here, quick! He's talking!" }
+
+early:
+  - { by: lekarka, pl: "Ce n'est pas grave. Prends ton temps.", en: "It doesn't matter. Take your time." }
+  - { by: lekarka, pl: "Regarde-moi. Reste avec nous.", en: "Look at me. Stay with us." }
+  - { by: lekarka, pl: "Il y a quelqu'un qui t'attend, ici. Ne t'endors pas !", en: "Someone here is waiting for you. Don't fall asleep!" }
+slip:
+  - { by: tata, pl: "Ce n'est pas grave, mon grand. Essaie encore.", en: "It doesn't matter, son. Keep trying." }
+  - { by: lekarka, pl: "Regarde-moi. Reste avec nous.", en: "Look at me. Stay with us." }
+  - { by: tata, pl: "Mon grand ? Mon grand, ne t'endors pas. Je t'en prie !", en: "Son? Son, don't fall asleep. Please!" }
+  - { by: tata, pl: "Mon grand ! Regarde-moi ! Mon grand !", en: "Son! Look at me! Son!" }
+
+lost:
+  - { by: narrator, pl: "Leurs mots se défont. Il fait de nouveau noir et tout se tait.", en: "Their words fall apart. It's dark and quiet again." }
+  - { by: narrator, pl: "Quelqu'un dit, très loin : « Pas encore. Demain, nous essaierons de nouveau. »", en: "Someone very far away says: “Not yet. We'll try again tomorrow.”" }
+  - { by: narrator, pl: "Et puis une voix de femme, d'une fenêtre ou d'un couloir : « Adam, viens. Kuba doit se reposer. »", en: "And then a woman's voice, from a window or a corridor: “Adam, come on. Kuba needs to rest.”" }
+
+theories:
+  - { flag: teoria.ojciec, pl: "Le père a disparu, et c'est moi.", en: "The father is missing, and I am him.", right: false }
+  - { flag: teoria.zguba, pl: "Le fils a disparu, et je dois le trouver.", en: "The son is missing, and I have to find him.", right: false }
+  - { flag: teoria.chlopiec, pl: "Le fils a disparu, et c'est moi.", en: "The son is missing, and I am him.", right: true }

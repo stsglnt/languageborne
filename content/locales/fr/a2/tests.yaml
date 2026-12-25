@@ -1,0 +1,154 @@
+# French A2 tests for Praga: what was and what happened, what will be, de after pas and after a quantity, tu and vous, pronouns, and
+# the endings nobody hears. Typed answers accept a man's and a woman's form where it matters.
+- id: ryszard-was
+  type: typed
+  prompt: "« Où étiez-vous hier ? » Finissez : « Hier, j'___ à la gare. »"
+  hint: "“Where were you yesterday?” Finish it: “Yesterday I was at the station.” (être, how things were)"
+  answers: ["étais", "j'étais", "j'étais à la gare", "hier, j'étais à la gare"]
+  use: ["être"]
+  words: [bylem, wczoraj, dworzec]
+  explain: "The imparfait says how things were: j'étais, tu étais, il était, nous étions, vous étiez, ils étaient."
+- id: ryszard-story
+  type: choice
+  prompt: "Monsieur Ryszard parle des enfants de l'école. Quelle phrase dit ce qui est déjà arrivé ?"
+  hint: "Monsieur Ryszard talks about the children at school. Which sentence says what has already happened?"
+  options: ["Les enfants ont oublié les mots.", "Les enfants vont oublier les mots.", "Les enfants oublient les mots.", "Les enfants n'oublieront pas les mots."]
+  words: [zapomnieli]
+  explain: "ont oublié is the passé composé (what happened); vont oublier and oublieront are the future; oublient the present."
+- id: ryszard-must
+  type: order
+  prompt: "Mettez dans l'ordre : de quoi Kasia a-t-elle besoin ?"
+  hint: "Put it together: “Kasia has to have an antenna.”"
+  answer: "Kasia doit avoir une antenne."
+  extra: ["dois", "a", "un"]
+  words: [musze, antena]
+  explain: "devoir + infinitive: je dois, tu dois, il doit avoir. « doit » and « dois » sound the same."
+- id: kasia-ty
+  type: choice
+  prompt: "Vous vous tutoyez. La radio est à Kasia, et vous voulez la regarder. Quelle est la bonne question ?"
+  hint: "You're on first-name terms. The radio is Kasia's, and you want to look at it. How do you ask?"
+  options: ["Je peux voir ta radio ?", "Je peux voir votre radio ?", "Tu peux voir ma radio ?", "Vous pouvez voir ma radio ?"]
+  words: [moge, radio]
+  explain: "je peux: I can, tu peux: you can. With tu: ta radio; with vous: votre radio."
+- id: kasia-nie-mam
+  type: typed
+  prompt: "« Et toi, tu as un ticket ? » Non. Finissez : « Non, je n'ai pas ___. »"
+  hint: "“And do you have a ticket?” You don't. Finish it: “No, I don't have a ticket.” Mind the little word before the noun."
+  answers: ["de ticket", "je n'ai pas de ticket", "non, je n'ai pas de ticket"]
+  use: ["un", "ticket"]
+  words: [nie-mam, bilet]
+  explain: "After pas, un / une / des / du turn into de: j'ai un ticket → je n'ai pas de ticket."
+- id: kasia-broadcast
+  type: order
+  prompt: "La première phrase à la radio. Mettez-la dans l'ordre."
+  hint: "The first sentence on air: “We still speak French and tomorrow we will speak.”"
+  answer: "Nous parlons encore français et demain nous parlerons."
+  also: ["Nous parlons encore français et nous parlerons demain.", "Nous parlerons demain et nous parlons encore français."]
+  extra: ["parlerez", "parlent"]
+  words: [wciaz, bede, jutro]
+  explain: "nous parlons (now), nous parlerons (tomorrow): the future is the infinitive plus -ai, -as, -a, -ons, -ez, -ont."
+- id: kasia-future
+  type: typed
+  prompt: "Kasia demande : « Qu'est-ce que tu vas faire demain ? » Répondez avec une phrase entière."
+  hint: "Kasia asks “What are you going to do tomorrow?” Answer with a whole sentence: “Tomorrow I'm going to broadcast.”"
+  answers: ["demain, je vais émettre", "je vais émettre demain", "je vais émettre", "demain, j'émettrai", "j'émettrai demain", "j'émettrai"]
+  use: ["demain", "aller", "émettre"]
+  words: [bede, nadawac, jutro]
+  explain: "aller + infinitive is the near future: je vais émettre. j'émettrai says the same, a little more formally."
+- id: basia-kilo
+  type: order
+  prompt: "Vous voulez des pommes. Un kilo. Commandez."
+  hint: "You want apples, a kilo. Order: “I'd like a kilo of apples.”"
+  answer: "Je voudrais un kilo de pommes."
+  extra: ["des", "pomme"]
+  words: [poprosze, kilo, jablko]
+  explain: "After a quantity it is always de, never des: un kilo de pommes, beaucoup de pommes."
+- id: basia-half
+  type: typed
+  prompt: "Vous voulez aussi des pommes de terre, un demi-kilo. Finissez : « Et un demi-kilo ___. »"
+  hint: "You also want potatoes, half a kilo. Finish it: “And half a kilo of potatoes.”"
+  answers: ["de pommes de terre", "et un demi-kilo de pommes de terre", "un demi-kilo de pommes de terre"]
+  use: ["des", "pommes de terre"]
+  words: [pol-kilo, ziemniaki]
+  explain: "Quantity + de: un demi-kilo de pommes de terre. The « des » of des pommes de terre is gone."
+- id: basia-zloty
+  type: choice
+  prompt: "Sept et cinq. Quelle réponse est bien écrite ?"
+  hint: "Seven and five. All three sound the same. Which one is written correctly?"
+  options: ["Ça coûte douze zlotys.", "Ça coûtent douze zlotys.", "Ça coûtes douze zlotys."]
+  words: [zloty]
+  explain: "ça is singular, whatever the price: ça coûte. -es goes with tu, -ent with ils and elles, and none of them is heard."
+- id: henryk-name
+  type: order
+  prompt: "La carte : « Henryk Nowak. Contrôleur. » Dites-lui qui il était."
+  hint: "The ID card: “Henryk Nowak. Ticket inspector.” Tell him who he was: “You were a ticket inspector here.” (formal)"
+  answer: "Vous étiez contrôleur ici."
+  also: ["Ici vous étiez contrôleur."]
+  extra: ["un", "êtes", "étais"]
+  words: [byl, kontroler]
+  explain: "No article before a job: vous étiez contrôleur, je suis traducteur."
+- id: henryk-years
+  type: choice
+  prompt: "Henryk a été contrôleur pendant trente ans. Aujourd'hui, c'est fini. Dites-le-lui."
+  hint: "Henryk was an inspector for thirty years. He isn't one any more. Tell him (formal)."
+  options: ["Vous avez travaillé ici pendant trente ans.", "Vous travaillez ici depuis trente ans.", "Vous allez travailler ici pendant trente ans.", "J'ai travaillé ici pendant trente ans."]
+  words: [pracowalem]
+  explain: "pendant + passé composé: it is over. depuis + present: it is still going on (je travaille ici depuis trente ans)."
+- id: henryk-ticket
+  type: typed
+  prompt: "Henryk dit : « Votre ticket, s'il vous plaît ! » Votre ticket est resté à la gare. Qu'est-ce que vous dites ?"
+  hint: "Henryk says “Your ticket, please!” Yours stayed behind at the station. Tell him you don't have one."
+  answers: ["je n'ai pas de ticket", "pardon, je n'ai pas de ticket", "désolé, je n'ai pas de ticket", "excusez-moi, je n'ai pas de ticket", "je suis désolé, je n'ai pas de ticket", "je n'ai plus de ticket", "je n'en ai pas", "je n'ai pas mon ticket", "je n'ai pas le ticket"]
+  use: ["ne", "pas", "avoir", "ticket"]
+  words: [nie-mam, bilet]
+  explain: "je n'ai pas de + noun: je n'ai pas de ticket."
+
+# the pharmacy (Madame Wanda) and Monsieur Ryszard's cough
+- id: wanda-ask
+  type: choice
+  prompt: "Monsieur Ryszard tousse. Qu'est-ce que vous demandez à la pharmacie ?"
+  hint: "Monsieur Ryszard is coughing. What do you ask for? Mind the little word: syrup “for” a cough."
+  options: ["Je voudrais un sirop pour la toux.", "Je voudrais un sirop à la toux.", "Je voudrais un sirop de toux.", "Je voudrais un sirop avec la toux."]
+  words: [syrop, kaszel]
+  explain: "Medicine is pour or contre: un sirop pour la toux, contre la toux. à la tells the flavour: un sirop à la framboise."
+- id: wanda-where
+  type: choice
+  prompt: "Madame Wanda a dit où est le sirop. Quelle phrase dit la même chose ?"
+  hint: "Madame Wanda told you where the syrup stands. Which sentence says the same thing?"
+  options: ["Les chaises sont devant l'étagère.", "Les chaises sont derrière l'étagère.", "Les chaises sont sur l'étagère.", "Les chaises sont sous l'étagère."]
+  words: [syrop]
+  explain: "The shelf is derrière les chaises (behind them), so the chairs are devant l'étagère (in front of it). sur: on, sous: under."
+- id: wanda-dose
+  type: typed
+  prompt: "Une cuillère le matin, une l'après-midi, une le soir. Finissez : « ___ fois par jour. »"
+  hint: "A spoonful in the morning, one in the afternoon, one in the evening. How many times a day is that?"
+  answers: ["trois", "trois fois", "trois fois par jour"]
+  oneOf: ["deux", "trois", "quatre"]
+  words: [razy-dziennie]
+  explain: "une fois, deux fois, trois fois par jour. fois already ends in -s."
+- id: ryszard-dose
+  type: order
+  prompt: "Dites à Monsieur Ryszard comment prendre le sirop. Mettez la phrase dans l'ordre."
+  hint: "Tell Monsieur Ryszard how to take it: “Take one spoonful three times a day.”"
+  answer: "Prenez une cuillère trois fois par jour."
+  also: ["Prenez trois fois par jour une cuillère."]
+  extra: ["prends", "un", "foi"]
+  words: [lyzka, razy-dziennie]
+  explain: "To vous: prenez; prends is for tu. une fois: once; la foi, without -s, is faith."
+
+# the yarn shop
+- id: teresa-gdzie
+  type: typed
+  prompt: "« Où avez-vous trouvé la pelote ? » Finissez : « Je ___ trouvée près de la chapelle. »"
+  hint: "“Where did you find the ball of wool?” Finish it: “I found it near the shrine.” (it = la pelote, and the helping verb avoir)"
+  answers: ["l'ai", "je l'ai", "je l'ai trouvée", "je l'ai trouvée près de la chapelle"]
+  use: ["la", "avoir"]
+  words: [kapliczka, klebek]
+  explain: "la + ai = l'ai. The pronoun stands before avoir, and trouvée takes its -e from it: la pelote, je l'ai trouvée."
+- id: roza-welna
+  type: choice
+  prompt: "Qu'est-ce que le jeune homme a fait ?"
+  hint: "What did the young man do?"
+  options: ["Il a payé deux gants et il en a pris un.", "Il a payé un gant et il en a pris deux.", "Il n'a rien payé et il n'a rien pris."]
+  words: [zaplacil, rekawiczka]
+  explain: "en stands for « of them »: il en a pris un, he took one (of them)."

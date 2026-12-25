@@ -2,7 +2,7 @@
 import './game.css';
 import * as THREE from 'three';
 import { audio } from '../audio/audio';
-import { content } from '../content';
+import { loadContent } from '../content';
 import { Input } from '../input/input';
 import { connect } from '../platform/api';
 import { clearLocal, EventQueue, SaveSync } from '../platform/sync';
@@ -44,6 +44,7 @@ import { TramRide } from './tramride';
 import { Vigil } from './vigil';
 import { Ward } from './ward';
 import { World } from './world';
+import { tr } from '../systems/lang';
 
 const params = new URLSearchParams(location.search);
 const guest = params.has('guest');
@@ -55,7 +56,7 @@ export async function boot(loading: Loading) {
   // the traveler is built while the save and the fonts are on their way
   const here = preload(['traveler']);
   startGrain(document.getElementById('grain') as HTMLCanvasElement);
-  const c = content();
+  const c = await loadContent();
   const api = guest ? null : await connect();
   const saves = new SaveSync<SaveState>(api);
   const events = new EventQueue(api, c.meta.code, c.vocab.level);
@@ -63,7 +64,7 @@ export async function boot(loading: Loading) {
   const fresh = () => freshSave(start.id, ...start.spawn.at, start.spawn.facing ?? 0);
   const blank = fresh();
   // the server sleeps when nobody plays. There is no giving up on it: starting from an older copy would overwrite the newer one
-  const asleep = api && !params.has('new') ? setTimeout(() => loading.say('Budzę serwer z twoim zapisem. To może potrwać minutę…', 'Waking the server that keeps your save. This can take a minute…'), 4000) : 0;
+  const asleep = api && !params.has('new') ? setTimeout(() => loading.say(tr('Budzę serwer z twoim zapisem. To może potrwać minutę…'), 'Waking the server that keeps your save. This can take a minute…'), 4000) : 0;
   let loaded = params.has('new') ? blank : migrate(await saves.load(), blank);
   clearTimeout(asleep);
   // reloading the page must not start over again
@@ -359,7 +360,7 @@ export async function boot(loading: Loading) {
 
     hud.update(dt, state.hp, state.stamina, state.s.slowa);
     const dark = !blocked && !player.model.torch.on && lightAt(player.pos.x, player.pos.z) < 0.5;
-    hud.setPrompt(dialogue.open || blocked ? null : world.prompt(), input.touch, dark ? 'F · latarka' : null);
+    hud.setPrompt(dialogue.open || blocked ? null : world.prompt(), input.touch, dark ? `F · ${tr('latarka')}` : null);
 
     // keep the tilt-shift's sharp band on the player
     const sp = player.pos.clone().setY(1).project(engine.rig.active);
@@ -398,7 +399,7 @@ export async function boot(loading: Loading) {
   async function skippable(scene: { over: Promise<void>; skip: () => void }, where = '') {
     const skip = document.createElement('button');
     skip.className = `skip ${where}`.trim();
-    skip.innerHTML = 'pomiń <small lang="en">skip</small>';
+    skip.innerHTML = `${tr('pomiń')} <small lang="en">skip</small>`;
     skip.onclick = () => scene.skip();
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Escape') { e.stopPropagation(); scene.skip(); } };
     addEventListener('keydown', onKey, true);
@@ -570,7 +571,7 @@ export async function boot(loading: Loading) {
   /** the exam, again and again until he is awake or goes back to the city */
   async function bedside() {
     const exam = c.exam!, whole = (c.secret?.pages ?? []).every(p => state.count(p) > 0), mercy = whole ? exam.pages : exam.mercy;
-    const names: Record<string, string> = { lekarka: 'Doktor Lis', tata: 'Tata', kuba: 'Kuba' };
+    const names: Record<string, string> = { lekarka: tr('Doktor Lis'), tata: tr('Tata'), kuba: 'Kuba' };
     inWard = true;
     updateClarity();
     cinematic = true;

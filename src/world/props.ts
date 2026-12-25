@@ -9,6 +9,7 @@ import type { LightAnchor } from '../render/engine';
 import { pooled } from '../render/puddles';
 import type { Box } from './collision';
 import { clarity, garble } from '../systems/aphasia';
+import { lang, tr } from '../systems/lang';
 import { BEAT, Colossus, heartbeat, monitorFace, Trace } from './colossus';
 import { bench, Carriage, thing } from './models';
 import { posterTexture, wardView } from './pictures';
@@ -265,7 +266,7 @@ const builders: Record<string, Builder> = {
       g.add(it);
     }
     g.add(box(w * 0.86, 0.08, 0.35, M.darkMetal, 0, h * 0.26, d / 2 + 0.17));
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.42), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'KIOSK'), glow, { border: true }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.42), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? tr('KIOSK')), glow, { border: true }), toneMapped: false }));
     sign.position.set(0, h + 0.36, d / 2 + 0.36);
     g.add(sign);
     const light = { pos: local(def, 0, 1.6, d / 2 + 1.0), color: 0xffb060, intensity: 9, distance: 7 };
@@ -318,7 +319,7 @@ const builders: Record<string, Builder> = {
       for (const s of [-1, 1]) { const w = box(0.34, h * 0.5, 0.02, M.glow(0xffcf8a, 1.1), x + s * 0.21, 0.72, z * (wid / 2 + 0.05)); w.castShadow = false; g.add(w); }
     }
     // it runs both ways: headlights and the route sign at either end
-    const sign = new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'CENTRUM'), 0xffb347), toneMapped: false });
+    const sign = new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? tr('CENTRUM')), 0xffb347), toneMapped: false });
     for (const s of [-1, 1]) {
       for (const z of [-0.7, 0.7]) {
         const l = new THREE.Mesh(new THREE.CircleGeometry(0.13, 8), M.glow(0xfff2d0, 3));
@@ -401,7 +402,7 @@ const builders: Record<string, Builder> = {
   screen(def, g) {
     const [w, h] = def.size ?? [2.4, 1.35];
     // a city notice board; its default lines are the quiet hours (nobody in the city wonders why)
-    const lines = (def.lines ?? ['CISZA NOCNA', 'PROSIMY NIE ROZMAWIAĆ', 'DZIĘKUJEMY']).map(l => say(def, l));
+    const lines = (def.lines ?? ['CISZA NOCNA', 'PROSIMY NIE ROZMAWIAĆ', 'DZIĘKUJEMY'].map(tr)).map(l => say(def, l));
     const { tex, draw } = propagandaScreen(lines, def.script === 'pl');
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
     const lift = def.at[2] === undefined ? 2.2 : 0;
@@ -481,7 +482,7 @@ const builders: Record<string, Builder> = {
   /** a long black banner, its word down the middle and a red bar at the hem; size [width, height], and as a third number the
    *  height of the pole it hangs from (without one it hangs on a wall). Faces +z */
   banner(def, g) {
-    const [w, h, pole] = def.size ?? [1.5, 5], text = say(def, def.text ?? 'CISZA');
+    const [w, h, pole] = def.size ?? [1.5, 5], text = say(def, def.text ?? tr('CISZA'));
     const geo = new THREE.PlaneGeometry(w, h, 6, 24), top = pole ? pole - 0.15 : h;
     geo.translate(0, -h / 2, 0);
     const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bannerTexture(text, w / h), roughness: 0.95, side: THREE.DoubleSide }));
@@ -545,7 +546,7 @@ const builders: Record<string, Builder> = {
     seat.position.z = -d / 2 + 0.4;
     bench(seat, 1.8);
     g.add(seat);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, 0.34), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'PRZYSTANEK'), 0x3ef0ff, { border: true }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, 0.34), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? tr('PRZYSTANEK')), 0x3ef0ff, { border: true }), toneMapped: false }));
     sign.position.set(0, h + 0.32, d / 2 + 0.35);
     g.add(sign);
     return {
@@ -741,7 +742,7 @@ const builders: Record<string, Builder> = {
     for (const x of [-len / 2, 0, len / 2]) for (const z of [-wid / 2, wid / 2]) g.add(box(0.05, 1.0, 0.05, rail, x, 0, z));
     // the sign on a post
     g.add(box(0.1, 2.8, 0.1, rail, len / 2 + 0.3, 0, wid / 2 + 0.2));
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'METRO'), 0xd23a2a, { width: 256, height: 256 }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? tr('METRO')), 0xd23a2a, { width: 256, height: 256 }), toneMapped: false }));
     sign.position.set(len / 2 + 0.3, 3.1, wid / 2 + 0.26);
     g.add(sign);
     return {
@@ -1140,7 +1141,7 @@ const builders: Record<string, Builder> = {
     const arch = new THREE.Mesh(new THREE.TorusGeometry(hw - 0.06, 0.02, 8, 28, Math.PI), brass);
     arch.position.set(0, top - hw + 0.12, F); g.add(arch);
     for (const x of [-1, 1]) g.add(box(0.04, top - hw + 0.12 - sill, 0.04, brass, x * (hw - 0.06), sill, F));
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.58, 0.3), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'KASA'), neonColor(def.glow, 'amber'), { width: 512, height: 112 }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.58, 0.3), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? tr('KASA')), neonColor(def.glow, 'amber'), { width: 512, height: 112 }), toneMapped: false }));
     sign.position.set(0, h + 0.24, F + 0.07); g.add(sign);
     // two horn loudspeakers, one for each side of the hall
     for (const s of [-1, 1]) {
@@ -1168,7 +1169,7 @@ const builders: Record<string, Builder> = {
     const net = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.12, (h - 1) * 0.5), new THREE.MeshBasicMaterial({ color: 0xe8d8b8, transparent: true, opacity: 0.55 }));
     net.position.set(0, 0.87 + (h - 1) * 0.25, 0.012); g.add(net);
     g.add(box(0.03, 0.16, 0.06, new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.8, roughness: 0.35 }), w * 0.36, 0.92, 0.05));
-    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.17), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'OTWARTE'), 0xffe0b0, { width: 256, height: 96 }), toneMapped: false }));
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.17), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? tr('OTWARTE')), 0xffe0b0, { width: 256, height: 96 }), toneMapped: false }));
     card.position.set(0, h - 0.36, 0.045); g.add(card);
     return { colliders: [], anchors: [{ pos: local(def, 0, 1.5, 0.8), color: 0xffb868, intensity: 1.1, distance: 4.5 }], occluder: false };
   },
@@ -1201,7 +1202,7 @@ const builders: Record<string, Builder> = {
     x.strokeStyle = '#0d0e0f'; for (let y = 6; y < c.height; y += 9) { x.beginPath(); x.moveTo(0, y); x.lineTo(c.width, y); x.stroke(); }
     x.textBaseline = 'middle';
     x.fillStyle = '#e0b060'; x.font = `600 ${row * 0.66}px Oswald, sans-serif`; x.textAlign = 'center';
-    x.fillText(say(def, def.text ?? 'JADŁOSPIS'), c.width / 2, row * 0.75);
+    x.fillText(say(def, def.text ?? tr('JADŁOSPIS')), c.width / 2, row * 0.75);
     x.fillStyle = '#f0ebdd'; x.font = `500 ${row * 0.6}px Oswald, sans-serif`;
     lines.forEach((l, i) => { const [dish, price = ''] = l.split('|'), y = row * (i + 1.85); x.textAlign = 'left'; x.fillText(say(def, dish), 56, y); x.textAlign = 'right'; x.fillText(price, c.width - 56, y); });
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
@@ -1783,7 +1784,7 @@ const builders: Record<string, Builder> = {
     // flat roof, a cornice, battlements
     g.add(box(w, 0.16, d, brickDark, 0, h, -d / 2), box(w + 0.1, 0.18, T + 0.2, stone, 0, h, -T / 2));
     for (let x = -w / 2 + 0.45; x <= w / 2 - 0.4; x += 1.3) g.add(box(0.75, 0.6, T, brick, x, h + 0.18, -T / 2));
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.72), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? 'ARCHIWUM'), 0xffdca0, { width: 768, height: 184 }), toneMapped: false }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.72), new THREE.MeshBasicMaterial({ map: neonText(say(def, def.text ?? tr('ARCHIWUM')), 0xffdca0, { width: 768, height: 184 }), toneMapped: false }));
     sign.position.set(0, 3.86, 0.09); g.add(sign, box(3.16, 0.86, 0.06, M.woodDark, 0, 3.43, 0.03));
     return {
       colliders: [],
@@ -2053,8 +2054,9 @@ const builders: Record<string, Builder> = {
     x.translate(256, 256); x.fillStyle = '#5f5849'; x.beginPath(); x.arc(0, 0, 254, 0, 7); x.fill();
     x.strokeStyle = '#221d16'; x.lineWidth = 6; for (const q of [250, 188, 126]) { x.beginPath(); x.arc(0, 0, q, 0, 7); x.stroke(); }
     x.fillStyle = '#15110b'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    [...'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ'].forEach((l, i) => {
-      for (const [q, size, off] of [[218, 34, 0], [156, 26, 5]]) { x.save(); x.rotate(((i + off) / 32) * Math.PI * 2); x.font = `600 ${size}px Oswald, sans-serif`; x.fillText(l, 0, -q); x.restore(); }
+    const ring = lang === 'fr' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ';
+    [...ring].forEach((l, i) => {
+      for (const [q, size, off] of [[218, 34, 0], [156, 26, 5]]) { x.save(); x.rotate(((i + off) / ring.length) * Math.PI * 2); x.font = `600 ${size}px Oswald, sans-serif`; x.fillText(l, 0, -q); x.restore(); }
     });
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
     const stone = flat(0x5a5346), disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.12, 32), [stone, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }), stone]);

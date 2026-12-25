@@ -8,6 +8,7 @@ import {
 import { picture } from '../../world/pictures';
 import { esc } from '../format';
 import type { Table, View } from './window';
+import { tr } from '../../systems/lang';
 
 type Of<T extends PuzzleDef['type']> = Extract<PuzzleDef, { type: T }>;
 type Views = { [T in PuzzleDef['type']]: (p: Of<T>, t: Table) => View };
@@ -29,7 +30,7 @@ export const views: Views = {
   lock(p, t) {
     const n = p.dials.length;
     let at = (t.saved as number[]) ?? p.answer.map(() => 0);
-    t.host.innerHTML = `<div class="lock">${at.map((_, i) => `<div class="dial"><button data-i="${i}" data-by="-1" aria-label="${i + 1}: wstecz">▲</button><div class="drum" data-d="${i}" aria-live="polite"></div><button data-i="${i}" data-by="1" aria-label="${i + 1}: dalej">▼</button></div>`).join('')}</div>`;
+    t.host.innerHTML = `<div class="lock">${at.map((_, i) => `<div class="dial"><button data-i="${i}" data-by="-1" aria-label="${i + 1}: ${tr('wstecz')}">▲</button><div class="drum" data-d="${i}" aria-live="polite"></div><button data-i="${i}" data-by="1" aria-label="${i + 1}: ${tr('dalej')}">▼</button></div>`).join('')}</div>`;
     const draw = () => all(t.host, '[data-d]').forEach((d, i) => {
       d.innerHTML = `<i>${esc(p.dials[mod(at[i] - 1, n)])}</i><b>${esc(p.dials[at[i]])}</b><i>${esc(p.dials[mod(at[i] + 1, n)])}</i>`;
     });
@@ -43,7 +44,7 @@ export const views: Views = {
   board(p, t) {
     const want = boardTarget(p), n = p.ring.length;
     let f = (t.saved as number[]) ?? boardStart(p);
-    t.host.innerHTML = `<div class="board"><div class="flaps">${f.map(() => '<span class="flap"></span>').join('')}</div><div class="levers">${f.map((_, i) => `<button data-i="${i}" aria-label="dźwignia ${i + 1}"><i></i></button>`).join('')}</div><div class="departs"></div></div>`;
+    t.host.innerHTML = `<div class="board" style="--n:${f.length}"><div class="flaps">${f.map(() => '<span class="flap"></span>').join('')}</div><div class="levers">${f.map((_, i) => `<button data-i="${i}" aria-label="${tr('dźwignia')} ${i + 1}"><i></i></button>`).join('')}</div><div class="departs"></div></div>`;
     const flaps = all(t.host, '.flap');
     const draw = (from?: number[]) => flaps.forEach((el, i) => {
       if (from && from[i] === f[i]) return;
@@ -66,7 +67,7 @@ export const views: Views = {
   pieces(p, t) {
     const n = p.cols * p.rows, src = picture(p.picture), url = src.toDataURL('image/jpeg', 0.9);
     let s = (t.saved as Piece[]) ?? scramble(n, p.turn, p.seed), held: number | null = null;
-    t.host.innerHTML = `<div class="pieces ${p.picture}" style="--cols:${p.cols};aspect-ratio:${src.width}/${src.height};--ar:${src.width / src.height}">${s.map((_, i) => `<button data-i="${i}" aria-label="miejsce ${i + 1}"><i></i></button>`).join('')}</div>`;
+    t.host.innerHTML = `<div class="pieces ${p.picture}" style="--cols:${p.cols};aspect-ratio:${src.width}/${src.height};--ar:${src.width / src.height}">${s.map((_, i) => `<button data-i="${i}" aria-label="${tr('miejsce')} ${i + 1}"><i></i></button>`).join('')}</div>`;
     const spots = all<HTMLButtonElement>(t.host, '[data-i]');
     const pct = (k: number, of: number) => (of > 1 ? (k / (of - 1)) * 100 : 0);
     spots.forEach(b => { const i = b.firstElementChild as HTMLElement; i.style.backgroundImage = `url(${url})`; i.style.backgroundSize = `${p.cols * 100}% ${p.rows * 100}%`; });
@@ -121,7 +122,7 @@ export const views: Views = {
     let c = (t.saved as number[]) ?? [...p.start];
     t.host.innerHTML = `<div class="candles">${c.map((_, i) => `<button data-i="${i}" style="--d:${(i * 0.37) % 1}s;--h:${[92, 70, 104, 80, 98, 66, 88][i % 7]}px"><span class="flame"></span><span class="wick"></span><span class="wax"></span></button>`).join('')}</div>`;
     const list = all<HTMLButtonElement>(t.host, 'button');
-    const draw = () => list.forEach((b, i) => { b.classList.toggle('lit', !!c[i]); b.setAttribute('aria-pressed', String(!!c[i])); b.setAttribute('aria-label', `świeczka ${i + 1}`); });
+    const draw = () => list.forEach((b, i) => { b.classList.toggle('lit', !!c[i]); b.setAttribute('aria-pressed', String(!!c[i])); b.setAttribute('aria-label', `${tr('świeczka')} ${i + 1}`); });
     const press = (i: number) => { c = touch(c, i); audio.play('match'); t.keep(c); draw(); };
     list.forEach((b, i) => { b.onclick = () => press(i); });
     draw();
@@ -131,7 +132,7 @@ export const views: Views = {
   wave(p, t) {
     let w: Wave = (t.saved as Wave) ?? { ...p.start }, raf = 0, hiss = 0, last = performance.now(), over = false;
     const knobs: [keyof Wave, string, string][] = [['width', 'szerokość', 'width'], ['height', 'wysokość', 'height'], ['shift', 'miejsce', 'position']];
-    t.host.innerHTML = `<div class="radio"><canvas width="840" height="300"></canvas><p class="voice-line"><span></span><small lang="en"></small></p><div class="knobs">${knobs.map(([k, pl, en]) => `<label>${pl} <small lang="en">${en}</small><input type="range" min="0" max="1" step="0.01" data-k="${k}"></label>`).join('')}</div></div>`;
+    t.host.innerHTML = `<div class="radio"><canvas width="840" height="300"></canvas><p class="voice-line"><span></span><small lang="en"></small></p><div class="knobs">${knobs.map(([k, pl, en]) => `<label>${tr(pl)} <small lang="en">${en}</small><input type="range" min="0" max="1" step="0.01" data-k="${k}"></label>`).join('')}</div></div>`;
     const g = t.host.querySelector('canvas')!.getContext('2d')!, say = t.host.querySelector<HTMLElement>('.voice-line span')!, en = t.host.querySelector<HTMLElement>('.voice-line small')!;
     const inputs = all<HTMLInputElement>(t.host, 'input');
     const show = () => inputs.forEach(i => { i.value = String(w[i.dataset.k as keyof Wave]); });
@@ -152,7 +153,7 @@ export const views: Views = {
       g.setLineDash([14, 9]); line(p.target, 'rgba(110,190,140,.55)', 9, 0, 0); g.setLineDash([]);
       g.shadowColor = '#7dffb0'; g.shadowBlur = 14; line(w, '#a6ffc8', 3.5, 1 - k, now / 1000); g.shadowBlur = 0;
       // the voice comes out of the hiss as the waves come together
-      const text = k < 0.5 ? '…szszsz…' : garble(p.voice, over ? 1 : Math.min(1, (k - 0.5) / 0.44));
+      const text = k < 0.5 ? tr('…szszsz…') : garble(p.voice, over ? 1 : Math.min(1, (k - 0.5) / 0.44));
       if (text !== spoken) { spoken = text; say.textContent = text; en.textContent = k >= TUNED || over ? p.voiceEn : ''; }
       hiss -= dt;
       if (hiss <= 0) { hiss = 0.5; if (k < TUNED) audio.play('hiss', 1.2 - k); }
@@ -166,10 +167,10 @@ export const views: Views = {
     const n = p.alphabet.length, key = cipherKey(p), deg = 360 / n;
     let at = (t.saved as number) ?? 0;
     const ring = (r: number, size: number) => [...p.alphabet].map((l, i) => `<text transform="rotate(${i * deg}) translate(0 ${-r})" font-size="${size}">${l}</text>`).join('');
-    t.host.innerHTML = `<div class="wheel"><button data-by="-1" aria-label="w lewo">↺</button>
-      <svg viewBox="-260 -260 520 520" role="img" aria-label="koło liter"><circle class="stone" r="254"/><circle class="stone in" r="186"/><g>${ring(216, 30)}</g>
+    t.host.innerHTML = `<div class="wheel"><button data-by="-1" aria-label="${tr('w lewo')}">↺</button>
+      <svg viewBox="-260 -260 520 520" role="img" aria-label="${tr('koło liter')}"><circle class="stone" r="254"/><circle class="stone in" r="186"/><g>${ring(216, 30)}</g>
       <g class="inner"><circle class="grab" r="184"/>${ring(152, 25)}<path class="mark" d="M0 -184 l-9 14 h18 z"/><circle class="hub" r="112"/></g></svg>
-      <button data-by="1" aria-label="w prawo">↻</button></div>
+      <button data-by="1" aria-label="${tr('w prawo')}">↻</button></div>
       <div class="carved"><span>${esc(carved(p))}</span><b aria-live="polite"></b></div>`;
     const svg = t.host.querySelector('svg')!, inner = t.host.querySelector<SVGGElement>('.inner')!, out = t.host.querySelector<HTMLElement>('.carved b')!;
     const draw = () => { inner.style.transform = `rotate(${at * deg}deg)`; out.textContent = reads(p, at); };
@@ -197,7 +198,7 @@ export const views: Views = {
     let turns = (t.saved as number[]) ?? base.cells.map(() => 0);
     const grid = () => ({ ...base, cells: base.cells.map((m, i) => quarter(m, turns[i])) });
     const arm = ['M50 50V0', 'M50 50H100', 'M50 50V100', 'M50 50H0'];
-    t.host.innerHTML = `<div class="wires" style="--cols:${p.size}">${base.cells.map((m, i) => `<button data-i="${i}" aria-label="przewód ${i + 1}"><svg viewBox="0 0 100 100"><g>${arm.filter((_, s) => m & (1 << s)).map(d => `<path class="under" d="${d}"/>`).join('')}${arm.filter((_, s) => m & (1 << s)).map(d => `<path class="wire" d="${d}"/>`).join('')}<circle class="joint" cx="50" cy="50" r="9"/></g>${
+    t.host.innerHTML = `<div class="wires" style="--cols:${p.size}">${base.cells.map((m, i) => `<button data-i="${i}" aria-label="${tr('przewód')} ${i + 1}"><svg viewBox="0 0 100 100"><g>${arm.filter((_, s) => m & (1 << s)).map(d => `<path class="under" d="${d}"/>`).join('')}${arm.filter((_, s) => m & (1 << s)).map(d => `<path class="wire" d="${d}"/>`).join('')}<circle class="joint" cx="50" cy="50" r="9"/></g>${
       i === base.plug ? '<g class="plug"><rect x="28" y="28" width="44" height="44" rx="6"/><path d="M54 33 42 53h9l-5 15 13-21h-9z"/></g>' : base.lamps.includes(i) ? '<g class="bulb"><circle cx="50" cy="50" r="25"/><path d="M41 57c0-9 4-13 4-13l5 7 5-7s4 4 4 13"/></g>' : ''}</svg></button>`).join('')}</div>`;
     const list = all<HTMLButtonElement>(t.host, 'button');
     let lit = -1;
@@ -221,7 +222,7 @@ export const views: Views = {
     const NOTES = [392, 493.88, 587.33, 783.99], BEAT = 830;
     let round = (t.saved as number) ?? p.from, got = 0, listening = false, timers: number[] = [];
     const later = (ms: number, f: () => void) => { timers.push(window.setTimeout(f, ms)); };
-    t.host.innerHTML = `<div class="rhythm"><div class="lamps">${NOTES.map((_, i) => `<button data-i="${i}"><i></i><b>${i + 1}</b></button>`).join('')}</div><div class="beats" aria-hidden="true"></div><button class="again" data-again>jeszcze raz <small lang="en">again</small></button></div>`;
+    t.host.innerHTML = `<div class="rhythm"><div class="lamps">${NOTES.map((_, i) => `<button data-i="${i}"><i></i><b>${i + 1}</b></button>`).join('')}</div><div class="beats" aria-hidden="true"></div><button class="again" data-again>${tr('jeszcze raz')} <small lang="en">again</small></button></div>`;
     const lamps = all<HTMLButtonElement>(t.host, '[data-i]'), beats = t.host.querySelector<HTMLElement>('.beats')!;
     const flash = (i: number, ms = 420) => { lamps[i].classList.add('on'); audio.note(NOTES[i]); later(ms, () => lamps[i].classList.remove('on')); };
     const draw = () => { beats.innerHTML = p.sequence.map((_, i) => `<i class="${i < got ? 'got' : i < round ? 'now' : ''}"></i>`).join(''); t.host.firstElementChild!.classList.toggle('watch', !listening); };

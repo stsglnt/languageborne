@@ -101,8 +101,22 @@ content/
 
 - I chose YAML over JSON because it's friendlier for long Polish text and comments. It's converted to JSON at build time (a Vite plugin), so the browser ships no YAML parser.
 - `npm run check-content` validates the schema, unique and stable ids, references (every test, word, flag and item referenced exists), unreachable dialogue nodes, and missing diacritics in known words (it flags `zolty` where `żółty` is expected).
-- Adding A2 means adding `locales/pl/a2/`. Adding another language means adding `locales/<code>/`. Maps reference content by id, so the engine doesn't change.
 - Every Polish line is A1, natural and checked for grammar and diacritics. I'll list every line in the PR so you can review the language.
+- Adding A2 means adding `locales/pl/a2/`.
+
+### Languages
+
+The start screen asks which language to learn (`src/systems/lang.ts`; the game's address carries it: `/play/?lang=fr`). There are two: Polish and French, both A1–B2.
+
+- **Polish is the base.** The maps, quests, puzzles and the shape of every dialogue exist once, with Polish words in them. Nothing in a Polish file knows about other languages.
+- **Another language is an overlay** (`content/locales/fr/`, put on by `src/content/adapt.ts`, fetched only by who plays it). `dialogues.yaml`, `tests.yaml` and `vocab.yaml` give the words under the Polish ids; `strings.yaml` gives the fixed texts of the interface and the maps, with the Polish text as the key (`tr('…')` in the code); `puzzles.yaml`, `voices.yaml` and `exam.yaml` are the same for the puzzles, the garbled speech and the exam. A test keeps its id but may ask something else entirely: French has its own (articles, passé composé or imparfait, the conditional, the passive, agreement, the subjunctive).
+- **Garbled signs and speech** follow the language's own spelling (`src/systems/aphasia.ts`).
+- **Why French in Warsaw:** the family speaks it at home, and it is the language the book was read to him in. The passers-by wonder about it; the exam and the epilogue give the answer.
+- **A new Polish line needs a French one.** `npm run check` lists what is missing, and `src/content/french.test.ts` fails until it is there (the game would show the Polish).
+- **Comic pages** with lettering are in `public/comic/fr/`, made by `scripts/comic-fr.py`.
+- **Saves:** each language has its own. In the browser under its own key; on the server in the player's one document, the Polish save at the top as always and the others under `langs` (`src/platform/sync.ts`).
+- **A third language:** its code in `LANGS`, a folder in `content/locales/`, a file like `src/content/fr.ts` in `packs.ts`, its garbling in `aphasia.ts`, and its texts on the start screen (`src/landing.ts`, `index.html`).
+
 
 ## 6. The slice: what you'll be able to play
 

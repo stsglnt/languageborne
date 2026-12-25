@@ -98,6 +98,17 @@ export class Api {
     }
   }
 
+  /** the save as it is now, asked once: null when there is none, undefined when there was no answer */
+  async peekSave(): Promise<{ state: Record<string, unknown>; updatedAt: number } | null | undefined> {
+    try {
+      const r = await this.call('/v1/lb/me/save', { signal: AbortSignal.timeout(75_000) });
+      if (r.status === 404) return null;
+      if (!r.ok) return undefined;
+      const d = (await r.json()) as { state: Record<string, unknown>; updated_at: number };
+      return { state: d.state, updatedAt: d.updated_at };
+    } catch { return undefined; }
+  }
+
   async writeSave(state: unknown, updatedAt: number): Promise<boolean> {
     try { return (await this.call('/v1/lb/me/save', { method: 'PUT', body: JSON.stringify({ state, updated_at: updatedAt }) })).ok; } catch { return false; }
   }

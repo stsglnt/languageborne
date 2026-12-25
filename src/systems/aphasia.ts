@@ -1,8 +1,10 @@
 // How broken the world's words are. One number, clarity (0..1), rises with the story; every sign, screen and
-// spoken line goes through `garble` at that clarity. Low: fluent jargon (Polish-sounding non-words). Middle:
+// spoken line goes through `garble` at that clarity. Low: fluent jargon (non-words that sound like the language). Middle:
 // paraphasias (swapped or slipped letters). High: correct. The output depends only on the text, clarity and salt,
 // and a word that is right at some clarity stays right at every higher one, so text "settles" as you progress.
 // (The player doesn't know why. See docs/story-twist.md.)
+
+import type { Lang } from './lang';
 
 export function hash(s: string): number {
   let h = 0x811c9dc5;
@@ -20,6 +22,8 @@ function rng(seed: number) {
   };
 }
 
+/** what a language's non-words are made of, and which letters are taken for one another */
+interface Voice { onsets: string[]; vowels: string[]; near: Record<string, string> }
 const ONSETS = ['p', 'b', 't', 'd', 'k', 'g', 'm', 'n', 'w', 'r', 'l', 's', 'z', 'sz', 'cz', 'rz', 'ch', 'dz', 'ś', 'ć', 'ż', 'ł',
   'prz', 'tr', 'kr', 'gł', 'św', 'st', 'zw', 'wł', 'dr', 'pl', 'gr', 'szcz', 'ws', 'mn'];
 const VOWELS = ['a', 'e', 'i', 'o', 'u', 'y', 'a', 'e', 'o', 'ą', 'ę', 'ó', 'ie', 'ia', 'io'];
@@ -28,19 +32,32 @@ const NEAR: Record<string, string> = {
   c: 'cz', ś: 's', ć: 'c', ż: 'sz', a: 'o', o: 'a', e: 'y', y: 'e', i: 'e', u: 'ó', ó: 'u', ą: 'o', ę: 'e', h: 'ch', j: 'i', ń: 'n', ź: 'ż',
 };
 
+// French: its own clusters, its nasals and silent endings, and the slips French spelling invites (f and ph, s and ç, é and è)
+const FRENCH: Voice = {
+  onsets: ['p', 'b', 't', 'd', 'c', 'g', 'm', 'n', 'v', 'r', 'l', 's', 'f', 'j', 'ch', 'qu', 'gn', 'ph', 'pr', 'tr', 'cr', 'gr', 'br', 'fr', 'dr', 'pl', 'bl', 'cl', 'fl', 'vr', 'll', 'ss', 'tt', 'nn'],
+  vowels: ['a', 'e', 'i', 'o', 'u', 'é', 'è', 'ou', 'oi', 'ai', 'au', 'eau', 'eu', 'an', 'on', 'in', 'en', 'un', 'ê', 'ie', 'ille', 'ette'],
+  near: {
+    b: 'p', p: 'b', d: 't', t: 'd', g: 'c', c: 'g', v: 'f', f: 'v', z: 's', s: 'ç', ç: 'ss', l: 'r', r: 'l', m: 'n', n: 'm', j: 'ch', h: 'ch', q: 'c', x: 's',
+    a: 'an', o: 'au', e: 'eu', i: 'y', y: 'i', u: 'ou', é: 'è', è: 'é', ê: 'e', à: 'a', â: 'a', ù: 'u', û: 'u', ô: 'o', î: 'i', ï: 'i', œ: 'e',
+  },
+};
+let voice: Voice = { onsets: ONSETS, vowels: VOWELS, near: NEAR };
+/** the language the broken words are to sound like */
+export function setVoice(lang: Lang) { voice = lang === 'fr' ? FRENCH : { onsets: ONSETS, vowels: VOWELS, near: NEAR }; }
+
 function casing(src: string, out: string) {
   if (src.length > 1 && src === src.toUpperCase() && src !== src.toLowerCase()) return out.toUpperCase();
   if (src[0] !== src[0].toLowerCase()) return out[0].toUpperCase() + out.slice(1);
   return out;
 }
 
-/** a Polish-sounding non-word about as long as `word` */
+/** a non-word about as long as `word` that sounds like the language */
 export function jargon(word: string, seed: number): string {
   const r = rng(seed);
   const n = Math.max(2, word.length);
   let out = r() < 0.5 ? word[0].toLowerCase() : '';
   while (out.length < n) {
-    out += ONSETS[Math.floor(r() * ONSETS.length)] + VOWELS[Math.floor(r() * VOWELS.length)];
+    out += voice.onsets[Math.floor(r() * voice.onsets.length)] + voice.vowels[Math.floor(r() * voice.vowels.length)];
   }
   out = out.slice(0, n + (r() < 0.3 ? 1 : 0));
   return casing(word, out);
@@ -48,7 +65,7 @@ export function jargon(word: string, seed: number): string {
 
 /** one slip: two neighbouring letters swapped, or one letter replaced by a near one */
 export function paraphasia(word: string, seed: number): string {
-  const r = rng(seed);
+  const r = rng(seed), NEAR = voice.near;
   const low = word.toLowerCase();
   const chars = [...low];
   if (chars.length >= 4 && r() < 0.55) {

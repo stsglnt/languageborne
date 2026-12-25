@@ -1,5 +1,8 @@
-/** Polish plural of "słowo": 1 słowo, 2–4 słowa (not 12–14), otherwise słów */
-export function slowaWord(n: number): string {
+import { lang } from './lang';
+
+/** Polish plural of "słowo": 1 słowo, 2–4 słowa (not 12–14), otherwise słów. French: 0 and 1 mot, then mots */
+export function slowaWord(n: number, l = lang): string {
+  if (l === 'fr') return Math.abs(n) < 2 ? 'mot' : 'mots';
   const a = Math.abs(n);
   if (a === 1) return 'słowo';
   const last = a % 10, last2 = a % 100;

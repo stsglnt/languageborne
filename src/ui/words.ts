@@ -2,6 +2,7 @@
 import { audio } from '../audio/audio';
 import { around, KeptWords, same } from '../systems/kept';
 import { esc } from './format';
+import { tr } from '../systems/lang';
 
 const storage = () => { try { return localStorage; } catch { return null; } };
 export const kept = new KeptWords(storage());
@@ -38,7 +39,7 @@ function tell(over: HTMLElement, w: string, added: boolean) {
   const r = over.getBoundingClientRect(), el = note = document.createElement('div');
   el.className = 'word-note';
   el.setAttribute('role', 'status');
-  el.innerHTML = `${added ? '✓' : '✕'} <b>${esc(w)}</b> ${added ? 'w notatniku' : 'skreślone'} <small lang="en">${added ? 'in your notebook' : 'taken out'}</small>`;
+  el.innerHTML = `${added ? '✓' : '✕'} <b>${esc(w)}</b> ${added ? tr('w notatniku') : tr('skreślone')} <small lang="en">${added ? 'in your notebook' : 'taken out'}</small>`;
   document.body.append(el);
   const half = el.offsetWidth / 2 + 8;
   el.style.left = `${Math.min(innerWidth - half, Math.max(half, r.left + r.width / 2))}px`;

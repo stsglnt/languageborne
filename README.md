@@ -1,6 +1,6 @@
 # Languageborne
 
-A noir, isometric souls-like for learning languages. First slice: Polish, A1, Warszawa Centralna and Warsaw at night.
+A noir, isometric souls-like for learning languages. Polish or French, A1–B2, in Warsaw at night: the start screen asks which.
 Shares accounts, sign-in and the API with Pythonborne (`stsglnt/pythonborne`, `server/`). See `docs/architecture.md`.
 
 ## Run locally

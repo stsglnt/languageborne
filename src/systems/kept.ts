@@ -1,15 +1,17 @@
 // The words the player picks out for themselves by clicking them in a line: no part of the game, only for learning.
 // Each is kept with the sentence it stood in. They live in this browser and travel with the save; a new game keeps them.
+import { keyFor } from './lang';
+
 export interface Kept { w: string; say: string; en: string }
 
-const KEY = 'lb-words', MAX = 300;
+const KEY = keyFor('lb-words'), MAX = 300;
 export const same = (w: string) => w.toLocaleLowerCase('pl');
 
 /** a passage cut into sentences ("Ja… ja jestem" is one) */
-export const sentences = (s: string) => s.replace(/([.!?…][”"’]?)\s+(?=[\p{Lu}„“"–\d])/gu, '$1\n').split('\n');
+export const sentences = (s: string) => s.replace(/([.!?…](?:[”"’]|\s?»)?)\s+(?=[\p{Lu}„“"«–\d])/gu, '$1\n').split('\n');
 
 /** a sentence cut out of a longer quotation has only one of its marks: it goes */
-const unquoted = (s: string) => s.replace(/^[„“"]|[”"]$/gu, '');
+const unquoted = (s: string) => s.replace(/^(?:[„“"]|«\s?)|(?:[”"]|\s?»)$/gu, '');
 
 /** the sentence around position `at` of a line, with its translation (the whole passage where the two don't pair up) */
 export function around(pl: string, en: string, at: number): { say: string; en: string } {

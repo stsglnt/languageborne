@@ -1,5 +1,6 @@
 // Settings (ustawienia): the one button on the picture. Behind it the sound, the keys, the notebook and a new game.
 import { enButton } from './english';
+import { tr } from '../systems/lang';
 
 const KEYS: [keys: string[], also: string, pl: string, en: string][] = [
   [['W', 'A', 'S', 'D'], 'klik', 'idź', 'walk'],
@@ -12,7 +13,7 @@ const KEYS: [keys: string[], also: string, pl: string, en: string][] = [
   [['M'], '', 'wycisz', 'mute'],
   [['Esc'], '', 'ustawienia', 'settings'],
 ];
-const two = (pl: string, en: string) => `${pl} <small lang="en">${en}</small>`;
+const two = (pl: string, en: string) => `${tr(pl)} <small lang="en">${en}</small>`;
 
 export class Settings {
   private el = document.createElement('div');
@@ -29,19 +30,19 @@ export class Settings {
   constructor(host: HTMLElement, touch: boolean) {
     const btn = document.createElement('button');
     btn.className = 'settings-btn';
-    btn.textContent = 'ustawienia';
+    btn.textContent = tr('ustawienia');
     // focus goes back to the game after each press, or the keys would go on working the panel
     btn.onclick = () => { this.toggle(); btn.blur(); };
     this.el.className = 'settings';
     this.el.hidden = true;
-    this.el.innerHTML = `<div class="settings-card" role="dialog" aria-label="Ustawienia">
+    this.el.innerHTML = `<div class="settings-card" role="dialog" aria-label="${tr('Ustawienia')}">
       <button class="close" data-close>${two('zamknij', 'close')}</button>
       <h2>${two('Ustawienia', 'settings')}</h2>
       <label>${two('muzyka', 'music')}<input type="range" min="0" max="100" data-vol="music"></label>
       <label>${two('efekty', 'effects')}<input type="range" min="0" max="100" data-vol="sfx"></label>
       <button data-mute></button>
-      <div class="lang">tłumaczenie / English ${enButton()}</div>
-      ${touch ? '' : `<dl>${KEYS.map(([k, also, pl, en]) => `<dt>${k.map(x => `<kbd>${x}</kbd>`).join('')}${also ? `<i>/ ${also}</i>` : ''}</dt><dd>${two(pl, en)}</dd>`).join('')}</dl>`}
+      <div class="lang">${tr('tłumaczenie')} / English ${enButton()}</div>
+      ${touch ? '' : `<dl>${KEYS.map(([k, also, pl, en]) => `<dt>${k.map(x => `<kbd>${tr(x)}</kbd>`).join('')}${also ? `<i>/ ${tr(also)}</i>` : ''}</dt><dd>${two(pl, en)}</dd>`).join('')}</dl>`}
       <button data-journal>${two('notatnik', 'notebook')}</button>
       <button class="new" data-new></button>
     </div>`;

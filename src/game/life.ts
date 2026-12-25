@@ -18,6 +18,7 @@ import { clarity } from '../systems/aphasia';
 import type { GameState } from '../systems/state';
 import type { Box, Collision } from '../world/collision';
 import type { MapDef } from '../world/map';
+import { tr } from '../systems/lang';
 
 /** how often somebody he talks to with his torch on notices it */
 export const NOTICE_TORCH = 0.55;
@@ -571,7 +572,7 @@ export class Life {
     const pool = Math.random() < 0.18 && v.hospital.some(ok) ? v.hospital.filter(ok) : v.family.filter(ok);
     if (!pool.length) return;
     const line = pick(pool);
-    this.say(this.def.env?.sky === 'none' ? 'zza ściany' : 'z okna', line.pl, line.en);
+    this.say(this.def.env?.sky === 'none' ? tr('zza ściany') : tr('z okna'), line.pl, line.en);
   }
 
   /** it turns on the spot to whoever is there; how fast its feet go meanwhile */
@@ -592,7 +593,7 @@ export class Life {
   /** what is heard while it is stroked: a cat purrs, a dog's owner says something */
   petted(p: Pet) {
     const dog = this.walkers.some(w => w.dog === p), pool = (dog ? this.c.voices?.pet?.dog : this.c.voices?.pet?.cat) ?? [];
-    if (pool.length) { const l = pick(pool); this.say(dog ? 'przechodzień' : 'kot', l.pl, l.en, !dog); }
+    if (pool.length) { const l = pick(pool); this.say(tr(dog ? 'przechodzień' : 'kot'), l.pl, l.en, !dog); }
     return dog ? 'dog' as const : 'cat' as const;
   }
 
@@ -627,7 +628,7 @@ export class Life {
       w.dazzled = true;
       if (Math.random() < NOTICE_TORCH) {
         const l = pick(v.torch.passers);
-        this.say('przechodzień', l.pl, l.en);
+        this.say(tr('przechodzień'), l.pl, l.en);
         return;
       }
     }
@@ -635,7 +636,7 @@ export class Life {
     if (once.length && Math.random() < ONCE_CHANCE) {
       const l = pick(once);
       this.state.set(l.flag);
-      this.say('przechodzień', w.woman ? l.woman ?? l.pl : l.pl, l.en);
+      this.say(tr('przechodzień'), w.woman ? l.woman ?? l.pl : l.pl, l.en);
       return;
     }
     const pool = [...(v?.passers ?? []), ...(w.dog ? v?.dog ?? [] : [])].filter(l => c >= (l.min ?? 0));
@@ -643,7 +644,7 @@ export class Life {
     const fresh = pool.map((_, i) => i).filter(i => !w.heard.includes(i));
     const i = pick(fresh.length ? fresh : pool.map((_, k) => k));
     w.heard = fresh.length ? [...w.heard, i] : [i];
-    this.say('przechodzień', pool[i].pl, pool[i].en);
+    this.say(tr('przechodzień'), pool[i].pl, pool[i].en);
   }
 
   dispose() { this.root.removeFromParent(); }

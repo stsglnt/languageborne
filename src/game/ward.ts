@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { audio } from '../audio/audio';
 import type { Engine } from '../render/engine';
 import { BEAT } from '../world/colossus';
+import { tr } from '../systems/lang';
 import './ward.css';
 
 const EYE = new THREE.Vector3(0.02, 1.2, 2.55), LOOK = new THREE.Vector3(0.1, 1.0, -1.2);
@@ -52,7 +53,7 @@ export class Ward {
   static ask(): Promise<'again' | 'city'> {
     const el = document.createElement('div');
     el.className = 'ward-ask';
-    el.innerHTML = '<button data-k="again">Spróbuj jeszcze raz<small lang="en">Try again</small></button><button data-k="city">Wróć do miasta<small lang="en">Back to the city, to practise</small></button>';
+    el.innerHTML = `<button data-k="again">${tr('Spróbuj jeszcze raz')}<small lang="en">Try again</small></button><button data-k="city">${tr('Wróć do miasta')}<small lang="en">Back to the city, to practise</small></button>`;
     document.body.append(el);
     const all = [...el.querySelectorAll<HTMLButtonElement>('button')];
     setTimeout(() => all[0].focus(), 50);

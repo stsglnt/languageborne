@@ -1,0 +1,71 @@
+# French B1 vocabulary (the Old Town). The ids are those of the Polish words; where the Polish one is about its aspect or its plurals for men,
+# the French has a word or phrase of its own in its place.
+lang: fr
+level: B1
+topics:
+  conditional: { pl: Le conditionnel, en: "The conditional (would, if)" }
+  aspect: { pl: "Avant, pendant, après", en: "Doing, done, just done" }
+  opinion: { pl: À mon avis, en: Giving an opinion }
+  reported: { pl: Le discours indirect, en: "What somebody said, asked, wants" }
+  oldtown: { pl: La Vieille Ville, en: The Old Town }
+  groups: { pl: "Ils ou elles ?", en: "Groups: men, women, mixed" }
+words:
+  # conditional
+  - { id: gdyby, pl: si + imparfait, en: if (unreal), topic: conditional, note: "si il → s'il. Never the conditional after si", ex: "S'il se souvenait, ce serait plus facile.", exEn: "If he remembered, it would be easier." }
+  - { id: gdybym, pl: si j'étais / si j'avais, en: "if I were / if I had", topic: conditional, ex: "Si j'avais de la peinture, je peindrais la place.", exEn: "If I had paints, I'd paint the square." }
+  - { id: chcialbym, pl: j'aimerais / je voudrais bien, en: "I would like", topic: conditional, ex: "J'aimerais voir votre tableau.", exEn: "I'd like to see your painting." }
+  - { id: moglbym, pl: je pourrais, en: "I could, I might", topic: conditional, note: "pouvoir: the stem of the future, pourr-, + -ais" }
+  - { id: byloby, pl: ce serait, en: it would be, topic: conditional }
+  - { id: by, pl: il dirait / dirait, en: "he would say", topic: conditional, note: "the conditional: stem of the future + -ais, -ais, -ait, -ions, -iez, -aient" }
+  # doing and done
+  - { id: czytac, pl: lire, en: "to read", topic: aspect, note: "je lisais (I was reading), j'ai lu (I read it)" }
+  - { id: pisac, pl: écrire, en: "to write", topic: aspect, note: "j'écrivais, j'ai écrit" }
+  - { id: robic, pl: venir de faire, en: "to have just done", topic: aspect, note: "je viens de + infinitive: I have just…" }
+  - { id: odbudowac, pl: reconstruire / reconstruit, en: "to rebuild", topic: aspect, ex: "Après la guerre, on a reconstruit la ville.", exEn: "After the war they rebuilt the town." }
+  - { id: przeczytalem, pl: je l'ai lu / lu, en: "I read it", topic: aspect }
+  - { id: napisal, pl: il a écrit / écrit, en: "he wrote", topic: aspect, note: "la page: il l'a écrite" }
+  # opinions
+  - { id: moim-zdaniem, pl: à mon avis, en: in my opinion, topic: opinion, note: "l'avis (m.), always with -s" }
+  - { id: uwazam-ze, pl: je pense que / je crois que, en: "I think that…", topic: opinion, note: "je pense qu'il est… but je ne pense pas qu'il soit…" }
+  - { id: zgadzam-sie, pl: je suis d'accord, en: I agree, topic: opinion, note: "avec toi / avec vous" }
+  - { id: nie-zgadzam-sie, pl: je ne suis pas d'accord, en: I disagree, topic: opinion }
+  - { id: wydaje-mi-sie, pl: j'ai l'impression que, en: "it seems to me, I have the feeling", topic: opinion }
+  - { id: za-malo, pl: pas assez / trop peu, en: "not enough", topic: opinion, note: "+ de: pas assez de mots" }
+  # what somebody said, asked, wants
+  - { id: powiedzial-ze, pl: il a dit que, en: "he said that…", topic: reported, note: "the present becomes the imparfait: il a dit qu'il était malade" }
+  - { id: zapytal-czy, pl: il a demandé si, en: "he asked whether…", topic: reported, ex: "Il m'a demandé si je connaissais cette écriture.", exEn: "He asked me whether I knew this handwriting." }
+  - { id: charakter-pisma, pl: l'écriture, en: handwriting, topic: reported, note: "noun, f." }
+  # groups of people
+  - { id: profesorowie, pl: les professeurs, en: "teachers, professors", topic: groups, ex: "Nos professeurs se sont tus les premiers.", exEn: "Our professors fell silent first." }
+  - { id: malarze, pl: le peintre / les peintres, en: "painter / painters", topic: groups, note: "la peintre: a woman; la peinture: paint, painting" }
+  - { id: panowie-panie, pl: les messieurs / les dames, en: gentlemen / ladies, topic: groups, note: "monsieur → messieurs, madame → mesdames", ex: "Les mêmes vieux messieurs et les mêmes vieilles dames.", exEn: "The same old gentlemen and the same old ladies." }
+  - { id: ci-te, pl: les mêmes / le même / la même, en: "the same", topic: groups, note: "with -s in the plural" }
+  - { id: wszyscy-wszystkie, pl: tous / toutes, en: "all (with a man among them / women)", topic: groups, ex: "Ils se sont tous tus.", exEn: "They all fell silent." }
+  - { id: zamilknac, pl: se taire, en: "to fall silent, to say nothing", topic: groups, note: "ils se sont tus, elles se sont tues" }
+  - { id: dwaj, pl: tous les deux / toutes les deux, en: "both of them", topic: groups, note: "never « tout les deux »", ex: "Ils sont peintres tous les deux.", exEn: "They're both painters." }
+  # the Old Town
+  - { id: rynek, pl: la place du Marché / la place, en: "market square / square", topic: oldtown, note: "noun, f.; la place is also a seat" }
+  - { id: kamienica, pl: la maison / les maisons, en: "house", topic: oldtown, note: "noun, f.; à la maison: at home" }
+  - { id: wojna, pl: la guerre, en: war, topic: oldtown, note: "noun, f.; après la guerre: after the war" }
+  - { id: zniszczony, pl: détruit / détruite, en: destroyed, topic: oldtown, note: "détruire" }
+  - { id: obraz, pl: le tableau / les tableaux, en: painting, topic: oldtown, note: "noun, m.; plural in -x" }
+  - { id: malarka, pl: peindre, en: "to paint", topic: oldtown, note: "je peins, je peignais, je peindrais" }
+  - { id: farby, pl: la peinture, en: "paint; a painting", topic: oldtown, note: "noun, f." }
+  - { id: ksiazka, pl: le livre / les livres, en: book, topic: oldtown, note: "noun, m." }
+  - { id: antykwariat, pl: la librairie, en: bookshop, topic: oldtown, note: "noun, f.; a library is la bibliothèque" }
+  - { id: archiwum, pl: les archives, en: archive, topic: oldtown, note: "noun, f.; always plural" }
+  - { id: archiwista, pl: l'archiviste, en: archivist, topic: oldtown, note: "un or une archiviste" }
+  - { id: pamiec, pl: la mémoire, en: memory, topic: oldtown, note: "noun, f." }
+  # at the fruit stalls, and under the north wall
+  - { id: wolalbym, pl: je préférerais, en: "I would prefer", topic: conditional, note: "+ noun or infinitive", ex: "Je préférerais les pommes acides.", exEn: "I'd prefer the sour apples." }
+  - { id: upiec, pl: le four, en: "oven", topic: oldtown, note: "noun, m.; faire une tarte: to bake a tart" }
+  - { id: sprzedawac, pl: vendre / vends, en: "to sell", topic: aspect, note: "je vends, il vend, j'ai vendu" }
+  - { id: zeby, pl: vouloir que / veut que, en: "to want somebody to…", topic: reported, note: "+ subjunctive: il veut que je sois là", ex: "Il veut que j'attende.", exEn: "He wants me to wait." }
+  - { id: szarlotka, pl: la tarte aux pommes / la tarte, en: apple tart, topic: oldtown, note: "noun, f." }
+  - { id: sliwka, pl: la prune / les prunes, en: plum, topic: oldtown, note: "noun, f.; dried ones are pruneaux" }
+  - { id: pilnowac, pl: garder / garde, en: "to guard, to keep", topic: oldtown, note: "garder un mur, garder un secret" }
+  - { id: tajemnica, pl: le secret, en: a secret, topic: oldtown, note: "noun, m." }
+  - { id: obietnica, pl: la promesse, en: a promise, topic: oldtown, note: "noun, f." }
+  - { id: skarb, pl: le trésor, en: a treasure, topic: oldtown, note: "noun, m." }
+  - { id: brama, pl: la porte, en: "gate, door", topic: oldtown, note: "noun, f.; la porte dans le mur" }
+  - { id: zdanie, pl: la phrase, en: "sentence", topic: aspect, note: "noun, f.; a « false friend »: a phrase is une expression" }

@@ -4,16 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b0b0c">
-  <meta name="description" content="Languageborne: a noir souls-like where you win back a city's language. Learn Polish (A1–B2) by talking your way through Warsaw after the Silence.">
+  <meta name="description" content="Languageborne: a noir souls-like where you win back a city's language. Learn Polish or French (A1–B2) by talking your way through Warsaw after the Silence.">
   <title>Languageborne</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body class="landing">
   <canvas class="grain" id="grain" aria-hidden="true"></canvas>
   <main>
-    <div class="chip">Polski · A1–B2</div>
     <h1>LANGUAGE<span>BORNE</span></h1>
-    <p class="quote" lang="pl">Miasto zapomniało swoje słowa.</p>
+    <p class="quote" id="quote" lang="pl">Miasto zapomniało swoje słowa.</p>
+    <fieldset class="langs" id="langs">
+      <legend>Which language will you learn?</legend>
+      <label lang="pl"><input type="radio" name="lang" value="pl" checked><b>Polski</b><span lang="en">Polish</span><i>A1–B2</i></label>
+      <label lang="fr"><input type="radio" name="lang" value="fr"><b>Français</b><span lang="en">French</span><i>A1–B2</i></label>
+    </fieldset>
     <div class="actions" id="actions">
       <button class="btn primary" id="play" hidden>Graj</button>
       <button class="btn primary" id="signin" hidden>Sign in with Google</button>
@@ -23,7 +27,7 @@
     </div>
     <p class="who muted" id="who"></p>
   </main>
-  <footer class="muted"><span class="credits">Muzyka: Kevin MacLeod (<a href="https://incompetech.com" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a> · <a href="/audio/CREDITS.txt">utwory</a> · Postacie: <a href="https://github.com/microsoft/Microsoft-Rocketbox" rel="noopener">Microsoft Rocketbox</a> (<a href="/models/LICENSE.txt">MIT</a>) · Kot: <a href="https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c" rel="noopener">guillaume bolis</a> (<a href="/models/LICENSE.txt">CC BY 4.0</a>)</span></footer>
+  <footer class="muted"><span class="credits"><span data-t="music">Muzyka</span>: Kevin MacLeod (<a href="https://incompetech.com" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a> · <a href="/audio/CREDITS.txt" data-t="tracks">utwory</a> · <span data-t="people">Postacie</span>: <a href="https://github.com/microsoft/Microsoft-Rocketbox" rel="noopener">Microsoft Rocketbox</a> (<a href="/models/LICENSE.txt">MIT</a>) · <span data-t="cat">Kot</span>: <a href="https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c" rel="noopener">guillaume bolis</a> (<a href="/models/LICENSE.txt">CC BY 4.0</a>)</span></footer>
   <script type="module" src="/src/landing.ts"></script>
 </body>
 </html>

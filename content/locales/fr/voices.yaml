@@ -1,0 +1,156 @@
+# Voices from windows (outside) or from behind a wall (underground), what passers-by say, what people say about his torch: as in
+# content/locales/pl/voices.yaml, where the rules are. The French home (docs/story-twist.md): his mother speaks it to him.
+family:
+  - { pl: "Chéri, tu as laissé tes lunettes sur la table !", en: "Darling, you left your glasses on the table!" }
+  - { pl: "Papa, tu m'aides pour l'anglais ?", en: "Dad, will you help me with my English?" }
+  - { pl: "Ne fume pas dans la maison, s'il te plaît !", en: "Don't smoke in the house, please!" }
+  - { pl: "Kuba, fais tes devoirs !", en: "Kuba, do your homework!" }
+  - { pl: "Papa, comment on dit « chien » en allemand ?", en: "Dad, how do you say “dog” in German?" }
+  - { pl: "Tu as acheté le pain ? Je te l'ai dit ce matin.", en: "Did you buy bread? I told you this morning." }
+  - { pl: "Dimanche, on va chez maman, tu te souviens ?", en: "On Sunday we're going to Mum's, remember?" }
+  - { pl: "Papa, tu me lis encore une histoire ?", en: "Dad, will you read me one more story?" }
+  - { pl: "Tu travailles encore toute la nuit ? Viens dormir.", en: "Working all night again? Come to bed." }
+  - { pl: "En français à la maison, s'il te plaît ! Et en polonais dehors.", en: "French at home, please! And Polish outside.", min: 0.5 }
+  - { pl: "Adam, téléphone pour toi ! C'est l'éditeur !", en: "Adam, phone for you! It's the publisher!", min: 0.7 }
+  - { pl: "Je t'aime. Reviens vite.", en: "I love you. Come back soon.", min: 0.6 }
+  - { pl: "Papa, et toi, tu connais tous les mots du monde ?", en: "Dad, do you know all the words in the world?", min: 0.4 }
+hospital:
+  - { pl: "La perfusion de la trois est presque finie.", en: "The drip in room three is running out.", min: 0.8 }
+  - { pl: "Tension cent cinq sur soixante-cinq. Notez, s'il vous plaît.", en: "Blood pressure a hundred and five over sixty-five. Write it down, please.", min: 0.8 }
+  - { pl: "Parlez-lui. Il entend plus de choses qu'on ne croit.", en: "Talk to him. He hears more than we think.", min: 0.85 }
+  - { pl: "Docteur, les parents attendent dans le couloir.", en: "Doctor, the parents are waiting in the corridor.", min: 0.85 }
+  - { pl: "Les prochains exercices, demain à dix heures.", en: "The next exercises are tomorrow at ten.", min: 0.9 }
+passers:
+  - { pl: "Pardon, je suis pressé.", en: "Sorry, I'm in a hurry." }
+  - { pl: "Bonsoir. Au revoir !", en: "Good evening. Goodbye!" }
+  - { pl: "Pas maintenant, désolé.", en: "Not now, sorry." }
+  - { pl: "Je ne sais pas, je ne suis pas d'ici.", en: "I don't know, I'm not from here." }
+  - { pl: "À bientôt !", en: "See you soon!" }
+  - { pl: "Bonne soirée !", en: "Have a nice evening!" }
+  - { pl: "Je dois y aller. Bon courage !", en: "I have to go now. Take care!" }
+  - { pl: "Je n'ai pas le temps, excusez-moi, monsieur.", en: "I don't have time, I'm sorry, sir." }
+  - { pl: "Bonne nuit !", en: "Good night!" }
+  - { pl: "Il pleut, je rentre. À plus tard !", en: "It's raining, I'm going home. See you later!" }
+  - { pl: "Pardon ? Je ne comprends pas. Excusez-moi.", en: "Pardon? I don't understand. Sorry." }
+  - { pl: "Après ce qui s'est passé, je ne sors plus le soir. Bonne nuit.", en: "After what happened, I don't go out after dark. Good night." }
+  - { pl: "Depuis ce jour-là, tout le monde est pressé. Moi aussi.", en: "Since that day everyone's in a hurry. Me too." }
+  - { pl: "Vous vous en souvenez aussi ? Non, il vaut mieux ne rien dire. Au revoir.", en: "You remember it too? No, better not to talk about it. Goodbye." }
+  - { pl: "Depuis l'accident, rien n'est plus pareil. À plus tard !", en: "Since the accident nothing's the same. See you later!", min: 0.3 }
+  - { pl: "Toutes les horloges sont arrêtées depuis ce moment-là. C'est bizarre, non ?", en: "All the clocks have stopped since that moment. Strange, isn't it?", min: 0.3 }
+  - { pl: "On dit que c'est quelque chose dans l'eau. Au revoir.", en: "They say it's something in the water. Goodbye." }
+  - { pl: "C'est vous qui posez des questions sur les mots ? Moi, je ne sais rien.", en: "You're the one asking about the words? I don't know anything." }
+  - { pl: "C'était toujours comme ça. Bonne nuit.", en: "It was always like this. Good night." }
+  - { pl: "Je vais acheter… vous savez, le truc blanc. Pour le café. Pardon !", en: "I'm going to buy… you know, the white stuff. For coffee. Sorry!" }
+  - { pl: "Mon voisin dit que c'est à cause de la radio. À plus tard !", en: "My neighbour says it's because of the radio. See you later!" }
+  - { pl: "Encore vous ? Bonne nuit.", en: "You again? Good night.", min: 0.35 }
+  - { pl: "Tout ira bien. À demain.", en: "Everything will be fine. See you tomorrow.", min: 0.5 }
+  - { pl: "Vous avez meilleure mine aujourd'hui. À demain !", en: "You look better today. See you tomorrow!", min: 0.65 }
+  # why French, in Warsaw? They wonder too
+  - { pl: "Avant, les affiches étaient en polonais, non ? Je ne sais plus. Bonne nuit.", en: "The posters used to be in Polish, didn't they? I don't know any more. Good night." }
+  - { pl: "Pourquoi est-ce qu'on parle français à Varsovie ? Bonne question. Au revoir !", en: "Why do we speak French in Warsaw? Good question. Goodbye!", min: 0.15 }
+  - { pl: "Ma mère me parlait français. Et vous ? Ah, la vôtre aussi ?", en: "My mother spoke French to me. And you? Ah, yours did too?", min: 0.45 }
+  # everyone came by train
+  - { pl: "Tout le monde est venu ici en train. Moi aussi. Bonne nuit.", en: "Everyone came here by train. So did I. Good night." }
+  - { pl: "J'attends ici depuis dix ans. Ou dix jours. Au revoir !", en: "I've been waiting here for ten years. Or ten days. Goodbye!" }
+  - { pl: "À quelle heure est le train pour rentrer ? Vous ne savez pas ? Personne ne sait.", en: "When's the train home? You don't know? Nobody knows." }
+  - { pl: "Au Palais, tout en haut ? Non, non. Moi, j'ai peur.", en: "To the Palace, to the very top? No, no. I'm afraid.", min: 0.15 }
+  - { pl: "C'est vous qui cherchez des réponses ? Quel courage. Nous, on attend, c'est tout.", en: "You're the one looking for answers? What courage. We only wait.", min: 0.2 }
+  - { pl: "Tout le monde sait qu'il faut monter. Personne ne monte. Bonne nuit.", en: "Everyone knows somebody has to go to the top. Nobody goes. Good night.", min: 0.4 }
+  # the lady in one glove
+  - { pl: "La dame avec un seul gant ? Il paraît que c'était une espionne. Bonne nuit !", en: "That lady with one glove? They say she was a spy. Good night!", min: 0.1 }
+  - { pl: "Deux thés et un seul gant. Ma femme dit qu'elle est veuve. À plus tard !", en: "Two teas and one glove. My wife says she's a widow. See you later!", min: 0.15 }
+  - { pl: "Qui perd un gant et rit ? Pardon, je suis pressé.", en: "Who loses a glove and laughs? Sorry, I'm in a hurry.", min: 0.2 }
+once:
+  - { flag: przechodzien.kapelusz, pl: "Oh, j'ai eu exactement le même chapeau que vous !", en: "Oh, I once had a hat just like yours!", min: 0.2 }
+dog:
+  - { pl: "N'ayez pas peur, il ne mord pas. Bonne soirée !", en: "Don't worry, he doesn't bite. Have a nice evening!" }
+  - { pl: "Burek, viens ! Pardon, on doit y aller.", en: "Burek, come! Sorry, we have to go." }
+  - { pl: "Elle aime les gens. Au revoir !", en: "She likes people. Goodbye!" }
+pet:
+  dog:
+    - { pl: "Oh, il vous aime bien !", en: "Oh, he likes you!" }
+    - { pl: "Oui, on peut le caresser.", en: "Yes, you can stroke him." }
+    - { pl: "Bon chien ! Très bon chien !", en: "Good dog! Very good dog!" }
+  cat:
+    - { pl: "Ronron… ronron…", en: "Purr… purr…" }
+    - { pl: "Miaou !", en: "Miaow!" }
+torch:
+  people:
+    # Centralna
+    kiosk-keeper:
+      - { pl: "Oh ! Éteignez votre lampe, s'il vous plaît. Il y a de la lumière dans le kiosque.", en: "Oh! Please turn your torch off. There's light in the kiosk." }
+      - { pl: "C'est un peu trop fort. Vous pouvez éteindre la lampe ?", en: "It's a bit too bright. Could you turn the torch off?" }
+    cleaner:
+      - { pl: "Un monsieur, une lampe, deux yeux. Les miens ! Pas dans les yeux, s'il vous plaît.", en: "One gentleman, one torch, two eyes. Mine! Not in my eyes, please." }
+      - { pl: "C'est trop fort ! Maintenant, je vois toute la saleté. Vous pouvez éteindre ça ?", en: "Too bright! Now I can see all the dirt. Could you turn that off?" }
+    zenon:
+      - { pl: "Oh, une lumière ! C'est le train ?", en: "Oh, a light! Is it the train?" }
+      - { pl: "Oh, comme c'est fort ! Vous pouvez éteindre, s'il vous plaît ?", en: "Oh, how bright! Could you turn that off, please?" }
+    ola: { pl: "Attention, attention… Éteignez votre lampe, s'il vous plaît. Oh ! C'était presque une annonce.", en: "Attention, attention… Please turn off your torch. Oh! That was almost an announcement." }
+    bronislaw: { pl: "Oh, une lumière ! Le train ? Non. Un train n'a pas de chapeau.", en: "Oh, a light! The train? No. A train doesn't wear a hat." }
+    feliks: { pl: "Quelqu'un a perdu une lampe ? Non ? Alors éteignez-la.", en: "Has someone lost a torch? No? Then please turn it off." }
+    waclaw: { pl: "Oh ! Le soleil ? Non, c'est vous.", en: "Oh! The sun? No, it's you." }
+    roza: { pl: "Pas de lumière sur ma main, s'il vous plaît.", en: "No light on my hand, please." }
+    marek: { pl: "Lumière. Éteignez la lumière.", en: "The light. Turn off the light." }
+    # Śródmieście and the milk bar
+    vendor:
+      - { pl: "Bonne lampe. Mais mon café n'aime pas la lumière. Moi non plus.", en: "Good torch. But my coffee doesn't like the light. Neither do I." }
+      - { pl: "C'est trop fort, monsieur. Vous pouvez éteindre la lampe ?", en: "Too bright, sir. Could you turn the torch off?" }
+    halina: { pl: "Chut ! Éteignez ça. Ici, on voit tout de l'autre rive.", en: "Shh! Put that out. They can see everything here from the far bank." }
+    zosia: { pl: "Vous avez une lampe ! Super ! Moi, je n'en ai pas, et il fait tellement noir ici.", en: "You've got a torch! Great! I haven't, and it's so dark here." }
+    bogdan:
+      - { pl: "Une lumière ! J'ai cru que c'était un tram…", en: "A light! I thought it was a tram…" }
+      - { pl: "Pardon, cette lumière est trop forte. Vous pouvez l'éteindre ?", en: "Excuse me, that light is too bright. Could you turn it off?" }
+    bogdan-praga: { pl: "Éteignez votre lampe, s'il vous plaît. Mon tram a de meilleures lumières.", en: "Please turn your torch off. My tram has better lights." }
+    jadzia:
+      - { pl: "Qu'est-ce que vous cherchez avec cette lampe ? Chez moi, c'est propre !", en: "What are you looking for with that torch? It's clean in here!" }
+      - { pl: "C'est trop fort ! Éteignez votre lampe, la soupe a peur.", en: "Too bright! Please turn your torch off, the soup is scared." }
+    bywalec: { pl: "Lumière. Soupe. Merci.", en: "Light. Soup. Thank you." }
+    hubert: { pl: "Éteignez votre lampe, s'il vous plaît. Les clients dorment. Un client. Je crois.", en: "Please turn your torch off. The guests are asleep. One guest. I think." }
+    jola: { pl: "Du bruit et de la lumière ! Éteignez au moins ça !", en: "Noise and light! At least turn that off!" }
+    zygmunt: { pl: "Belle lampe. Je l'achète ! Non ? Alors éteignez-la.", en: "Nice torch. I'll buy it! No? Then please turn it off." }
+    olek: { pl: "Oh, merci ! Maintenant, je vois bien mon journal. Mais c'est un peu trop fort.", en: "Oh, thank you! Now I can see my newspaper. But it's a bit too bright." }
+    roza-hotel: { pl: "C'est trop fort. Le thé froid n'aime pas la lumière.", en: "Too bright. Cold tea doesn't like the light." }
+    # Praga
+    ryszard: { pl: "Éteignez votre lampe, s'il vous plaît. Ici, les bougies suffisent.", en: "Please turn your torch off. The candles are enough here." }
+    kasia:
+      - { pl: "Aïe, mes yeux ! C'est une lampe ou un projecteur ?", en: "Ow, my eyes! Is that a torch or a searchlight?" }
+      - { pl: "C'est un peu trop fort. Tu peux éteindre ta lampe ?", en: "It's a bit too bright. Can you turn your torch off?" }
+    basia:
+      - { pl: "Éclairez les pommes, pas moi ! Les pommes sont plus belles.", en: "Shine it on the apples, not on me! The apples are prettier." }
+      - { pl: "C'est trop fort ! Vous pouvez éteindre ? Je ne vois plus les pommes.", en: "Too bright! Could you turn that off? I can't see the apples." }
+    wanda: { pl: "Éteignez votre lampe, s'il vous plaît. Les médicaments n'aiment pas la lumière.", en: "Please turn your torch off. Medicine doesn't like light." }
+    henryk: { pl: "Il n'y a que moi qui ai une lampe. Il n'y a que moi qui contrôle.", en: "Only I have a torch. Only I do the checking." }
+    teresa: { pl: "Éteignez votre lampe, je vais mélanger les couleurs !", en: "Turn your torch off, I'm going to mix up my colours!" }
+    roza-praga: { pl: "Pas de lumière. Ce soir, je ne suis pas sur scène.", en: "No light. I'm not on stage tonight." }
+    # Stare Miasto
+    irena: { pl: "Éteignez ça, je vous en prie. Dans une lumière pareille, toutes les couleurs mentent.", en: "Put that out, I beg you. In light like that every colour lies." }
+    tadeusz:
+      - { pl: "Autrefois, je lisais sous la couverture avec une lampe. Mais personne ne me la mettait dans les yeux.", en: "I used to read with a torch under the covers. But nobody shone it in my eyes." }
+      - { pl: "Pardon, c'est trop fort pour moi. Puis-je vous demander d'éteindre votre lampe ?", en: "I'm sorry, it's too bright for me. May I ask you to turn your torch off?" }
+    marta:
+      - { pl: "Hé, pas dans les yeux ! J'ai l'impression d'être à un interrogatoire.", en: "Hey, not in my eyes! I feel like I'm being interrogated." }
+      - { pl: "C'est trop fort ! Tu peux éteindre ça ?", en: "Too bright! Can you turn that off?" }
+    mirka: { pl: "Éteignez, sinon mes pommes vont mûrir trop tôt !", en: "Turn it off, or my apples will ripen too early!" }
+    jozef: { pl: "C'est trop fort, monsieur. Les prunes préfèrent l'ombre, et moi aussi.", en: "Too bright, sir. Plums prefer the shade, and so do I." }
+    witold: { pl: "Le papier n'aime pas la lumière. Éteignez.", en: "Paper doesn't like light. Turn it off." }
+    chlopiec: { pl: "Elle est cool, ta lampe. Papa a la même.", en: "Cool torch. My dad has one just like it." }
+    olgierd: { pl: "Si vous éteigniez ça, il y aurait deux fois moins de poussière ici.", en: "If you turned that off, there'd be half as much dust in here." }
+    konstanty: { pl: "Éteignez ! Avec cette lumière, on voit toutes mes fautes.", en: "Turn it off! In that light you can see all my mistakes." }
+    roza-kawiarnia: { pl: "Si j'avais voulu un projecteur, je serais restée sur scène.", en: "If I'd wanted a spotlight, I'd have stayed on the stage." }
+    # Plac Defilad
+    lis: { pl: "Pas dans les yeux, s'il vous plaît. D'habitude, c'est moi qui fais ça aux autres.", en: "Not in my eyes, please. Usually I'm the one who does that to others." }
+    wieslaw: { pl: "Une lampe solide, du travail à l'ancienne. Mais auriez-vous l'amabilité de l'éteindre ?", en: "A solid torch, old workmanship. But would you be so kind as to turn it off?" }
+    edmund: { pl: "Je vous prie de bien vouloir éteindre votre lampe. Les manteaux se décolorent.", en: "Kindly turn off your torch. The coats will fade." }
+    lucja: { pl: "Un projecteur ! Joueraient-ils, finalement ? Non ? Alors éteignez.", en: "A spotlight! Are they performing after all? No? Then please turn it off." }
+    roza-plac: { pl: "Épargnez-moi cela. De toute façon, ici, les lumières ont été éteintes il y a longtemps.", en: "Please spare me that. The lights here were put out long ago anyway." }
+    roza-szatnia: { pl: "Inutile. Pour la première fois depuis des années, je vois tout clairement.", en: "No need. For the first time in years I can see everything clearly." }
+  passers:
+    - { pl: "Pas dans les yeux, s'il vous plaît !", en: "Not in my eyes, please!" }
+    - { pl: "C'est trop fort ! Vous pouvez éteindre votre lampe ?", en: "Too bright! Could you turn your torch off?" }
+    - { pl: "Pardon, je peux vous demander d'éteindre votre lampe ?", en: "Excuse me, can I ask you to turn your torch off?" }
+    - { pl: "C'est un peu trop fort, monsieur.", en: "A bit too bright, sir." }
+    - { pl: "Oh, quelle lumière ! Je ne vois plus rien.", en: "Oh, what a light! I can't see a thing." }
+    - { pl: "Vous êtes de la police ?", en: "Are you from the police?" }
+    - { pl: "Bonne lampe ! Il fait très noir ici.", en: "Good torch! It's very dark here." }
+    - { pl: "Vous cherchez quelque chose ? Moi, je n'ai rien.", en: "Are you looking for something? I haven't got anything." }
