@@ -1,4 +1,4 @@
-# B1 tests for the Old Town: the conditional, aspect, reported speech, opinions. The first option is right.
+# B1 tests for the Old Town: the conditional, aspect, reported speech, opinions, groups with men in them (rodzaj męskoosobowy). The first option is right.
 
 # Pani Irena, the painter on the Market Square
 - id: irena-rebuilt
@@ -21,6 +21,13 @@
     - "Gdybym miał farby, namaluję Rynek."
   words: [gdybym, farby, rynek]
   explain: "Both halves take the conditional: gdybym + past form, then -łbym: namalowałbym."
+- id: irena-dwaj
+  type: choice
+  prompt: "Na obrazie widać rusztowanie, a na nim Janka i Staszka z pędzlami. Kto tam stoi?"
+  hint: "The painting shows scaffolding, and on it Janek and Staszek with brushes. Who is standing there? Mind that both are men."
+  options: ["Dwaj młodzi malarze.", "Dwa młode malarze.", "Dwie młode malarze.", "Dwaj młode malarzy."]
+  words: [dwaj, malarze]
+  explain: "Two men: dwaj + the plural for men, młodzi malarze (or: dwóch młodych malarzy). Dwa is for things and animals, dwie for women: dwie malarki."
 - id: irena-would
   type: typed
   prompt: "Poproś grzecznie: chcesz zobaczyć jej obraz. „___ zobaczyć pani obraz.”"
@@ -38,6 +45,17 @@
   options: ["przeczytałem", "czytałem", "przeczytam", "czytam"]
   words: [przeczytalem, czytac, ksiazka]
   explain: "Całą (the whole thing) wants the perfective: przeczytałem. Czytałem = I was reading."
+- id: tadeusz-goscie
+  type: choice
+  prompt: "Kto czekał w kolejce? Panowie i panie, co tydzień bez zmian. Dokończ: „Stali tam zawsze…”"
+  hint: "Who was waiting in the queue? Gentlemen and ladies, the same ones every Saturday. Choose the forms that fit each group."
+  options:
+    - "…ci sami starsi panowie i te same starsze panie."
+    - "…te same starsze panowie i ci sami starsi panie."
+    - "…ci sami starsze panowie i te same starsi panie."
+    - "…ci same starsi panowie i te sami starsze panie."
+  words: [panowie-panie, ci-te]
+  explain: "Men: ci sami starsi panowie. Women (and things, and animals): te same starsze panie."
 - id: tadeusz-write
   type: choice
   prompt: "Kartka jest zapisana do końca, ostatnie zdanie ma kropkę. Ktoś ją…"
@@ -110,6 +128,21 @@
   use: ["zgadzać się"]
   words: [zgadzam-sie]
   explain: "zgadzam się (z tobą): I agree (with you)."
+- id: marta-profesorowie
+  type: typed
+  prompt: "Marta zapisuje, kto zamilkł pierwszy: „Nasi ___ zamilkli pierwsi.”"
+  hint: "Marta is writing down who fell silent first: “Our professors fell silent first.” The plural of a man's title."
+  answers: ["profesorowie", "profesorzy", "nasi profesorowie", "nasi profesorzy", "nasi profesorowie zamilkli pierwsi", "nasi profesorzy zamilkli pierwsi"]
+  use: ["profesor"]
+  words: [profesorowie]
+  explain: "Titles of men often take -owie: profesorowie, panowie, inżynierowie (profesorzy is correct, too). Never “profesory”."
+- id: marta-wszyscy
+  type: choice
+  prompt: "Na sali siedziały trzy studentki i jeden student. Potem przyszła cisza. Co się z nimi stało?"
+  hint: "Three women students and one man were sitting in the room. Then came the silence. Which sentence is about the whole group?"
+  options: ["Wszyscy zamilkli.", "Wszystkie zamilkły.", "Wszyscy zamilkły.", "Wszystkie zamilkli."]
+  words: [wszyscy-wszystkie, zamilknac]
+  explain: "One man is enough for the whole group to take the men's plural: wszyscy zamilkli. Only women: wszystkie zamilkły."
 - id: marta-think
   type: order
   prompt: "Marta pyta, co myślisz o archiwiście. Ułóż odpowiedź."

@@ -62,12 +62,37 @@ nodes:
     next: q-taken
   q-taken:
     test: lis-taken
+    pass: team
+    fail: wrong
+  # the team on the thirtieth floor: men, then men and women together (pięciu, czworo)
+  team:
+    say: "Tak. Ludziom, i nam też. Zawsze zaczynałam dzień od listy obecności. A pan? Pamięta pan jeszcze, kto z nami pracował?"
+    en: "Yes. From people, and from us, too. I always started the day with the attendance list. And you? Do you still remember who worked with us?"
+    next: q-team
+  q-team:
+    test: lis-zespol
+    pass: engineers
+    fail: wrong
+  engineers:
+    say: "Dobrze. Teraz proszę policzyć. Najpierw inżynierowie, ci spod okna."
+    en: "Good. Now count them, please. First the engineers, the ones by the window."
+    next: q-engineers
+  q-engineers:
+    test: lis-pieciu
+    pass: translators
+    fail: wrong
+  translators:
+    say: "A przy pana stole? Same słowniki i zimna kawa. Pamięta pan, ile osób tam siedziało?"
+    en: "And at your table? Nothing but dictionaries and cold coffee. Do you remember how many people sat there?"
+    next: q-translators
+  q-translators:
+    test: lis-czworo
     pass: give
     fail: wrong
   give:
     say: "Po wszystkim sprzątałam pana biuro. W szufladzie znalazłam kartkę. Trzymałam ją dla pana przez dwadzieścia lat, nie wiem po co. Teraz wiem. Proszę."
     en: "Afterwards I cleaned your office. In a drawer I found a page. I kept it for you for twenty years, I didn't know why. Now I do. Here."
-    effects: [{ give: kartka-7 }, { set: defilad.lis-done }, { slowa: 70 }, { learn: [na-koncu-jezyka, zostal-zbudowany, zostaly-zabrane, zabrany, pan-doktor, nadajnik, slusarz] }]
+    effects: [{ give: kartka-7 }, { set: defilad.lis-done }, { slowa: 70 }, { learn: [lingwisci, pieciu, czworo, na-koncu-jezyka, zostal-zbudowany, zostaly-zabrane, zabrany, pan-doktor, nadajnik, slusarz] }]
     next: got-page
   got-page:
     by: narrator

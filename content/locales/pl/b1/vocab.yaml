@@ -8,6 +8,7 @@ topics:
   opinion: { pl: Moim zdaniem, en: Giving an opinion }
   reported: { pl: Mowa zależna, en: Reported speech }
   oldtown: { pl: Stare Miasto, en: The Old Town }
+  groups: { pl: Oni czy one?, en: "Groups: men, women, mixed" }
 words:
   # conditional
   - { id: gdyby, pl: gdyby, en: if (unreal), topic: conditional, note: "gdybym, gdybyś, gdyby… + past form", ex: "Gdyby pamiętał, byłoby łatwiej.", exEn: "If he remembered, it would be easier." }
@@ -34,6 +35,14 @@ words:
   - { id: powiedzial-ze, pl: powiedział, że…, en: "he said that…", topic: reported }
   - { id: zapytal-czy, pl: zapytał, czy…, en: "he asked whether…", topic: reported, ex: "Zapytał, czy znam ten charakter pisma.", exEn: "He asked whether I knew this handwriting." }
   - { id: charakter-pisma, pl: charakter pisma, en: handwriting, topic: reported }
+  # groups of people: one man is enough for the men's plural (rodzaj męskoosobowy)
+  - { id: profesorowie, pl: profesor / profesorowie, en: professor / professors, topic: groups, note: "titles of men: -owie (panowie, inżynierowie); also profesorzy", ex: "Nasi profesorowie zamilkli pierwsi.", exEn: "Our professors fell silent first." }
+  - { id: malarze, pl: malarz / malarze, en: "painter / painters (men or mixed)", topic: groups, note: "women: malarki" }
+  - { id: panowie-panie, pl: panowie / panie, en: gentlemen / ladies, topic: groups, ex: "Ci starsi panowie i te starsze panie.", exEn: "Those older gentlemen and those older ladies." }
+  - { id: ci-te, pl: ci / te, en: "these (a group with men / women, things)", topic: groups, note: "ci sami, te same: the same ones" }
+  - { id: wszyscy-wszystkie, pl: wszyscy / wszystkie, en: "all (with a man among them / women, things)", topic: groups, ex: "Wszyscy zamilkli. Wszystkie zamilkły.", exEn: "They all fell silent." }
+  - { id: zamilknac, pl: zamilknąć, en: to fall silent, topic: groups, note: "oni zamilkli, one zamilkły" }
+  - { id: dwaj, pl: dwaj / dwie / dwa, en: "two (men / women / things)", topic: groups, note: "also trzej, czterej; or dwóch malarzy", ex: "Dwaj malarze i dwie malarki.", exEn: "Two painters (men) and two painters (women)." }
   # the Old Town
   - { id: rynek, pl: rynek, en: market square, topic: oldtown }
   - { id: kamienica, pl: kamienica, en: tenement house, topic: oldtown }

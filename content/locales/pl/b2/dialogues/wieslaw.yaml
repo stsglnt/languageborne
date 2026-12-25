@@ -47,8 +47,20 @@ nodes:
     next: q-parts
   q-parts:
     test: wieslaw-parts
-    pass: click
+    pass: apprentices
     fail: rude
+  apprentices:
+    say: "Rozłożony, ale nie zepsuty. Zna się ktoś na rzeczy. Kiedyś dałbym to uczniom, niech ćwiczą. Piotr i Paweł, złote ręce. Warsztat był wtedy głośny."
+    en: "Taken apart, but not broken. Somebody knew their trade. Once I'd have given it to my apprentices to practise on. Piotr and Paweł, hands of gold. The workshop was loud in those days."
+    next: q-apprentices
+  q-apprentices:
+    test: wieslaw-uczniowie
+    pass: click
+    fail: imprecise
+  imprecise:
+    say: "Ślusarz jest dokładny co do milimetra, szanowny panie. Z ludźmi też tak trzeba. Jeszcze raz, spokojnie."
+    en: "A locksmith is exact to the millimetre, my dear sir. It's the same with people. Once more, calmly."
+    retry: true
   click:
     by: narrator
     say: "Pan Wiesław wkręca trzon w uchwyt, wsuwa pióro, dokręca śrubkę. Klik."

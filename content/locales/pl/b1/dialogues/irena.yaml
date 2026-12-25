@@ -22,12 +22,21 @@ nodes:
     next: q-if
   q-if:
     test: irena-if
-    pass: show
+    pass: workers
     fail: wrong-if
   wrong-if:
     say: "Nie, nie. Kiedy coś jest tylko marzeniem, mówimy: „Gdybym miał farby, namalowałbym…”. Niech pan to sobie powtórzy i wróci."
     en: "No, no. When something is only a dream we say: “If I had paints, I would paint…”. Say it to yourself a few times and come back."
     retry: true
+  # two men on the scaffolding (dwaj, not dwa)
+  workers:
+    say: "Niech pan spojrzy na ten mały obraz w rogu. Rusztowanie, wiadro, pędzle. Janek i Staszek, z naszej ulicy. Umie pan powiedzieć, kto tam stoi?"
+    en: "Look at that little painting in the corner. Scaffolding, a bucket, brushes. Janek and Staszek, from our street. Can you say who is standing there?"
+    next: q-dwaj
+  q-dwaj:
+    test: irena-dwaj
+    pass: show
+    fail: wrong
   show:
     say: "Pięknie pan mówi. Mam tu teczkę starych szkiców. Chce pan zobaczyć?"
     en: "You speak beautifully. I have a folder of old sketches here. Would you like to see?"
@@ -39,7 +48,7 @@ nodes:
   sketch:
     say: "Proszę. Rynek, Syrenka, kamienice. A to… to Witold. Archiwista z Barbakanu. Znałam go, kiedy był młody. Teraz stoi tam w ciemności, z czerwonymi oczami. Gdyby ktoś pokazał mu ten szkic, może by sobie przypomniał, kim był."
     en: "Here. The square, the Mermaid, the houses. And this… this is Witold. The archivist from the Barbakan. I knew him when he was young. Now he stands there in the dark with red eyes. If someone showed him this sketch, he might remember who he was."
-    effects: [{ give: szkic }, { set: stare.irena-done }, { slowa: 45 }, { learn: [gdybym, chcialbym, obraz, malarka, farby, rynek, kamienica, odbudowac, wojna] }]
+    effects: [{ give: szkic }, { set: stare.irena-done }, { slowa: 45 }, { learn: [dwaj, gdybym, chcialbym, obraz, malarka, farby, rynek, kamienica, odbudowac, wojna] }]
     next: got-sketch
   got-sketch:
     by: narrator

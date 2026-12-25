@@ -34,6 +34,9 @@ steps:
     right:
       - { by: chlopiec, pl: "Dobrze! Sam bym tego nie wiedział.", en: "Good! I wouldn't have known that myself." }
   - lines:
+      - { by: chlopiec, pl: "Tyle osób tu było, tato. Wszystko zapisywałem. Policzysz ze mną?", en: "So many people were here, Dad. I wrote it all down. Will you count with me?" }
+    tests: [exam-people-1, exam-people-2]
+  - lines:
       - { by: chlopiec, pl: "A pamiętasz, co mówiła pani doktor? Powiedz to swoimi słowami.", en: "And do you remember what the doctor said? Say it in your own words." }
     tests: [exam-reported-1, exam-reported-2]
   - lines:

@@ -8,6 +8,7 @@ topics:
   idioms: { pl: Idiomy, en: Idioms }
   abstract: { pl: Wina i wolność, en: Guilt and freedom }
   craft: { pl: U ślusarza, en: At the locksmith's }
+  counting: { pl: Ile osób?, en: "Counting people: men, women, mixed" }
 words:
   - { id: zostal-zbudowany, pl: został zbudowany, en: was built, topic: passive, note: "zostać + passive participle: został / została / zostało", ex: "LEKSYKON został zbudowany w Pałacu.", exEn: "LEKSYKON was built in the Palace." }
   - { id: zostaly-zabrane, pl: zostały zabrane, en: were taken (away), topic: passive, note: "plural, non-personal: zabrane" }
@@ -48,6 +49,12 @@ words:
   # a watch that has stopped
   - { id: nakrecic, pl: nakręcić, en: "to wind up (a watch)", topic: craft, note: "nakręcać (impf.); nakręcony: wound up" }
   - { id: zepsuty, pl: zepsuty, en: broken, topic: passive, note: "zepsuć: to break", ex: "Zegarek nie został zepsuty.", exEn: "The watch hasn't been broken." }
+
+  # counting people: men, women and things, a mixed group
+  - { id: pieciu, pl: pięciu / pięć / pięcioro, en: "five (men / women, things / a mixed group)", topic: counting, note: "+ genitive plural, verb in the singular neuter", ex: "Przyszło pięciu inżynierów.", exEn: "Five engineers came." }
+  - { id: czworo, pl: dwoje / troje / czworo, en: "two / three / four (men and women together; children)", topic: counting, note: "+ genitive plural", ex: "Przy stole siedziało czworo tłumaczy.", exEn: "Four translators, men and women, sat at the table." }
+  - { id: szescioro, pl: sześcioro, en: "six (men and women together; children)", topic: counting, note: "six men: sześciu; six women: sześć", ex: "Płaszcze oddało sześcioro gości.", exEn: "Six guests left their coats." }
+  - { id: lingwisci, pl: lingwista / lingwiści, en: linguist / linguists, topic: counting, note: "men's plurals soften: technik → technicy, kolega → koledzy" }
 
   # the cloakroom
   - { id: szatnia, pl: szatnia, en: cloakroom, topic: formal, note: "noun, f.; oddać do szatni, odebrać z szatni" }

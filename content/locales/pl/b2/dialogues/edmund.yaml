@@ -37,8 +37,21 @@ nodes:
     en: "No such coat was ever taken in. Kindly establish the details and come back."
     retry: true
   formal:
-    say: "Owszem, jest taki. Pozostaje kwestia formy. Rzeczy zwraca się temu, kto umie o nie poprosić."
-    en: "Indeed, there is one. There remains the matter of form. Things are returned to those who know how to ask for them."
+    say: "Owszem, jest taki. Najpierw jednak księga. Ostatni wpis wciąż jest pusty, bo ręka mi wtedy zadrżała. Zechce pan podyktować?"
+    en: "Indeed, there is one. But first, the register. The last entry is still blank, because my hand shook that night. Would you care to dictate?"
+    next: q-register
+  # three couples: a mixed group (sześcioro)
+  q-register:
+    test: szatnia-ksiega
+    pass: formal-2
+    fail: miscount
+  miscount:
+    say: "W tej księdze każdy gość musi się zgadzać, i co do liczby, i co do formy. Proszę policzyć jeszcze raz."
+    en: "In this register every guest must be right, in number and in form. Kindly count again."
+    retry: true
+  formal-2:
+    say: "Zapisane. Pozostaje kwestia formy. Rzeczy zwraca się temu, kto umie o nie poprosić."
+    en: "It is written. There remains the matter of form. Things are returned to those who know how to ask for them."
     next: q-formal
   q-formal:
     test: szatnia-prosba
@@ -51,7 +64,7 @@ nodes:
   give:
     say: "Od razu lepiej. Oto on. Proszę przekazać tej pani, że nie był noszony. Płaszcze tego nie lubią."
     en: "Much better. Here it is. Please tell the lady it hasn't been worn. Coats don't care for that."
-    effects: [{ give: plaszcz }, { learn: [zwrocic, uprzejmie-prosze] }]
+    effects: [{ give: plaszcz }, { learn: [szescioro, zwrocic, uprzejmie-prosze] }]
     end: true
   has-coat:
     say: "Płaszcz został wydany, więc sprawa jest zamknięta. Chyba że ktoś wciąż marznie."

@@ -36,6 +36,23 @@ nodes:
     next: q-agree
   q-agree:
     test: marta-agree
+    pass: faculty
+    fail: wrong
+  # who fell silent: men, women and a mixed group (rodzaj męskoosobowy)
+  faculty:
+    say: "Dlatego wszystko zapisuję. Kto był wtedy na uniwersytecie i co się z nim stało. Tylko końcówki mi się mylą. Pomożesz?"
+    en: "That's why I write everything down. Who was at the university then, and what happened to them. Only I keep mixing up the endings. Will you help?"
+    next: q-profs
+  q-profs:
+    test: marta-profesorowie
+    pass: students
+    fail: wrong
+  students:
+    say: "Dobrze. A teraz my, na ostatnim wykładzie. Trzy dziewczyny i Tomek."
+    en: "Good. And now us, at the last lecture. Three girls and Tomek."
+    next: q-all
+  q-all:
+    test: marta-wszyscy
     pass: plan
     fail: wrong
   plan:
@@ -49,7 +66,7 @@ nodes:
   open:
     say: "Wiedziałam, że się zgadzamy! Daj rękę, coś ci zapiszę."
     en: "I knew we agreed! Give me your hand, I'll write something down for you."
-    effects: [{ set: stare.marta-done }, { slowa: 40 }, { learn: [moim-zdaniem, za-malo, zgadzam-sie, uwazam-ze, archiwum, brama, wydaje-mi-sie] }]
+    effects: [{ set: stare.marta-done }, { slowa: 40 }, { learn: [profesorowie, wszyscy-wszystkie, moim-zdaniem, za-malo, zgadzam-sie, uwazam-ze, archiwum, brama, wydaje-mi-sie] }]
     next: got-code
   got-code:
     by: narrator

@@ -9,6 +9,17 @@
     - "Ten, z którego kieszeni bilet został zabrany."
   words: [ktory, plaszcz]
   explain: "w którego kieszeni: in whose pocket. nieskasowany: not punched, never used."
+- id: szatnia-ksiega
+  type: choice
+  prompt: "Ostatniego wieczoru przyszły do szatni trzy małżeństwa. Każdy oddał płaszcz. Jak zapisać to w księdze?"
+  hint: "On the last evening three married couples came to the cloakroom. Everybody left a coat. How should it go into the register: how many guests, and which verb?"
+  options:
+    - "Płaszcze oddało sześcioro gości."
+    - "Płaszcze oddali sześcioro goście."
+    - "Płaszcze oddało sześć gości."
+    - "Płaszcze oddali sześciu gości."
+  words: [szescioro, plaszcz]
+  explain: "Men and women together: sześcioro + genitive plural (gości), with a singular neuter verb: oddało. Six men: sześciu gości; six women: sześć pań."
 - id: szatnia-prosba
   type: order
   prompt: "Poproś szatniarza o płaszcz, tak jak wymaga regulamin."

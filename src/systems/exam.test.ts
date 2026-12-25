@@ -29,7 +29,7 @@ describe('the exam by the bed', () => {
     expect(r.awake).toBe(true);
     expect(r.asked.slice(0, 3)).toEqual(['lis-name', 'lis-where', 'lis-what']);
     expect(r.asked.at(-1)).toBe('exam-son');
-    expect(r.asked).toHaveLength(11);
+    expect(r.asked).toHaveLength(12);
     expect(r.said.at(-1)![0]).toBe('kuba');
     expect(r.g.s.learned).toEqual(expect.arrayContaining(['szpital', 'udar']));
   });
@@ -60,11 +60,11 @@ describe('the exam by the bed', () => {
   it('a new try asks the other versions and does not tell the story again', async () => {
     const a = await play([]), b = await play([], 1);
     expect(b.asked).toHaveLength(a.asked.length);
-    expect(b.asked.filter(t => !a.asked.includes(t))).toHaveLength(7);
+    expect(b.asked.filter(t => !a.asked.includes(t))).toHaveLength(8);
     expect(b.said.map(s => s[1]).join()).not.toMatch(/Mama zadzwoniła/);
   });
   it('the name is asked until he says it', async () => {
-    const r = await play([...Array(10).fill(true), false, false]);
+    const r = await play([...Array(11).fill(true), false, false]);
     expect(r.awake).toBe(true);
     expect(r.asked.filter(t => t === 'exam-son')).toHaveLength(3);
     expect(r.said.at(-1)![1]).toBe('Tak. Tato, tak! Mamo! Mamo, on mówi!');

@@ -1,4 +1,4 @@
-# B2 tests for Plac Defilad and the Palace: the passive, the formal register, idioms, the hardest sentences.
+# B2 tests for Plac Defilad and the Palace: the passive, counting people (pięciu, pięć, pięcioro), the formal register, idioms, the hardest sentences.
 
 # Prof. Agnieszka Lis, who worked with you on the thirtieth floor
 - id: lis-tongue
@@ -28,6 +28,33 @@
   words: [zostaly-zabrane, zabrany]
   explain: "języki: a plural of things, so -e: zabrane (people would be zabrani)."
 
+- id: lis-zespol
+  type: choice
+  prompt: "Kto budował LEKSYKON? Dokończ: „Pracowali nad nim znani…”"
+  hint: "Who built LEKSYKON? “Well-known … worked on it.” Professors, linguists and technicians: all three plurals must be right."
+  options:
+    - "…profesorowie, lingwiści i technicy."
+    - "…profesorowie, lingwisty i techniki."
+    - "…profesory, lingwiści i technicy."
+    - "…profesorów, lingwistów i techników."
+  words: [profesorowie, lingwisci]
+  explain: "Men's plurals soften or take -owie: profesor → profesorowie, lingwista → lingwiści, technik → technicy. Techniki would be techniques."
+- id: lis-pieciu
+  type: choice
+  prompt: "W zespole było 5 inżynierów, sami mężczyźni. Powiedz, że tamtego dnia nikogo z nich nie brakowało."
+  hint: "There were 5 engineers on the team, all men. Say that all five came that day."
+  options: ["Przyszło pięciu inżynierów.", "Przyszli pięciu inżynierów.", "Przyszło pięć inżynierów.", "Przyszli pięć inżynierowie."]
+  words: [pieciu]
+  explain: "Five men or more: pięciu + genitive plural, and the verb is singular neuter: przyszło pięciu inżynierów. Pięć is for women and things: pięć tłumaczek."
+- id: lis-czworo
+  type: typed
+  prompt: "Dwie tłumaczki i dwóch tłumaczy, jeden stół. „Przy stole siedziało ___ tłumaczy.”"
+  hint: "Two women and two men, all translators, at one table. A mixed group has a number word of its own."
+  answers: ["czworo", "przy stole siedziało czworo tłumaczy"]
+  use: ["cztery"]
+  words: [czworo]
+  explain: "Men and women together: dwoje, troje, czworo, pięcioro + genitive plural. Czterech tłumaczy would be four men, cztery tłumaczki four women."
+
 # Pan Wiesław, the locksmith
 - id: wieslaw-formal
   type: choice
@@ -47,6 +74,13 @@
   answer: "Klucz został rozłożony na trzy części."
   extra: ["rozłożył", "częściach"]
   words: [rozlozony, czesc-klucza]
+- id: wieslaw-uczniowie
+  type: choice
+  prompt: "Pan Wiesław wspomina uczniów, Piotra i Pawła. Dokończ za niego: „Do dziś pamiętam…”"
+  hint: "Pan Wiesław is thinking of his apprentices, Piotr and Paweł. Finish for him: “To this day I remember those two young locksmiths.”"
+  options: ["…tych dwóch młodych ślusarzy.", "…te dwa młode ślusarze.", "…ci dwaj młodzi ślusarze.", "…tych dwa młodych ślusarzy."]
+  words: [slusarz]
+  explain: "pamiętać + accusative. For a group of men it is the same as the genitive, in every word: tych dwóch młodych ślusarzy. Ci dwaj… is the subject: ci dwaj ślusarze pracowali."
 - id: wieslaw-fit
   type: typed
   prompt: "Klik. Ostatnia część weszła na miejsce. „Wszystkie części ___.”"
@@ -152,6 +186,22 @@
   answers: ["zrobione"]
   use: ["zrobić"]
   explain: "zrobić → zrobiony; ćwiczenia (plural, things): zrobione."
+- id: exam-people-1
+  type: typed
+  prompt: "„Odwiedzili cię trzej koledzy i dwie koleżanki. Razem odwiedziło cię ___ przyjaciół.”"
+  hint: "“Three friends (men) and two friends (women) visited you.” Count them together: a mixed group."
+  answers: ["pięcioro", "razem odwiedziło cię pięcioro przyjaciół"]
+  use: ["pięć"]
+  words: [czworo]
+  explain: "Men and women together: pięcioro przyjaciół. (Pięciu would be men only.)"
+- id: exam-people-2
+  type: typed
+  prompt: "„Pilnowały cię dwie lekarki i jeden lekarz. Razem pilnowało cię ___ lekarzy.”"
+  hint: "“Two doctors (women) and one doctor (a man) looked after you.” Count them together: a mixed group."
+  answers: ["troje", "razem pilnowało cię troje lekarzy"]
+  use: ["trzy"]
+  words: [czworo]
+  explain: "Men and women together: troje lekarzy. (Trzech would be men only.)"
 - id: exam-reported-1
   type: order
   prompt: "Pani doktor powiedziała: „Proszę dużo mówić!” Co powiedziała?"

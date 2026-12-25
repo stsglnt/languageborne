@@ -32,8 +32,17 @@ nodes:
     pass: page
     fail: wrong
   page:
-    say: "Całą! Brawo. To teraz coś dziwnego. Lata temu ktoś sprzedał mi kartkę z dziennika. Za grosze. Niech pan spojrzy: zapisana do końca."
-    en: "All of it! Bravo. Now something odd. Years ago someone sold me a page from a diary. For pennies. Look: it's written to the very end."
+    say: "Całą! Brawo. Kiedyś takich czytelników było tu więcej. W soboty kolejka stała aż do Rynku i zawsze widziałem te same twarze."
+    en: "All of it! Bravo. There used to be more readers like that here. On Saturdays the queue went all the way to the Market Square, and I always saw the same faces."
+    next: q-goscie
+  # men and women in one queue (ci sami, te same)
+  q-goscie:
+    test: tadeusz-goscie
+    pass: page-2
+    fail: wrong
+  page-2:
+    say: "Otóż to. Zna ich pan, jakby sam pan z nimi stał. To teraz coś dziwnego. Lata temu ktoś sprzedał mi kartkę z dziennika. Za grosze. Niech pan spojrzy: zapisana do końca."
+    en: "Precisely. You know them as if you'd stood there yourself. Now something odd. Years ago someone sold me a page from a diary. For pennies. Look: it's written to the very end."
     next: q-write
   q-write:
     test: tadeusz-write
@@ -50,7 +59,7 @@ nodes:
   give:
     say: "Pan pisze tak samo. Niech pan ją weźmie. I jeszcze jedno: w nocy słyszałem przez ścianę, jak ktoś przybija deski. Nikt nie przybija desek po to, żeby pilnować pustego miejsca."
     en: "You write the same way. Take it. And one more thing: at night, through the wall, I heard someone nailing up boards. Nobody nails up boards to guard an empty space."
-    effects: [{ give: kartka-6 }, { set: stare.tadeusz-done }, { slowa: 45 }, { learn: [przeczytalem, czytac, napisal, pisac, zapytal-czy, charakter-pisma, ksiazka, antykwariat] }]
+    effects: [{ give: kartka-6 }, { set: stare.tadeusz-done }, { slowa: 45 }, { learn: [panowie-panie, ci-te, przeczytalem, czytac, napisal, pisac, zapytal-czy, charakter-pisma, ksiazka, antykwariat] }]
     next: got-page
   got-page:
     by: narrator
