@@ -1,6 +1,7 @@
 # Map 5: Plac Defilad (B2). A wide, empty parade square under the Palace of Culture. You come in from the
 # east, on the tram from the Old Town's wall (Podwale), which waits there to take you back (`trams`). Prof. Agnieszka Lis on a bench in the east, Pan Wiesław's locksmith booth in the west,
-# and in the north the Palace's great doors, which only the whole key opens. One of the Silent stands before them.
+# and in the north the Palace's great doors, which only the whole key opens. One of the Silent stands before them, and
+# blocks of them march to and fro over the square (`marches`); nobody else dares to be out there, so no passers-by (`life`).
 id: plac-defilad
 name: Plac Defilad
 size: [52, 34]
@@ -8,10 +9,11 @@ center: [0, 0]
 spawn: { at: [22, 10.9], facing: -1.57 }
 
 env:
-  sky: ["#0e1018", "#161a26", "#1e2432", "#1e2432"]
-  fog: { color: "#1e2432", near: -6, far: 30 }
-  ambient: { sky: "#7a88a8", ground: "#1c1c24", intensity: 1.8 }
-  key: { color: "#c8d8ff", intensity: 0.9 }
+  # cold and drained of colour; what red there is belongs to the banners and the eyes
+  sky: ["#0a0b0e", "#12151a", "#1c2127", "#1c2127"]
+  fog: { color: "#1c2127", near: -8, far: 27 }
+  ambient: { sky: "#7f8a96", ground: "#1a1b1e", intensity: 1.6 }
+  key: { color: "#cfdcea", intensity: 1.0 }
   reflections: 0.35
   exposure: 1.1
   puddles: 0.48
@@ -40,6 +42,18 @@ props:
   - { kind: screen, at: [9, -15.2, 3.6], size: [4, 2], lines: ["ODWIEDZINY", "OD 15:00 DO 19:00"] }
   - { kind: barrier, at: [-4.5, -11], size: [2.4] }
   - { kind: barrier, at: [4.5, -11], size: [2.4] }
+
+  # black banners on the Palace and on the plinths, and two searchlights wandering over the square
+  - { kind: banner, at: [-16.3, -15.24, 2.6], size: [1.6, 5.8], text: "CISZA" }
+  - { kind: banner, at: [-12.4, -15.24, 2.6], size: [1.6, 5.8], text: "SPOKÓJ" }
+  - { kind: banner, at: [-4.2, -15.24, 2.6], size: [1.6, 5.8], text: "CISZA" }
+  - { kind: banner, at: [4.2, -15.24, 2.6], size: [1.6, 5.8], text: "CISZA" }
+  - { kind: banner, at: [13.2, -15.24, 2.6], size: [1.6, 5.8], text: "SPOKÓJ" }
+  - { kind: banner, at: [16.3, -15.24, 2.6], size: [1.6, 5.8], text: "CISZA" }
+  - { kind: banner, at: [-8, 2, 1.2], size: [1.2, 3.6, 4.6], text: "CISZA" }
+  - { kind: banner, at: [8, 2, 1.2], size: [1.2, 3.6, 4.6], text: "CISZA" }
+  - { kind: searchlight, at: [-7.5, -15.6, 9.4], size: [10, 6, 15], seed: 1 }
+  - { kind: searchlight, at: [7.5, -15.6, 9.4], size: [9, 7, 16], seed: 4 }
 
   # the cloakroom's door, between the pillars (map szatnia)
   - { kind: shopdoor, at: [10.6, -15.2] }
@@ -117,7 +131,7 @@ npcs:
     seat: 0.45
     look: { model: brown, hat: beret, hatColor: "#20222a", scarf: "#3a3f4a", tint: "#b8b4c4", glove: R }
     dialogue: roza-plac
-    leaves: { when: { flags: [roza.told] }, path: [[-6, -3.6], [2, -6.5], [9.6, -10.5], [11.9, -12.6], [11, -14.6]] }
+    leaves: { when: { flags: [roza.told] }, path: [[-6, -3.6], [-2, -4.3], [-2, -8.9], [9.6, -10.5], [11.9, -12.6], [11, -14.6]] }
 
 checkpoints:
   - { id: centrum, at: [20, 10.9], name: Centrum, seat: { at: [20, 9.15], facing: 0, h: 0.45 } }
@@ -141,6 +155,15 @@ trams:
     to: podwale
     spawn: [6.4, 1.8]
     facing: 0
+
+# they want nothing from him: they halt when he is in the way, and their heads turn after him
+marches:
+  - { id: north, from: [-17, -6.5], to: [11, -6.5], files: 2, ranks: 6, start: 0.75 }
+  - { id: middle, from: [6, -0.9], to: [-17, -0.9], files: 3, ranks: 5, start: 0.15 }
+  - { id: south, from: [-7, 5.8], to: [15, 5.8], files: 3, ranks: 5, start: 0.55 }
+
+# (an ordinary person sits on a bench at most)
+life: { people: 0, sitters: 1, dogs: 0, cats: 0 }
 
 enemies:
   - { id: elite-door-w, type: guard-elite, at: [-3, -12.6], facing: 0 }

@@ -1,6 +1,7 @@
 // Checks content for mistakes the game would only show at runtime: duplicate ids, references to tests, words,
 // flags, items, dialogue nodes or enemy types that don't exist, unreachable dialogue nodes, and Polish text
 // that looks like it lost its diacritics. Used by `npm run check` and the tests.
+import { laneOf } from '../systems/march';
 import { COATS } from '../systems/state';
 import { normalize } from '../systems/grading';
 import type { Content } from './index';
@@ -44,6 +45,9 @@ export function hiddenBy(m: MapDef, [x, z]: [number, number], y: number) {
 }
 /** how much a ray to the camera climbs for every metre in x (and in z) */
 const RISE = Math.SQRT2 * Math.tan((35 * Math.PI) / 180);
+
+/** what one walks on */
+const GROUND = ['slab', 'floor', 'road', 'tracks', 'water', 'rug'];
 
 function within(m: MapDef, p: [number, number]) {
   const [cx, cz] = m.center ?? [0, 0];
@@ -344,6 +348,18 @@ export function validate(c: Content, maps: MapDef[]): Problem[] {
       }
       if (!to) err(at, `no map "${v.to}"`);
       else if (!within(to, v.spawn)) err(at, `arrival [${v.spawn}] is outside ${v.to}`);
+    }
+    dup(`${where} marches`, (m.marches ?? []).map(d => d.id));
+    for (const d of m.marches ?? []) {
+      const at = `${where} march ${d.id}`, lane = laneOf(d);
+      if ((d.from[0] === d.to[0]) === (d.from[1] === d.to[1])) { err(at, 'marches along x or along z: `from` and `to` differ in exactly one of them'); continue; }
+      inside([lane.minX, lane.minZ], `march ${d.id}`); inside([lane.maxX, lane.maxZ], `march ${d.id}`);
+      // nobody stands, arrives or picks something up under their boots
+      const near = ([x, z]: [number, number], room: number) => x > lane.minX - room && x < lane.maxX + room && z > lane.minZ - room && z < lane.maxZ + room;
+      const spots: [string, [number, number]][] = [['the spawn', m.spawn.at], ...(m.npcs ?? []).map(n => [`npc ${n.id}`, n.at] as [string, [number, number]]), ...(m.enemies ?? []).map(e => [`enemy ${e.id}`, e.at] as [string, [number, number]]), ...(m.pickups ?? []).map(p => [`pickup ${p.id}`, p.at] as [string, [number, number]]), ...(m.checkpoints ?? []).map(p => [`checkpoint ${p.id}`, p.at] as [string, [number, number]]), ...(m.inspect ?? []).map(p => [`inspect ${p.puzzle}`, p.at] as [string, [number, number]]), ...(m.trams ?? []).map(p => ['the tram door', p.door] as [string, [number, number]])];
+      for (const from of maps) for (const e of [...(from.exits ?? []), ...(from.trams ?? [])]) if (e.to === m.id) spots.push([`the arrival from ${from.id}`, e.spawn]);
+      for (const [what, p] of spots) if (near(p, 0.5)) err(at, `${what} at [${p}] is in its way`);
+      for (const p of m.props) if (!GROUND.includes(p.kind) && p.at[2] === undefined && near([p.at[0], p.at[1]], 0.1)) err(at, `the ${p.kind} at [${p.at}] is in its way`);
     }
     if (m.turnback) {
       if (!narrator?.nodes[m.turnback.node]) err(where, `turnback: no narrator node "${m.turnback.node}"`);

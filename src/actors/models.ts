@@ -251,18 +251,31 @@ export interface EnemyRig extends Rig {
   calm?(): void;
 }
 
+export const SILENT_TINT = '#34343c';
+/** what one of the Silent has for a face: two red lights under a black hat */
+export function silentHead(a: Actor, glow: THREE.Material): THREE.Object3D[] {
+  const eyes = redEyes(glow), h = hat('fedora', '#0c0b10', '#0c0b10');
+  a.wear('Head', eyes, 0.1, 0.108);
+  a.wear('Head', h, 0.078, 0.008);
+  a.tuckHair(FEDORA, 0.078, 0.008);
+  return [eyes, h];
+}
+function redEyes(glow: THREE.Material) {
+  const eyes = new THREE.Group();
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.013, 14, 10), glow); e.position.x = s * 0.032; eyes.add(e); }
+  return eyes;
+}
+
 /** one of the Silent: a long black coat and a hat, no face to speak of but two red lights; `station` dresses him as the
  *  old station's duty officer, gone wrong (the boss): a uniform, a peaked cap and a baton */
 export function guard(scale = 1, station = false): EnemyRig {
-  const opt: ActorOptions = { height: scale, ownMaterials: true, tint: station ? '#6a6f86' : '#34343c' };
+  const opt: ActorOptions = { height: scale, ownMaterials: true, tint: station ? '#6a6f86' : SILENT_TINT };
   const a = new Actor(station ? 'officer' : 'traveler', opt);
   const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a40).multiplyScalar(2) });
-  const eyes = new THREE.Group();
-  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.013, 14, 10), glow); e.position.x = s * 0.032; eyes.add(e); }
-  a.wear('Head', eyes, 0.1, 0.108);
   const baton = new THREE.Group();
-  if (!station) { a.wear('Head', hat('fedora', '#0c0b10', '#0c0b10'), 0.078, 0.008); a.tuckHair(FEDORA, 0.078, 0.008); }
+  if (!station) silentHead(a, glow);
   else {
+    a.wear('Head', redEyes(glow), 0.1, 0.108);
     baton.add(put(new THREE.CylinderGeometry(0.017, 0.02, 0.62, 16), solid(0x111116, 0.3, 0.6), 0, -0.26, 0), put(new THREE.SphereGeometry(0.03, 16, 12), glow, 0, -0.58, 0));
     baton.visible = false;
     a.body.add(baton);

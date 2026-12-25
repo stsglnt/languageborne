@@ -22,6 +22,7 @@ import { Collision, freeSpot, inArea, territoryOf, type Box } from '../world/col
 import type { PropDef } from '../world/props';
 import type { Player } from './player';
 import { Life, NOTICE_TORCH, type Pet } from './life';
+import { Marches } from './march';
 import { Trains } from './trains';
 import { Waitress } from './waitress';
 import type { PuzzleWindow } from '../ui/puzzle/window';
@@ -61,6 +62,8 @@ export class World {
   dead = false;
   /** passers-by, dogs, cats and voices from windows */
   private life: Life;
+  /** the Silent on parade, where they march */
+  private marches: Marches | null = null;
   /** the train that comes and goes, where there is one */
   readonly trains: Trains | null = null;
   /** whoever brings the food, where some is served */
@@ -119,6 +122,7 @@ export class World {
     this.echo = makeEcho();
     this.map.root.add(this.echo);
     this.map.root.add(this.life.root);
+    if (def.marches) { this.marches = new Marches(def.marches, this.map.collision, engine.quality === 'low'); this.map.root.add(this.marches.root); }
     for (const g of this.map.gates) if (this.unlocked(g)) this.openGate(g, true);
     for (const b of this.map.breakables) if (state.marked('broken', this.key(b.def.id!))) this.removeBreakable(b);
     for (const p of def.pickups ?? []) {
@@ -150,6 +154,7 @@ export class World {
   /** the street without its passers-by and the Silent, while the tram runs through it */
   clearStreet() {
     this.life.root.visible = false;
+    if (this.marches) this.marches.root.visible = false;
     for (const e of this.enemies) for (const o of e.object) o.visible = false;
   }
 
@@ -787,6 +792,8 @@ export class World {
         // he stands in the way: they wait for him to move
         const him = this.player.pos.clone().sub(n.pos).setY(0);
         if (him.length() < 0.75 && him.dot(d) > 0) continue;
+        // (nor does anybody walk into a marching block)
+        if (this.marches?.taken(n.pos.clone().addScaledVector(d, Math.min(1, 0.3 / Math.max(far, 0.01))))) continue;
         if (far <= Math.max(step, 0.03)) { n.pos.copy(next); n.path.shift(); }
         else {
           n.pos.addScaledVector(d, step / far);
@@ -834,6 +841,7 @@ export class World {
     for (const n of this.npcs) n.rig.update(t, dt);
     this.trains?.update(dt, this.player.pos, this.busy || this.dead);
     this.life.update(dt, t, this.player.pos, this.busy || this.dead);
+    this.marches?.update(dt, this.player.pos, [this.player.pos, ...this.npcs.filter(n => n.path).map(n => n.pos)], this.busy || this.dead);
     // stepping where he shouldn't be yet: whoever stands guard there attacks, until he is out again (they never follow)
     const ground = this.trespass();
     if (ground?.warn && !this.busy && !this.dead && !this.told.has(ground.id)) {

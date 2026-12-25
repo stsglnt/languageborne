@@ -12,7 +12,9 @@ export type Sfx =
   // puzzles: a radio between stations, a match
   | 'hiss' | 'match'
   // a cat being stroked, a dog that likes it
-  | 'purr' | 'pant';
+  | 'purr' | 'pant'
+  // many boots coming down at once
+  | 'march';
 
 /** `head`, `tail`: next to silent seconds at either end of the recording, which are skipped */
 interface Track { src: string; intro?: string; head: number; tail: number }
@@ -473,6 +475,11 @@ class GameAudio {
         break;
       case 'pant': // quick breaths
         for (let i = 0; i < 12; i++) this.noise(t + i * 0.24, 0.14, 'bandpass', i % 2 ? 1100 : 1500, 1, 0.05 * level, 0.04);
+        break;
+      case 'march': // a block of men in step: a dull stamp, not quite one sound
+        this.tone(t, 0.16, 'sine', 82, 0.3 * level, 40);
+        for (let i = 0; i < 5; i++) this.noise(t + Math.random() * 0.035, 0.07, 'lowpass', 320 + Math.random() * 380, 1, 0.13 * level, 0.002);
+        this.noise(t + 0.02, 0.05, 'bandpass', 2400, 1, 0.02 * level, 0.002);
         break;
       case 'step': // a footstep on wet stone
         this.noise(t, 0.05, 'lowpass', 600 + Math.random() * 300, 1, 0.1 * level, 0.002);

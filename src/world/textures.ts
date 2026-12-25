@@ -77,6 +77,19 @@ export function neonText(text: string, color: number, opts: { font?: string; wid
   return texture(c);
 }
 
+/** a black banner: pale letters one under another, a red bar at the hem; `ratio`: width / height */
+export function bannerTexture(text: string, ratio: number) {
+  const h = 1024, w = Math.round(h * ratio), [c, g] = canvas(w, h);
+  g.fillStyle = '#17151a'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#7d1a22'; g.fillRect(0, h * 0.9, w, h * 0.05);
+  g.fillRect(w * 0.06, 0, w * 0.03, h); g.fillRect(w * 0.91, 0, w * 0.03, h);
+  const letters = [...text], step = (h * 0.78) / letters.length, size = Math.min(step * 0.92, w * 0.62);
+  g.fillStyle = '#b9b2a6'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `600 ${size}px Oswald, 'Arial Narrow', sans-serif`;
+  letters.forEach((l, i) => g.fillText(l, w / 2, h * 0.07 + step * (i + 0.5)));
+  return texture(c);
+}
+
 /** a notice screen; call draw(i) to show the i-th line. `handmade`: a screen someone took over and wrote on */
 export function propagandaScreen(lines: string[], handmade = false) {
   const official = !handmade;

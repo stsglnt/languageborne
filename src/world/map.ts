@@ -1,5 +1,6 @@
 // A map is data (content/maps/<id>.yaml): its size, where the player starts, the props it is built from and
 // trigger zones (camera moments now; doors, dialogue and boss arenas later). This turns one into a scene.
+import type { MarchDef } from '../systems/march';
 import * as THREE from 'three';
 import type { Engine, EnvDef, LightAnchor } from '../render/engine';
 import type { DarkDef } from '../render/darkness';
@@ -63,6 +64,8 @@ export interface MapDef {
   trams?: TramDef[];
   /** a place without a plan, built as he walks (game/maze.ts) */
   maze?: MazeDef;
+  /** blocks of the Silent marching to and fro (game/march.ts) */
+  marches?: MarchDef[];
   /** a way he won't go: he says why and walks back */
   turnback?: TurnbackDef;
   /** somebody who brings what you ordered to your table */

@@ -247,6 +247,9 @@ export class Actor {
     if (this.o.stoop) { this.turn('Spine1', X, this.o.stoop * 1.3); this.turn('Neck', X, -this.o.stoop * 0.7); }
   }
 
+  /** how far through a pair of steps the walk is, 0..1; the left foot comes down at 0, the right at a half */
+  get step() { return this.cycle; }
+
   weight(slot: string) { return this.weights.get(slot) ?? 0; }
 
   private touch(b: THREE.Bone) { if (!this.clean.has(b)) this.clean.set(b, [b.quaternion.clone(), b.position.clone()]); }

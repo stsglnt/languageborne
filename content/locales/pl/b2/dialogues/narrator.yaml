@@ -4,8 +4,8 @@ speaker: narrator
 start: defilad-arrive
 nodes:
   defilad-arrive:
-    say: "Plac Defilad. Pusty, szeroki, zimny. Nad nim Pałac, wyższy niż pamiętam. Na samej górze czerwone światło. Coś mi mówi, że byłem tam już kiedyś."
-    en: "Plac Defilad. Empty, wide, cold. Above it the Palace, taller than I remember. At the very top, a red light. Something tells me I've been up there before."
+    say: "Plac Defilad. Szeroki i zimny. Tam i z powrotem maszerują ludzie w czarnych płaszczach, równo, bez jednego słowa. Nad nimi Pałac, wyższy niż pamiętam. Na samej górze czerwone światło. Coś mi mówi, że byłem tam już kiedyś."
+    en: "Plac Defilad. Wide and cold. Men in black coats march to and fro, in step, without a single word. Above them the Palace, taller than I remember. At the very top, a red light. Something tells me I've been up there before."
     end: true
   echo-hand:
     say: "Przez chwilę czuję w dłoni czyjąś małą rękę. Ktoś pyta, jak jest po niemiecku „pies”. „Der Hund” — odpowiadam, zanim zdążę pomyśleć. Nie mam syna. Prawda?"

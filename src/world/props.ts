@@ -14,7 +14,7 @@ import { bench, Carriage, thing } from './models';
 import { posterTexture, wardView } from './pictures';
 import { hat, KUBA } from '../actors/wear';
 import { motor } from './fan';
-import { chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
+import { bannerTexture, chalkText, neonColor, neonText, propagandaScreen, rng, tileTexture, windowsTexture } from './textures';
 
 /** public signs are Polish, read through the traveler's mind at the current clarity (see systems/aphasia);
  *  `script: pl` keeps a sign whole: words he never lost */
@@ -475,6 +475,61 @@ const builders: Record<string, Builder> = {
       anchors: [],
       occluder: false,
       update: t => { beams.rotation.y = t * 0.15; beams.children.forEach((b, i) => { b.rotation.z = Math.PI + (i ? 0.35 : -0.35) + Math.sin(t * 0.4 + i) * 0.12; }); },
+    };
+  },
+
+  /** a long black banner, its word down the middle and a red bar at the hem; size [width, height], and as a third number the
+   *  height of the pole it hangs from (without one it hangs on a wall). Faces +z */
+  banner(def, g) {
+    const [w, h, pole] = def.size ?? [1.5, 5], text = say(def, def.text ?? 'CISZA');
+    const geo = new THREE.PlaneGeometry(w, h, 6, 24), top = pole ? pole - 0.15 : h;
+    geo.translate(0, -h / 2, 0);
+    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bannerTexture(text, w / h), roughness: 0.95, side: THREE.DoubleSide }));
+    cloth.position.set(pole ? w / 2 + 0.05 : 0, top, pole ? 0 : 0.12);
+    cloth.castShadow = cloth.receiveShadow = true;
+    g.add(cloth);
+    if (pole) g.add(box(0.1, pole, 0.1, M.darkMetal), box(w + 0.15, 0.06, 0.06, M.darkMetal, w / 2, top - 0.03, 0));
+    else g.add(box(w + 0.2, 0.08, 0.08, M.darkMetal, 0, top - 0.04, 0.12));
+    const p = geo.attributes.position, seed = def.at[0] * 1.7 + def.at[1];
+    return {
+      colliders: pole && def.at[2] === undefined ? [rotatedBox(def.at[0], def.at[1], 0.25, 0.25, 0)] : [], anchors: [], occluder: !!pole,
+      update: t => {
+        // heavy cloth: it barely moves, and most at the hem
+        for (let i = 0; i < p.count; i++) { const k = -p.getY(i) / h; p.setZ(i, k * 0.13 * Math.sin(t * 0.9 + seed + k * 4 + p.getX(i) * 1.5)); }
+        p.needsUpdate = true;
+      },
+    };
+  },
+
+  /** a searchlight high up whose beam wanders over the ground; `at` [x, z, height], size [half the width and half the depth of
+   *  what it sweeps, and how far in front of it (+z) the middle of that is] */
+  searchlight(def, g) {
+    const [sx, sz, ahead] = def.size ?? [8, 5, 14], y = def.at[2] ?? 9, R = 1.9, seed = def.seed ?? 0, color = new THREE.Color(def.glow ?? '#cfe0ff');
+    const add = (opacity: number) => new THREE.MeshBasicMaterial({ color, vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    // both fade: the beam toward the ground, the pool of light toward its edge
+    const fade = (geo: THREE.BufferGeometry, k: (i: number) => number) => {
+      const n = geo.attributes.position.count, rgba = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) rgba.set([1, 1, 1, k(i)], i * 4);
+      return geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+    };
+    const cone = new THREE.CylinderGeometry(0.16, R, 1, 28, 6, true).translate(0, -0.5, 0), cy = cone.attributes.position;
+    const beam = new THREE.Mesh(fade(cone, i => 0.12 + 0.88 * (1 + cy.getY(i)) ** 2), add(0.075));
+    const ring = new THREE.RingGeometry(0, R * 1.15, 40, 8).rotateX(-Math.PI / 2), rp = ring.attributes.position;
+    const pool = new THREE.Mesh(fade(ring, i => 1 - THREE.MathUtils.smoothstep(Math.hypot(rp.getX(i), rp.getZ(i)) / (R * 1.15), 0.4, 1)), add(0.16));
+    const lamp = new THREE.Group(), glass = new THREE.Mesh(new THREE.CircleGeometry(0.24, 24).rotateX(Math.PI / 2).translate(0, -0.36, 0), M.glow(color.getHex(), 3));
+    lamp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.7, 18), M.darkMetal), glass);
+    g.add(beam, pool, lamp);
+    const to = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
+    return {
+      colliders: [], anchors: [], occluder: false,
+      update: t => {
+        to.set(sx * Math.sin(t * 0.19 + seed), 0.05 - y, ahead + sz * Math.sin(t * 0.31 + seed * 2.3));
+        pool.position.copy(to);
+        const far = to.length();
+        beam.scale.set(1, far, 1);
+        beam.quaternion.setFromUnitVectors(down, to.divideScalar(far));
+        lamp.quaternion.copy(beam.quaternion);
+      },
     };
   },
 
